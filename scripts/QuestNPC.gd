@@ -1,0 +1,45 @@
+# res://scripts/QuestNPC.gd
+extends StaticBody2D
+
+@export var quest_id: String = "quest_bitcoin"
+@export var speaker_name: String = "Crypto Coworker"
+@export var npc_texture: Texture2D
+
+@export_group("Prerequisite (Optional)")
+@export var required_defeated_enemy: String = "" # Set "boss_financier" for the Manager quest!
+@export_multiline var locked_dialogue: Array[String] = ["Talk to me after someone puts the F.U.N.D. in their place."]
+
+@export_group("Quest & Reward")
+@export_multiline var quest_dialogue: Array[String] = ["Here, take this Physical Bitcoin—go crash the F.U.N.D."]
+@export var reward_unique_id: String = "physical_bitcoin"
+@export_enum("physical_bitcoin", "keycard", "manager_access", "tape_gun", "baton") var reward_type: String = "physical_bitcoin"
+@export_multiline var completed_dialogue: Array[String] = ["Good luck up there!"]
+
+@onready var sprite: Sprite2D = $Sprite2D
+
+func _ready() -> void:
+	if npc_texture:
+		sprite.texture = npc_texture
+
+func interact(player: CharacterBody2D) -> void:
+	# 1. Already gave reward
+	if reward_unique_id in GameState.collected_items:
+		await DialogueBox.start_dialogue(_format(completed_dialogue), player)
+		return
+
+	# 2. Check prerequisite (e.g., Manager quest unlocks after F.U.N.D. boss)
+	if required_defeated_enemy != "" and not (required_defeated_enemy in GameState.defeated_enemies):
+		await DialogueBox.start_dialogue(_format(locked_dialogue), player)
+		return
+
+	# 3. Play quest dialogue and grant reward
+	await DialogueBox.start_dialogue(_format(quest_dialogue), player)
+	var item_msg := GameState.collect_item(reward_unique_id, reward_type)
+	if item_msg != "":
+		await DialogueBox.start_dialogue([{"speaker": "", "text": item_msg}], player)
+
+func _format(raw: Array[String]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for line in raw:
+		out.append({"speaker": speaker_name, "text": line})
+	return out
