@@ -62,7 +62,7 @@ scale = Vector2(2, 2)
 target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
 trigger_on_touch = false
 required_item = "fixed_keycard"
-stair_text = "Going up!"
+stair_text = "Going up! im bussing aaaa"
 
 [node name="ItemPickup2" parent="." unique_id=794331434 instance=ExtResource("2_q5dxv")]
 position = Vector2(261, 416)
@@ -91,7 +91,7 @@ position = Vector2(0, -3)
 shape = SubResource("CapsuleShape2D_byw3s")
 
 [node name="Sprite2D" type="Sprite2D" parent="INtern enemy ambush" unique_id=174533825]
-position = Vector2(-1, -11)
+position = Vector2(1, -17)
 scale = Vector2(0.375, 1)
 texture = SubResource("GradientTexture2D_byw3s")
 
