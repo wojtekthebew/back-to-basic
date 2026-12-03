@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://be517c5kgpblc"]
+
+[ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="1_ygd12"]
+
+[sub_resource type="Gradient" id="Gradient_2wgw4"]
+colors = PackedColorArray(0.9409067, 0.25068498, 0.39705488, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_6iege"]
+gradient = SubResource("Gradient_2wgw4")
+fill_to = Vector2(0.23536585, 0.5304878)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_byw3s"]
+radius = 57.1
+
+[node name="HintNpc" type="StaticBody2D" unique_id=7351866]
+script = ExtResource("1_ygd12")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1249184647]
+position = Vector2(0, -9)
+scale = Vector2(1, 1.28125)
+texture = SubResource("GradientTexture2D_6iege")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=671593013]
+shape = SubResource("CircleShape2D_byw3s")

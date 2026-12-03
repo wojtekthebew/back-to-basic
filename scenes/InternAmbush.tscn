@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bk8s2o4a64eqr"]
+
+[ext_resource type="Script" uid="uid://2ys8l0ru754i" path="res://scripts/intern_ambush.gd" id="1_iygs2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_byw3s"]
+size = Vector2(22.5, 69.5)
+
+[node name="InternAmbush" type="Area2D" unique_id=905653954]
+script = ExtResource("1_iygs2")
+
+[node name="TripwireShape" type="CollisionShape2D" parent="." unique_id=1696043443]
+scale = Vector2(2, 2)
+shape = SubResource("RectangleShape2D_byw3s")
+
+[node name="PathPoints" type="Node2D" parent="." unique_id=197179124]
+
+[node name="Point1" type="Marker2D" parent="PathPoints" unique_id=1328900311]

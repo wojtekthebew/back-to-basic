@@ -30,3 +30,5 @@ shape = SubResource("CapsuleShape2D_byw3s")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractPivot/InteractZone" unique_id=914657147]
 position = Vector2(12, 0)
 shape = SubResource("CapsuleShape2D_6iege")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1369638960]

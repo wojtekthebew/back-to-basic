@@ -3,12 +3,23 @@
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="1_6o2nd"]
 [ext_resource type="PackedScene" uid="uid://bwgahfgcav6w8" path="res://scenes/Prefabs/ItemPickup.tscn" id="2_q5dxv"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="3_cekno"]
+[ext_resource type="PackedScene" uid="uid://be517c5kgpblc" path="res://scenes/HintNPC.tscn" id="4_q5dxv"]
+[ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="5_cekno"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_6iege"]
 b = Vector2(1165, 1)
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_byw3s"]
 b = Vector2(4, 650)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_byw3s"]
+radius = 19.0
+height = 58.0
+
+[sub_resource type="Gradient" id="Gradient_hw88f"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_byw3s"]
+gradient = SubResource("Gradient_hw88f")
 
 [node name="TestRoom" type="Node2D" unique_id=2034951166]
 
@@ -49,7 +60,8 @@ unique_id = "keycard_3"
 position = Vector2(358, 164)
 
 [node name="RoomDoor" parent="." unique_id=1001734089 instance=ExtResource("3_cekno")]
-position = Vector2(620, 320)
+position = Vector2(625, 265)
+scale = Vector2(2, 2)
 target_scene = "uid://dri0p3s6o2y0g"
 
 [node name="ColorRect2" type="ColorRect" parent="." unique_id=1448061901]
@@ -58,3 +70,31 @@ offset_top = 247.0
 offset_right = 641.0
 offset_bottom = 287.0
 color = Color(0.77346647, 1.0588765e-06, 0.42573336, 1)
+
+[node name="HintNpc" parent="." unique_id=7351866 instance=ExtResource("4_q5dxv")]
+position = Vector2(422, 416)
+dialogue_lines = Array[String](["I saw a cracked keycard near the breakroom copier.", "You'll need a tape gun if you want to piece three of those together.", "Im boutta cummm
+"])
+
+[node name="INtern enemy ambush" type="StaticBody2D" parent="." unique_id=2105020285]
+position = Vector2(116, 93)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="INtern enemy ambush" unique_id=1782602795]
+position = Vector2(0, -3)
+shape = SubResource("CapsuleShape2D_byw3s")
+
+[node name="Sprite2D" type="Sprite2D" parent="INtern enemy ambush" unique_id=174533825]
+position = Vector2(-1, -11)
+scale = Vector2(0.375, 1)
+texture = SubResource("GradientTexture2D_byw3s")
+
+[node name="InternAmbush" parent="INtern enemy ambush" unique_id=905653954 instance=ExtResource("5_cekno")]
+position = Vector2(-51, 323)
+
+[node name="Point1" parent="INtern enemy ambush/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
+position = Vector2(218, -138)
+
+[node name="Point2" type="Marker2D" parent="INtern enemy ambush/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=32850165]
+position = Vector2(53, -280)
+
+[editable path="INtern enemy ambush/InternAmbush"]
