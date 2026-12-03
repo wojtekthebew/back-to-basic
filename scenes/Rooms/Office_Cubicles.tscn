@@ -240,6 +240,176 @@ shape = SubResource("RectangleShape2D_p8gv5")
 position = Vector2(876, 437)
 shape = SubResource("RectangleShape2D_p8gv5")
 
+[node name="CubicleWallLines" type="Node2D" parent="Cubicles Placeholder" unique_id=1941474919]
+
+[node name="Line1_BackWall" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=1636433677]
+offset_left = 388.0
+offset_top = 58.0
+offset_right = 392.0
+offset_bottom = 439.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line1_WallTop" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=196770638]
+offset_left = 388.0
+offset_top = 58.0
+offset_right = 482.0
+offset_bottom = 62.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line1_WallDiv1" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=307318543]
+offset_left = 388.0
+offset_top = 151.5
+offset_right = 482.0
+offset_bottom = 155.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line1_WallDiv2" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=519483976]
+offset_left = 388.0
+offset_top = 246.5
+offset_right = 482.0
+offset_bottom = 250.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line1_WallDiv3" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=678540624]
+offset_left = 388.0
+offset_top = 341.5
+offset_right = 482.0
+offset_bottom = 345.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line1_WallBottom" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=1454596138]
+offset_left = 388.0
+offset_top = 435.0
+offset_right = 482.0
+offset_bottom = 439.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line2_BackWall" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=1852978801]
+offset_left = 620.0
+offset_top = 58.0
+offset_right = 624.0
+offset_bottom = 439.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line2_WallTop" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=1502969976]
+offset_left = 530.0
+offset_top = 58.0
+offset_right = 624.0
+offset_bottom = 62.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line2_WallDiv1" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=753885519]
+offset_left = 530.0
+offset_top = 151.5
+offset_right = 624.0
+offset_bottom = 155.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line2_WallDiv2" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=177614682]
+offset_left = 530.0
+offset_top = 246.5
+offset_right = 624.0
+offset_bottom = 250.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line2_WallDiv3" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=657754054]
+offset_left = 530.0
+offset_top = 341.5
+offset_right = 624.0
+offset_bottom = 345.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line2_WallBottom" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=1103830424]
+offset_left = 530.0
+offset_top = 435.0
+offset_right = 624.0
+offset_bottom = 439.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line3_BackWall" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=1052438381]
+offset_left = 688.0
+offset_top = 58.0
+offset_right = 692.0
+offset_bottom = 439.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line3_WallTop" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=893227460]
+offset_left = 688.0
+offset_top = 58.0
+offset_right = 782.0
+offset_bottom = 62.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line3_WallDiv1" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=550541949]
+offset_left = 688.0
+offset_top = 151.5
+offset_right = 782.0
+offset_bottom = 155.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line3_WallDiv2" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=1980786237]
+offset_left = 688.0
+offset_top = 246.5
+offset_right = 782.0
+offset_bottom = 250.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line3_WallDiv3" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=378760344]
+offset_left = 688.0
+offset_top = 341.5
+offset_right = 782.0
+offset_bottom = 345.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line3_WallBottom" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=64527439]
+offset_left = 688.0
+offset_top = 435.0
+offset_right = 782.0
+offset_bottom = 439.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line4_BackWall" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=2002363780]
+offset_left = 920.0
+offset_top = 58.0
+offset_right = 924.0
+offset_bottom = 439.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line4_WallTop" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=1726661225]
+offset_left = 830.0
+offset_top = 58.0
+offset_right = 924.0
+offset_bottom = 62.0
+color = Color(0, 0, 0, 1)
+
+[node name="Line4_WallDiv1" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=570266752]
+offset_left = 830.0
+offset_top = 151.5
+offset_right = 924.0
+offset_bottom = 155.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line4_WallDiv2" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=1410356667]
+offset_left = 830.0
+offset_top = 246.5
+offset_right = 924.0
+offset_bottom = 250.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line4_WallDiv3" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=956909207]
+offset_left = 830.0
+offset_top = 341.5
+offset_right = 924.0
+offset_bottom = 345.5
+color = Color(0, 0, 0, 1)
+
+[node name="Line4_WallBottom" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=2107497282]
+offset_left = 830.0
+offset_top = 435.0
+offset_right = 924.0
+offset_bottom = 439.0
+color = Color(0, 0, 0, 1)
+
 [node name="Wall3" type="ColorRect" parent="." unique_id=2022262434]
 offset_left = 1132.0
 offset_top = 5.0
@@ -272,10 +442,6 @@ offset_bottom = 35.0
 scale = Vector2(0.049, 18.279997)
 color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
-[node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("2_xvvl7")]
-position = Vector2(62.99997, 80.00003)
-scale = Vector2(1.0000001, 1)
-
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1229871728]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1361329231]
@@ -298,7 +464,7 @@ shape = SubResource("RectangleShape2D_8qhen")
 position = Vector2(35, 410)
 
 [node name="Intern" parent="." unique_id=1878682137 instance=ExtResource("3_ihlaw")]
-position = Vector2(172, 409)
+position = Vector2(144, 408)
 enemy_id = "intern"
 display_name = "Intern"
 attack_1 = "coffee_orders"
@@ -383,6 +549,7 @@ scale = Vector2(0.6, 0.6)
 [node name="CEO Stairs" parent="." unique_id=1869397606 instance=ExtResource("5_ihlaw")]
 position = Vector2(1132, 271)
 scale = Vector2(1, 5.16)
+target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
 required_item = "manager_access"
 locked_message = "It's locked. (Require Manager Access Card))"
 
@@ -404,6 +571,37 @@ scale = Vector2(0.2707039, 1.7398533)
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Big ass CEO door
 "
+
+[node name="Manager office door" parent="." unique_id=459327796 instance=ExtResource("5_ihlaw")]
+position = Vector2(1030, 14.000002)
+rotation = 3.1415927
+scale = Vector2(3.36, 0.9200011)
+target_scene = "uid://dv4roy38ucofo"
+required_item = "manager_access"
+locked_message = "It's locked. (Requires Manager Access)"
+
+[node name="ManagerDoor" type="ColorRect" parent="Manager office door" unique_id=1793971755]
+offset_left = -16.964302
+offset_top = -7.8125
+offset_right = 23.035698
+offset_bottom = 32.1875
+scale = Vector2(0.8551999, 0.63999987)
+
+[node name="Label" type="Label" parent="Manager office door/ManagerDoor" unique_id=1646195041]
+layout_mode = 0
+offset_left = 4.166671
+offset_top = 9.375002
+offset_right = 96.16667
+offset_bottom = 32.375
+scale = Vector2(0.28095114, 1)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Managers office"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("2_xvvl7")]
+position = Vector2(62.99997, 80.00003)
+scale = Vector2(1.0000001, 1)
 
 [editable path="CoffeeStation"]
 [editable path="Intern"]

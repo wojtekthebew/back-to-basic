@@ -1,5 +1,10 @@
 [gd_scene format=3 uid="uid://dv4roy38ucofo"]
 
+[ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="1_gecr4"]
+[ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="2_3vu3q"]
+[ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="3_2y5pj"]
+[ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_3vu3q"]
+
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_top_left"]
 b = Vector2(458, 0)
 
@@ -11,9 +16,6 @@ b = Vector2(1120, 0)
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_side"]
 b = Vector2(0, 558)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_rope"]
-size = Vector2(236, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bull"]
 size = Vector2(130, 84)
@@ -152,15 +154,6 @@ position = Vector2(1086, 114)
 
 [node name="Props" type="Node2D" parent="." unique_id=470330291]
 
-[node name="VelvetRopeBarrier" type="StaticBody2D" parent="Props" unique_id=1741335429]
-position = Vector2(576, 178)
-
-[node name="Sprite2D" type="Sprite2D" parent="Props/VelvetRopeBarrier" unique_id=1334759149]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/VelvetRopeBarrier" unique_id=966125461]
-position = Vector2(0, 12)
-shape = SubResource("RectangleShape2D_rope")
-
 [node name="BullStatue" type="StaticBody2D" parent="Props" unique_id=1557519728]
 position = Vector2(202, 236)
 
@@ -262,3 +255,34 @@ position = Vector2(1056, 514)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PaperShredder" unique_id=126422660]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_shredder")
+
+[node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("1_gecr4")]
+position = Vector2(578, 129)
+
+[node name="FUND boss Ambush" parent="." unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("2_3vu3q")]
+position = Vector2(577, 165)
+rotation = 1.5707964
+scale = Vector2(1, 3.16)
+target_enemy = NodePath("../TheAccountantBoss")
+speaker_name = "The Accountant"
+ambush_dialogue = Array[String](["hehehe", "Im accountant"])
+
+[node name="Point1" parent="FUND boss Ambush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
+position = Vector2(286, -3.9561573e-06)
+
+[node name="TheAccountantBoss" parent="." unique_id=1878682137 instance=ExtResource("3_2y5pj")]
+position = Vector2(576, 484)
+enemy_id = "accountant"
+display_name = "The Accountant"
+max_hp = 100
+attack_1 = "spreadsheet_rain"
+attack_2 = "horizontal_wave"
+drops = Array[String](["tape_gun"])
+
+[node name="RoomDoor" parent="." unique_id=1001734089 instance=ExtResource("4_3vu3q")]
+position = Vector2(575.00006, 79)
+scale = Vector2(6.360001, 1)
+target_scene = "uid://dri0p3s6o2y0g"
+
+[editable path="CharacterBody2D"]
+[editable path="FUND boss Ambush"]
