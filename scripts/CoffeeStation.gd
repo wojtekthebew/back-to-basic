@@ -1,17 +1,17 @@
 # res://scripts/CoffeeStation.gd
 extends StaticBody2D
 
+@export var station_id: String = "coffee_station"
 @export var station_texture: Texture2D
 @export var one_time_use: bool = false
 @export var heal_message: String = "You chugged burnt breakroom coffee. HP restored to 100!"
 @export var full_hp_message: String = "The coffee pot is warm, but you're already at full HP."
 
 @export_group("Manager's Coffee")
-# ON = the first interaction also hands you the Manager's forgotten coffee (needed in the Manager's office)
+# ON = the first interaction pops the Manager's coffee onto the floor (needed in the Manager's office)
 @export var gives_manager_coffee: bool = true
-@export var manager_coffee_message: String = "There's a lone cup on the counter labelled MANAGER. You take it."
-
-const MANAGER_COFFEE_ID: String = "managers_coffee" # ManagerBoss.gd checks for this id
+@export var manager_coffee_message: String = "A lone cup labelled MANAGER rattles off the counter onto the floor!"
+@export var drop_offset: Vector2 = Vector2(0, 48) # Where the cup lands, relative to the machine
 
 @onready var sprite: Sprite2D = $Sprite2D
 var used: bool = false
@@ -19,6 +19,10 @@ var used: bool = false
 func _ready() -> void:
 	if station_texture:
 		sprite.texture = station_texture
+
+	# If already dispensed earlier in this run, leave the uncollected cup lying on the floor
+	if gives_manager_coffee and _was_dispensed():
+		ItemDrops.spawn_drops(get_parent(), global_position, station_id, ["manager_coffee"], drop_offset, false)
 
 func interact(player: CharacterBody2D) -> void:
 	var lines: Array[Dictionary] = []
@@ -34,11 +38,20 @@ func interact(player: CharacterBody2D) -> void:
 			used = true
 		lines.append({"speaker": "", "text": heal_message})
 
-	# 2. Hand over the Manager's coffee, only once per run
-	if gives_manager_coffee and not (MANAGER_COFFEE_ID in GameState.collected_items):
-		var msg: String = GameState.collect_item(MANAGER_COFFEE_ID, "manager_coffee")
+	# 2. Dispense the Manager's coffee once per run
+	var should_drop_coffee: bool = gives_manager_coffee and not _was_dispensed()
+	if should_drop_coffee:
+		GameState.collected_items.append(_dispensed_flag())
 		lines.append({"speaker": "", "text": manager_coffee_message})
-		if msg != "":
-			lines.append({"speaker": "", "text": msg})
 
 	await DialogueBox.start_dialogue(lines, player)
+
+	# Pop the physical pickup onto the floor after the dialogue closes
+	if should_drop_coffee:
+		ItemDrops.spawn_drops(get_parent(), global_position, station_id, ["manager_coffee"], drop_offset, true)
+
+func _dispensed_flag() -> String:
+	return station_id + "_dispensed"
+
+func _was_dispensed() -> bool:
+	return _dispensed_flag() in GameState.collected_items
