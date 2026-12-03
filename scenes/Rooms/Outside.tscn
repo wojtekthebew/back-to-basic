@@ -1,15 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dtoagjtsn46tg"]
 
-[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="1_627xb"]
-[ext_resource type="PackedScene" path="res://scenes/RoomDoor.tscn" id="2_3hn4u"]
-[ext_resource type="Script" path="res://scripts/RoomDoor.gd" id="3_7b6eg"]
-[ext_resource type="PackedScene" path="res://scenes/EnemyNPC.tscn" id="4_3xntk"]
-[ext_resource type="Script" path="res://scripts/EnemyNPC.gd" id="5_awbdb"]
-[ext_resource type="Texture2D" path="res://icon.svg" id="6_rmyxc"]
-[ext_resource type="PackedScene" path="res://scenes/InternAmbush.tscn" id="7_qay8k"]
-[ext_resource type="Script" path="res://scripts/intern_ambush.gd" id="8_cx2tr"]
-[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="9_xp3ge"]
-[ext_resource type="Script" path="res://scripts/Player.gd" id="10_k0evw"]
+[ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="1_627xb"]
+[ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="2_3hn4u"]
+[ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="4_3xntk"]
+[ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="7_qay8k"]
+[ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="9_xp3ge"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ve4nt"]
 size = Vector2(512.5, 106.6)
@@ -73,8 +68,8 @@ offset_left = 14.3
 offset_top = 106.2
 offset_right = 14.3
 offset_bottom = 106.2
-theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
 text = "B.A.S.I.C. TOWER (front of the building)"
 
 [node name="Sidewalk" type="ColorRect" parent="Background" unique_id=1756278317]
@@ -210,8 +205,8 @@ offset_left = 14.3
 offset_top = 516.19995
 offset_right = 14.3
 offset_bottom = 516.19995
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 11
 text = "ROAD (can't walk here)"
 
 [node name="RoomLabel" type="Label" parent="Background" unique_id=1885620042]
@@ -219,8 +214,8 @@ offset_left = 8.0
 offset_top = 8.0
 offset_right = 8.0
 offset_bottom = 8.0
-theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
 text = "OUTSIDE - STREET LEVEL (greybox, all art TBD)"
 
 [node name="RoomBounds" type="StaticBody2D" parent="." unique_id=39505016]
@@ -270,8 +265,8 @@ offset_left = -82.0
 offset_top = -24.6
 offset_right = 82.0
 offset_bottom = 24.6
-theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 10
 text = "planter"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -298,8 +293,8 @@ offset_left = -82.0
 offset_top = -24.6
 offset_right = 82.0
 offset_bottom = 24.6
-theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 10
 text = "planter"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -326,8 +321,8 @@ offset_left = -41.0
 offset_top = -41.0
 offset_right = 50.0
 offset_bottom = 41.0
-theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.6, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 10
 text = "NO EX-
 EMPLOYEES
 sign"
@@ -356,8 +351,8 @@ offset_left = -53.3
 offset_top = -53.3
 offset_right = 53.3
 offset_bottom = 53.3
-theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 10
 text = "SECURITY
 BOOTH"
 horizontal_alignment = 1
@@ -368,7 +363,6 @@ shape = SubResource("RectangleShape2D_sbimm")
 
 [node name="RevolvingDoor" parent="." unique_id=1001734089 instance=ExtResource("2_3hn4u")]
 position = Vector2(576, 175.9)
-script = ExtResource("3_7b6eg")
 target_scene = "res://scenes/Rooms/Lobby.tscn"
 target_spawn_id = "from_outside"
 
@@ -388,14 +382,14 @@ offset_left = -50.0
 offset_top = -10.0
 offset_right = -50.0
 offset_bottom = -10.0
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.1, 0.15, 0.25, 1)
+theme_override_font_sizes/font_size = 11
 text = "REVOLVING DOOR"
 
 [node name="SecurityGuard" parent="." unique_id=1878682137 instance=ExtResource("4_3xntk")]
 position = Vector2(576, 233.3)
-script = ExtResource("5_awbdb")
 attack_damage = 10
+pre_fight_dialogue = Array[String](["Oi cunt oi cunt", "Imma fuck u"])
 starter_dialogue = Array[String](["(Placeholder) Whoa, whoa, whoa. You don't work here anymore, pal.", "(Placeholder) Badge, please. ...That's a cardboard box."])
 mid_fight_banter = Array[String](["(Placeholder) I've been trained for this! (He hasn't.)", "(Placeholder) Not the face!"])
 talk_responses = Array[String](["(Placeholder) You ask why he isn't wearing trousers. He changes the subject."])
@@ -409,8 +403,6 @@ loss_stair_text = "Try again."
 
 [node name="Sprite2D" parent="SecurityGuard" index="0" unique_id=1610261413]
 visible = false
-scale = Vector2(0.1328125, 0.1328125)
-texture = ExtResource("6_rmyxc")
 
 [node name="CollisionShape2D" parent="SecurityGuard" index="1" unique_id=1012177008]
 shape = SubResource("RectangleShape2D_yoa72")
@@ -428,13 +420,12 @@ offset_left = -44.0
 offset_top = 26.0
 offset_right = -44.0
 offset_bottom = 26.0
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 11
 text = "Security Guard"
 
 [node name="SecurityAmbush" parent="." unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("7_qay8k")]
 position = Vector2(420.19998, 327.59998)
-script = ExtResource("8_cx2tr")
 ambush_id = "security_ambush"
 target_enemy = NodePath("../SecurityGuard")
 ambush_dialogue = Array[String](["(Placeholder) HEY! You! Stop right there!"])
@@ -544,9 +535,8 @@ color = Color(0.8, 0.2, 0.2, 0.6)
 [node name="street_start" type="Marker2D" parent="." unique_id=1959447747 groups=["spawn_points"]]
 position = Vector2(84, 360.4)
 
-[node name="Player" type="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("9_xp3ge")]
+[node name="Player" parent="." unique_id=870569959 instance=ExtResource("9_xp3ge")]
 position = Vector2(84, 360.4)
-script = ExtResource("10_k0evw")
 
 [editable path="RevolvingDoor"]
 [editable path="SecurityGuard"]

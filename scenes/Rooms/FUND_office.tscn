@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="2_3vu3q"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="3_2y5pj"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_3vu3q"]
+[ext_resource type="Texture2D" uid="uid://2jylaubyvm6u" path="res://assets/sprites/Boss guede/finance.png" id="4_ue6at"]
+[ext_resource type="Texture2D" uid="uid://dsnsvj4mg1l5w" path="res://assets/sprites/Boss guede/finance-hurt.png" id="5_r1s27"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_top_left"]
 b = Vector2(458, 0)
@@ -274,10 +276,12 @@ position = Vector2(267, -3.851821e-06)
 position = Vector2(576, 484)
 enemy_id = "accountant"
 display_name = "The Accountant"
+fight_texture = ExtResource("4_ue6at")
+fight_hurt_texture = ExtResource("5_r1s27")
 max_hp = 100
 attack_1 = "spreadsheet_rain"
 attack_2 = "horizontal_wave"
-drops = Array[String](["tape_gun"])
+drops = Array[String](["tape_gun", "keycard"])
 
 [node name="marker1" type="Marker2D" parent="." unique_id=1421002001 groups=["spawn_points"]]
 position = Vector2(578, 129)
