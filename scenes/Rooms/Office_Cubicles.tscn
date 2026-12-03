@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="2_xvvl7"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="3_ihlaw"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="4_ke0bf"]
+[ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_ihlaw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(1168, 20)
@@ -94,6 +95,131 @@ position = Vector2(52, -19)
 
 [node name="Point2" type="Marker2D" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=863172986]
 position = Vector2(53, 293)
+
+[node name="Stairs" parent="." unique_id=1001734089 instance=ExtResource("5_ihlaw")]
+position = Vector2(23, 74)
+rotation = 3.1415927
+scale = Vector2(1, 3.04)
+target_scene = "uid://clocrvd6rc7ht"
+
+[node name="ColorRect" type="ColorRect" parent="Stairs" unique_id=1739572112]
+offset_left = -2.0
+offset_top = -17.105263
+offset_right = 38.0
+offset_bottom = 22.894737
+scale = Vector2(0.52, 0.85526234)
+
+[node name="Cubicle Placeholder" type="ColorRect" parent="." unique_id=1450903389]
+offset_left = 340.0
+offset_top = 30.0
+offset_right = 380.0
+offset_bottom = 70.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder2" type="ColorRect" parent="." unique_id=939466354]
+offset_left = 340.0
+offset_top = 135.0
+offset_right = 380.0
+offset_bottom = 175.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder3" type="ColorRect" parent="." unique_id=1886329057]
+offset_left = 340.0
+offset_top = 240.0
+offset_right = 380.0
+offset_bottom = 280.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder4" type="ColorRect" parent="." unique_id=287452678]
+offset_left = 340.0
+offset_top = 345.0
+offset_right = 380.0
+offset_bottom = 385.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder5" type="ColorRect" parent="." unique_id=558573048]
+offset_left = 445.0
+offset_top = 30.0
+offset_right = 485.0
+offset_bottom = 70.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder6" type="ColorRect" parent="." unique_id=1494362215]
+offset_left = 445.0
+offset_top = 135.0
+offset_right = 485.0
+offset_bottom = 175.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder7" type="ColorRect" parent="." unique_id=367029591]
+offset_left = 445.0
+offset_top = 240.0
+offset_right = 485.0
+offset_bottom = 280.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder8" type="ColorRect" parent="." unique_id=2116462585]
+offset_left = 445.0
+offset_top = 345.0
+offset_right = 485.0
+offset_bottom = 385.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder9" type="ColorRect" parent="." unique_id=1216750876]
+offset_left = 640.0
+offset_top = 30.0
+offset_right = 680.0
+offset_bottom = 70.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder10" type="ColorRect" parent="." unique_id=432530613]
+offset_left = 640.0
+offset_top = 135.0
+offset_right = 680.0
+offset_bottom = 175.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder11" type="ColorRect" parent="." unique_id=627422791]
+offset_left = 640.0
+offset_top = 240.0
+offset_right = 680.0
+offset_bottom = 280.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder12" type="ColorRect" parent="." unique_id=1225818674]
+offset_left = 640.0
+offset_top = 345.0
+offset_right = 680.0
+offset_bottom = 385.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder13" type="ColorRect" parent="." unique_id=939091910]
+offset_left = 745.0
+offset_top = 30.0
+offset_right = 785.0
+offset_bottom = 70.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder14" type="ColorRect" parent="." unique_id=1307738339]
+offset_left = 745.0
+offset_top = 135.0
+offset_right = 785.0
+offset_bottom = 175.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder15" type="ColorRect" parent="." unique_id=1956469319]
+offset_left = 745.0
+offset_top = 240.0
+offset_right = 785.0
+offset_bottom = 280.0
+scale = Vector2(2.5, 2.5)
+
+[node name="Cubicle Placeholder16" type="ColorRect" parent="." unique_id=1864840636]
+offset_left = 745.0
+offset_top = 345.0
+offset_right = 785.0
+offset_bottom = 385.0
+scale = Vector2(2.5, 2.5)
 
 [editable path="CoffeeStation"]
 [editable path="Intern"]
