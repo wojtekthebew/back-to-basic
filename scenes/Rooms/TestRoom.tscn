@@ -26,10 +26,8 @@ gradient = SubResource("Gradient_hw88f")
 [node name="TestRoom" type="Node2D" unique_id=2034951166]
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=711213564]
-offset_left = -107.0
-offset_top = -189.0
-offset_right = 1060.0
-offset_bottom = 459.0
+offset_left = -173.0
+offset_bottom = 651.0
 color = Color(0.34407577, 0.34407574, 0.34407574, 1)
 metadata/_edit_use_anchors_ = true
 
@@ -124,6 +122,9 @@ position = Vector2(484, 47)
 target_enemy = NodePath("../Boss fight 2")
 speaker_name = "Big BOss 2"
 ambush_dialogue = Array[String](["Oi kontool", "Come here I wanna smooch"])
+
+[node name="TripwireShape" parent="InternAmbush" index="0" unique_id=1696043443]
+position = Vector2(-1, 23)
 
 [node name="Point1" parent="InternAmbush/PathPoints" parent_id_path=PackedInt32Array(110415510, 197179124) index="0" unique_id=1328900311]
 position = Vector2(109, 0)

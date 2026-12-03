@@ -12,6 +12,7 @@ var cracked_keycards: int = 0
 var has_tape_gun: bool = false
 var has_baton: bool = false
 var has_fixed_keycard: bool = false
+var has_manager_coffee: bool = false
 
 var collected_items: Array[String] = []
 var defeated_enemies: Array[String] = []
@@ -53,6 +54,7 @@ func reset() -> void:
 	has_tape_gun = false
 	has_baton = false
 	has_fixed_keycard = false
+	has_manager_coffee = false
 	collected_items.clear()
 	defeated_enemies.clear()
 	active_enemy = {}
@@ -81,6 +83,9 @@ func collect_item(unique_id: String, item_type: String) -> String:
 			pickup_msg = "Obtained a Physical Bitcoin!"
 		"manager_access":
 			pickup_msg = "Obtained Manager's Office Clearance!"
+		"manager_coffee":
+			has_manager_coffee = true
+			pickup_msg = "Obtained the Manager's Coffee!"
 		_:
 			pickup_msg = "Obtained %s!" % get_item_name(item_type)
 
