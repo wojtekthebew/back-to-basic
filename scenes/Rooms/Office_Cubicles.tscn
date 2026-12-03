@@ -10,14 +10,14 @@
 size = Vector2(1168, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8qhen"]
-size = Vector2(25, 517)
+size = Vector2(25, 543.5)
 
 [node name="OfficeCubicles" type="Node2D" unique_id=980430730]
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1867812846]
 offset_right = 40.0
 offset_bottom = 40.0
-scale = Vector2(28.781786, 12.962762)
+scale = Vector2(28.781786, 13.401809)
 color = Color(0.3180198, 0.31801978, 0.31801975, 1)
 
 [node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("2_xvvl7")]
@@ -28,7 +28,7 @@ offset_left = 1132.0
 offset_top = 5.0
 offset_right = 1549.0
 offset_bottom = 35.0
-scale = Vector2(0.049, 17.279997)
+scale = Vector2(0.049, 18.079996)
 color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
 [node name="Wall4" type="ColorRect" parent="." unique_id=1995013927]
@@ -41,9 +41,9 @@ color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
 [node name="Wall5" type="ColorRect" parent="." unique_id=632049079]
 offset_left = 1.0
-offset_top = 518.0
+offset_top = 533.0
 offset_right = 418.00006
-offset_bottom = 548.0
+offset_bottom = 563.0
 scale = Vector2(2.76, 0.57)
 color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
@@ -52,7 +52,7 @@ offset_left = 2.0000005
 offset_top = 4.9999995
 offset_right = 419.0
 offset_bottom = 35.0
-scale = Vector2(0.049, 17.279997)
+scale = Vector2(0.049, 18.279997)
 color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1229871728]
@@ -62,11 +62,11 @@ position = Vector2(574, 4)
 shape = SubResource("RectangleShape2D_6xxx0")
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=369441783]
-position = Vector2(576, 527)
+position = Vector2(576, 544)
 shape = SubResource("RectangleShape2D_6xxx0")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=2040414051]
-position = Vector2(9, 263)
+position = Vector2(9, 276.25)
 shape = SubResource("RectangleShape2D_8qhen")
 
 [node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=1372667384]
@@ -109,117 +109,144 @@ offset_right = 38.0
 offset_bottom = 22.894737
 scale = Vector2(0.52, 0.85526234)
 
-[node name="Cubicle Placeholder" type="ColorRect" parent="." unique_id=1450903389]
-offset_left = 340.0
-offset_top = 30.0
-offset_right = 380.0
-offset_bottom = 70.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicles Placeholder" type="Node2D" parent="." unique_id=1605259507]
 
-[node name="Cubicle Placeholder2" type="ColorRect" parent="." unique_id=939466354]
-offset_left = 340.0
-offset_top = 135.0
-offset_right = 380.0
-offset_bottom = 175.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder" type="ColorRect" parent="Cubicles Placeholder" unique_id=1450903389]
+offset_left = 390.0
+offset_top = 60.0
+offset_right = 430.0
+offset_bottom = 100.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder3" type="ColorRect" parent="." unique_id=1886329057]
-offset_left = 340.0
-offset_top = 240.0
-offset_right = 380.0
-offset_bottom = 280.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder2" type="ColorRect" parent="Cubicles Placeholder" unique_id=939466354]
+offset_left = 390.0
+offset_top = 155.0
+offset_right = 430.0
+offset_bottom = 195.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder4" type="ColorRect" parent="." unique_id=287452678]
-offset_left = 340.0
+[node name="Cubicle Placeholder3" type="ColorRect" parent="Cubicles Placeholder" unique_id=1886329057]
+offset_left = 390.0
+offset_top = 250.0
+offset_right = 430.0
+offset_bottom = 290.0
+scale = Vector2(2.3, 2.3)
+
+[node name="Cubicle Placeholder4" type="ColorRect" parent="Cubicles Placeholder" unique_id=287452678]
+offset_left = 390.0
 offset_top = 345.0
-offset_right = 380.0
+offset_right = 430.0
 offset_bottom = 385.0
-scale = Vector2(2.5, 2.5)
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder5" type="ColorRect" parent="." unique_id=558573048]
-offset_left = 445.0
-offset_top = 30.0
-offset_right = 485.0
-offset_bottom = 70.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder5" type="ColorRect" parent="Cubicles Placeholder" unique_id=558573048]
+offset_left = 530.0
+offset_top = 60.0
+offset_right = 570.0
+offset_bottom = 100.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder6" type="ColorRect" parent="." unique_id=1494362215]
-offset_left = 445.0
-offset_top = 135.0
-offset_right = 485.0
-offset_bottom = 175.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder6" type="ColorRect" parent="Cubicles Placeholder" unique_id=1494362215]
+offset_left = 530.0
+offset_top = 155.0
+offset_right = 570.0
+offset_bottom = 195.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder7" type="ColorRect" parent="." unique_id=367029591]
-offset_left = 445.0
-offset_top = 240.0
-offset_right = 485.0
-offset_bottom = 280.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder7" type="ColorRect" parent="Cubicles Placeholder" unique_id=367029591]
+offset_left = 530.0
+offset_top = 250.0
+offset_right = 570.0
+offset_bottom = 290.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder8" type="ColorRect" parent="." unique_id=2116462585]
-offset_left = 445.0
+[node name="Cubicle Placeholder8" type="ColorRect" parent="Cubicles Placeholder" unique_id=2116462585]
+offset_left = 530.0
 offset_top = 345.0
-offset_right = 485.0
+offset_right = 570.0
 offset_bottom = 385.0
-scale = Vector2(2.5, 2.5)
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder9" type="ColorRect" parent="." unique_id=1216750876]
-offset_left = 640.0
-offset_top = 30.0
-offset_right = 680.0
-offset_bottom = 70.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder9" type="ColorRect" parent="Cubicles Placeholder" unique_id=1216750876]
+offset_left = 690.0
+offset_top = 60.0
+offset_right = 730.0
+offset_bottom = 100.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder10" type="ColorRect" parent="." unique_id=432530613]
-offset_left = 640.0
-offset_top = 135.0
-offset_right = 680.0
-offset_bottom = 175.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder10" type="ColorRect" parent="Cubicles Placeholder" unique_id=432530613]
+offset_left = 690.0
+offset_top = 155.0
+offset_right = 730.0
+offset_bottom = 195.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder11" type="ColorRect" parent="." unique_id=627422791]
-offset_left = 640.0
-offset_top = 240.0
-offset_right = 680.0
-offset_bottom = 280.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder11" type="ColorRect" parent="Cubicles Placeholder" unique_id=627422791]
+offset_left = 690.0
+offset_top = 250.0
+offset_right = 730.0
+offset_bottom = 290.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder12" type="ColorRect" parent="." unique_id=1225818674]
-offset_left = 640.0
+[node name="Cubicle Placeholder12" type="ColorRect" parent="Cubicles Placeholder" unique_id=1225818674]
+offset_left = 690.0
 offset_top = 345.0
-offset_right = 680.0
+offset_right = 730.0
 offset_bottom = 385.0
-scale = Vector2(2.5, 2.5)
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder13" type="ColorRect" parent="." unique_id=939091910]
-offset_left = 745.0
-offset_top = 30.0
-offset_right = 785.0
-offset_bottom = 70.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder13" type="ColorRect" parent="Cubicles Placeholder" unique_id=939091910]
+offset_left = 830.0
+offset_top = 60.0
+offset_right = 870.0
+offset_bottom = 100.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder14" type="ColorRect" parent="." unique_id=1307738339]
-offset_left = 745.0
-offset_top = 135.0
-offset_right = 785.0
-offset_bottom = 175.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder14" type="ColorRect" parent="Cubicles Placeholder" unique_id=1307738339]
+offset_left = 830.0
+offset_top = 155.0
+offset_right = 870.0
+offset_bottom = 195.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder15" type="ColorRect" parent="." unique_id=1956469319]
-offset_left = 745.0
-offset_top = 240.0
-offset_right = 785.0
-offset_bottom = 280.0
-scale = Vector2(2.5, 2.5)
+[node name="Cubicle Placeholder15" type="ColorRect" parent="Cubicles Placeholder" unique_id=1956469319]
+offset_left = 830.0
+offset_top = 250.0
+offset_right = 870.0
+offset_bottom = 290.0
+scale = Vector2(2.3, 2.3)
 
-[node name="Cubicle Placeholder16" type="ColorRect" parent="." unique_id=1864840636]
-offset_left = 745.0
+[node name="Cubicle Placeholder16" type="ColorRect" parent="Cubicles Placeholder" unique_id=1864840636]
+offset_left = 830.0
 offset_top = 345.0
-offset_right = 785.0
+offset_right = 870.0
 offset_bottom = 385.0
-scale = Vector2(2.5, 2.5)
+scale = Vector2(2.3, 2.3)
+
+[node name="RoomDoor" parent="." unique_id=193465185 instance=ExtResource("5_ihlaw")]
+position = Vector2(401.00003, 538)
+scale = Vector2(3.36, 0.63999987)
+target_scene = "uid://dv4roy38ucofo"
+required_item = "physical_bitcoin"
+
+[node name="FundDoor" type="ColorRect" parent="." unique_id=694597706]
+offset_left = 344.0
+offset_top = 533.0
+offset_right = 384.0
+offset_bottom = 573.0
+scale = Vector2(2.8799999, 0.63999987)
+
+[node name="Label" type="Label" parent="FundDoor" unique_id=1412946848]
+layout_mode = 0
+offset_left = 4.166671
+offset_top = 9.375002
+offset_right = 96.16667
+offset_bottom = 32.375
+scale = Vector2(0.35055423, 1)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "FUND office"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [editable path="CoffeeStation"]
 [editable path="Intern"]
