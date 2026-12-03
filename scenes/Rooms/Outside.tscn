@@ -1,0 +1,553 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="1_627xb"]
+[ext_resource type="PackedScene" path="res://scenes/RoomDoor.tscn" id="2_3hn4u"]
+[ext_resource type="Script" path="res://scripts/RoomDoor.gd" id="3_7b6eg"]
+[ext_resource type="PackedScene" path="res://scenes/EnemyNPC.tscn" id="4_3xntk"]
+[ext_resource type="Script" path="res://scripts/EnemyNPC.gd" id="5_awbdb"]
+[ext_resource type="Texture2D" path="res://icon.svg" id="6_rmyxc"]
+[ext_resource type="PackedScene" path="res://scenes/InternAmbush.tscn" id="7_qay8k"]
+[ext_resource type="Script" path="res://scripts/intern_ambush.gd" id="8_cx2tr"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="9_xp3ge"]
+[ext_resource type="Script" path="res://scripts/Player.gd" id="10_k0evw"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ve4nt"]
+size = Vector2(512.5, 106.6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0p51w"]
+size = Vector2(512.5, 106.6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oks7q"]
+size = Vector2(123, 41)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ahulx"]
+size = Vector2(1148, 98.4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_syg84"]
+size = Vector2(10, 451)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g14qc"]
+size = Vector2(10, 451)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e5dtu"]
+size = Vector2(164, 49.2)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_igkey"]
+size = Vector2(164, 49.2)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j4vgv"]
+size = Vector2(82, 82)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sbimm"]
+size = Vector2(106.6, 106.6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f7sod"]
+size = Vector2(123, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yoa72"]
+size = Vector2(133, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lehja"]
+size = Vector2(16, 246)
+
+[node name="Outside" type="Node2D" unique_id=984264480]
+
+[node name="Background" type="Node2D" parent="." unique_id=332305767]
+
+[node name="Sky" type="ColorRect" parent="Background" unique_id=972077482]
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+color = Color(0.067, 0.075, 0.09, 1)
+
+[node name="BuildingFacade" type="ColorRect" parent="Background" unique_id=22674721]
+offset_left = 2.0
+offset_top = 98.0
+offset_right = 1150.0
+offset_bottom = 204.6
+mouse_filter = 2
+color = Color(0.32, 0.36, 0.45, 1)
+
+[node name="BuildingLabel" type="Label" parent="Background" unique_id=1416004791]
+offset_left = 14.3
+offset_top = 106.2
+offset_right = 14.3
+offset_bottom = 106.2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "B.A.S.I.C. TOWER (front of the building)"
+
+[node name="Sidewalk" type="ColorRect" parent="Background" unique_id=1756278317]
+offset_left = 2.0
+offset_top = 204.6
+offset_right = 1150.0
+offset_bottom = 450.6
+mouse_filter = 2
+color = Color(0.6, 0.58, 0.54, 1)
+
+[node name="Road" type="ColorRect" parent="Background" unique_id=243352570]
+offset_left = 2.0
+offset_top = 450.6
+offset_right = 1150.0
+offset_bottom = 549.0
+mouse_filter = 2
+color = Color(0.18, 0.18, 0.2, 1)
+
+[node name="RoadLine0" type="ColorRect" parent="Background" unique_id=173521395]
+offset_left = 22.5
+offset_top = 495.69998
+offset_right = 63.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine1" type="ColorRect" parent="Background" unique_id=1862048498]
+offset_left = 104.5
+offset_top = 495.69998
+offset_right = 145.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine2" type="ColorRect" parent="Background" unique_id=1368931903]
+offset_left = 186.5
+offset_top = 495.69998
+offset_right = 227.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine3" type="ColorRect" parent="Background" unique_id=701704219]
+offset_left = 268.5
+offset_top = 495.69998
+offset_right = 309.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine4" type="ColorRect" parent="Background" unique_id=2021671957]
+offset_left = 350.5
+offset_top = 495.69998
+offset_right = 391.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine5" type="ColorRect" parent="Background" unique_id=405710187]
+offset_left = 432.5
+offset_top = 495.69998
+offset_right = 473.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine6" type="ColorRect" parent="Background" unique_id=2064314471]
+offset_left = 514.5
+offset_top = 495.69998
+offset_right = 555.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine7" type="ColorRect" parent="Background" unique_id=950608551]
+offset_left = 596.5
+offset_top = 495.69998
+offset_right = 637.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine8" type="ColorRect" parent="Background" unique_id=705746683]
+offset_left = 678.5
+offset_top = 495.69998
+offset_right = 719.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine9" type="ColorRect" parent="Background" unique_id=620973974]
+offset_left = 760.5
+offset_top = 495.69998
+offset_right = 801.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine10" type="ColorRect" parent="Background" unique_id=433388850]
+offset_left = 842.5
+offset_top = 495.69998
+offset_right = 883.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine11" type="ColorRect" parent="Background" unique_id=166042557]
+offset_left = 924.5
+offset_top = 495.69998
+offset_right = 965.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine12" type="ColorRect" parent="Background" unique_id=1952371239]
+offset_left = 1006.5
+offset_top = 495.69998
+offset_right = 1047.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine13" type="ColorRect" parent="Background" unique_id=184429729]
+offset_left = 1088.5
+offset_top = 495.69998
+offset_right = 1129.5
+offset_bottom = 499.69998
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLabel" type="Label" parent="Background" unique_id=1205115677]
+offset_left = 14.3
+offset_top = 516.19995
+offset_right = 14.3
+offset_bottom = 516.19995
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+text = "ROAD (can't walk here)"
+
+[node name="RoomLabel" type="Label" parent="Background" unique_id=1885620042]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 8.0
+offset_bottom = 8.0
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "OUTSIDE - STREET LEVEL (greybox, all art TBD)"
+
+[node name="RoomBounds" type="StaticBody2D" parent="." unique_id=39505016]
+
+[node name="FacadeLeft" type="CollisionShape2D" parent="RoomBounds" unique_id=1146158223]
+position = Vector2(258.25, 151.3)
+shape = SubResource("RectangleShape2D_ve4nt")
+
+[node name="FacadeRight" type="CollisionShape2D" parent="RoomBounds" unique_id=1846150553]
+position = Vector2(893.75, 151.3)
+shape = SubResource("RectangleShape2D_0p51w")
+
+[node name="BehindDoor" type="CollisionShape2D" parent="RoomBounds" unique_id=11579116]
+position = Vector2(576, 118.5)
+shape = SubResource("RectangleShape2D_oks7q")
+
+[node name="RoadEdge" type="CollisionShape2D" parent="RoomBounds" unique_id=1137221303]
+position = Vector2(576, 499.80002)
+shape = SubResource("RectangleShape2D_ahulx")
+
+[node name="LeftEnd" type="CollisionShape2D" parent="RoomBounds" unique_id=102563907]
+position = Vector2(-3, 323.5)
+shape = SubResource("RectangleShape2D_syg84")
+
+[node name="RightEnd" type="CollisionShape2D" parent="RoomBounds" unique_id=1768175165]
+position = Vector2(1155, 323.5)
+shape = SubResource("RectangleShape2D_g14qc")
+
+[node name="Props" type="Node2D" parent="." unique_id=691193787]
+
+[node name="PlanterLeft" type="StaticBody2D" parent="Props" unique_id=1381709728]
+position = Vector2(186.5, 237.4)
+script = ExtResource("1_627xb")
+npc_name = ""
+dialogue_lines = Array[String](["(Placeholder) Corporate shrubs. Perfectly trimmed. Soulless."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/PlanterLeft" unique_id=1155907175]
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+mouse_filter = 2
+color = Color(0.35, 0.55, 0.3, 1)
+
+[node name="Label" type="Label" parent="Props/PlanterLeft" unique_id=733911467]
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+text = "planter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterLeft" unique_id=1247949609]
+shape = SubResource("RectangleShape2D_e5dtu")
+
+[node name="PlanterRight" type="StaticBody2D" parent="Props" unique_id=1555854750]
+position = Vector2(986, 237.4)
+script = ExtResource("1_627xb")
+npc_name = ""
+dialogue_lines = Array[String](["(Placeholder) More corporate shrubs."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/PlanterRight" unique_id=624077644]
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+mouse_filter = 2
+color = Color(0.35, 0.55, 0.3, 1)
+
+[node name="Label" type="Label" parent="Props/PlanterRight" unique_id=1393364426]
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+text = "planter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterRight" unique_id=858672438]
+shape = SubResource("RectangleShape2D_igkey")
+
+[node name="NoExEmployeesSign" type="StaticBody2D" parent="Props" unique_id=534844616]
+position = Vector2(371, 253.79999)
+script = ExtResource("1_627xb")
+npc_name = ""
+dialogue_lines = Array[String](["(Placeholder) A sign: a guy carrying a box, crossed out. Rude."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/NoExEmployeesSign" unique_id=357921096]
+offset_left = -41.0
+offset_top = -41.0
+offset_right = 41.0
+offset_bottom = 41.0
+mouse_filter = 2
+color = Color(0.9, 0.9, 0.85, 1)
+
+[node name="Label" type="Label" parent="Props/NoExEmployeesSign" unique_id=1550029560]
+offset_left = -41.0
+offset_top = -41.0
+offset_right = 50.0
+offset_bottom = 41.0
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.6, 0.1, 0.1, 1)
+text = "NO EX-
+EMPLOYEES
+sign"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/NoExEmployeesSign" unique_id=1366338718]
+shape = SubResource("RectangleShape2D_j4vgv")
+
+[node name="SecurityBooth" type="StaticBody2D" parent="Props" unique_id=943893227]
+position = Vector2(817.9, 274.3)
+script = ExtResource("1_627xb")
+npc_name = ""
+dialogue_lines = Array[String](["(Placeholder) The Security Guard's hideout. There's a half-eaten donut inside."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/SecurityBooth" unique_id=1972339842]
+offset_left = -53.3
+offset_top = -53.3
+offset_right = 53.3
+offset_bottom = 53.3
+mouse_filter = 2
+color = Color(0.82, 0.85, 0.9, 1)
+
+[node name="Label" type="Label" parent="Props/SecurityBooth" unique_id=597161255]
+offset_left = -53.3
+offset_top = -53.3
+offset_right = 53.3
+offset_bottom = 53.3
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+text = "SECURITY
+BOOTH"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/SecurityBooth" unique_id=1018286480]
+shape = SubResource("RectangleShape2D_sbimm")
+
+[node name="RevolvingDoor" parent="." unique_id=1001734089 instance=ExtResource("2_3hn4u")]
+position = Vector2(576, 175.9)
+script = ExtResource("3_7b6eg")
+target_scene = "res://scenes/Rooms/Lobby.tscn"
+target_spawn_id = "from_outside"
+
+[node name="CollisionShape2D" parent="RevolvingDoor" index="0" unique_id=667905612]
+shape = SubResource("RectangleShape2D_f7sod")
+
+[node name="DoorVisual" type="ColorRect" parent="RevolvingDoor" unique_id=1654535350]
+offset_left = -61.5
+offset_top = -28.7
+offset_right = 61.5
+offset_bottom = 28.7
+mouse_filter = 2
+color = Color(0.55, 0.75, 0.85, 1)
+
+[node name="DoorLabel" type="Label" parent="RevolvingDoor" unique_id=757598949]
+offset_left = -50.0
+offset_top = -10.0
+offset_right = -50.0
+offset_bottom = -10.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.1, 0.15, 0.25, 1)
+text = "REVOLVING DOOR"
+
+[node name="SecurityGuard" parent="." unique_id=1878682137 instance=ExtResource("4_3xntk")]
+position = Vector2(576, 233.3)
+script = ExtResource("5_awbdb")
+attack_damage = 10
+starter_dialogue = Array[String](["(Placeholder) Whoa, whoa, whoa. You don't work here anymore, pal.", "(Placeholder) Badge, please. ...That's a cardboard box."])
+mid_fight_banter = Array[String](["(Placeholder) I've been trained for this! (He hasn't.)", "(Placeholder) Not the face!"])
+talk_responses = Array[String](["(Placeholder) You ask why he isn't wearing trousers. He changes the subject."])
+defeat_dialogue = Array[String](["(Placeholder) Fine! Go in! I'm on break anyway."])
+player_loss_dialogue = Array[String](["(Placeholder) And STAY out!"])
+drops = Array[String](["baton"])
+drop_offset = Vector2(98.39996, 135.3)
+loss_scene = "res://scenes/Rooms/Outside.tscn"
+loss_spawn_id = "street_start"
+loss_stair_text = "Try again."
+
+[node name="Sprite2D" parent="SecurityGuard" index="0" unique_id=1610261413]
+visible = false
+scale = Vector2(0.1328125, 0.1328125)
+texture = ExtResource("6_rmyxc")
+
+[node name="CollisionShape2D" parent="SecurityGuard" index="1" unique_id=1012177008]
+shape = SubResource("RectangleShape2D_yoa72")
+
+[node name="Placeholder" type="ColorRect" parent="SecurityGuard" unique_id=24999496]
+offset_left = -14.0
+offset_top = -24.0
+offset_right = 14.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.16, 0.2, 0.4, 1)
+
+[node name="NameTag" type="Label" parent="SecurityGuard" unique_id=1023915384]
+offset_left = -44.0
+offset_top = 26.0
+offset_right = -44.0
+offset_bottom = 26.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Security Guard"
+
+[node name="SecurityAmbush" parent="." unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("7_qay8k")]
+position = Vector2(420.19998, 327.59998)
+script = ExtResource("8_cx2tr")
+ambush_id = "security_ambush"
+target_enemy = NodePath("../SecurityGuard")
+ambush_dialogue = Array[String](["(Placeholder) HEY! You! Stop right there!"])
+
+[node name="TripwireShape" parent="SecurityAmbush" index="0" unique_id=1696043443]
+shape = SubResource("RectangleShape2D_lehja")
+
+[node name="Point1" parent="SecurityAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
+position = Vector2(125.80002, -24.299988)
+
+[node name="TripwireDash0" type="ColorRect" parent="." unique_id=1593924806]
+offset_left = 419.19998
+offset_top = 204.6
+offset_right = 421.19998
+offset_bottom = 214.85
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash1" type="ColorRect" parent="." unique_id=1293316916]
+offset_left = 419.19998
+offset_top = 225.1
+offset_right = 421.19998
+offset_bottom = 235.35
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash2" type="ColorRect" parent="." unique_id=1760200923]
+offset_left = 419.19998
+offset_top = 245.6
+offset_right = 421.19998
+offset_bottom = 255.85
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash3" type="ColorRect" parent="." unique_id=1232786791]
+offset_left = 419.19998
+offset_top = 266.1
+offset_right = 421.19998
+offset_bottom = 276.35
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash4" type="ColorRect" parent="." unique_id=240628674]
+offset_left = 419.19998
+offset_top = 286.6
+offset_right = 421.19998
+offset_bottom = 296.85
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash5" type="ColorRect" parent="." unique_id=142124586]
+offset_left = 419.19998
+offset_top = 307.1
+offset_right = 421.19998
+offset_bottom = 317.35
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash6" type="ColorRect" parent="." unique_id=534440962]
+offset_left = 419.19998
+offset_top = 327.6
+offset_right = 421.19998
+offset_bottom = 337.85
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash7" type="ColorRect" parent="." unique_id=347036437]
+offset_left = 419.19998
+offset_top = 348.1
+offset_right = 421.19998
+offset_bottom = 358.35
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash8" type="ColorRect" parent="." unique_id=1356322585]
+offset_left = 419.19998
+offset_top = 368.6
+offset_right = 421.19998
+offset_bottom = 378.85
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash9" type="ColorRect" parent="." unique_id=1547753128]
+offset_left = 419.19998
+offset_top = 389.1
+offset_right = 421.19998
+offset_bottom = 399.35
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash10" type="ColorRect" parent="." unique_id=509786357]
+offset_left = 419.19998
+offset_top = 409.6
+offset_right = 421.19998
+offset_bottom = 419.85
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="TripwireDash11" type="ColorRect" parent="." unique_id=1116094466]
+offset_left = 419.19998
+offset_top = 430.1
+offset_right = 421.19998
+offset_bottom = 440.35
+mouse_filter = 2
+color = Color(0.8, 0.2, 0.2, 0.6)
+
+[node name="street_start" type="Marker2D" parent="." unique_id=1959447747 groups=["spawn_points"]]
+position = Vector2(84, 360.4)
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("9_xp3ge")]
+position = Vector2(84, 360.4)
+script = ExtResource("10_k0evw")
+
+[editable path="RevolvingDoor"]
+[editable path="SecurityGuard"]
+[editable path="SecurityAmbush"]
