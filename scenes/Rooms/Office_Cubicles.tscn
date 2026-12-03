@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dri0p3s6o2y0g"]
 
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="2_xvvl7"]
+[ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="2_yyx4q"]
 
 [node name="OfficeCubicles" type="Node2D" unique_id=980430730]
 
@@ -13,3 +14,9 @@ offset_top = 123.0
 offset_right = 741.0
 offset_bottom = 515.0
 color = Color(0.77346647, 1.0588765e-06, 0.42573336, 1)
+
+[node name="RoomDoor" parent="." unique_id=1001734089 instance=ExtResource("2_yyx4q")]
+position = Vector2(546, 322)
+scale = Vector2(3.371894, 9.082097)
+target_scene = "uid://djnv6071qnggn"
+stair_text = "Coming down now"

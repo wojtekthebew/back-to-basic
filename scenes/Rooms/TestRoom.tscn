@@ -25,8 +25,10 @@ gradient = SubResource("Gradient_hw88f")
 [node name="TestRoom" type="Node2D" unique_id=2034951166]
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=711213564]
-offset_right = 1167.0
-offset_bottom = 648.0
+offset_left = -88.0
+offset_top = -136.0
+offset_right = 1079.0
+offset_bottom = 512.0
 color = Color(0.34407577, 0.34407574, 0.34407574, 1)
 metadata/_edit_use_anchors_ = true
 
@@ -53,17 +55,18 @@ position = Vector2(236, 199)
 position = Vector2(341, 275)
 unique_id = "keycard_2"
 
+[node name="RoomDoor" parent="." unique_id=1001734089 instance=ExtResource("3_cekno")]
+position = Vector2(625, 265)
+scale = Vector2(2, 2)
+target_scene = "uid://dri0p3s6o2y0g"
+stair_text = "Going up!"
+
 [node name="ItemPickup2" parent="." unique_id=794331434 instance=ExtResource("2_q5dxv")]
 position = Vector2(261, 416)
 unique_id = "keycard_3"
 
 [node name="ItemPickup3" parent="." unique_id=30653283 instance=ExtResource("2_q5dxv")]
 position = Vector2(358, 164)
-
-[node name="RoomDoor" parent="." unique_id=1001734089 instance=ExtResource("3_cekno")]
-position = Vector2(625, 265)
-scale = Vector2(2, 2)
-target_scene = "uid://dri0p3s6o2y0g"
 
 [node name="ColorRect2" type="ColorRect" parent="." unique_id=1448061901]
 offset_left = 601.0
@@ -91,21 +94,35 @@ texture = SubResource("GradientTexture2D_byw3s")
 
 [node name="InternAmbush" parent="INtern enemy ambush" unique_id=905653954 instance=ExtResource("5_cekno")]
 position = Vector2(-51, 323)
+speaker_name = "Cunt"
 
 [node name="Point1" parent="INtern enemy ambush/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
-position = Vector2(218, -138)
+position = Vector2(-2, -161)
 
 [node name="Point2" type="Marker2D" parent="INtern enemy ambush/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=32850165]
-position = Vector2(53, -280)
+position = Vector2(50, -287)
 
-[node name="StaticBody2D2" parent="." unique_id=1878682137 instance=ExtResource("6_hw88f")]
-position = Vector2(623, 445)
+[node name="Boss fight 1" parent="." unique_id=1878682137 instance=ExtResource("6_hw88f")]
+position = Vector2(115, 100)
 
-[node name="StaticBody2D3" parent="." unique_id=1510763017 instance=ExtResource("6_hw88f")]
-position = Vector2(606, 537)
+[node name="Boss fight 2" parent="." unique_id=1510763017 instance=ExtResource("6_hw88f")]
+position = Vector2(706, 113)
 enemy_id = "hallway_janitor"
 display_name = "hallway_janitor"
 attack_1 = "coffee_orders"
 attack_2 = "spreadsheet_rain"
 
+[node name="InternAmbush" parent="." unique_id=110415510 node_paths=PackedStringArray("target_enemy") instance=ExtResource("5_cekno")]
+position = Vector2(484, 47)
+target_enemy = NodePath("../Boss fight 2")
+speaker_name = "Big BOss 2"
+ambush_dialogue = Array[String](["Oi kontool", "Come here I wanna smooch"])
+
+[node name="Point1" parent="InternAmbush/PathPoints" parent_id_path=PackedInt32Array(110415510, 197179124) index="0" unique_id=1328900311]
+position = Vector2(109, 0)
+
+[node name="Point2" type="Marker2D" parent="InternAmbush/PathPoints" parent_id_path=PackedInt32Array(110415510, 197179124) index="1" unique_id=1172841552]
+position = Vector2(212, 46)
+
 [editable path="INtern enemy ambush/InternAmbush"]
+[editable path="InternAmbush"]
