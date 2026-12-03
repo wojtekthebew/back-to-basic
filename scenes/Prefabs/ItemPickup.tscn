@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bwgahfgcav6w8"]
+
+[ext_resource type="Script" uid="uid://b1qfsstaelty1" path="res://scripts/ItemPickup.gd" id="1_a0vs4"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_s41jt"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_byw3s"]
+
+[node name="ItemPickup" type="Area2D" unique_id=1660581097]
+script = ExtResource("1_a0vs4")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=687653494]
+position = Vector2(0.062499523, 0.31249952)
+scale = Vector2(17.875, 29.374998)
+texture = SubResource("PlaceholderTexture2D_s41jt")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=231391590]
+shape = SubResource("CapsuleShape2D_byw3s")

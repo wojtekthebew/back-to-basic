@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://djnv6071qnggn"]
+
+[ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="1_6o2nd"]
+[ext_resource type="PackedScene" uid="uid://bwgahfgcav6w8" path="res://scenes/Prefabs/ItemPickup.tscn" id="2_q5dxv"]
+[ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="3_cekno"]
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_6iege"]
+b = Vector2(1165, 1)
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_byw3s"]
+b = Vector2(4, 650)
+
+[node name="TestRoom" type="Node2D" unique_id=2034951166]
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=711213564]
+offset_right = 1167.0
+offset_bottom = 648.0
+color = Color(0.34407577, 0.34407574, 0.34407574, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=549542358]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=2055707419]
+shape = SubResource("SegmentShape2D_6iege")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=970916231]
+position = Vector2(5, 646)
+shape = SubResource("SegmentShape2D_6iege")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=170414493]
+shape = SubResource("SegmentShape2D_byw3s")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=1780961232]
+position = Vector2(1165, 0)
+shape = SubResource("SegmentShape2D_byw3s")
+
+[node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("1_6o2nd")]
+position = Vector2(236, 199)
+
+[node name="ItemPickup" parent="." unique_id=1660581097 instance=ExtResource("2_q5dxv")]
+position = Vector2(341, 275)
+unique_id = "keycard_2"
+
+[node name="ItemPickup2" parent="." unique_id=794331434 instance=ExtResource("2_q5dxv")]
+position = Vector2(261, 416)
+unique_id = "keycard_3"
+
+[node name="ItemPickup3" parent="." unique_id=30653283 instance=ExtResource("2_q5dxv")]
+position = Vector2(358, 164)
+
+[node name="RoomDoor" parent="." unique_id=1001734089 instance=ExtResource("3_cekno")]
+position = Vector2(620, 320)
+target_scene = "uid://dri0p3s6o2y0g"
+
+[node name="ColorRect2" type="ColorRect" parent="." unique_id=1448061901]
+offset_left = 601.0
+offset_top = 247.0
+offset_right = 641.0
+offset_bottom = 287.0
+color = Color(0.77346647, 1.0588765e-06, 0.42573336, 1)

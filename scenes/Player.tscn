@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dvdxne87u41jo"]
+
+[ext_resource type="Script" uid="uid://do3ws8627j5pk" path="res://scripts/Player.gd" id="1_p0vlq"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_byw3s"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6iege"]
+radius = 17.0
+height = 40.0
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=870569959]
+script = ExtResource("1_p0vlq")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=491093849]
+offset_left = -9.0
+offset_top = -14.0
+offset_right = 8.0
+offset_bottom = 13.0
+color = Color(0.13725491, 1, 1, 1)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1228637247]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=221852583]
+shape = SubResource("CapsuleShape2D_byw3s")
+
+[node name="InteractPivot" type="Marker2D" parent="." unique_id=1905408150]
+
+[node name="InteractZone" type="Area2D" parent="InteractPivot" unique_id=1256799375]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractPivot/InteractZone" unique_id=914657147]
+position = Vector2(12, 0)
+shape = SubResource("CapsuleShape2D_6iege")

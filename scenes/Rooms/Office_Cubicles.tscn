@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://dri0p3s6o2y0g"]
+
+[ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="2_xvvl7"]
+
+[node name="OfficeCubicles" type="Node2D" unique_id=980430730]
+
+[node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("2_xvvl7")]
+position = Vector2(340, 325)
+
+[node name="ColorRect2" type="ColorRect" parent="." unique_id=1702685274]
+offset_left = 561.0
+offset_top = 123.0
+offset_right = 741.0
+offset_bottom = 515.0
+color = Color(0.77346647, 1.0588765e-06, 0.42573336, 1)
