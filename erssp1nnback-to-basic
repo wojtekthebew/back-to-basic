@@ -1,0 +1,31 @@
+[33mcommit 1c532f0832dea0f7c8b1caeb1abe3430ee203291[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m, [m[1;31morigin/master[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Rashantuy <67180358+dev-rasha@users.noreply.github.com>
+Date:   Thu Dec 3 16:39:00 2026 +0700
+
+    Black ass square
+
+[33mcommit 958e97d4cbb8cd67d3b2f47bce77a420c5872905[m
+Author: wojtekthebew <narashaquille@gmail.com>
+Date:   Thu Dec 3 14:11:27 2026 +0700
+
+    Add enemy encounters and boss battle
+    
+    Introduce configurable overworld enemies and a battle scene with dodge attacks, slap/talk actions, dialogue, and win/loss handling. Track the return scene in GameState and place janitor enemies in TestRoom.
+
+[33mcommit c113a4e31fddb0d56b2df2f14f4965d8f2e2e73d[m
+Author: wojtekthebew <narashaquille@gmail.com>
+Date:   Thu Dec 3 12:39:53 2026 +0700
+
+    Session2
+    
+    Added Dialog boxes!! autoloaded Global scene.
+    
+    Added HintNPC(Npc that just talks)
+    Added InternAmbush scene, with camera tracking to a staticbody2d
+    and setup animation for mc with gamestates in GameState.tscn
+
+[33mcommit ddb0a546f3310a238afebb9fa709bc97d7d9f53d[m
+Author: Shaquille Nagara <narashaquille@gmail.com>
+Date:   Thu Dec 3 11:04:47 2026 +0700
+
+    Initial commit

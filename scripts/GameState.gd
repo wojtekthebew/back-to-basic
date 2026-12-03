@@ -20,26 +20,29 @@ var active_enemy: Dictionary = {}
 @onready var fade_rect: ColorRect = $TransitionLayer/UIRoot/FadeRect
 @onready var stair_label: Label = $TransitionLayer/UIRoot/StairLabel
 
-func collect_item(unique_id: String, item_type: String) -> void:
+func collect_item(unique_id: String, item_type: String) -> String:
 	if unique_id in collected_items:
-		return
+		return ""
 	collected_items.append(unique_id)
 
+	var pickup_msg: String = ""
 	match item_type:
 		"keycard":
 			cracked_keycards += 1
-			print("Picked up Cracked Keycard (%d/3)" % cracked_keycards)
+			pickup_msg = "Picked up Cracked Keycard (%d/3)." % cracked_keycards
 		"tape_gun":
 			has_tape_gun = true
-			print("Picked up Tape Gun!")
+			pickup_msg = "Picked up the Heavy-Duty Tape Gun!"
 		"baton":
 			has_baton = true
-			print("Picked up Security Baton!")
+			pickup_msg = "Picked up the Security Baton!"
 
 	# Auto-combine once all 3 cracked keycards + tape gun are found
 	if cracked_keycards >= 3 and has_tape_gun and not has_fixed_keycard:
 		has_fixed_keycard = true
-		print("Combined 3 Cracked Keycards + Tape Gun -> Repaired CEO Keycard!")
+		return "Combined 3 Cracked Keycards + Tape Gun -> Repaired CEO Keycard!"
+
+	return pickup_msg
 
 func change_room(scene_path: String, spawn_id: String, show_text: String = "") -> void:
 	next_spawn_id = spawn_id
