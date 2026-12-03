@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="3_cekno"]
 [ext_resource type="PackedScene" uid="uid://be517c5kgpblc" path="res://scenes/HintNPC.tscn" id="4_q5dxv"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="5_cekno"]
+[ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="6_hw88f"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_6iege"]
 b = Vector2(1165, 1)
@@ -96,5 +97,15 @@ position = Vector2(218, -138)
 
 [node name="Point2" type="Marker2D" parent="INtern enemy ambush/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=32850165]
 position = Vector2(53, -280)
+
+[node name="StaticBody2D2" parent="." unique_id=1878682137 instance=ExtResource("6_hw88f")]
+position = Vector2(623, 445)
+
+[node name="StaticBody2D3" parent="." unique_id=1510763017 instance=ExtResource("6_hw88f")]
+position = Vector2(606, 537)
+enemy_id = "hallway_janitor"
+display_name = "hallway_janitor"
+attack_1 = "coffee_orders"
+attack_2 = "spreadsheet_rain"
 
 [editable path="INtern enemy ambush/InternAmbush"]

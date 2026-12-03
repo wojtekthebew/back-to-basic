@@ -5,6 +5,7 @@ extends Node
 var player_max_hp: int = 100
 var player_hp: int = 100
 var next_spawn_id: String = "default"
+var return_scene_path: String = ""
 
 # --- Inventory & Puzzle Flags ---
 var cracked_keycards: int = 0

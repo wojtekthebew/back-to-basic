@@ -1,0 +1,220 @@
+[gd_scene format=3 uid="uid://bi0xt5y0dqak5"]
+
+[ext_resource type="Script" uid="uid://b4uhxsubfehm7" path="res://scripts/BossBattle.gd" id="1_g8hxg"]
+[ext_resource type="Texture2D" uid="uid://ba1x1dltqjod8" path="res://icon.svg" id="2_ds5rg"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_byw3s"]
+
+[sub_resource type="Gradient" id="Gradient_ds5rg"]
+colors = PackedColorArray(0.4877879, 0.0030940373, 0.97009796, 1, 0.007843138, 0.9098039, 0.7764706, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_byw3s"]
+gradient = SubResource("Gradient_ds5rg")
+width = 32
+height = 32
+fill_from = Vector2(0.85, 0.8207317)
+fill_to = Vector2(0.069512196, 0.13780488)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_byw3s"]
+radius = 18.027756
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_byw3s"]
+b = Vector2(-1, 261)
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_6iege"]
+b = Vector2(421, 0)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_nniem"]
+size = Vector2(32, 32)
+
+[node name="BossBattle" type="Control" unique_id=253933176]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_g8hxg")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1548478296]
+visible = false
+layout_mode = 0
+offset_right = 1155.6788
+offset_bottom = 646.0
+color = Color(0.4045111, 0.40451118, 0.40451103, 1)
+
+[node name="HUD" type="HBoxContainer" parent="." unique_id=537415819]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 43.0
+grow_horizontal = 2
+theme_override_constants/separation = 20
+
+[node name="PlayerHPLabel" type="Label" parent="HUD" unique_id=289979024]
+layout_mode = 2
+text = "\"YOU HP: 100/100\""
+
+[node name="EnemyHPLabel" type="Label" parent="HUD" unique_id=424447177]
+layout_mode = 2
+text = "\"ENEMY HP: 60/60\""
+
+[node name="UndertaleView" type="Control" parent="." unique_id=2079353107]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EnemyTopSprite" type="TextureRect" parent="UndertaleView" unique_id=679756164]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -106.5
+offset_top = 48.0
+offset_right = 106.5
+offset_bottom = 261.0
+grow_horizontal = 2
+texture = SubResource("PlaceholderTexture2D_byw3s")
+stretch_mode = 5
+
+[node name="BanterBubble" type="PanelContainer" parent="UndertaleView" unique_id=1486912462]
+layout_mode = 0
+offset_left = 871.0
+offset_top = 79.0
+offset_right = 1041.0
+offset_bottom = 205.0
+
+[node name="BanterLabel" type="Label" parent="UndertaleView/BanterBubble" unique_id=858830058]
+layout_mode = 2
+text = "Kontoll"
+
+[node name="DodgeBox" type="Panel" parent="UndertaleView" unique_id=699671256]
+custom_minimum_size = Vector2(420, 260)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -175.0
+offset_top = -359.0
+offset_right = 175.0
+offset_bottom = -99.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="SoulPlayer" type="CharacterBody2D" parent="UndertaleView/DodgeBox" unique_id=830504623]
+collision_mask = 2
+motion_mode = 1
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="UndertaleView/DodgeBox/SoulPlayer" unique_id=146141965]
+
+[node name="placeholderbox" type="TextureRect" parent="UndertaleView/DodgeBox/SoulPlayer" unique_id=1993865567]
+offset_right = 33.0
+offset_bottom = 34.0
+texture = SubResource("GradientTexture2D_byw3s")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UndertaleView/DodgeBox/SoulPlayer" unique_id=2094595519]
+position = Vector2(16, 17)
+shape = SubResource("CircleShape2D_byw3s")
+
+[node name="BulletContainer" type="Node2D" parent="UndertaleView/DodgeBox" unique_id=194340197]
+
+[node name="Node2D" type="Node2D" parent="UndertaleView/DodgeBox" unique_id=990552516]
+
+[node name="DodgeBoxBoundry" type="StaticBody2D" parent="UndertaleView/DodgeBox/Node2D" unique_id=1302395235]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=1579715928]
+shape = SubResource("SegmentShape2D_byw3s")
+
+[node name="g" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=744090636]
+position = Vector2(423, 2)
+shape = SubResource("SegmentShape2D_byw3s")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=578690068]
+shape = SubResource("SegmentShape2D_6iege")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=21410420]
+position = Vector2(-5, 260)
+shape = SubResource("SegmentShape2D_6iege")
+
+[node name="AttackMenu" type="HBoxContainer" parent="." unique_id=932791958]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -48.5
+offset_top = -40.0
+offset_right = 48.5
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="SlapButton" type="Button" parent="AttackMenu" unique_id=874924015]
+layout_mode = 2
+text = "SLAP
+"
+
+[node name="TalkButton" type="Button" parent="AttackMenu" unique_id=1140713953]
+layout_mode = 2
+text = "TALK
+"
+
+[node name="PokemonView" type="Control" parent="." unique_id=157629483]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ColorRect2" type="ColorRect" parent="PokemonView" unique_id=572607086]
+layout_mode = 0
+offset_left = 796.0
+offset_top = 208.0
+offset_right = 892.4286
+offset_bottom = 238.0
+color = Color(0.074991725, 0.12954119, 0.12659836, 1)
+
+[node name="ColorRect" type="ColorRect" parent="PokemonView" unique_id=887151663]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 338.0
+offset_right = 580.0
+offset_bottom = 394.0
+color = Color(0.074991725, 0.12954119, 0.12659836, 1)
+
+[node name="EnemyFarSprite" type="TextureRect" parent="PokemonView" unique_id=1514746224]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -330.0
+offset_top = 182.0
+offset_right = -290.0
+offset_bottom = 222.0
+grow_horizontal = 0
+texture = SubResource("PlaceholderTexture2D_nniem")
+
+[node name="PlayerBackSprite" type="TextureRect" parent="PokemonView" unique_id=1768361155]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 424.0
+offset_top = -407.0
+offset_right = 552.0
+offset_bottom = -279.0
+grow_vertical = 0
+texture = ExtResource("2_ds5rg")
+
+[node name="SlapAnimSprite" type="AnimatedSprite2D" parent="PokemonView" unique_id=620904785]
