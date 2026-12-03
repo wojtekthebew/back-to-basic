@@ -604,8 +604,17 @@ scale = Vector2(1.0000001, 1)
 
 [node name="SpawnMarkers" type="Node2D" parent="." unique_id=647042628]
 
-[node name="marker1" type="Marker2D" parent="SpawnMarkers" unique_id=799650856]
+[node name="marker_fund" type="Marker2D" parent="SpawnMarkers" unique_id=799650856]
 position = Vector2(402, 510)
+
+[node name="marker_ceo" type="Marker2D" parent="SpawnMarkers" unique_id=1686464863]
+position = Vector2(1097, 277)
+
+[node name="marker_manager" type="Marker2D" parent="SpawnMarkers" unique_id=885083939]
+position = Vector2(1030, 44)
+
+[node name="marker_stairs" type="Marker2D" parent="SpawnMarkers" unique_id=171495750]
+position = Vector2(56, 76)
 
 [editable path="CoffeeStation"]
 [editable path="Intern"]

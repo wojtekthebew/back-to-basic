@@ -1,13 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dlpe4ymyl4jot"]
 
-[ext_resource type="PackedScene" path="res://scenes/EnemyNPC.tscn" id="1_pgu24"]
-[ext_resource type="Script" path="res://scripts/ManagerBoss.gd" id="2_4riff"]
-[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="3_a8w4x"]
-[ext_resource type="Script" path="res://scripts/Player.gd" id="4_x1ghn"]
-[ext_resource type="PackedScene" path="res://scenes/RoomDoor.tscn" id="5_47sg7"]
-[ext_resource type="Script" path="res://scripts/RoomDoor.gd" id="6_7rew3"]
-[ext_resource type="PackedScene" path="res://scenes/Prefabs/CoffeeStation.tscn" id="7_52vdf"]
-[ext_resource type="Script" path="res://scripts/CoffeeStation.gd" id="8_qc105"]
+[ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="1_pgu24"]
+[ext_resource type="Script" uid="uid://fm88tjcb0u5t" path="res://scripts/ManagerBoss.gd" id="2_4riff"]
+[ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="3_a8w4x"]
+[ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_47sg7"]
+[ext_resource type="PackedScene" uid="uid://bx6ae5x4splsd" path="res://scenes/Prefabs/CoffeeStation.tscn" id="7_52vdf"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w67fl"]
 size = Vector2(660, 20)
@@ -66,7 +63,7 @@ color = Color(0.45, 0.3, 0.2, 1)
 [node name="from_cubicles" type="Marker2D" parent="." unique_id=78717366 groups=["spawn_points"]]
 position = Vector2(320, 330)
 
-[node name="Manager" type="StaticBody2D" parent="." unique_id=1878682137 node_paths=PackedStringArray("intern_prop") instance=ExtResource("1_pgu24")]
+[node name="Manager" parent="." unique_id=1878682137 node_paths=PackedStringArray("intern_prop") instance=ExtResource("1_pgu24")]
 position = Vector2(300, 130)
 script = ExtResource("2_4riff")
 intern_prop = NodePath("../Intern1Prop")
@@ -97,13 +94,12 @@ offset_bottom = -40.0
 theme_override_font_sizes/font_size = 12
 text = "Intern 1"
 
-[node name="Player" type="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("3_a8w4x")]
+[node name="Player" parent="." unique_id=870569959 instance=ExtResource("3_a8w4x")]
 position = Vector2(320, 330)
-script = ExtResource("4_x1ghn")
 
-[node name="DoorToCubicles" type="Area2D" parent="." unique_id=1001734089 instance=ExtResource("5_47sg7")]
-position = Vector2(320, 388)
-script = ExtResource("6_7rew3")
+[node name="DoorToCubicles" parent="." unique_id=1001734089 instance=ExtResource("5_47sg7")]
+position = Vector2(320, 408.00003)
+scale = Vector2(3.2, 0.72)
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
 target_spawn_id = "from_manager"
 
@@ -115,9 +111,13 @@ offset_bottom = 17.0
 mouse_filter = 2
 color = Color(0.2, 0.6, 0.3, 1)
 
-[node name="CoffeeStation_TEST_ONLY" type="StaticBody2D" parent="." unique_id=60177490 instance=ExtResource("7_52vdf")]
+[node name="RoomDoor" parent="DoorToCubicles/DoorVisual" unique_id=784586627 instance=ExtResource("5_47sg7")]
+position = Vector2(16.999998, 4.888831)
+target_scene = "uid://dri0p3s6o2y0g"
+target_spawn_id = "marker_manager"
+
+[node name="CoffeeStation_TEST_ONLY" parent="." unique_id=60177490 instance=ExtResource("7_52vdf")]
 position = Vector2(90, 320)
-script = ExtResource("8_qc105")
 
 [node name="TestCoffeeLabel" type="Label" parent="." unique_id=1750310226]
 offset_left = 30.0

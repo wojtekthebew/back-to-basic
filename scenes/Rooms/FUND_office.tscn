@@ -283,7 +283,7 @@ drops = Array[String](["tape_gun"])
 position = Vector2(575.00006, 79)
 scale = Vector2(6.360001, 1)
 target_scene = "uid://dri0p3s6o2y0g"
-target_spawn_id = "FUNDOfficeMarker"
+target_spawn_id = "marker1"
 
 [editable path="CharacterBody2D"]
 [editable path="FUND boss Ambush"]

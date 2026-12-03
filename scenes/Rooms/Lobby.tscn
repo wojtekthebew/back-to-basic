@@ -119,7 +119,7 @@ position = Vector2(244.31677, 9.536743e-07)
 position = Vector2(240.72383, 44.5555)
 
 [node name="Stairs" parent="." unique_id=1001734089 instance=ExtResource("4_d31rk")]
-position = Vector2(686, 604)
+position = Vector2(686, 99)
 scale = Vector2(1, 3.04)
 target_scene = "uid://dri0p3s6o2y0g"
 
