@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://clocrvd6rc7ht"]
+
+[ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="1_62v84"]
+[ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="2_wb17c"]
+[ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="3_4fywh"]
+[ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_d31rk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
+size = Vector2(10.676825, 14.406761)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8qhen"]
+size = Vector2(186.3164, 27.97808)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_agub3"]
+size = Vector2(401.81348, 28.710865)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8iprt"]
+size = Vector2(5.140886, 40.91198)
+
+[node name="Lobby" type="Node2D" unique_id=159663435]
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1996890789]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=2017982976]
+position = Vector2(683, 1)
+scale = Vector2(0.051044643, 23.889864)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=111109289]
+position = Vector2(-3790.8008, 0.6066504)
+rotation = -3.1415925
+scale = Vector2(732.1174, -0.084219284)
+skew = -3.2901764e-05
+shape = SubResource("RectangleShape2D_6xxx0")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=866046235]
+position = Vector2(-7478.85, 14.393164)
+scale = Vector2(2.5672793, 1.0267897)
+shape = SubResource("RectangleShape2D_8qhen")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=933764359]
+position = Vector2(195.90723, 14.527112)
+shape = SubResource("RectangleShape2D_agub3")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=254147561]
+position = Vector2(-3666.539, 28.568607)
+rotation = 1.5708019
+scale = Vector2(0.18727271, 194.5635)
+shape = SubResource("RectangleShape2D_8iprt")
+
+[node name="Wall" type="ColorRect" parent="." unique_id=1862989327]
+offset_left = 288.0
+offset_top = 2.0
+offset_right = 705.0
+offset_bottom = 32.0
+scale = Vector2(1, 0.5127968)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="Wall" type="ColorRect" parent="Wall" unique_id=1880476348]
+layout_mode = 0
+offset_top = 1.9500902
+offset_right = 417.0
+offset_bottom = 31.95009
+scale = Vector2(0.049, 45)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="Wall2" type="ColorRect" parent="Wall" unique_id=177000809]
+layout_mode = 0
+offset_left = 396.0
+offset_right = 813.0
+offset_bottom = 30.000002
+scale = Vector2(0.049, 45)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="Wall3" type="ColorRect" parent="Wall" unique_id=388714141]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 1292.9097
+offset_right = 426.00006
+offset_bottom = 1322.9097
+scale = Vector2(0.96, 1.8727968)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=644212757]
+offset_left = 309.0
+offset_top = 15.0
+offset_right = 349.0
+offset_bottom = 55.0
+scale = Vector2(9.36, 16.727364)
+color = Color(0.2159017, 0.21590173, 0.2159017, 1)
+
+[node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("1_62v84")]
+position = Vector2(463, 601)
+
+[node name="Janitor" parent="." unique_id=1878682137 instance=ExtResource("2_wb17c")]
+position = Vector2(341, 115)
+enemy_id = "Janitor"
+display_name = "Janitor"
+max_hp = 100
+attack_damage = 100
+undodgeable_wipe = true
+starter_dialogue = Array[String](["You cant be here man"])
+player_loss_dialogue = Array[String](["Take the stairs dude."])
+
+[node name="JanitorAmbush" parent="." unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("3_4fywh")]
+position = Vector2(499, 182)
+rotation = 1.5707964
+scale = Vector2(-0.2783272, 2.9401534)
+ambush_id = "Janitor"
+target_enemy = NodePath("../Janitor")
+speaker_name = "Janitor"
+ambush_dialogue = Array[String](["Hey you!", "Walk over here right now!"])
+
+[node name="Point1" parent="JanitorAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
+position = Vector2(244.31677, 9.536743e-07)
+
+[node name="Point2" type="Marker2D" parent="JanitorAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=1681997218]
+position = Vector2(240.72383, 44.5555)
+
+[node name="Stairs" parent="." unique_id=1001734089 instance=ExtResource("4_d31rk")]
+position = Vector2(686, 604)
+scale = Vector2(1, 3.04)
+
+[node name="ColorRect" type="ColorRect" parent="Stairs" unique_id=1401578107]
+offset_left = -2.0
+offset_top = -17.105263
+offset_right = 38.0
+offset_bottom = 22.894737
+scale = Vector2(0.52, 0.85526234)
+
+[editable path="JanitorAmbush"]

@@ -92,8 +92,9 @@ position = Vector2(-1, -11)
 scale = Vector2(0.375, 1)
 texture = SubResource("GradientTexture2D_byw3s")
 
-[node name="InternAmbush" parent="INtern enemy ambush" unique_id=905653954 instance=ExtResource("5_cekno")]
+[node name="InternAmbush" parent="INtern enemy ambush" unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("5_cekno")]
 position = Vector2(-51, 323)
+target_enemy = NodePath("../../Boss fight 1")
 speaker_name = "Cunt"
 
 [node name="Point1" parent="INtern enemy ambush/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]

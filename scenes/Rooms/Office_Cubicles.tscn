@@ -1,22 +1,100 @@
 [gd_scene format=3 uid="uid://dri0p3s6o2y0g"]
 
+[ext_resource type="PackedScene" uid="uid://bx6ae5x4splsd" path="res://scenes/Prefabs/CoffeeStation.tscn" id="2_7fqh2"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="2_xvvl7"]
-[ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="2_yyx4q"]
+[ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="3_ihlaw"]
+[ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="4_ke0bf"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
+size = Vector2(1168, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8qhen"]
+size = Vector2(25, 517)
 
 [node name="OfficeCubicles" type="Node2D" unique_id=980430730]
 
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1867812846]
+offset_right = 40.0
+offset_bottom = 40.0
+scale = Vector2(28.781786, 12.962762)
+color = Color(0.3180198, 0.31801978, 0.31801975, 1)
+
 [node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("2_xvvl7")]
-position = Vector2(340, 325)
+position = Vector2(78, 86)
 
-[node name="ColorRect2" type="ColorRect" parent="." unique_id=1702685274]
-offset_left = 561.0
-offset_top = 123.0
-offset_right = 741.0
-offset_bottom = 515.0
-color = Color(0.77346647, 1.0588765e-06, 0.42573336, 1)
+[node name="Wall3" type="ColorRect" parent="." unique_id=2022262434]
+offset_left = 1132.0
+offset_top = 5.0
+offset_right = 1549.0
+offset_bottom = 35.0
+scale = Vector2(0.049, 17.279997)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
-[node name="RoomDoor" parent="." unique_id=1001734089 instance=ExtResource("2_yyx4q")]
-position = Vector2(546, 322)
-scale = Vector2(3.371894, 9.082097)
-target_scene = "uid://djnv6071qnggn"
-stair_text = "Coming down now"
+[node name="Wall4" type="ColorRect" parent="." unique_id=1995013927]
+offset_left = 1.0
+offset_top = -1.0
+offset_right = 418.00006
+offset_bottom = 29.0
+scale = Vector2(2.76, 0.57)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="Wall5" type="ColorRect" parent="." unique_id=632049079]
+offset_left = 1.0
+offset_top = 518.0
+offset_right = 418.00006
+offset_bottom = 548.0
+scale = Vector2(2.76, 0.57)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="Wall6" type="ColorRect" parent="." unique_id=736977533]
+offset_left = 2.0000005
+offset_top = 4.9999995
+offset_right = 419.0
+offset_bottom = 35.0
+scale = Vector2(0.049, 17.279997)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1229871728]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1361329231]
+position = Vector2(574, 4)
+shape = SubResource("RectangleShape2D_6xxx0")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=369441783]
+position = Vector2(576, 527)
+shape = SubResource("RectangleShape2D_6xxx0")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=2040414051]
+position = Vector2(9, 263)
+shape = SubResource("RectangleShape2D_8qhen")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=1372667384]
+position = Vector2(1145, 269)
+shape = SubResource("RectangleShape2D_8qhen")
+
+[node name="CoffeeStation" parent="." unique_id=60177490 instance=ExtResource("2_7fqh2")]
+position = Vector2(35, 410)
+
+[node name="Intern" parent="." unique_id=1878682137 instance=ExtResource("3_ihlaw")]
+position = Vector2(206, 407)
+enemy_id = "intern"
+display_name = "Intern"
+attack_1 = "coffee_orders"
+attack_2 = "coffee_orders"
+starter_dialogue = Array[String](["Hey you!", "You cant be here!"])
+talk_responses = Array[String](["You try to reason with her. She just stares."])
+defeat_dialogue = Array[String](["Man I'm not paid enough for this.", "Do whatever you want here, I dont care anymore"])
+
+[node name="InternAmbush" parent="Intern" unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("4_ke0bf")]
+position = Vector2(-54, -324)
+target_enemy = NodePath("..")
+
+[node name="Point1" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
+position = Vector2(52, -19)
+
+[node name="Point2" type="Marker2D" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=863172986]
+position = Vector2(53, 293)
+
+[editable path="CoffeeStation"]
+[editable path="Intern"]
+[editable path="Intern/InternAmbush"]
