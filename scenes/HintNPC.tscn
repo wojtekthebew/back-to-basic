@@ -7,7 +7,7 @@ colors = PackedColorArray(0.9409067, 0.25068498, 0.39705488, 1, 1, 1, 1, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_6iege"]
 gradient = SubResource("Gradient_2wgw4")
-fill_to = Vector2(0.23536585, 0.5304878)
+fill_to = Vector2(1, 1)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_byw3s"]
 radius = 57.1
