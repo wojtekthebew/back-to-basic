@@ -1,0 +1,264 @@
+[gd_scene format=3 uid="uid://dv4roy38ucofo"]
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_top_left"]
+b = Vector2(458, 0)
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_top_right"]
+b = Vector2(458, 0)
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_bottom"]
+b = Vector2(1120, 0)
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_side"]
+b = Vector2(0, 558)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rope"]
+size = Vector2(236, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bull"]
+size = Vector2(130, 84)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_printer"]
+size = Vector2(134, 86)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_server"]
+size = Vector2(56, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_desk"]
+size = Vector2(440, 74)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shredder"]
+size = Vector2(74, 76)
+
+[node name="FUND_office" type="Node2D" unique_id=1216349492]
+
+[node name="Background" type="Node2D" parent="." unique_id=1716946028]
+
+[node name="OuterVoid" type="ColorRect" parent="Background" unique_id=1153876832]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.0666667, 0.0745098, 0.0901961, 1)
+
+[node name="WallBorder" type="ColorRect" parent="Background" unique_id=993396974]
+offset_left = 16.0
+offset_top = 78.0
+offset_right = 1136.0
+offset_bottom = 636.0
+color = Color(0.145098, 0.156863, 0.172549, 1)
+
+[node name="FloorBase" type="ColorRect" parent="Background" unique_id=1504993818]
+offset_left = 24.0
+offset_top = 86.0
+offset_right = 1128.0
+offset_bottom = 628.0
+color = Color(0.137255, 0.282353, 0.211765, 1)
+
+[node name="FloorPatternSprite" type="Sprite2D" parent="Background" unique_id=1914395853]
+position = Vector2(576, 357)
+
+[node name="Entrance" type="Node2D" parent="." unique_id=1797934509]
+
+[node name="DoorwayLanding" type="ColorRect" parent="Entrance" unique_id=2095701174]
+offset_left = 474.0
+offset_top = 18.0
+offset_right = 678.0
+offset_bottom = 86.0
+color = Color(0.847059, 0.862745, 0.890196, 1)
+
+[node name="DoorwayThresholdLine" type="ColorRect" parent="Entrance" unique_id=1499952563]
+visible = false
+offset_left = 474.0
+offset_top = 76.0
+offset_right = 678.0
+offset_bottom = 82.0
+color = Color(0.145098, 0.388235, 0.921569, 1)
+
+[node name="DoorwaySprite" type="Sprite2D" parent="Entrance" unique_id=1112512777]
+visible = false
+position = Vector2(576, 52)
+
+[node name="FloorLabel" type="Label" parent="Entrance" unique_id=226825662]
+visible = false
+offset_left = 474.0
+offset_top = 18.0
+offset_right = 678.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.101961, 0.113725, 0.137255, 1)
+text = "Floor 15"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RoomBounds" type="StaticBody2D" parent="." unique_id=1936855827]
+
+[node name="TopWallLeft" type="CollisionShape2D" parent="RoomBounds" unique_id=1989090881]
+position = Vector2(16, 86)
+shape = SubResource("SegmentShape2D_top_left")
+
+[node name="TopWallRight" type="CollisionShape2D" parent="RoomBounds" unique_id=1190749307]
+position = Vector2(678, 86)
+shape = SubResource("SegmentShape2D_top_right")
+
+[node name="BottomWall" type="CollisionShape2D" parent="RoomBounds" unique_id=793648807]
+position = Vector2(16, 628)
+shape = SubResource("SegmentShape2D_bottom")
+
+[node name="LeftWall" type="CollisionShape2D" parent="RoomBounds" unique_id=326026088]
+position = Vector2(24, 78)
+shape = SubResource("SegmentShape2D_side")
+
+[node name="RightWall" type="CollisionShape2D" parent="RoomBounds" unique_id=963727759]
+position = Vector2(1128, 78)
+shape = SubResource("SegmentShape2D_side")
+
+[node name="TopWallFramesLeft" type="Node2D" parent="." unique_id=240472126]
+
+[node name="FrameLeft1" type="Sprite2D" parent="TopWallFramesLeft" unique_id=685746382]
+position = Vector2(66, 114)
+
+[node name="FrameLeft2" type="Sprite2D" parent="TopWallFramesLeft" unique_id=1587180096]
+position = Vector2(136, 114)
+
+[node name="FrameLeft3" type="Sprite2D" parent="TopWallFramesLeft" unique_id=1614791224]
+position = Vector2(206, 114)
+
+[node name="FrameLeft4" type="Sprite2D" parent="TopWallFramesLeft" unique_id=843224712]
+position = Vector2(276, 114)
+
+[node name="FrameLeft5" type="Sprite2D" parent="TopWallFramesLeft" unique_id=195048903]
+position = Vector2(346, 114)
+
+[node name="FrameLeft6" type="Sprite2D" parent="TopWallFramesLeft" unique_id=1894432540]
+position = Vector2(416, 114)
+
+[node name="TopWallFramesRight" type="Node2D" parent="." unique_id=753686594]
+
+[node name="FrameRight1" type="Sprite2D" parent="TopWallFramesRight" unique_id=1371228643]
+position = Vector2(736, 114)
+
+[node name="FrameRight2" type="Sprite2D" parent="TopWallFramesRight" unique_id=2017679974]
+position = Vector2(806, 114)
+
+[node name="FrameRight3" type="Sprite2D" parent="TopWallFramesRight" unique_id=1172008240]
+position = Vector2(876, 114)
+
+[node name="FrameRight4" type="Sprite2D" parent="TopWallFramesRight" unique_id=211406510]
+position = Vector2(946, 114)
+
+[node name="FrameRight5" type="Sprite2D" parent="TopWallFramesRight" unique_id=1018581354]
+position = Vector2(1016, 114)
+
+[node name="FrameRight6" type="Sprite2D" parent="TopWallFramesRight" unique_id=83712108]
+position = Vector2(1086, 114)
+
+[node name="Props" type="Node2D" parent="." unique_id=470330291]
+
+[node name="VelvetRopeBarrier" type="StaticBody2D" parent="Props" unique_id=1741335429]
+position = Vector2(576, 178)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/VelvetRopeBarrier" unique_id=1334759149]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/VelvetRopeBarrier" unique_id=966125461]
+position = Vector2(0, 12)
+shape = SubResource("RectangleShape2D_rope")
+
+[node name="BullStatue" type="StaticBody2D" parent="Props" unique_id=1557519728]
+position = Vector2(202, 236)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/BullStatue" unique_id=1699293006]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/BullStatue" unique_id=1265395592]
+position = Vector2(0, 10)
+shape = SubResource("RectangleShape2D_bull")
+
+[node name="MoneyPrinter" type="StaticBody2D" parent="Props" unique_id=1899915575]
+position = Vector2(944, 236)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/MoneyPrinter" unique_id=1248702465]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/MoneyPrinter" unique_id=1831305150]
+position = Vector2(0, 10)
+shape = SubResource("RectangleShape2D_printer")
+
+[node name="FloorDividerLine" type="Sprite2D" parent="Props" unique_id=1287504815]
+position = Vector2(574, 262)
+
+[node name="FloorVent" type="Sprite2D" parent="Props" unique_id=1326942582]
+position = Vector2(1088, 286)
+
+[node name="LeftServerRacks" type="Node2D" parent="Props" unique_id=777335733]
+
+[node name="ServerRack1" type="StaticBody2D" parent="Props/LeftServerRacks" unique_id=545657187]
+position = Vector2(68, 358)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/LeftServerRacks/ServerRack1" unique_id=639940267]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LeftServerRacks/ServerRack1" unique_id=717165304]
+shape = SubResource("RectangleShape2D_server")
+
+[node name="ServerRack2" type="StaticBody2D" parent="Props/LeftServerRacks" unique_id=820588512]
+position = Vector2(68, 418)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/LeftServerRacks/ServerRack2" unique_id=681114444]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LeftServerRacks/ServerRack2" unique_id=1464193152]
+shape = SubResource("RectangleShape2D_server")
+
+[node name="ServerRack3" type="StaticBody2D" parent="Props/LeftServerRacks" unique_id=1667425445]
+position = Vector2(68, 478)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/LeftServerRacks/ServerRack3" unique_id=2105752279]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LeftServerRacks/ServerRack3" unique_id=703210485]
+shape = SubResource("RectangleShape2D_server")
+
+[node name="ServerRack4" type="StaticBody2D" parent="Props/LeftServerRacks" unique_id=1005341817]
+position = Vector2(68, 538)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/LeftServerRacks/ServerRack4" unique_id=1916455065]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LeftServerRacks/ServerRack4" unique_id=398462848]
+shape = SubResource("RectangleShape2D_server")
+
+[node name="ServerRack5" type="StaticBody2D" parent="Props/LeftServerRacks" unique_id=1750107525]
+position = Vector2(68, 598)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/LeftServerRacks/ServerRack5" unique_id=912657301]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LeftServerRacks/ServerRack5" unique_id=1439849456]
+shape = SubResource("RectangleShape2D_server")
+
+[node name="TradingDesk" type="StaticBody2D" parent="Props" unique_id=197182637]
+position = Vector2(576, 534)
+
+[node name="DeskSprite" type="Sprite2D" parent="Props/TradingDesk" unique_id=1252317565]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/TradingDesk" unique_id=1388029120]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_desk")
+
+[node name="Monitor1" type="Sprite2D" parent="Props/TradingDesk" unique_id=866508649]
+position = Vector2(-180, -28)
+
+[node name="Monitor2" type="Sprite2D" parent="Props/TradingDesk" unique_id=1178422252]
+position = Vector2(-108, -28)
+
+[node name="Monitor3" type="Sprite2D" parent="Props/TradingDesk" unique_id=338394098]
+position = Vector2(-36, -28)
+
+[node name="Monitor4" type="Sprite2D" parent="Props/TradingDesk" unique_id=1153397073]
+position = Vector2(36, -28)
+
+[node name="Monitor5" type="Sprite2D" parent="Props/TradingDesk" unique_id=866785394]
+position = Vector2(108, -28)
+
+[node name="Monitor6" type="Sprite2D" parent="Props/TradingDesk" unique_id=41517268]
+position = Vector2(180, -28)
+
+[node name="PaperShredder" type="StaticBody2D" parent="Props" unique_id=89948467]
+position = Vector2(1056, 514)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/PaperShredder" unique_id=993468928]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PaperShredder" unique_id=126422660]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_shredder")
