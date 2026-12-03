@@ -5,6 +5,7 @@ extends StaticBody2D
 @export var display_name: String = "Security Guard"
 @export var overworld_texture: Texture2D
 @export var fight_texture: Texture2D
+@export var fight_hurt_texture: Texture2D
 @export var max_hp: int = 60
 @export var attack_damage: int = 15
 @export var undodgeable_wipe: bool = false # Check ON for the Hallway Janitor!
@@ -43,6 +44,7 @@ func interact(player: CharacterBody2D) -> void:
 		"id": enemy_id,
 		"name": display_name,
 		"fight_texture": fight_texture,
+		"fight_hurt_texture": fight_hurt_texture,
 		"max_hp": max_hp,
 		"damage": attack_damage,
 		"undodgeable": undodgeable_wipe,

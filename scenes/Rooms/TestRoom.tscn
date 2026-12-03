@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://be517c5kgpblc" path="res://scenes/HintNPC.tscn" id="4_q5dxv"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="5_cekno"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="6_hw88f"]
+[ext_resource type="PackedScene" uid="uid://bx6ae5x4splsd" path="res://scenes/Prefabs/CoffeeStation.tscn" id="7_o35ob"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_6iege"]
 b = Vector2(1165, 1)
@@ -21,6 +22,13 @@ height = 58.0
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_byw3s"]
 gradient = SubResource("Gradient_hw88f")
+
+[sub_resource type="Gradient" id="Gradient_o35ob"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_o35ob"]
+gradient = SubResource("Gradient_o35ob")
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_o35ob"]
 
 [node name="TestRoom" type="Node2D" unique_id=2034951166]
 
@@ -59,6 +67,8 @@ unique_id = "keycard_2"
 position = Vector2(625, 265)
 scale = Vector2(2, 2)
 target_scene = "uid://dri0p3s6o2y0g"
+trigger_on_touch = false
+required_item = "fixed_keycard"
 stair_text = "Going up!"
 
 [node name="ItemPickup2" parent="." unique_id=794331434 instance=ExtResource("2_q5dxv")]
@@ -124,5 +134,17 @@ position = Vector2(109, 0)
 [node name="Point2" type="Marker2D" parent="InternAmbush/PathPoints" parent_id_path=PackedInt32Array(110415510, 197179124) index="1" unique_id=1172841552]
 position = Vector2(212, 46)
 
+[node name="CoffeeStation" parent="." unique_id=60177490 instance=ExtResource("7_o35ob")]
+position = Vector2(575, 165)
+
+[node name="ItemPickup4" parent="." unique_id=1127868719 instance=ExtResource("2_q5dxv")]
+position = Vector2(473, 276)
+item_type = "tape_gun"
+item_texture = SubResource("GradientTexture1D_o35ob")
+
+[node name="Sprite2D" parent="ItemPickup4" index="0" unique_id=687653494]
+texture = SubResource("PlaceholderTexture2D_o35ob")
+
 [editable path="INtern enemy ambush/InternAmbush"]
 [editable path="InternAmbush"]
+[editable path="ItemPickup4"]

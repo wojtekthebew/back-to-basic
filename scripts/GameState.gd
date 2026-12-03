@@ -29,13 +29,19 @@ func collect_item(unique_id: String, item_type: String) -> String:
 	match item_type:
 		"keycard":
 			cracked_keycards += 1
-			pickup_msg = "Picked up Cracked Keycard (%d/3)." % cracked_keycards
+			pickup_msg = "Obtained Cracked Keycard (%d/3)." % cracked_keycards
 		"tape_gun":
 			has_tape_gun = true
-			pickup_msg = "Picked up the Heavy-Duty Tape Gun!"
+			pickup_msg = "Obtained the Heavy-Duty Tape Gun!"
 		"baton":
 			has_baton = true
-			pickup_msg = "Picked up the Security Baton!"
+			pickup_msg = "Obtained the Security Baton!"
+		"security_keycard":
+			pickup_msg = "Obtained the Security Keycard!"
+		"physical_bitcoin":
+			pickup_msg = "Obtained a Physical Bitcoin!"
+		"manager_access":
+			pickup_msg = "Obtained Manager's Office Clearance!"
 
 	# Auto-combine once all 3 cracked keycards + tape gun are found
 	if cracked_keycards >= 3 and has_tape_gun and not has_fixed_keycard:
@@ -44,7 +50,7 @@ func collect_item(unique_id: String, item_type: String) -> String:
 
 	return pickup_msg
 
-func change_room(scene_path: String, spawn_id: String, show_text: String = "") -> void:
+func change_room(scene_path: String, spawn_id: String, show_text: String = "", start_floor: int = 0, end_floor: int = 0) -> void:
 	next_spawn_id = spawn_id
 	get_tree().paused = true
 
@@ -52,12 +58,19 @@ func change_room(scene_path: String, spawn_id: String, show_text: String = "") -
 	var tween := create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_property(fade_rect, "color:a", 1.0, 0.35)
-	if show_text != "":
+	if show_text != "" and end_floor <= start_floor:
 		stair_label.text = show_text
 		tween.parallel().tween_property(stair_label, "modulate:a", 1.0, 0.35)
 	await tween.finished
 
-	if show_text != "":
+	# Tick floor counter (e.g., 2..15 or 16..30) while screen is black
+	if end_floor > start_floor and start_floor > 0:
+		stair_label.modulate.a = 1.0
+		for f in range(start_floor, end_floor + 1):
+			stair_label.text = "FLOOR %d" % f
+			await get_tree().create_timer(0.08, true).timeout
+		await get_tree().create_timer(0.35, true).timeout
+	elif show_text != "":
 		await get_tree().create_timer(1.0, true).timeout
 
 	get_tree().change_scene_to_file(scene_path)

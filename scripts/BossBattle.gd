@@ -263,8 +263,14 @@ func _on_talk_pressed() -> void:
 
 	_start_enemy_turn()
 
-func _play_pokemon_hit_effect(target: Control) -> void:
+func _play_pokemon_hit_effect(target: TextureRect) -> void:
 	var orig_pos := target.position
+	var hurt_tex: Texture2D = enemy_data.get("fight_hurt_texture")
+	var normal_tex: Texture2D = enemy_data.get("fight_texture")
+
+	if hurt_tex:
+		target.texture = hurt_tex
+
 	target.modulate = Color(1.0, 0.25, 0.25) # Red hit tint
 	var shake := create_tween()
 	shake.tween_property(target, "position:x", orig_pos.x + 12, 0.05)
@@ -272,7 +278,10 @@ func _play_pokemon_hit_effect(target: Control) -> void:
 	shake.tween_property(target, "position:x", orig_pos.x + 8, 0.05)
 	shake.tween_property(target, "position:x", orig_pos.x, 0.05)
 	await shake.finished
+
 	target.modulate = Color.WHITE
+	if enemy_hp > 0 and normal_tex:
+		target.texture = normal_tex
 
 # ==============================================================================
 # 4. WIN / LOSS OUTCOMES

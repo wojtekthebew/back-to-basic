@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://tr2nxr12elto"]
+
+[ext_resource type="Script" uid="uid://dii70husoeek" path="res://scripts/QuestNPC.gd" id="1_hu77h"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_6iege"]
+fill_to = Vector2(0.75731707, 0.70853657)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_byw3s"]
+radius = 57.1
+
+[node name="QuestNPC" type="StaticBody2D" unique_id=7351866]
+script = ExtResource("1_hu77h")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1249184647]
+position = Vector2(0, -9)
+scale = Vector2(1, 1.28125)
+texture = SubResource("GradientTexture2D_6iege")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=671593013]
+shape = SubResource("CircleShape2D_byw3s")
