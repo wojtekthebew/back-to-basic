@@ -9,6 +9,15 @@ var can_move: bool = true
 @onready var anim_sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 
 func _ready() -> void:
+	add_to_group("player") # Lets cutscene scripts (e.g. Intern 2) find the player
+
+	# Coming back from a fight in this same room: stand exactly where you were
+	if GameState.has_return_position and get_tree().current_scene and get_tree().current_scene.scene_file_path == GameState.return_scene_path:
+		GameState.has_return_position = false
+		global_position = GameState.return_position
+		return
+	GameState.has_return_position = false
+
 	for marker in get_tree().get_nodes_in_group("spawn_points"):
 		if marker.name == GameState.next_spawn_id:
 			global_position = marker.global_position

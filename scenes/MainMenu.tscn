@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_yqorp"]
+
+[node name="MainMenu" type="Control" unique_id=1231280720]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_yqorp")
+
+[node name="Background" type="ColorRect" parent="." unique_id=178334013]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.08, 0.08, 0.1, 1)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1491681121]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="MainButtons" type="VBoxContainer" parent="Center" unique_id=1535560224]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/MainButtons" unique_id=831166407]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "BACK TO B.A.S.I.C."
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="Center/MainButtons" unique_id=1849150835]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+text = "Start"
+
+[node name="OptionsButton" type="Button" parent="Center/MainButtons" unique_id=1336960247]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+text = "Options"
+
+[node name="QuitButton" type="Button" parent="Center/MainButtons" unique_id=452261433]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+text = "Quit"
+
+[node name="OptionsPanel" type="PanelContainer" parent="Center" unique_id=1306435365]
+visible = false
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/OptionsPanel" unique_id=670974716]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Center/OptionsPanel/Margin" unique_id=1729604650]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="OptionsTitle" type="Label" parent="Center/OptionsPanel/Margin/VBox" unique_id=1753020552]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Options"
+
+[node name="VolumeRow" type="HBoxContainer" parent="Center/OptionsPanel/Margin/VBox" unique_id=1916852684]
+layout_mode = 2
+
+[node name="VolumeLabel" type="Label" parent="Center/OptionsPanel/Margin/VBox/VolumeRow" unique_id=2007201247]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Volume"
+
+[node name="VolumeSlider" type="HSlider" parent="Center/OptionsPanel/Margin/VBox/VolumeRow" unique_id=952412855]
+custom_minimum_size = Vector2(220, 24)
+layout_mode = 2
+value = 100.0
+
+[node name="FullscreenCheck" type="CheckButton" parent="Center/OptionsPanel/Margin/VBox" unique_id=1259804689]
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="BackButton" type="Button" parent="Center/OptionsPanel/Margin/VBox" unique_id=653394075]
+layout_mode = 2
+text = "Back"

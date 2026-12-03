@@ -23,20 +23,13 @@ height = 58.0
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_byw3s"]
 gradient = SubResource("Gradient_hw88f")
 
-[sub_resource type="Gradient" id="Gradient_o35ob"]
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_o35ob"]
-gradient = SubResource("Gradient_o35ob")
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_o35ob"]
-
 [node name="TestRoom" type="Node2D" unique_id=2034951166]
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=711213564]
-offset_left = -88.0
-offset_top = -136.0
-offset_right = 1079.0
-offset_bottom = 512.0
+offset_left = -107.0
+offset_top = -189.0
+offset_right = 1060.0
+offset_bottom = 459.0
 color = Color(0.34407577, 0.34407574, 0.34407574, 1)
 metadata/_edit_use_anchors_ = true
 
@@ -66,7 +59,7 @@ unique_id = "keycard_2"
 [node name="RoomDoor" parent="." unique_id=1001734089 instance=ExtResource("3_cekno")]
 position = Vector2(625, 265)
 scale = Vector2(2, 2)
-target_scene = "uid://dri0p3s6o2y0g"
+target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
 trigger_on_touch = false
 required_item = "fixed_keycard"
 stair_text = "Going up!"
@@ -108,13 +101,14 @@ target_enemy = NodePath("../../Boss fight 1")
 speaker_name = "Cunt"
 
 [node name="Point1" parent="INtern enemy ambush/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
-position = Vector2(-2, -161)
+position = Vector2(300, -311)
 
 [node name="Point2" type="Marker2D" parent="INtern enemy ambush/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=32850165]
 position = Vector2(50, -287)
 
 [node name="Boss fight 1" parent="." unique_id=1878682137 instance=ExtResource("6_hw88f")]
 position = Vector2(115, 100)
+drops = Array[String](["keycard", "tape_gun"])
 
 [node name="Boss fight 2" parent="." unique_id=1510763017 instance=ExtResource("6_hw88f")]
 position = Vector2(706, 113)
@@ -122,6 +116,8 @@ enemy_id = "hallway_janitor"
 display_name = "hallway_janitor"
 attack_1 = "coffee_orders"
 attack_2 = "spreadsheet_rain"
+loss_counts_as_cleared = true
+loss_end_floor = 2
 
 [node name="InternAmbush" parent="." unique_id=110415510 node_paths=PackedStringArray("target_enemy") instance=ExtResource("5_cekno")]
 position = Vector2(484, 47)
@@ -138,14 +134,5 @@ position = Vector2(212, 46)
 [node name="CoffeeStation" parent="." unique_id=60177490 instance=ExtResource("7_o35ob")]
 position = Vector2(575, 165)
 
-[node name="ItemPickup4" parent="." unique_id=1127868719 instance=ExtResource("2_q5dxv")]
-position = Vector2(473, 276)
-item_type = "tape_gun"
-item_texture = SubResource("GradientTexture1D_o35ob")
-
-[node name="Sprite2D" parent="ItemPickup4" index="0" unique_id=687653494]
-texture = SubResource("PlaceholderTexture2D_o35ob")
-
 [editable path="INtern enemy ambush/InternAmbush"]
 [editable path="InternAmbush"]
-[editable path="ItemPickup4"]

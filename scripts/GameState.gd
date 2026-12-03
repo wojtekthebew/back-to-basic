@@ -16,9 +16,48 @@ var has_fixed_keycard: bool = false
 var collected_items: Array[String] = []
 var defeated_enemies: Array[String] = []
 var active_enemy: Dictionary = {}
+var just_defeated: String = "" # enemy_id of the fight you just won; its drops play the pop animation once
+var return_position: Vector2 = Vector2.ZERO # Where the player stood when a fight started
+var has_return_position: bool = false # True = put the player back at return_position when the room reloads
+
+# --- Item info: one place for every item's name and icon ---
+# Drop a PNG at the icon path and every pickup/drop of that type uses it automatically.
+const ITEM_INFO: Dictionary = {
+	"keycard": {"name": "Cracked Keycard", "icon": "res://assets/items/keycard.png"},
+	"tape_gun": {"name": "Heavy-Duty Tape Gun", "icon": "res://assets/items/tape_gun.png"},
+	"baton": {"name": "Security Baton", "icon": "res://assets/items/baton.png"},
+	"physical_bitcoin": {"name": "Physical Bitcoin", "icon": "res://assets/items/physical_bitcoin.png"},
+	"manager_coffee": {"name": "Manager's Coffee", "icon": "res://assets/items/manager_coffee.png"},
+	"security_keycard": {"name": "Security Keycard", "icon": ""},
+	"manager_access": {"name": "Manager's Office Clearance", "icon": ""},
+}
+
+func get_item_name(item_type: String) -> String:
+	return ITEM_INFO.get(item_type, {}).get("name", item_type.capitalize())
+
+func get_item_icon(item_type: String) -> Texture2D:
+	var path: String = ITEM_INFO.get(item_type, {}).get("icon", "")
+	if path != "" and ResourceLoader.exists(path):
+		return load(path)
+	return null
 
 @onready var fade_rect: ColorRect = $TransitionLayer/UIRoot/FadeRect
 @onready var stair_label: Label = $TransitionLayer/UIRoot/StairLabel
+
+# Wipe all progress for a fresh run (called by the main menu's Start button)
+func reset() -> void:
+	player_hp = player_max_hp
+	next_spawn_id = "default"
+	return_scene_path = ""
+	cracked_keycards = 0
+	has_tape_gun = false
+	has_baton = false
+	has_fixed_keycard = false
+	collected_items.clear()
+	defeated_enemies.clear()
+	active_enemy = {}
+	just_defeated = ""
+	has_return_position = false
 
 func collect_item(unique_id: String, item_type: String) -> String:
 	if unique_id in collected_items:
@@ -42,11 +81,13 @@ func collect_item(unique_id: String, item_type: String) -> String:
 			pickup_msg = "Obtained a Physical Bitcoin!"
 		"manager_access":
 			pickup_msg = "Obtained Manager's Office Clearance!"
+		_:
+			pickup_msg = "Obtained %s!" % get_item_name(item_type)
 
 	# Auto-combine once all 3 cracked keycards + tape gun are found
 	if cracked_keycards >= 3 and has_tape_gun and not has_fixed_keycard:
 		has_fixed_keycard = true
-		return "Combined 3 Cracked Keycards + Tape Gun -> Repaired CEO Keycard!"
+		pickup_msg += "\nCombined 3 Cracked Keycards + Tape Gun -> Repaired CEO Keycard!"
 
 	return pickup_msg
 

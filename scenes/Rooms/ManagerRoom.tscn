@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/EnemyNPC.tscn" id="1_pgu24"]
+[ext_resource type="Script" path="res://scripts/ManagerBoss.gd" id="2_4riff"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="3_a8w4x"]
+[ext_resource type="Script" path="res://scripts/Player.gd" id="4_x1ghn"]
+[ext_resource type="PackedScene" path="res://scenes/RoomDoor.tscn" id="5_47sg7"]
+[ext_resource type="Script" path="res://scripts/RoomDoor.gd" id="6_7rew3"]
+[ext_resource type="PackedScene" path="res://scenes/Prefabs/CoffeeStation.tscn" id="7_52vdf"]
+[ext_resource type="Script" path="res://scripts/CoffeeStation.gd" id="8_qc105"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w67fl"]
+size = Vector2(660, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f0rf0"]
+size = Vector2(660, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ldst4"]
+size = Vector2(20, 420)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2oae2"]
+size = Vector2(20, 420)
+
+[node name="ManagerRoom" type="Node2D" unique_id=1972666435]
+
+[node name="Floor" type="ColorRect" parent="." unique_id=500460962]
+offset_right = 640.0
+offset_bottom = 400.0
+mouse_filter = 2
+color = Color(0.36, 0.3, 0.32, 1)
+
+[node name="RoomLabel" type="Label" parent="." unique_id=85047638]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 12.0
+offset_bottom = 8.0
+theme_override_font_sizes/font_size = 14
+text = "MANAGER'S OFFICE (greybox)"
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=2086247484]
+
+[node name="Wall0" type="CollisionShape2D" parent="Walls" unique_id=1944653439]
+position = Vector2(320, -10)
+shape = SubResource("RectangleShape2D_w67fl")
+
+[node name="Wall1" type="CollisionShape2D" parent="Walls" unique_id=1866352608]
+position = Vector2(320, 410)
+shape = SubResource("RectangleShape2D_f0rf0")
+
+[node name="Wall2" type="CollisionShape2D" parent="Walls" unique_id=650930243]
+position = Vector2(-10, 200)
+shape = SubResource("RectangleShape2D_ldst4")
+
+[node name="Wall3" type="CollisionShape2D" parent="Walls" unique_id=644775486]
+position = Vector2(650, 200)
+shape = SubResource("RectangleShape2D_2oae2")
+
+[node name="Desk" type="ColorRect" parent="." unique_id=1321351231]
+offset_left = 250.0
+offset_top = 60.0
+offset_right = 390.0
+offset_bottom = 90.0
+mouse_filter = 2
+color = Color(0.45, 0.3, 0.2, 1)
+
+[node name="from_cubicles" type="Marker2D" parent="." unique_id=78717366 groups=["spawn_points"]]
+position = Vector2(320, 330)
+
+[node name="Manager" type="StaticBody2D" parent="." unique_id=1878682137 node_paths=PackedStringArray("intern_prop") instance=ExtResource("1_pgu24")]
+position = Vector2(300, 130)
+script = ExtResource("2_4riff")
+intern_prop = NodePath("../Intern1Prop")
+enemy_id = "manager"
+display_name = "Manager"
+max_hp = 80
+starter_dialogue = Array[String](["Are you even allowed to wear that in the office?"])
+defeat_dialogue = Array[String](["(Placeholder) Ugh... fine."])
+player_loss_dialogue = Array[String](["(Placeholder) Get out of my office!"])
+drops = Array[String](["keycard"])
+
+[node name="Intern1Prop" type="Node2D" parent="." unique_id=272760150]
+position = Vector2(350, 140)
+
+[node name="Placeholder" type="ColorRect" parent="Intern1Prop" unique_id=964704500]
+offset_left = -12.0
+offset_top = -20.0
+offset_right = 12.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.95, 0.75, 0.8, 1)
+
+[node name="NameTag" type="Label" parent="Intern1Prop" unique_id=1539852696]
+offset_left = -26.0
+offset_top = -40.0
+offset_right = -26.0
+offset_bottom = -40.0
+theme_override_font_sizes/font_size = 12
+text = "Intern 1"
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("3_a8w4x")]
+position = Vector2(320, 330)
+script = ExtResource("4_x1ghn")
+
+[node name="DoorToCubicles" type="Area2D" parent="." unique_id=1001734089 instance=ExtResource("5_47sg7")]
+position = Vector2(320, 388)
+script = ExtResource("6_7rew3")
+target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
+target_spawn_id = "from_manager"
+
+[node name="DoorVisual" type="ColorRect" parent="DoorToCubicles" unique_id=1224462940]
+offset_left = -17.0
+offset_top = -16.0
+offset_right = 17.0
+offset_bottom = 17.0
+mouse_filter = 2
+color = Color(0.2, 0.6, 0.3, 1)
+
+[node name="CoffeeStation_TEST_ONLY" type="StaticBody2D" parent="." unique_id=60177490 instance=ExtResource("7_52vdf")]
+position = Vector2(90, 320)
+script = ExtResource("8_qc105")
+
+[node name="TestCoffeeLabel" type="Label" parent="." unique_id=1750310226]
+offset_left = 30.0
+offset_top = 280.0
+offset_right = 30.0
+offset_bottom = 280.0
+theme_override_font_sizes/font_size = 12
+text = "TEST coffee (delete later)"

@@ -21,6 +21,24 @@ extends StaticBody2D
 @export_multiline var defeat_dialogue: Array[String] = ["Ugh... fine, go ahead."]
 @export_multiline var player_loss_dialogue: Array[String] = ["Back to the lobby with you!"]
 
+@export_group("Drops")
+# Items that fall on the floor where this enemy stood once beaten. Each slot is a dropdown.
+# Keep this list in sync with the items in GameState.ITEM_INFO (and ItemPickup.gd).
+@export_enum("keycard", "tape_gun", "baton", "physical_bitcoin", "manager_coffee") var drops: Array[String] = []
+@export var drop_offset: Vector2 = Vector2(0, 48) # Where the pile lands, relative to the enemy
+
+@export_group("When The Player Loses")
+# ON = losing still gets you past this enemy: it won't block you or re-trigger when you come back,
+# so the room isn't "reset" (use for the unwinnable Janitor).
+@export var loss_counts_as_cleared: bool = false
+# Where losing sends you. Leave empty to go back to this room, standing where you were before the fight.
+@export_file("*.tscn") var loss_scene: String = ""
+@export var loss_spawn_id: String = "default" # Spawn marker name in loss_scene
+@export var loss_stair_text: String = "" # Optional text on the black transition screen
+@export var loss_start_floor: int = 0 # Set both floors to play the stairs counter (e.g. 2 -> 15)
+@export var loss_end_floor: int = 0
+
+@export_group("")
 @export_file("*.tscn") var battle_scene_path: String = "res://scenes/BossBattle.tscn"
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -30,6 +48,13 @@ func _ready() -> void:
 	if overworld_texture:
 		sprite.texture = overworld_texture
 	if enemy_id in GameState.defeated_enemies:
+		# Beaten: leave the drops behind (uncollected ones only), then disappear.
+		# They pop out with a hop only right after the fight; on later visits they're just lying there.
+		var fresh_win: bool = GameState.just_defeated == enemy_id
+		if fresh_win:
+			GameState.just_defeated = ""
+		if not drops.is_empty():
+			ItemDrops.spawn_drops(get_parent(), global_position, enemy_id, drops, drop_offset, fresh_win)
 		queue_free()
 
 func interact(player: CharacterBody2D) -> void:
@@ -38,8 +63,10 @@ func interact(player: CharacterBody2D) -> void:
 	triggered = true
 	player.can_move = false
 
-	# Save current room path so BossBattle knows where to return
+	# Save current room + where the player stands, so BossBattle can put them back exactly there
 	GameState.return_scene_path = get_tree().current_scene.scene_file_path
+	GameState.return_position = player.global_position
+	GameState.has_return_position = true
 	GameState.active_enemy = {
 		"id": enemy_id,
 		"name": display_name,
@@ -53,7 +80,13 @@ func interact(player: CharacterBody2D) -> void:
 		"banter": mid_fight_banter,
 		"talk_responses": talk_responses,
 		"defeat_dialogue": defeat_dialogue,
-		"loss_dialogue": player_loss_dialogue
+		"loss_dialogue": player_loss_dialogue,
+		"loss_counts_as_cleared": loss_counts_as_cleared,
+		"loss_scene": loss_scene,
+		"loss_spawn_id": loss_spawn_id,
+		"loss_stair_text": loss_stair_text,
+		"loss_start_floor": loss_start_floor,
+		"loss_end_floor": loss_end_floor
 	}
 
 	get_tree().change_scene_to_file(battle_scene_path)
