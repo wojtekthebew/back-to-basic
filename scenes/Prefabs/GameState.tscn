@@ -18,6 +18,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="FadeRect" type="ColorRect" parent="TransitionLayer/UIRoot" unique_id=1013946823]
+visible = false
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
