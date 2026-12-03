@@ -279,11 +279,14 @@ attack_1 = "spreadsheet_rain"
 attack_2 = "horizontal_wave"
 drops = Array[String](["tape_gun"])
 
+[node name="marker1" type="Marker2D" parent="." unique_id=1421002001 groups=["spawn_points"]]
+position = Vector2(578, 129)
+
 [node name="BackToCubicleDoor" parent="." unique_id=1001734089 instance=ExtResource("4_3vu3q")]
 position = Vector2(575.00006, 79)
 scale = Vector2(6.360001, 1)
 target_scene = "uid://dri0p3s6o2y0g"
-target_spawn_id = "marker1"
+target_spawn_id = "marker_fund"
 
 [editable path="CharacterBody2D"]
 [editable path="FUND boss Ambush"]

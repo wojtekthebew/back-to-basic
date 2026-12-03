@@ -101,7 +101,7 @@ position = Vector2(320, 330)
 position = Vector2(320, 408.00003)
 scale = Vector2(3.2, 0.72)
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
-target_spawn_id = "from_manager"
+target_spawn_id = "marker_manager"
 
 [node name="DoorVisual" type="ColorRect" parent="DoorToCubicles" unique_id=1224462940]
 offset_left = -17.0
@@ -110,11 +110,6 @@ offset_right = 17.0
 offset_bottom = 17.0
 mouse_filter = 2
 color = Color(0.2, 0.6, 0.3, 1)
-
-[node name="RoomDoor" parent="DoorToCubicles/DoorVisual" unique_id=784586627 instance=ExtResource("5_47sg7")]
-position = Vector2(16.999998, 4.888831)
-target_scene = "uid://dri0p3s6o2y0g"
-target_spawn_id = "marker_manager"
 
 [node name="CoffeeStation_TEST_ONLY" parent="." unique_id=60177490 instance=ExtResource("7_52vdf")]
 position = Vector2(90, 320)

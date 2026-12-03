@@ -42,8 +42,10 @@ func get_item_icon(item_type: String) -> Texture2D:
 		return load(path)
 	return null
 
+@onready var transition_ui: Control = $TransitionLayer/UIRoot
 @onready var fade_rect: ColorRect = $TransitionLayer/UIRoot/FadeRect
 @onready var stair_label: Label = $TransitionLayer/UIRoot/StairLabel
+var is_transitioning: bool = false
 
 # Wipe all progress for a fresh run (called by the main menu's Start button)
 func reset() -> void:
@@ -97,8 +99,15 @@ func collect_item(unique_id: String, item_type: String) -> String:
 	return pickup_msg
 
 func change_room(scene_path: String, spawn_id: String, show_text: String = "", start_floor: int = 0, end_floor: int = 0) -> void:
+	if is_transitioning:
+		return
+	is_transitioning = true
 	next_spawn_id = spawn_id
 	get_tree().paused = true
+
+	# Ensure overlay covers the screen and starts from transparent black
+	fade_rect.visible = true
+	fade_rect.color = Color(0, 0, 0, 0)
 
 	# Fade to black
 	var tween := create_tween()
@@ -129,3 +138,64 @@ func change_room(scene_path: String, spawn_id: String, show_text: String = "", s
 	fade_in.parallel().tween_property(stair_label, "modulate:a", 0.0, 0.25)
 	await fade_in.finished
 	get_tree().paused = false
+	is_transitioning = false
+
+func start_battle_transition(battle_scene_path: String) -> void:
+	if is_transitioning:
+		return
+	is_transitioning = true
+	get_tree().paused = true
+
+	# 1. Classic Pokémon-style white strobe flashes
+	fade_rect.visible = true
+	fade_rect.color = Color(1, 1, 1, 0)
+	var flash_tween := create_tween()
+	flash_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	for i in 3:
+		flash_tween.tween_property(fade_rect, "color:a", 0.95, 0.055)
+		flash_tween.tween_property(fade_rect, "color:a", 0.0, 0.055)
+	await flash_tween.finished
+
+	# 2. Horizontal black shutter bars closing in toward the center
+	var view_size: Vector2 = transition_ui.size
+	if view_size == Vector2.ZERO:
+		view_size = get_viewport().get_visible_rect().size
+	var half_h: float = view_size.y * 0.5
+
+	var top_bar := ColorRect.new()
+	top_bar.color = Color.BLACK
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_bar.position = Vector2.ZERO
+	top_bar.size = Vector2(view_size.x, 0.0)
+
+	var bottom_bar := ColorRect.new()
+	bottom_bar.color = Color.BLACK
+	bottom_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom_bar.position = Vector2(0.0, view_size.y)
+	bottom_bar.size = Vector2(view_size.x, 0.0)
+
+	transition_ui.add_child(top_bar)
+	transition_ui.add_child(bottom_bar)
+
+	var close_tween := create_tween()
+	close_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	close_tween.set_parallel(true)
+	close_tween.tween_property(top_bar, "size:y", half_h + 2.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	close_tween.tween_property(bottom_bar, "position:y", half_h - 2.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	close_tween.tween_property(bottom_bar, "size:y", half_h + 2.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await close_tween.finished
+
+	# 3. Hold solid black across scene swap, then fade into the battle
+	fade_rect.color = Color(0, 0, 0, 1)
+	top_bar.queue_free()
+	bottom_bar.queue_free()
+
+	get_tree().change_scene_to_file(battle_scene_path)
+	await get_tree().process_frame
+
+	var fade_in := create_tween()
+	fade_in.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	fade_in.tween_property(fade_rect, "color:a", 0.0, 0.25)
+	await fade_in.finished
+	get_tree().paused = false
+	is_transitioning = false

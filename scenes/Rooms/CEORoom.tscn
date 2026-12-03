@@ -403,7 +403,7 @@ position = Vector2(110, 358)
 position = Vector2(36, 358)
 script = ExtResource("6_i273y")
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
-target_spawn_id = "from_ceo"
+target_spawn_id = "marker_ceo"
 stair_text = "Back down to Floor 15"
 
 [node name="DoorVisual" type="ColorRect" parent="StairsDown" unique_id=45822794]

@@ -492,6 +492,7 @@ position = Vector2(23, 74)
 rotation = 3.1415927
 scale = Vector2(1, 3.04)
 target_scene = "uid://clocrvd6rc7ht"
+target_spawn_id = "from_cubicles"
 
 [node name="ColorRect" type="ColorRect" parent="Stairs" unique_id=1739572112]
 offset_left = -2.0
@@ -551,6 +552,7 @@ scale = Vector2(0.6, 0.6)
 position = Vector2(1132, 271)
 scale = Vector2(1, 5.16)
 target_scene = "res://scenes/Rooms/CEORoom.tscn"
+target_spawn_id = "from_stairs"
 locked_message = "It's locked. (Require Manager Access Card))"
 
 [node name="ColorRect" type="ColorRect" parent="CEO Stairs" unique_id=1834947508]
@@ -577,6 +579,7 @@ position = Vector2(1030, 14.000002)
 rotation = 3.1415927
 scale = Vector2(3.36, 0.9200011)
 target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
+target_spawn_id = "from_cubicles"
 locked_message = "It's locked. (Requires Manager Access)"
 
 [node name="ManagerDoor" type="ColorRect" parent="Manager office door" unique_id=1793971755]
@@ -604,16 +607,16 @@ scale = Vector2(1.0000001, 1)
 
 [node name="SpawnMarkers" type="Node2D" parent="." unique_id=647042628]
 
-[node name="marker_fund" type="Marker2D" parent="SpawnMarkers" unique_id=799650856]
-position = Vector2(402, 510)
+[node name="marker_fund" type="Marker2D" parent="SpawnMarkers" unique_id=799650856 groups=["spawn_points"]]
+position = Vector2(402, 496)
 
-[node name="marker_ceo" type="Marker2D" parent="SpawnMarkers" unique_id=1686464863]
+[node name="marker_ceo" type="Marker2D" parent="SpawnMarkers" unique_id=1686464863 groups=["spawn_points"]]
 position = Vector2(1097, 277)
 
-[node name="marker_manager" type="Marker2D" parent="SpawnMarkers" unique_id=885083939]
-position = Vector2(1030, 44)
+[node name="marker_manager" type="Marker2D" parent="SpawnMarkers" unique_id=885083939 groups=["spawn_points"]]
+position = Vector2(1030, 50)
 
-[node name="marker_stairs" type="Marker2D" parent="SpawnMarkers" unique_id=171495750]
+[node name="marker_stairs" type="Marker2D" parent="SpawnMarkers" unique_id=171495750 groups=["spawn_points"]]
 position = Vector2(56, 76)
 
 [editable path="CoffeeStation"]
