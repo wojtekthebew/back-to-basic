@@ -1,0 +1,429 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="1_kyq6j"]
+[ext_resource type="PackedScene" path="res://scenes/EnemyNPC.tscn" id="2_rr357"]
+[ext_resource type="Script" path="res://scripts/EnemyNPC.gd" id="3_hqvun"]
+[ext_resource type="Script" path="res://scripts/DialogueTrigger.gd" id="4_aamqq"]
+[ext_resource type="PackedScene" path="res://scenes/RoomDoor.tscn" id="5_ijyoy"]
+[ext_resource type="Script" path="res://scripts/RoomDoor.gd" id="6_i273y"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="7_qa7lu"]
+[ext_resource type="Script" path="res://scripts/Player.gd" id="8_047o5"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3dj3j"]
+size = Vector2(1120, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7iq77"]
+size = Vector2(1120, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ag1vm"]
+size = Vector2(10, 558)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e8oww"]
+size = Vector2(10, 558)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rmnqv"]
+size = Vector2(368, 136)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ucfvo"]
+size = Vector2(76, 420)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7juiw"]
+size = Vector2(460, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dwqeo"]
+size = Vector2(20, 62)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_73mpm"]
+size = Vector2(184, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2jocs"]
+size = Vector2(34, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wxf4u"]
+size = Vector2(16, 420)
+
+[node name="CEORoom" type="Node2D" unique_id=1520463811]
+
+[node name="Background" type="Node2D" parent="." unique_id=1226543644]
+
+[node name="OuterVoid" type="ColorRect" parent="Background" unique_id=125874685]
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+color = Color(0.067, 0.075, 0.09, 1)
+
+[node name="WallBorder" type="ColorRect" parent="Background" unique_id=1593508219]
+offset_left = 16.0
+offset_top = 78.0
+offset_right = 1136.0
+offset_bottom = 636.0
+mouse_filter = 2
+color = Color(0.145, 0.157, 0.173, 1)
+
+[node name="FloorBase" type="ColorRect" parent="Background" unique_id=1010277294]
+offset_left = 24.0
+offset_top = 86.0
+offset_right = 1128.0
+offset_bottom = 628.0
+mouse_filter = 2
+color = Color(0.25, 0.22, 0.27, 1)
+
+[node name="RoomLabel" type="Label" parent="Background" unique_id=1976083624]
+offset_left = 24.0
+offset_top = 8.0
+offset_right = 24.0
+offset_bottom = 8.0
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "CEO OFFICE - FLOOR 30 (greybox, all art TBD)"
+
+[node name="SkylineWindow" type="Node2D" parent="." unique_id=1810294226]
+
+[node name="Placeholder" type="ColorRect" parent="SkylineWindow" unique_id=717552506]
+offset_left = 34.0
+offset_top = 34.0
+offset_right = 980.0
+offset_bottom = 78.0
+mouse_filter = 2
+color = Color(0.55, 0.75, 0.9, 1)
+
+[node name="Label" type="Label" parent="SkylineWindow" unique_id=1696165149]
+offset_left = 400.0
+offset_top = 46.0
+offset_right = 400.0
+offset_bottom = 46.0
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.1, 0.15, 0.25, 1)
+text = "SKYLINE WINDOW (city view)"
+
+[node name="RoomBounds" type="StaticBody2D" parent="." unique_id=237370714]
+
+[node name="TopWall" type="CollisionShape2D" parent="RoomBounds" unique_id=384901200]
+position = Vector2(576, 81)
+shape = SubResource("RectangleShape2D_3dj3j")
+
+[node name="BottomWall" type="CollisionShape2D" parent="RoomBounds" unique_id=1044350405]
+position = Vector2(576, 633)
+shape = SubResource("RectangleShape2D_7iq77")
+
+[node name="LeftWall" type="CollisionShape2D" parent="RoomBounds" unique_id=997445931]
+position = Vector2(19, 357)
+shape = SubResource("RectangleShape2D_ag1vm")
+
+[node name="RightWall" type="CollisionShape2D" parent="RoomBounds" unique_id=1435406262]
+position = Vector2(1133, 357)
+shape = SubResource("RectangleShape2D_e8oww")
+
+[node name="RedCarpet" type="ColorRect" parent="." unique_id=837590033]
+offset_left = 40.0
+offset_top = 334.0
+offset_right = 530.0
+offset_bottom = 382.0
+mouse_filter = 2
+color = Color(0.62, 0.15, 0.18, 1)
+
+[node name="PuttingGreen" type="Node2D" parent="." unique_id=1119747929]
+
+[node name="Placeholder" type="ColorRect" parent="PuttingGreen" unique_id=543126988]
+offset_left = 645.0
+offset_top = 460.0
+offset_right = 945.0
+offset_bottom = 588.0
+mouse_filter = 2
+color = Color(0.3, 0.6, 0.32, 1)
+
+[node name="Hole" type="ColorRect" parent="PuttingGreen" unique_id=1770821046]
+offset_left = 880.0
+offset_top = 520.0
+offset_right = 888.0
+offset_bottom = 528.0
+mouse_filter = 2
+color = Color(0.05, 0.05, 0.05, 1)
+
+[node name="Label" type="Label" parent="PuttingGreen" unique_id=512383119]
+offset_left = 655.0
+offset_top = 466.0
+offset_right = 655.0
+offset_bottom = 466.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "PUTTING GREEN (where the \"meetings\" happen)"
+
+[node name="Props" type="Node2D" parent="." unique_id=653678557]
+
+[node name="Desk" type="StaticBody2D" parent="Props" unique_id=1098614041]
+position = Vector2(714, 324)
+script = ExtResource("1_kyq6j")
+npc_name = ""
+dialogue_lines = Array[String](["(Placeholder) A desk the size of a car. There's one pen on it."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/Desk" unique_id=755719800]
+offset_left = -184.0
+offset_top = -68.0
+offset_right = 184.0
+offset_bottom = 68.0
+mouse_filter = 2
+color = Color(0.42, 0.28, 0.18, 1)
+
+[node name="Label" type="Label" parent="Props/Desk" unique_id=774203507]
+offset_left = -180.0
+offset_top = -66.0
+offset_right = 180.0
+offset_bottom = 66.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "DESK (the size of a car, one pen on it)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/Desk" unique_id=1931905146]
+shape = SubResource("RectangleShape2D_rmnqv")
+
+[node name="SelfPortrait" type="StaticBody2D" parent="Props" unique_id=95197567]
+position = Vector2(1090, 358)
+script = ExtResource("1_kyq6j")
+npc_name = ""
+dialogue_lines = Array[String](["(Placeholder) A giant oil painting of the CEO, posing like an emperor.", "(Placeholder) Its eyes follow you around the room."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/SelfPortrait" unique_id=274875925]
+offset_left = -38.0
+offset_top = -210.0
+offset_right = 38.0
+offset_bottom = 210.0
+mouse_filter = 2
+color = Color(0.78, 0.62, 0.22, 1)
+
+[node name="Label" type="Label" parent="Props/SelfPortrait" unique_id=1982051359]
+offset_left = -34.0
+offset_top = -208.0
+offset_right = 43.0
+offset_bottom = 208.0
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.15, 0.1, 0.05, 1)
+text = "CEO
+SELF-
+PORTRAIT
+
+(art
+TBD)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/SelfPortrait" unique_id=200030309]
+shape = SubResource("RectangleShape2D_ucfvo")
+
+[node name="TrophyShelf" type="StaticBody2D" parent="Props" unique_id=240038027]
+position = Vector2(392, 606)
+script = ExtResource("1_kyq6j")
+npc_name = ""
+dialogue_lines = Array[String](["(Placeholder) Every trophy says WORLD'S BEST BOSS. He gave them all to himself."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/TrophyShelf" unique_id=2071710871]
+offset_left = -230.0
+offset_top = -16.0
+offset_right = 230.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.5, 0.38, 0.22, 1)
+
+[node name="Label" type="Label" parent="Props/TrophyShelf" unique_id=544291995]
+offset_left = -226.0
+offset_top = -14.0
+offset_right = 226.0
+offset_bottom = 14.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "TROPHY SHELF: WORLD'S BEST BOSS (self-awarded)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/TrophyShelf" unique_id=689433531]
+shape = SubResource("RectangleShape2D_7juiw")
+
+[node name="SmallPainting" type="StaticBody2D" parent="Props" unique_id=1640154393]
+position = Vector2(36, 505)
+script = ExtResource("1_kyq6j")
+npc_name = ""
+dialogue_lines = Array[String](["(Placeholder) A small painting. Art TBD."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/SmallPainting" unique_id=1216938957]
+offset_left = -10.0
+offset_top = -31.0
+offset_right = 10.0
+offset_bottom = 31.0
+mouse_filter = 2
+color = Color(0.55, 0.45, 0.35, 1)
+
+[node name="Label" type="Label" parent="Props/SmallPainting" unique_id=1244088396]
+offset_left = -6.0
+offset_top = -29.0
+offset_right = 6.0
+offset_bottom = 29.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/SmallPainting" unique_id=867079413]
+shape = SubResource("RectangleShape2D_dwqeo")
+
+[node name="SmallPaintingLabel" type="Label" parent="Props" unique_id=194457160]
+offset_left = 48.0
+offset_top = 492.0
+offset_right = 48.0
+offset_bottom = 492.0
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "painting slot (TBD)"
+
+[node name="CEOLift" type="StaticBody2D" parent="Props" unique_id=306159656]
+position = Vector2(806, 618)
+script = ExtResource("1_kyq6j")
+npc_name = ""
+dialogue_lines = Array[String](["(Placeholder) The CEO's private lift. It won't open for you."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/CEOLift" unique_id=1459718610]
+offset_left = -92.0
+offset_top = -10.0
+offset_right = 92.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.6, 0.6, 0.65, 1)
+
+[node name="Label" type="Label" parent="Props/CEOLift" unique_id=1407836004]
+offset_left = -88.0
+offset_top = -8.0
+offset_right = 112.0
+offset_bottom = 15.0
+theme_override_font_sizes/font_size = 9
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+text = "CEO PRIVATE LIFT (locked)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CEOLift" unique_id=1975269242]
+shape = SubResource("RectangleShape2D_73mpm")
+
+[node name="CardboardCEO" type="StaticBody2D" parent="Props" unique_id=1328234143]
+position = Vector2(374, 262)
+script = ExtResource("1_kyq6j")
+npc_name = ""
+dialogue_lines = Array[String](["(Placeholder) Still cardboard."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/CardboardCEO" unique_id=1909063351]
+offset_left = -17.0
+offset_top = -32.0
+offset_right = 17.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.76, 0.62, 0.42, 1)
+
+[node name="Label" type="Label" parent="Props/CardboardCEO" unique_id=766441214]
+offset_left = -13.0
+offset_top = -30.0
+offset_right = 13.0
+offset_bottom = 30.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CardboardCEO" unique_id=1123501664]
+shape = SubResource("RectangleShape2D_2jocs")
+
+[node name="CardboardCEOLabel" type="Label" parent="Props" unique_id=1956577151]
+offset_left = 332.0
+offset_top = 296.0
+offset_right = 332.0
+offset_bottom = 296.0
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "cardboard CEO"
+
+[node name="ExecutiveChair" type="ColorRect" parent="." unique_id=580578660]
+offset_left = 670.0
+offset_top = 160.0
+offset_right = 758.0
+offset_bottom = 240.0
+mouse_filter = 2
+color = Color(0.12, 0.12, 0.14, 1)
+
+[node name="CEO_ZoomLaptop" type="StaticBody2D" parent="." unique_id=1878682137 instance=ExtResource("2_rr357")]
+position = Vector2(714, 200)
+script = ExtResource("3_hqvun")
+enemy_id = "ceo"
+display_name = "C.E.O."
+max_hp = 150
+attack_damage = 20
+attack_1 = "ceo_synergy"
+attack_2 = "spreadsheet_rain"
+starter_dialogue = Array[String](["(Placeholder) Can you hear me? I think you're on mute."])
+mid_fight_banter = Array[String](["(Placeholder) Sorry, you cut out there.", "(Placeholder) Let's circle back on that."])
+talk_responses = Array[String](["(Placeholder) He's playing with a beach ball. He isn't listening."])
+defeat_dialogue = Array[String](["(Placeholder) ...the call has ended."])
+player_loss_dialogue = Array[String](["(Placeholder) Let's take this offline."])
+
+[node name="LaptopPlaceholder" type="ColorRect" parent="CEO_ZoomLaptop" unique_id=1021777796]
+offset_left = -22.0
+offset_top = -15.0
+offset_right = 22.0
+offset_bottom = 15.0
+mouse_filter = 2
+color = Color(0.75, 0.78, 0.82, 1)
+
+[node name="ScreenPlaceholder" type="ColorRect" parent="CEO_ZoomLaptop" unique_id=602285436]
+offset_left = -18.0
+offset_top = -12.0
+offset_right = 18.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.3, 0.6, 0.85, 1)
+
+[node name="NameTag" type="Label" parent="CEO_ZoomLaptop" unique_id=207461971]
+offset_left = -50.0
+offset_top = -38.0
+offset_right = -50.0
+offset_bottom = -38.0
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "CEO (Zoom laptop)"
+
+[node name="CardboardRevealTrigger" type="Area2D" parent="." unique_id=1786665077 node_paths=PackedStringArray("focus_target")]
+position = Vector2(300, 362)
+script = ExtResource("4_aamqq")
+focus_target = NodePath("../Props/CardboardCEO")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CardboardRevealTrigger" unique_id=1313416893]
+shape = SubResource("RectangleShape2D_wxf4u")
+
+[node name="from_stairs" type="Marker2D" parent="." unique_id=1620046121 groups=["spawn_points"]]
+position = Vector2(110, 358)
+
+[node name="StairsDown" type="Area2D" parent="." unique_id=1001734089 instance=ExtResource("5_ijyoy")]
+position = Vector2(36, 358)
+script = ExtResource("6_i273y")
+target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
+target_spawn_id = "from_ceo"
+stair_text = "Back down to Floor 15"
+
+[node name="DoorVisual" type="ColorRect" parent="StairsDown" unique_id=45822794]
+offset_left = -12.0
+offset_top = -50.0
+offset_right = 4.0
+offset_bottom = 50.0
+mouse_filter = 2
+color = Color(0.2, 0.6, 0.3, 1)
+
+[node name="StairsLabel" type="Label" parent="." unique_id=69288928]
+offset_left = 30.0
+offset_top = 290.0
+offset_right = 30.0
+offset_bottom = 290.0
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "STAIRS
+(to 15)"
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("7_qa7lu")]
+position = Vector2(110, 358)
+script = ExtResource("8_047o5")
