@@ -504,6 +504,7 @@ scale = Vector2(0.52, 0.85526234)
 position = Vector2(401.00003, 538)
 scale = Vector2(3.36, 0.9200011)
 target_scene = "uid://dv4roy38ucofo"
+target_spawn_id = "marker1"
 required_item = "physical_bitcoin"
 
 [node name="FundDoor" type="ColorRect" parent="FUND office door" unique_id=694597706]
@@ -549,8 +550,7 @@ scale = Vector2(0.6, 0.6)
 [node name="CEO Stairs" parent="." unique_id=1869397606 instance=ExtResource("5_ihlaw")]
 position = Vector2(1132, 271)
 scale = Vector2(1, 5.16)
-target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
-required_item = "manager_access"
+target_scene = "res://scenes/Rooms/CEORoom.tscn"
 locked_message = "It's locked. (Require Manager Access Card))"
 
 [node name="ColorRect" type="ColorRect" parent="CEO Stairs" unique_id=1834947508]
@@ -576,8 +576,7 @@ text = "Big ass CEO door
 position = Vector2(1030, 14.000002)
 rotation = 3.1415927
 scale = Vector2(3.36, 0.9200011)
-target_scene = "uid://dv4roy38ucofo"
-required_item = "manager_access"
+target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
 locked_message = "It's locked. (Requires Manager Access)"
 
 [node name="ManagerDoor" type="ColorRect" parent="Manager office door" unique_id=1793971755]
@@ -602,6 +601,11 @@ vertical_alignment = 1
 [node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("2_xvvl7")]
 position = Vector2(62.99997, 80.00003)
 scale = Vector2(1.0000001, 1)
+
+[node name="SpawnMarkers" type="Node2D" parent="." unique_id=647042628]
+
+[node name="marker1" type="Marker2D" parent="SpawnMarkers" unique_id=799650856]
+position = Vector2(402, 510)
 
 [editable path="CoffeeStation"]
 [editable path="Intern"]
