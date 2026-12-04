@@ -228,7 +228,7 @@ position = Vector2(576, 534)
 [node name="DeskSprite" type="Sprite2D" parent="Props/TradingDesk" unique_id=1252317565]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/TradingDesk" unique_id=1388029120]
-position = Vector2(0, 8)
+position = Vector2(0, 39)
 shape = SubResource("RectangleShape2D_desk")
 
 [node name="Monitor1" type="Sprite2D" parent="Props/TradingDesk" unique_id=866508649]
@@ -268,6 +268,9 @@ scale = Vector2(1, 7.96)
 target_enemy = NodePath("../TheAccountantBoss")
 speaker_name = "The Accountant"
 ambush_dialogue = Array[String](["hehehe", "Im accountant"])
+
+[node name="TripwireShape" parent="FUND boss Ambush" index="0" unique_id=1696043443]
+position = Vector2(-21, -0.12562802)
 
 [node name="Point1" parent="FUND boss Ambush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
 position = Vector2(267, -3.851821e-06)
