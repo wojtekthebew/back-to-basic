@@ -147,3 +147,8 @@ grow_horizontal = 2
 grow_vertical = 2
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="BGMPlayer" type="AudioStreamPlayer" parent="." unique_id=1429001001]
+
+[node name="SFXPlayer" type="AudioStreamPlayer" parent="." unique_id=1429001002]
+process_mode = 3

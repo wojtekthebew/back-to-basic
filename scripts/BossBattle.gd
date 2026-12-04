@@ -18,11 +18,10 @@ const BossPresentation = preload("res://scripts/BossPresentation.gd")
 @onready var banter_bubble: PanelContainer = $UndertaleView/BanterBubble
 @onready var banter_label: Label = $UndertaleView/BanterBubble/BanterLabel
 @onready var dodge_box: Panel = $UndertaleView/DodgeBox
-@onready var soul_player: CharacterBody2D = $UndertaleView/DodgeBox/SoulPlayer
-@onready var bullet_container: Node2D = $UndertaleView/DodgeBox/BulletContainer
-@onready var right_wall: CollisionShape2D = $UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry/RightWall
-@onready var top_wall: CollisionShape2D = $UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry/TopWall
-@onready var bottom_wall: CollisionShape2D = $UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry/BottomWall
+@onready var soul_player: CharacterBody2D = $UndertaleView/SoulPlayer
+@onready var box_bullets: Node2D = $UndertaleView/BoxBullets
+@onready var bullet_container: Node2D = $UndertaleView/BoxBullets
+@onready var arena_bullets: Node2D = $UndertaleView/ArenaBullets
 
 @onready var attack_menu: HBoxContainer = $AttackMenu
 @onready var slap_button: Button = $AttackMenu/SlapButton
@@ -32,6 +31,13 @@ const BossPresentation = preload("res://scripts/BossPresentation.gd")
 @onready var enemy_far_sprite: TextureRect = $PokemonView/EnemyFarSprite
 @onready var player_back_sprite: TextureRect = $PokemonView/PlayerBackSprite
 @onready var slap_anim: AnimatedSprite2D = $PokemonView/SlapAnimSprite
+@onready var music_player: AudioStreamPlayer = get_node_or_null("MusicPlayer")
+@onready var sfx_player: AudioStreamPlayer = get_node_or_null("SFXPlayer")
+
+@export_group("Audio Placeholders")
+@export var default_boss_music: AudioStream
+@export var slap_sfx: AudioStream
+@export var hurt_sfx: AudioStream
 
 # --- Combat State ---
 var enemy_data: Dictionary
@@ -64,9 +70,14 @@ var phase_2_touch_area: Area2D = null
 
 const ADMIN_KEYS_ENABLED: bool = true
 const SOUL_SPEED: float = 155.0
+const SOUL_RADIUS: float = 17.0
 const SLAP_DAMAGE: int = 20
 const DEFAULT_BOX_SIZE := Vector2(420.0, 260.0)
 const BOX_CENTER_Y := -229.0 # Midpoint of offset_top (-359) and offset_bottom (-99)
+
+var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
+var no_box_mode: bool = false
+var box_tween: Tween = null
 
 func _ready() -> void:
 	enemy_data = GameState.active_enemy
@@ -87,7 +98,23 @@ func _ready() -> void:
 	BossPresentation.update_side_status(self)
 	_update_hud()
 	_add_admin_hint()
+	_start_boss_music()
 	_run_battle_start()
+
+func _start_boss_music() -> void:
+	if not music_player:
+		return
+	var track: AudioStream = enemy_data.get("boss_music")
+	if track == null:
+		track = default_boss_music
+	if track:
+		music_player.stream = track
+		music_player.play()
+
+func _play_sfx(stream: AudioStream) -> void:
+	if sfx_player and stream:
+		sfx_player.stream = stream
+		sfx_player.play()
 
 func _update_hud() -> void:
 	player_hp_label.text = "YOU HP: %d/%d" % [GameState.player_hp, GameState.player_max_hp]
@@ -164,8 +191,8 @@ func _start_enemy_turn() -> void:
 	if battle_over:
 		return
 
-	await set_dodge_box_size(DEFAULT_BOX_SIZE, 0.0)
-	soul_player.position = dodge_box.size * 0.5
+	await reset_dodge_box(0.0)
+	soul_player.position = box_to_view(dodge_box.size * 0.5)
 	in_dodge_phase = true
 	turn_index += 1
 
@@ -179,7 +206,10 @@ func _start_enemy_turn() -> void:
 	_enable_phase_2_sprite_target(false)
 	in_dodge_phase = false
 	_clear_bullets()
-	await set_dodge_box_size(DEFAULT_BOX_SIZE, 0.2)
+	var was_no_box := no_box_mode
+	await reset_dodge_box(0.22)
+	if was_no_box:
+		await ease_soul_into_box(0.2)
 
 	if battle_over:
 		return
@@ -229,6 +259,7 @@ func _pick_turn_callout(attack_idx: int, attack_name: String) -> String:
 # 2. SOUL MOVEMENT, BOX RESIZE & DAMAGE CAP
 # ==============================================================================
 func _physics_process(delta: float) -> void:
+	box_bullets.position = dodge_box.position
 	if not in_dodge_phase:
 		return
 
@@ -241,10 +272,7 @@ func _physics_process(delta: float) -> void:
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	soul_player.velocity = dir * SOUL_SPEED
 	soul_player.move_and_slide()
-
-	if phase_2_box_open:
-		var vp := get_viewport_rect().size
-		soul_player.global_position = soul_player.global_position.clamp(Vector2(20, 60), vp - Vector2(20, 20))
+	_clamp_soul()
 
 	var anim := soul_player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 	if anim and anim.sprite_frames:
@@ -256,24 +284,84 @@ func _physics_process(delta: float) -> void:
 			if anim.sprite_frames.has_animation(anim_name) and (anim.animation != anim_name or not anim.is_playing()):
 				anim.play(anim_name)
 
+func box_to_view(local_pos: Vector2) -> Vector2:
+	return dodge_box.position + local_pos
+
+func view_to_box(view_pos: Vector2) -> Vector2:
+	return view_pos - dodge_box.position
+
+func _clamp_soul() -> void:
+	var vp := get_viewport_rect().size
+	var pos := soul_player.position
+	pos.x = clampf(pos.x, SOUL_RADIUS + 8.0, vp.x - SOUL_RADIUS - 8.0)
+	pos.y = clampf(pos.y, 64.0 + SOUL_RADIUS, vp.y - 84.0 - SOUL_RADIUS)
+	if not no_box_mode:
+		var bx := dodge_box.position
+		var bsz := dodge_box.size
+		if box_sides.get("left", true):
+			pos.x = maxf(pos.x, bx.x + SOUL_RADIUS)
+		if box_sides.get("right", true):
+			pos.x = minf(pos.x, bx.x + bsz.x - SOUL_RADIUS)
+		if box_sides.get("top", true):
+			pos.y = maxf(pos.y, bx.y + SOUL_RADIUS)
+		if box_sides.get("bottom", true):
+			pos.y = minf(pos.y, bx.y + bsz.y - SOUL_RADIUS)
+	soul_player.position = pos
+
+func set_no_box_mode(enabled: bool) -> void:
+	no_box_mode = enabled
+	dodge_box.visible = not enabled
+	box_sides = {"left": not enabled, "right": not enabled, "top": not enabled and not phase_2_box_open, "bottom": not enabled}
+
+func set_box_top_open(open: bool) -> void:
+	box_sides["top"] = not open
+	var sb := dodge_box.get_theme_stylebox("panel") as StyleBoxFlat
+	if sb:
+		sb.border_width_top = 0 if open else 3
+
 func set_dodge_box_size(target_size: Vector2, duration: float = 0.3) -> void:
+	await set_dodge_box(Vector2.ZERO, target_size, duration)
+
+func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float = 0.3) -> void:
+	if is_instance_valid(box_tween):
+		box_tween.kill()
+		box_tween = null
 	var half_w := target_size.x * 0.5
 	var half_h := target_size.y * 0.5
-	right_wall.position.x = target_size.x
-	bottom_wall.position.y = target_size.y
+	var target_l := center_offset.x - half_w
+	var target_r := center_offset.x + half_w
+	var target_t := BOX_CENTER_Y + center_offset.y - half_h
+	var target_b := BOX_CENTER_Y + center_offset.y + half_h
 	if duration <= 0.0:
-		dodge_box.offset_left = -half_w
-		dodge_box.offset_right = half_w
-		dodge_box.offset_top = BOX_CENTER_Y - half_h
-		dodge_box.offset_bottom = BOX_CENTER_Y + half_h
-	else:
-		var tw := create_tween().set_parallel(true)
-		tw.tween_property(dodge_box, "offset_left", -half_w, duration)
-		tw.tween_property(dodge_box, "offset_right", half_w, duration)
-		tw.tween_property(dodge_box, "offset_top", BOX_CENTER_Y - half_h, duration)
-		tw.tween_property(dodge_box, "offset_bottom", BOX_CENTER_Y + half_h, duration)
-		await tw.finished
-	soul_player.position = soul_player.position.clamp(Vector2(20, 20), target_size - Vector2(20, 20))
+		dodge_box.offset_left = target_l
+		dodge_box.offset_right = target_r
+		dodge_box.offset_top = target_t
+		dodge_box.offset_bottom = target_b
+		box_bullets.position = dodge_box.position
+		_clamp_soul()
+		return
+	box_tween = create_tween().set_parallel(true)
+	box_tween.tween_property(dodge_box, "offset_left", target_l, duration)
+	box_tween.tween_property(dodge_box, "offset_right", target_r, duration)
+	box_tween.tween_property(dodge_box, "offset_top", target_t, duration)
+	box_tween.tween_property(dodge_box, "offset_bottom", target_b, duration)
+	box_tween.tween_method(func(_v: float):
+		box_bullets.position = dodge_box.position
+		_clamp_soul()
+	, 0.0, 1.0, duration)
+	await box_tween.finished
+	box_tween = null
+
+func reset_dodge_box(duration: float = 0.2) -> void:
+	set_no_box_mode(false)
+	set_box_top_open(phase_2_box_open)
+	await set_dodge_box(Vector2.ZERO, DEFAULT_BOX_SIZE, duration)
+
+func ease_soul_into_box(duration: float = 0.2) -> void:
+	var target := box_to_view(dodge_box.size * 0.5)
+	var tw := create_tween()
+	tw.tween_property(soul_player, "position", target, duration)
+	await tw.finished
 
 func is_turn_ended() -> bool:
 	return battle_over or phase_2_slapped or turn_hit_cap_reached or not in_dodge_phase
@@ -283,6 +371,7 @@ func damage_player(amount: int) -> void:
 		return
 	hits_this_turn += 1
 	invuln_timer = 0.5
+	_play_sfx(hurt_sfx)
 	GameState.player_hp = max(GameState.player_hp - amount, 0)
 	_update_hud()
 
@@ -297,7 +386,9 @@ func damage_player(amount: int) -> void:
 		turn_hit_cap_reached = true
 
 func _clear_bullets() -> void:
-	for child in bullet_container.get_children():
+	for child in box_bullets.get_children():
+		child.queue_free()
+	for child in arena_bullets.get_children():
 		child.queue_free()
 
 func _enable_phase_2_sprite_target(enabled: bool) -> void:
@@ -375,6 +466,7 @@ func _on_slap_pressed() -> void:
 
 	enemy_hp -= SLAP_DAMAGE
 	slap_count += 1
+	_play_sfx(slap_sfx)
 	_update_hud()
 	await BossPresentation.play_hit_effect(self, enemy_far_sprite)
 	if outcome_played:
@@ -405,7 +497,7 @@ func _on_slap_pressed() -> void:
 			await DialogueBox.start_dialogue(_format_lines(p2_lines))
 		if enemy_data.get("break_box_in_phase_2", false):
 			phase_2_box_open = true
-			top_wall.set_deferred("disabled", true)
+			set_box_top_open(true)
 
 	_start_enemy_turn()
 
@@ -455,6 +547,8 @@ func _on_enemy_defeated() -> void:
 		return
 	outcome_played = true
 	battle_over = true
+	if music_player:
+		music_player.stop()
 	var lines := _format_lines(enemy_data.get("defeat_dialogue", ["You defeated me..."]))
 	await DialogueBox.start_dialogue(lines)
 	_finish_win_cleanup()
@@ -477,6 +571,8 @@ func _on_player_defeated() -> void:
 		return
 	outcome_played = true
 	battle_over = true
+	if music_player:
+		music_player.stop()
 	var lines := _format_lines(enemy_data.get("loss_dialogue", ["Get out of here!"]))
 	await DialogueBox.start_dialogue(lines)
 

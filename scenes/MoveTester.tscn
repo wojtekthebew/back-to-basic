@@ -1,0 +1,151 @@
+[gd_scene format=3 uid="uid://bwdk12pvjsrku"]
+
+[ext_resource type="Script" uid="uid://cdt8x1myjblof" path="res://scripts/move_tester.gd" id="1_tester"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.06, 0.07, 0.1, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.42, 0.56, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
+bg_color = Color(0.03, 0.035, 0.05, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.96, 0.98, 1)
+
+[sub_resource type="Gradient" id="Gradient_soul"]
+colors = PackedColorArray(0.49, 0.01, 0.97, 1, 0.01, 0.91, 0.78, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_soul"]
+gradient = SubResource("Gradient_soul")
+width = 32
+height = 32
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_soul"]
+radius = 18.027756
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_v"]
+b = Vector2(-1, 261)
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_h"]
+b = Vector2(421, 0)
+
+[node name="MoveTester" type="Control" unique_id=976938985]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tester")
+
+[node name="Background" type="ColorRect" parent="." unique_id=256211124]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.043, 0.051, 0.071, 1)
+
+[node name="LeftPanel" type="PanelContainer" parent="." unique_id=1493736452]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 276.0
+offset_bottom = -16.0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="LeftPanel" unique_id=56611790]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="LeftPanel/VBox" unique_id=1233098527]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.84, 0.38, 1)
+theme_override_font_sizes/font_size = 16
+text = "MOVE TESTER (17)"
+
+[node name="DebuffCheck" type="CheckButton" parent="LeftPanel/VBox" unique_id=329259214]
+layout_mode = 2
+text = "Debuffed (TALK)"
+
+[node name="RunAllButton" type="Button" parent="LeftPanel/VBox" unique_id=839367227]
+layout_mode = 2
+text = "Run All In Sequence"
+
+[node name="Scroll" type="ScrollContainer" parent="LeftPanel/VBox" unique_id=1255917264]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MoveList" type="VBoxContainer" parent="LeftPanel/VBox/Scroll" unique_id=366507319]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="StatusLabel" type="Label" parent="." unique_id=9004683]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 28.0
+offset_right = 340.0
+offset_bottom = 58.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.95, 0.96, 0.98, 1)
+theme_override_font_sizes/font_size = 18
+text = "Pick a move on the left"
+horizontal_alignment = 1
+
+[node name="DodgeBox" type="Panel" parent="." unique_id=1277209269]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -320.0
+offset_right = 210.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="BoxBullets" type="Node2D" parent="." unique_id=847010394]
+z_index = 5
+
+[node name="ArenaBullets" type="Node2D" parent="." unique_id=1431001001]
+z_index = 6
+
+[node name="SoulPlayer" type="CharacterBody2D" parent="." unique_id=224005869]
+z_index = 10
+position = Vector2(576, 458)
+collision_mask = 2
+motion_mode = 1
+
+[node name="placeholderbox" type="TextureRect" parent="SoulPlayer" unique_id=595338611]
+offset_left = -16.0
+offset_top = -17.0
+offset_right = 17.0
+offset_bottom = 17.0
+texture = SubResource("GradientTexture2D_soul")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SoulPlayer" unique_id=362720269]
+shape = SubResource("CircleShape2D_soul")

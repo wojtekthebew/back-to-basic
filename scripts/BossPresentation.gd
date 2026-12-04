@@ -82,7 +82,9 @@ static func update_idle(battle: Control, idle_time: float) -> void:
 		"manager":
 			sprite.position = base + Vector2(0.0, abs(sin(idle_time * 6.0 * panic_mult)) * -5.0)
 		"ceo":
-			if fmod(idle_time, 2.4) < 0.14:
+			if battle.in_phase_2:
+				sprite.position = base + Vector2(sin(idle_time * 1.9) * 140.0, sin(idle_time * 3.8) * 32.0)
+			elif fmod(idle_time, 2.4) < 0.14:
 				sprite.position = base + Vector2(randf_range(-3.0, 3.0), 0.0)
 			else:
 				sprite.position = base + Vector2(0.0, sin(idle_time * 2.2) * 3.0)

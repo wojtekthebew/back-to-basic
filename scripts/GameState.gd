@@ -55,6 +55,14 @@ func get_item_icon(item_type: String) -> Texture2D:
 @onready var pause_volume: HSlider = $OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow/VolumeSlider
 @onready var pause_fullscreen: CheckButton = $OverworldLayer/PauseMenu/Center/Panel/VBox/FullscreenCheck
 @onready var pause_menu_btn: Button = $OverworldLayer/PauseMenu/Center/Panel/VBox/MenuButton
+@onready var bgm_player: AudioStreamPlayer = get_node_or_null("BGMPlayer")
+@onready var sfx_player: AudioStreamPlayer = get_node_or_null("SFXPlayer")
+
+@export_group("Audio Placeholders")
+@export var overworld_bgm: AudioStream
+@export var battle_flash_sfx: AudioStream
+@export var pickup_sfx: AudioStream
+
 var is_transitioning: bool = false
 
 func _ready() -> void:
@@ -63,6 +71,11 @@ func _ready() -> void:
 	pause_volume.value_changed.connect(_on_volume_changed)
 	pause_fullscreen.toggled.connect(func(on: bool): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED))
 	pause_menu_btn.pressed.connect(_on_quit_to_menu)
+
+func play_sfx(stream: AudioStream) -> void:
+	if sfx_player and stream:
+		sfx_player.stream = stream
+		sfx_player.play()
 
 func _is_in_overworld_room() -> bool:
 	var scene := get_tree().current_scene
@@ -128,6 +141,7 @@ func collect_item(unique_id: String, item_type: String) -> String:
 	if unique_id in collected_items:
 		return ""
 	collected_items.append(unique_id)
+	play_sfx(pickup_sfx)
 
 	var pickup_msg: String = ""
 	match item_type:
@@ -207,6 +221,9 @@ func start_battle_transition(battle_scene_path: String) -> void:
 		return
 	is_transitioning = true
 	get_tree().paused = true
+	if bgm_player:
+		bgm_player.stop()
+	play_sfx(battle_flash_sfx)
 
 	# 1. Classic Pokémon-style white strobe flashes
 	fade_rect.visible = true

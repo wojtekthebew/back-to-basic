@@ -1,0 +1,205 @@
+# res://scripts/move_tester.gd
+# Standalone test arena to preview and verify every attack pattern in BossAttacks.gd.
+extends Control
+
+const BossAttacks = preload("res://scripts/BossAttacks.gd")
+
+const MOVES: Array[String] = [
+	"flashlight_sweep",
+	"spinning_baton",
+	"baton_sweep",
+	"janitor_wipe",
+	"coffee_orders",
+	"paper_jam",
+	"stock_line",
+	"bear_and_bull",
+	"spreadsheet_rain",
+	"micromanage_shrink",
+	"corner_push",
+	"office_maze",
+	"ceo_synergy",
+	"stock_shrink",
+	"infinity",
+	"infinity_top",
+	"infinity_bottom",
+	"horizontal_wave",
+	"falling_objects",
+]
+
+const SOUL_SPEED: float = 155.0
+const SOUL_RADIUS: float = 17.0
+const DEFAULT_BOX_SIZE := Vector2(420.0, 260.0)
+const BOX_CENTER_Y := -190.0
+
+@onready var move_list: VBoxContainer = $LeftPanel/VBox/Scroll/MoveList
+@onready var debuff_toggle: CheckButton = $LeftPanel/VBox/DebuffCheck
+@onready var run_all_btn: Button = $LeftPanel/VBox/RunAllButton
+@onready var status_label: Label = $StatusLabel
+@onready var dodge_box: Panel = $DodgeBox
+@onready var soul_player: CharacterBody2D = $SoulPlayer
+@onready var box_bullets: Node2D = $BoxBullets
+@onready var bullet_container: Node2D = $BoxBullets
+@onready var arena_bullets: Node2D = $ArenaBullets
+
+var enemy_data: Dictionary = {"damage": 15}
+var maze_cleared: bool = false
+var in_dodge_phase: bool = false
+var invuln_timer: float = 0.0
+var hits_taken: int = 0
+var run_token: int = 0
+var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
+var no_box_mode: bool = false
+var box_tween: Tween = null
+
+func _ready() -> void:
+	run_all_btn.pressed.connect(_on_run_all)
+	for move_name in MOVES:
+		var btn := Button.new()
+		btn.text = move_name
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.pressed.connect(func(): _run_single(move_name))
+		move_list.add_child(btn)
+	_update_status("Pick a move on the left (or Run All)")
+
+func _physics_process(delta: float) -> void:
+	box_bullets.position = dodge_box.position
+	if invuln_timer > 0.0:
+		invuln_timer -= delta
+		soul_player.modulate.a = 0.4 if fmod(invuln_timer, 0.12) > 0.06 else 1.0
+	else:
+		soul_player.modulate.a = 1.0
+
+	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	soul_player.velocity = dir * SOUL_SPEED
+	soul_player.move_and_slide()
+	_clamp_soul()
+
+func box_to_view(local_pos: Vector2) -> Vector2:
+	return dodge_box.position + local_pos
+
+func view_to_box(view_pos: Vector2) -> Vector2:
+	return view_pos - dodge_box.position
+
+func _clamp_soul() -> void:
+	var vp := get_viewport_rect().size
+	var pos := soul_player.position
+	pos.x = clampf(pos.x, 290.0 + SOUL_RADIUS, vp.x - SOUL_RADIUS - 8.0)
+	pos.y = clampf(pos.y, 64.0 + SOUL_RADIUS, vp.y - 24.0 - SOUL_RADIUS)
+	if not no_box_mode:
+		var bx := dodge_box.position
+		var bsz := dodge_box.size
+		if box_sides.get("left", true):
+			pos.x = maxf(pos.x, bx.x + SOUL_RADIUS)
+		if box_sides.get("right", true):
+			pos.x = minf(pos.x, bx.x + bsz.x - SOUL_RADIUS)
+		if box_sides.get("top", true):
+			pos.y = maxf(pos.y, bx.y + SOUL_RADIUS)
+		if box_sides.get("bottom", true):
+			pos.y = minf(pos.y, bx.y + bsz.y - SOUL_RADIUS)
+	soul_player.position = pos
+
+func set_no_box_mode(enabled: bool) -> void:
+	no_box_mode = enabled
+	dodge_box.visible = not enabled
+	box_sides = {"left": not enabled, "right": not enabled, "top": not enabled, "bottom": not enabled}
+
+func _run_single(move_name: String) -> void:
+	run_token += 1
+	var my_token := run_token
+	await _execute_move(move_name, my_token)
+
+func _on_run_all() -> void:
+	run_token += 1
+	var my_token := run_token
+	for move_name in MOVES:
+		if my_token != run_token:
+			return
+		await _execute_move(move_name, my_token)
+		if my_token != run_token:
+			return
+		await get_tree().create_timer(0.45).timeout
+	if my_token == run_token:
+		_update_status("Finished all %d moves! Hits taken: %d" % [MOVES.size(), hits_taken])
+
+func _execute_move(move_name: String, my_token: int) -> void:
+	in_dodge_phase = false
+	_clear_bullets()
+	await reset_dodge_box(0.0)
+	if my_token != run_token:
+		return
+
+	soul_player.position = box_to_view(dodge_box.size * 0.5)
+	maze_cleared = false
+	in_dodge_phase = true
+	_update_status("NOW TESTING: %s%s  |  Hits: %d" % [move_name, " (DEBUFFED)" if debuff_toggle.button_pressed else "", hits_taken])
+
+	await BossAttacks.run_pattern(self, move_name, debuff_toggle.button_pressed)
+	if my_token != run_token:
+		return
+
+	in_dodge_phase = false
+	_clear_bullets()
+	var was_no_box := no_box_mode
+	await reset_dodge_box(0.2)
+	if was_no_box:
+		var tw := create_tween()
+		tw.tween_property(soul_player, "position", box_to_view(dodge_box.size * 0.5), 0.2)
+		await tw.finished
+	if my_token == run_token:
+		_update_status("Done: %s  |  Hits: %d" % [move_name, hits_taken])
+
+func set_dodge_box_size(target_size: Vector2, duration: float = 0.3) -> void:
+	await set_dodge_box(Vector2.ZERO, target_size, duration)
+
+func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float = 0.3) -> void:
+	if is_instance_valid(box_tween):
+		box_tween.kill()
+		box_tween = null
+	var half_w := target_size.x * 0.5
+	var half_h := target_size.y * 0.5
+	var target_l := center_offset.x - half_w
+	var target_r := center_offset.x + half_w
+	var target_t := BOX_CENTER_Y + center_offset.y - half_h
+	var target_b := BOX_CENTER_Y + center_offset.y + half_h
+	if duration <= 0.0:
+		dodge_box.offset_left = target_l
+		dodge_box.offset_right = target_r
+		dodge_box.offset_top = target_t
+		dodge_box.offset_bottom = target_b
+		box_bullets.position = dodge_box.position
+		_clamp_soul()
+		return
+	box_tween = create_tween().set_parallel(true)
+	box_tween.tween_property(dodge_box, "offset_left", target_l, duration)
+	box_tween.tween_property(dodge_box, "offset_right", target_r, duration)
+	box_tween.tween_property(dodge_box, "offset_top", target_t, duration)
+	box_tween.tween_property(dodge_box, "offset_bottom", target_b, duration)
+	box_tween.tween_method(func(_v: float):
+		box_bullets.position = dodge_box.position
+		_clamp_soul()
+	, 0.0, 1.0, duration)
+	await box_tween.finished
+	box_tween = null
+
+func reset_dodge_box(duration: float = 0.2) -> void:
+	set_no_box_mode(false)
+	await set_dodge_box(Vector2.ZERO, DEFAULT_BOX_SIZE, duration)
+
+func is_turn_ended() -> bool:
+	return not in_dodge_phase
+
+func damage_player(_amount: int) -> void:
+	if invuln_timer > 0.0 or not in_dodge_phase:
+		return
+	invuln_timer = 0.5
+	hits_taken += 1
+	_update_status("HIT!  |  Total Hits: %d" % hits_taken)
+
+func _clear_bullets() -> void:
+	for child in box_bullets.get_children():
+		child.queue_free()
+	for child in arena_bullets.get_children():
+		child.queue_free()
+
+func _update_status(text: String) -> void:
+	status_label.text = text

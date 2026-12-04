@@ -264,7 +264,6 @@ text = "..."
 autowrap_mode = 3
 
 [node name="DodgeBox" type="Panel" parent="UndertaleView" unique_id=699671256]
-custom_minimum_size = Vector2(420, 260)
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -278,43 +277,31 @@ offset_bottom = -99.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="SoulPlayer" type="CharacterBody2D" parent="UndertaleView/DodgeBox" unique_id=830504623]
+[node name="BoxBullets" type="Node2D" parent="UndertaleView" unique_id=194340197]
+z_index = 5
+
+[node name="ArenaBullets" type="Node2D" parent="UndertaleView" unique_id=1430001001]
+z_index = 6
+
+[node name="SoulPlayer" type="CharacterBody2D" parent="UndertaleView" unique_id=830504623]
+z_index = 10
+position = Vector2(576, 419)
 collision_mask = 2
 motion_mode = 1
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="UndertaleView/DodgeBox/SoulPlayer" unique_id=146141965]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="UndertaleView/SoulPlayer" unique_id=146141965]
 
-[node name="placeholderbox" type="TextureRect" parent="UndertaleView/DodgeBox/SoulPlayer" unique_id=1993865567]
-offset_right = 33.0
-offset_bottom = 34.0
+[node name="placeholderbox" type="TextureRect" parent="UndertaleView/SoulPlayer" unique_id=1993865567]
+offset_left = -16.0
+offset_top = -17.0
+offset_right = 17.0
+offset_bottom = 17.0
 texture = SubResource("GradientTexture2D_byw3s")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="UndertaleView/DodgeBox/SoulPlayer" unique_id=2094595519]
-position = Vector2(16, 17)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UndertaleView/SoulPlayer" unique_id=2094595519]
 shape = SubResource("CircleShape2D_byw3s")
-
-[node name="BulletContainer" type="Node2D" parent="UndertaleView/DodgeBox" unique_id=194340197]
-
-[node name="Node2D" type="Node2D" parent="UndertaleView/DodgeBox" unique_id=990552516]
-
-[node name="DodgeBoxBoundry" type="StaticBody2D" parent="UndertaleView/DodgeBox/Node2D" unique_id=1302395235]
-collision_layer = 2
-
-[node name="LeftWall" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=1579715928]
-shape = SubResource("SegmentShape2D_byw3s")
-
-[node name="RightWall" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=744090636]
-position = Vector2(420, 0)
-shape = SubResource("SegmentShape2D_byw3s")
-
-[node name="TopWall" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=578690068]
-shape = SubResource("SegmentShape2D_6iege")
-
-[node name="BottomWall" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=21410420]
-position = Vector2(-5, 260)
-shape = SubResource("SegmentShape2D_6iege")
 
 [node name="AttackMenu" type="HBoxContainer" parent="." unique_id=932791958]
 layout_mode = 1
@@ -410,3 +397,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="SlapAnimSprite" type="AnimatedSprite2D" parent="PokemonView" unique_id=620904785]
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=1428001001]
+
+[node name="SFXPlayer" type="AudioStreamPlayer" parent="." unique_id=1428001002]

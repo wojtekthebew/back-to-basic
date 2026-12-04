@@ -6,6 +6,7 @@ extends StaticBody2D
 @export var overworld_texture: Texture2D
 @export var fight_texture: Texture2D
 @export var fight_hurt_texture: Texture2D
+@export var boss_music: AudioStream
 @export var max_hp: int = 60
 @export var attack_damage: int = 15
 @export var undodgeable_wipe: bool = false # Check ON for the Hallway Janitor!
@@ -122,6 +123,7 @@ func interact(player: CharacterBody2D) -> void:
 		"name": display_name,
 		"fight_texture": fight_texture,
 		"fight_hurt_texture": fight_hurt_texture,
+		"boss_music": boss_music,
 		"max_hp": max_hp,
 		"damage": attack_damage,
 		"undodgeable": undodgeable_wipe,
