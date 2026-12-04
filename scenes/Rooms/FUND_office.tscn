@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_3vu3q"]
 [ext_resource type="Texture2D" uid="uid://2jylaubyvm6u" path="res://assets/sprites/Boss guede/finance.png" id="4_ue6at"]
 [ext_resource type="Texture2D" uid="uid://dsnsvj4mg1l5w" path="res://assets/sprites/Boss guede/finance-hurt.png" id="5_r1s27"]
+[ext_resource type="PackedScene" uid="uid://bwgahfgcav6w8" path="res://scenes/Prefabs/ItemPickup.tscn" id="7_r1s27"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_top_left"]
 b = Vector2(458, 0)
@@ -278,12 +279,18 @@ position = Vector2(267, -3.851821e-06)
 [node name="TheAccountantBoss" parent="." unique_id=1878682137 instance=ExtResource("3_2y5pj")]
 position = Vector2(576, 484)
 enemy_id = "accountant"
-display_name = "The Accountant"
+display_name = "Finance Guy"
 fight_texture = ExtResource("4_ue6at")
 fight_hurt_texture = ExtResource("5_r1s27")
 max_hp = 100
-attack_1 = "spreadsheet_rain"
-attack_2 = "horizontal_wave"
+intro_slide_in = true
+personality_style = "finance"
+attacks = Array[String](["stock_line", "bear_and_bull", "spreadsheet_rain"])
+attack_banter = Array[String](["Green means growth, red means layoffs! (Green = SAFE, Red = HURTS!)", "BULL MARKET! WATCH OUT FOR THE CRASH!", "TIME TO BALANCE THE SPREADSHEET!"])
+starter_dialogue = Array[String](["You want back in? Let's see if you survive Q4!"])
+talk_responses = Array[String](["You: You pushed me out because I asked how the product actually makes money. | Finance Guy: WE DON'T SELL A PRODUCT, WE SELL MOMENTUM! STOP CALLING IT A BUBBLE! | : He's rattled! Wider safe gaps on his next attack.", "You: Half these monitors are displaying the exact same line. | Finance Guy: IT'S CALLED DIVERSIFICATION! FOURTEEN SCREENS, FOURTEEN VIBES!", "You: What does F.U.N.D. even stand for? | Finance Guy: FINANCIAL UNIT OF NONSTOP DIVIDENDS! AND NO, YOU CAN'T SEE THE AUDIT!"])
+stay_after_defeat = true
+post_defeat_dialogue = Array[String](["Take the tape gun and keycard... my portfolio is ruined anyway."])
 drops = Array[String](["tape_gun", "keycard"])
 
 [node name="marker1" type="Marker2D" parent="." unique_id=1421002001 groups=["spawn_points"]]
@@ -294,6 +301,10 @@ position = Vector2(575.00006, 79)
 scale = Vector2(6.360001, 1)
 target_scene = "uid://dri0p3s6o2y0g"
 target_spawn_id = "marker_fund"
+
+[node name="ItemPickup" parent="." unique_id=1660581097 instance=ExtResource("7_r1s27")]
+position = Vector2(166, 599)
+item_type = "tape_gun"
 
 [editable path="CharacterBody2D"]
 [editable path="FUND boss Ambush"]

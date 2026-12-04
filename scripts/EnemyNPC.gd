@@ -9,18 +9,33 @@ extends StaticBody2D
 @export var max_hp: int = 60
 @export var attack_damage: int = 15
 @export var undodgeable_wipe: bool = false # Check ON for the Hallway Janitor!
+@export var intro_slide_in: bool = false # Slide sprite up from below at battle start
+@export var forfeit_immediately: bool = false # Intern 2 fake-out fight
+@export var requires_talk_to_damage: bool = false # ON = Slap deals 0 until Talk is used
+@export_enum("default", "guard", "intern", "finance", "manager", "ceo") var personality_style: String = "default"
 
-@export_group("Attacks (2 Unique Patterns)")
-@export_enum("horizontal_wave", "falling_objects", "coffee_orders", "spreadsheet_rain", "ceo_synergy") var attack_1: String = "horizontal_wave"
-@export_enum("horizontal_wave", "falling_objects", "coffee_orders", "spreadsheet_rain", "ceo_synergy") var attack_2: String = "falling_objects"
+@export_group("Attacks")
+@export_enum("horizontal_wave", "falling_objects", "coffee_orders", "paper_jam", "flashlight_sweep", "spinning_baton", "baton_sweep", "stock_line", "bear_and_bull", "spreadsheet_rain", "micromanage_shrink", "corner_push", "office_maze", "ceo_synergy", "stock_shrink", "infinity") var attacks: Array[String] = ["horizontal_wave", "falling_objects"]
+@export_multiline var attack_banter: Array[String] = [] # Shown in BanterBubble BEFORE each attack
+
+@export_group("Phase 2 (Optional)")
+@export var phase_2_hp_threshold: int = 0 # > 0 triggers Phase 2 when HP <= threshold
+@export_enum("horizontal_wave", "falling_objects", "coffee_orders", "paper_jam", "flashlight_sweep", "spinning_baton", "baton_sweep", "stock_line", "bear_and_bull", "spreadsheet_rain", "micromanage_shrink", "corner_push", "office_maze", "ceo_synergy", "stock_shrink", "infinity") var phase_2_attacks: Array[String] = []
+@export_multiline var phase_2_dialogue: Array[String] = []
+@export var break_box_in_phase_2: bool = false
 
 @export_group("Dialogue")
 @export_multiline var pre_fight_dialogue: Array[String] = [] # Plays in the room before the flash & battle transition
 @export_multiline var starter_dialogue: Array[String] = ["Halt! Show your badge!"]
 @export_multiline var mid_fight_banter: Array[String] = ["Not bad...", "Stop slapping me!"]
+@export_multiline var low_hp_dialogue: Array[String] = [] # Plays once when boss drops <= 50% HP
+# Separate multi-line TALK exchanges with " | " (e.g. "You: Hey! | Guard: What? | : Narration")
 @export_multiline var talk_responses: Array[String] = ["You try to reason with him. He just stares."]
+@export var talk_debuff_step: int = 0 # Which talk index triggers the one-time debuff
 @export_multiline var defeat_dialogue: Array[String] = ["Ugh... fine, go ahead."]
 @export_multiline var player_loss_dialogue: Array[String] = ["Back to the lobby with you!"]
+@export var stay_after_defeat: bool = false
+@export_multiline var post_defeat_dialogue: Array[String] = ["..."]
 
 @export_group("Drops")
 # Items that fall on the floor where this enemy stood once beaten. Each slot is a dropdown.
@@ -53,16 +68,23 @@ func _ready() -> void:
 	if overworld_texture:
 		sprite.texture = overworld_texture
 	if enemy_id in GameState.defeated_enemies:
-		# Beaten: leave the drops behind (uncollected ones only), then disappear.
+		# Beaten: leave the drops behind (uncollected ones only).
 		# They pop out with a hop only right after the fight; on later visits they're just lying there.
 		var fresh_win: bool = GameState.just_defeated == enemy_id
 		if fresh_win:
 			GameState.just_defeated = ""
 		if not drops.is_empty():
 			ItemDrops.spawn_drops(get_parent(), global_position, enemy_id, drops, drop_offset, fresh_win)
-		queue_free()
+		if not stay_after_defeat:
+			queue_free()
 
 func interact(player: CharacterBody2D) -> void:
+	if enemy_id in GameState.defeated_enemies and stay_after_defeat:
+		var post_lines: Array[Dictionary] = []
+		for line in post_defeat_dialogue:
+			post_lines.append({"speaker": display_name, "text": line})
+		await DialogueBox.start_dialogue(post_lines, player)
+		return
 	var should_skip := skip_next_pre_dialogue
 	skip_next_pre_dialogue = false
 
@@ -101,10 +123,21 @@ func interact(player: CharacterBody2D) -> void:
 		"max_hp": max_hp,
 		"damage": attack_damage,
 		"undodgeable": undodgeable_wipe,
-		"attacks": [attack_1, attack_2],
+		"intro_slide_in": intro_slide_in,
+		"forfeit_immediately": forfeit_immediately,
+		"requires_talk_to_damage": requires_talk_to_damage,
+		"personality_style": personality_style,
+		"attacks": attacks.duplicate(),
+		"attack_banter": attack_banter.duplicate(),
+		"phase_2_hp_threshold": phase_2_hp_threshold,
+		"phase_2_attacks": phase_2_attacks.duplicate(),
+		"phase_2_dialogue": phase_2_dialogue.duplicate(),
+		"break_box_in_phase_2": break_box_in_phase_2,
 		"starter_dialogue": starter_dialogue,
 		"banter": mid_fight_banter,
+		"low_hp_dialogue": low_hp_dialogue,
 		"talk_responses": talk_responses,
+		"talk_debuff_step": talk_debuff_step,
 		"defeat_dialogue": defeat_dialogue,
 		"loss_dialogue": player_loss_dialogue,
 		"loss_counts_as_cleared": loss_counts_as_cleared,

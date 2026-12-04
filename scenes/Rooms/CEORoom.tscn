@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/RoomDoor.gd" id="6_i273y"]
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="7_qa7lu"]
 [ext_resource type="Script" path="res://scripts/Player.gd" id="8_047o5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/CEO.png" id="9_ceo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/CEO-hurt.png" id="10_ceo_hurt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3dj3j"]
 size = Vector2(1120, 10)
@@ -353,15 +355,23 @@ position = Vector2(714, 200)
 script = ExtResource("3_hqvun")
 enemy_id = "ceo"
 display_name = "C.E.O."
-max_hp = 150
+fight_texture = ExtResource("9_ceo")
+fight_hurt_texture = ExtResource("10_ceo_hurt")
+max_hp = 80
 attack_damage = 20
-attack_1 = "ceo_synergy"
-attack_2 = "spreadsheet_rain"
-starter_dialogue = Array[String](["(Placeholder) Can you hear me? I think you're on mute."])
-mid_fight_banter = Array[String](["(Placeholder) Sorry, you cut out there.", "(Placeholder) Let's circle back on that."])
-talk_responses = Array[String](["(Placeholder) He's playing with a beach ball. He isn't listening."])
-defeat_dialogue = Array[String](["(Placeholder) ...the call has ended."])
-player_loss_dialogue = Array[String](["(Placeholder) Let's take this offline."])
+requires_talk_to_damage = true
+personality_style = "ceo"
+attacks = Array[String](["ceo_synergy", "stock_shrink"])
+attack_banter = Array[String](["Let's circle back on that synergy!", "Watching our Q4 growth? Don't touch the red!"])
+phase_2_hp_threshold = 40
+phase_2_attacks = Array[String](["infinity"])
+phase_2_dialogue = Array[String](["LET'S TAKE THIS FULL SCREEN!"])
+break_box_in_phase_2 = true
+starter_dialogue = Array[String](["Can you hear me? I think you're on mute."])
+mid_fight_banter = Array[String](["Sorry, you cut out there.", "Let's circle back on that."])
+talk_responses = Array[String](["You: UNMUTE YOUR MIC! You stole the company we built in a garage! | C.E.O.: Oh—sorry! Can you hear me now?! Look, we 'pivoted' away from your vision! | : He's unmuted and defensive—SLAP him now!", "You: You're not even in the building, are you? | C.E.O.: I'm synergizing remotely from an undisclosed beach! Completely normal!", "You: There's nobody left in this tower except middle managers and a janitor! | C.E.O.: AND OUR VALUATION HAS NEVER BEEN HIGHER!", "You: Log off. The company is mine again. | C.E.O.: THE CONNECTION IS BREAKING UP—I CAN'T HEAR YOU—"])
+defeat_dialogue = Array[String](["...the call has ended."])
+player_loss_dialogue = Array[String](["Let's take this offline."])
 victory_scene = "res://scenes/EndingCutscene.tscn"
 
 [node name="LaptopPlaceholder" type="ColorRect" parent="CEO_ZoomLaptop" unique_id=1021777796]

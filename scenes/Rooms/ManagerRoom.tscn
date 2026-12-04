@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://fm88tjcb0u5t" path="res://scripts/ManagerBoss.gd" id="2_4riff"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="3_a8w4x"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_47sg7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/manager.png" id="6_mgr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/manager-hurt.png" id="7_mgr_hurt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w67fl"]
 size = Vector2(660, 20)
@@ -68,10 +70,18 @@ script = ExtResource("2_4riff")
 intern_prop = NodePath("../Intern1Prop")
 enemy_id = "manager"
 display_name = "Manager"
+fight_texture = ExtResource("6_mgr")
+fight_hurt_texture = ExtResource("7_mgr_hurt")
 max_hp = 80
+personality_style = "manager"
+attacks = Array[String](["micromanage_shrink", "corner_push", "office_maze"])
+attack_banter = Array[String](["KEEP IT TIGHT! MEETING SCHEDULED!", "NO WIGGLE ROOM! SYNERGIZE!", "FOLLOW THE CHAIN OF COMMAND! REACH THE GOAL!"])
 starter_dialogue = Array[String](["Are you even allowed to wear that in the office?"])
-defeat_dialogue = Array[String](["(Placeholder) Ugh... fine."])
-player_loss_dialogue = Array[String](["(Placeholder) Get out of my office!"])
+talk_responses = Array[String](["You: You scheduled six recurring meetings just to block my product launches. | Manager: ALIGNMENT IS EVERYTHING! WITHOUT PROCESS, YOU'RE JUST BUILDING THINGS! | : She loses her train of thought. Her next box shrink is half as tight.", "You: Nobody has used this meeting room since 2019. | Manager: THE ACTION ITEMS ARE STILL PENDING! WE CANNOT ADJOURN!", "You: Couldn't this entire fight have been an email? | Manager: PER MY LAST ATTACK—NO!"])
+defeat_dialogue = Array[String](["Ugh... fine. Take the keycard and leave my calendar alone."])
+player_loss_dialogue = Array[String](["Get out of my office!"])
+stay_after_defeat = true
+post_defeat_dialogue = Array[String](["I'm rescheduling all my 1-on-1s..."])
 drops = Array[String](["keycard"])
 
 [node name="Intern1Prop" type="Node2D" parent="." unique_id=272760150]

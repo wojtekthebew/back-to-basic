@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_ihlaw"]
 [ext_resource type="PackedScene" uid="uid://tr2nxr12elto" path="res://scenes/QuestNPC.tscn" id="6_ke0bf"]
 [ext_resource type="PackedScene" uid="uid://be517c5kgpblc" path="res://scenes/HintNPC.tscn" id="7_s6u8t"]
+[ext_resource type="Texture2D" uid="uid://c7dkg52ksjkiv" path="res://assets/sprites/Boss guede/intern2.png" id="8_intern"]
+[ext_resource type="Texture2D" uid="uid://5wipdoili6vf" path="res://assets/sprites/Boss guede/intern2-hurt.png" id="9_intern_hurt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s6u8t"]
 size = Vector2(4, 381)
@@ -466,12 +468,15 @@ position = Vector2(35, 410)
 [node name="Intern" parent="." unique_id=1878682137 instance=ExtResource("3_ihlaw")]
 position = Vector2(144, 408)
 enemy_id = "intern"
-display_name = "Intern"
-attack_1 = "coffee_orders"
-attack_2 = "coffee_orders"
-starter_dialogue = Array[String](["Hey you!", "You cant be here!"])
-talk_responses = Array[String](["You try to reason with her. She just stares."])
-defeat_dialogue = Array[String](["Man I'm not paid enough for this.", "Do whatever you want here, I dont care anymore"])
+display_name = "Intern 1"
+fight_texture = ExtResource("8_intern")
+fight_hurt_texture = ExtResource("9_intern_hurt")
+personality_style = "intern"
+attacks = Array[String](["coffee_orders", "paper_jam"])
+attack_banter = Array[String](["FOURTEEN ORDERS AND ZERO SLEEP!", "THE PRINTER IS JAMMED AGAIN!"])
+starter_dialogue = Array[String](["Hey you!", "You can't be here!"])
+talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern 1: Pay?! They said 'founder proximity' counts as compensation! | : Her morale drops. Projectiles move 20% slower next turn.", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern 1: Wait—you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern 1: I can't! If I miss the Manager's oat latte run, I'm dead!"])
+defeat_dialogue = Array[String](["Man, I'm not paid enough for this.", "I still have to rush up to the Manager's office without her coffee..."])
 
 [node name="InternAmbush" parent="Intern" unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("4_ke0bf")]
 position = Vector2(-54, -324)
@@ -586,8 +591,6 @@ rotation = 3.1415927
 scale = Vector2(3.36, 0.9200011)
 target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
 target_spawn_id = "from_cubicles"
-required_item = "physical_bitcoin"
-locked_message = "It's locked. (Requires Physical Bitcoin)"
 
 [node name="ManagerDoor" type="ColorRect" parent="Manager office door" unique_id=1793971755]
 offset_left = -16.964302
