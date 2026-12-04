@@ -231,6 +231,7 @@ text = "..."
 autowrap_mode = 3
 
 [node name="EnemyTopSprite" type="TextureRect" parent="UndertaleView" unique_id=679756164]
+texture_filter = 2
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -371,6 +372,7 @@ offset_bottom = 394.0
 color = Color(0.074991725, 0.12954119, 0.12659836, 1)
 
 [node name="EnemyFarSprite" type="TextureRect" parent="PokemonView" unique_id=1514746224]
+texture_filter = 2
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0

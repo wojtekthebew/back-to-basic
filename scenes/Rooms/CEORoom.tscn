@@ -11,6 +11,14 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/CEO.png" id="9_ceo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/CEO-hurt.png" id="10_ceo_hurt"]
 [ext_resource type="Texture2D" path="res://assets/sprites/CEO-cardboard.png" id="11_cardboard"]
+[ext_resource type="Texture2D" path="res://assets/carpet hori 32.png" id="12_carpet_h"]
+[ext_resource type="Texture2D" path="res://assets/window 32.png" id="13_window"]
+[ext_resource type="Texture2D" path="res://assets/manager office table.png" id="14_table"]
+[ext_resource type="Texture2D" path="res://assets/chair manager office 32.png" id="15_chair"]
+[ext_resource type="Texture2D" path="res://assets/suspicious painting 32.png" id="16_painting"]
+[ext_resource type="Texture2D" path="res://assets/vault 32.png" id="17_vault"]
+[ext_resource type="Texture2D" path="res://assets/aquarium 32.png" id="18_aquarium"]
+[ext_resource type="Texture2D" path="res://assets/Sofa 32.png" id="19_sofa"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3dj3j"]
 size = Vector2(1120, 10)
@@ -44,6 +52,15 @@ size = Vector2(34, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wxf4u"]
 size = Vector2(16, 420)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vault"]
+size = Vector2(68, 68)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_aq"]
+size = Vector2(68, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sofa"]
+size = Vector2(64, 56)
 
 [node name="CEORoom" type="Node2D" unique_id=1520463811]
 
@@ -91,6 +108,7 @@ mouse_filter = 2
 color = Color(0.55, 0.75, 0.9, 1)
 
 [node name="Label" type="Label" parent="SkylineWindow" unique_id=1696165149]
+visible = false
 offset_left = 400.0
 offset_top = 46.0
 offset_right = 400.0
@@ -98,6 +116,46 @@ offset_bottom = 46.0
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.1, 0.15, 0.25, 1)
 text = "SKYLINE WINDOW (city view)"
+
+[node name="Win0" type="Sprite2D" parent="SkylineWindow" unique_id=1445001001]
+position = Vector2(90, 56)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("13_window")
+
+[node name="Win1" type="Sprite2D" parent="SkylineWindow" unique_id=1445001002]
+position = Vector2(210, 56)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("13_window")
+
+[node name="Win2" type="Sprite2D" parent="SkylineWindow" unique_id=1445001003]
+position = Vector2(330, 56)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("13_window")
+
+[node name="Win3" type="Sprite2D" parent="SkylineWindow" unique_id=1445001004]
+position = Vector2(450, 56)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("13_window")
+
+[node name="Win4" type="Sprite2D" parent="SkylineWindow" unique_id=1445001005]
+position = Vector2(570, 56)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("13_window")
+
+[node name="Win5" type="Sprite2D" parent="SkylineWindow" unique_id=1445001006]
+position = Vector2(690, 56)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("13_window")
+
+[node name="Win6" type="Sprite2D" parent="SkylineWindow" unique_id=1445001007]
+position = Vector2(810, 56)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("13_window")
+
+[node name="Win7" type="Sprite2D" parent="SkylineWindow" unique_id=1445001008]
+position = Vector2(920, 56)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("13_window")
 
 [node name="RoomBounds" type="StaticBody2D" parent="." unique_id=237370714]
 
@@ -118,12 +176,60 @@ position = Vector2(1133, 357)
 shape = SubResource("RectangleShape2D_e8oww")
 
 [node name="RedCarpet" type="ColorRect" parent="." unique_id=837590033]
+visible = false
 offset_left = 40.0
 offset_top = 334.0
 offset_right = 530.0
 offset_bottom = 382.0
 mouse_filter = 2
 color = Color(0.62, 0.15, 0.18, 1)
+
+[node name="CarpetRunner" type="Node2D" parent="." unique_id=1445001010]
+
+[node name="Carpet0" type="Sprite2D" parent="CarpetRunner" unique_id=1445001011]
+position = Vector2(68, 358)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("12_carpet_h")
+
+[node name="Carpet1" type="Sprite2D" parent="CarpetRunner" unique_id=1445001012]
+position = Vector2(125.6, 358)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("12_carpet_h")
+
+[node name="Carpet2" type="Sprite2D" parent="CarpetRunner" unique_id=1445001013]
+position = Vector2(183.2, 358)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("12_carpet_h")
+
+[node name="Carpet3" type="Sprite2D" parent="CarpetRunner" unique_id=1445001014]
+position = Vector2(240.8, 358)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("12_carpet_h")
+
+[node name="Carpet4" type="Sprite2D" parent="CarpetRunner" unique_id=1445001015]
+position = Vector2(298.4, 358)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("12_carpet_h")
+
+[node name="Carpet5" type="Sprite2D" parent="CarpetRunner" unique_id=1445001016]
+position = Vector2(356, 358)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("12_carpet_h")
+
+[node name="Carpet6" type="Sprite2D" parent="CarpetRunner" unique_id=1445001017]
+position = Vector2(413.6, 358)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("12_carpet_h")
+
+[node name="Carpet7" type="Sprite2D" parent="CarpetRunner" unique_id=1445001018]
+position = Vector2(471.2, 358)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("12_carpet_h")
+
+[node name="Carpet8" type="Sprite2D" parent="CarpetRunner" unique_id=1445001019]
+position = Vector2(518, 358)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("12_carpet_h")
 
 [node name="PuttingGreen" type="Node2D" parent="." unique_id=1119747929]
 
@@ -158,9 +264,10 @@ text = "PUTTING GREEN (where the \"meetings\" happen)"
 position = Vector2(714, 324)
 script = ExtResource("1_kyq6j")
 npc_name = ""
-dialogue_lines = Array[String](["(Placeholder) A desk the size of a car. There's one pen on it."])
+dialogue_lines = Array[String](["A desk the size of a car. There's one pen on it."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/Desk" unique_id=755719800]
+visible = false
 offset_left = -184.0
 offset_top = -68.0
 offset_right = 184.0
@@ -169,6 +276,7 @@ mouse_filter = 2
 color = Color(0.42, 0.28, 0.18, 1)
 
 [node name="Label" type="Label" parent="Props/Desk" unique_id=774203507]
+visible = false
 offset_left = -180.0
 offset_top = -66.0
 offset_right = 180.0
@@ -179,6 +287,10 @@ text = "DESK (the size of a car, one pen on it)"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Sprite2D" type="Sprite2D" parent="Props/Desk" unique_id=1445001020]
+scale = Vector2(3.8, 3.8)
+texture = ExtResource("14_table")
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/Desk" unique_id=1931905146]
 shape = SubResource("RectangleShape2D_rmnqv")
 
@@ -186,7 +298,7 @@ shape = SubResource("RectangleShape2D_rmnqv")
 position = Vector2(1090, 358)
 script = ExtResource("1_kyq6j")
 npc_name = ""
-dialogue_lines = Array[String](["(Placeholder) A giant oil painting of the CEO, posing like an emperor.", "(Placeholder) Its eyes follow you around the room."])
+dialogue_lines = Array[String](["A giant oil painting of the CEO, posing like an emperor.", "Its eyes follow you around the room."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/SelfPortrait" unique_id=274875925]
 offset_left = -38.0
@@ -219,7 +331,7 @@ shape = SubResource("RectangleShape2D_ucfvo")
 position = Vector2(392, 606)
 script = ExtResource("1_kyq6j")
 npc_name = ""
-dialogue_lines = Array[String](["(Placeholder) Every trophy says WORLD'S BEST BOSS. He gave them all to himself."])
+dialogue_lines = Array[String](["Every trophy says WORLD'S BEST BOSS. He gave them all to himself."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/TrophyShelf" unique_id=2071710871]
 offset_left = -230.0
@@ -247,9 +359,10 @@ shape = SubResource("RectangleShape2D_7juiw")
 position = Vector2(36, 505)
 script = ExtResource("1_kyq6j")
 npc_name = ""
-dialogue_lines = Array[String](["(Placeholder) A small painting. Art TBD."])
+dialogue_lines = Array[String](["A suspicious painting. Its eyes definitely track your equity share."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/SmallPainting" unique_id=1216938957]
+visible = false
 offset_left = -10.0
 offset_top = -31.0
 offset_right = 10.0
@@ -258,6 +371,7 @@ mouse_filter = 2
 color = Color(0.55, 0.45, 0.35, 1)
 
 [node name="Label" type="Label" parent="Props/SmallPainting" unique_id=1244088396]
+visible = false
 offset_left = -6.0
 offset_top = -29.0
 offset_right = 6.0
@@ -267,10 +381,15 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Sprite2D" type="Sprite2D" parent="Props/SmallPainting" unique_id=1445001021]
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("16_painting")
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/SmallPainting" unique_id=867079413]
 shape = SubResource("RectangleShape2D_dwqeo")
 
 [node name="SmallPaintingLabel" type="Label" parent="Props" unique_id=194457160]
+visible = false
 offset_left = 48.0
 offset_top = 492.0
 offset_right = 48.0
@@ -279,11 +398,50 @@ theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "painting slot (TBD)"
 
+[node name="CEOVault" type="StaticBody2D" parent="Props" unique_id=1445001022]
+position = Vector2(960, 145)
+script = ExtResource("1_kyq6j")
+npc_name = ""
+dialogue_lines = Array[String](["The executive vault. Probably full of unshipped roadmaps and gold-plated NDAs."])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/CEOVault" unique_id=1445001023]
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("17_vault")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CEOVault" unique_id=1445001024]
+shape = SubResource("RectangleShape2D_vault")
+
+[node name="CEOAquarium" type="StaticBody2D" parent="Props" unique_id=1445001025]
+position = Vector2(520, 135)
+script = ExtResource("1_kyq6j")
+npc_name = ""
+dialogue_lines = Array[String](["A luxury aquarium. The sharks were laid off and replaced with screensavers."])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/CEOAquarium" unique_id=1445001026]
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("18_aquarium")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CEOAquarium" unique_id=1445001027]
+shape = SubResource("RectangleShape2D_aq")
+
+[node name="CEOSofa" type="StaticBody2D" parent="Props" unique_id=1445001028]
+position = Vector2(220, 145)
+script = ExtResource("1_kyq6j")
+npc_name = ""
+dialogue_lines = Array[String](["Genuine leather sofa. Never sat on once."])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/CEOSofa" unique_id=1445001029]
+scale = Vector2(2.3, 2.3)
+texture = ExtResource("19_sofa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CEOSofa" unique_id=1445001030]
+shape = SubResource("RectangleShape2D_sofa")
+
 [node name="CEOLift" type="StaticBody2D" parent="Props" unique_id=306159656]
 position = Vector2(806, 618)
 script = ExtResource("1_kyq6j")
 npc_name = ""
-dialogue_lines = Array[String](["(Placeholder) The CEO's private lift. It won't open for you."])
+dialogue_lines = Array[String](["The CEO's private lift. It won't open for you."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/CEOLift" unique_id=1459718610]
 offset_left = -92.0
@@ -311,7 +469,7 @@ shape = SubResource("RectangleShape2D_73mpm")
 position = Vector2(374, 262)
 script = ExtResource("1_kyq6j")
 npc_name = ""
-dialogue_lines = Array[String](["(Placeholder) Still cardboard."])
+dialogue_lines = Array[String](["Still cardboard."])
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/CardboardCEO" unique_id=1423001001]
 scale = Vector2(0.032, 0.032)
@@ -330,12 +488,18 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "cardboard CEO"
 
 [node name="ExecutiveChair" type="ColorRect" parent="." unique_id=580578660]
+visible = false
 offset_left = 670.0
 offset_top = 160.0
 offset_right = 758.0
 offset_bottom = 240.0
 mouse_filter = 2
 color = Color(0.12, 0.12, 0.14, 1)
+
+[node name="ChairSprite" type="Sprite2D" parent="." unique_id=1445001031]
+position = Vector2(714, 195)
+scale = Vector2(2.6, 2.6)
+texture = ExtResource("15_chair")
 
 [node name="CEO_ZoomLaptop" type="StaticBody2D" parent="." unique_id=1878682137 instance=ExtResource("2_rr357")]
 position = Vector2(714, 200)

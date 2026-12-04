@@ -26,11 +26,12 @@ var has_return_position: bool = false # True = put the player back at return_pos
 # --- Item info: one place for every item's name and icon ---
 # Drop a PNG at the icon path and every pickup/drop of that type uses it automatically.
 const ITEM_INFO: Dictionary = {
-	"keycard": {"name": "Cracked Keycard", "icon": "res://assets/items/keycard.png"},
-	"tape_gun": {"name": "Heavy-Duty Tape Gun", "icon": "res://assets/items/tape_gun.png"},
-	"baton": {"name": "Security Baton", "icon": "res://assets/items/baton.png"},
-	"physical_bitcoin": {"name": "Physical Bitcoin", "icon": "res://assets/items/physical_bitcoin.png"},
-	"manager_coffee": {"name": "Manager's Coffee", "icon": "res://assets/items/manager_coffee.png"},
+	"keycard": {"name": "Cracked Keycard", "icon": "res://assets/keycard 32.png"},
+	"fixed_keycard": {"name": "Repaired CEO Keycard", "icon": "res://assets/taped keycard 32.png"},
+	"tape_gun": {"name": "Heavy-Duty Tape Gun", "icon": "res://assets/tape gun 32.png"},
+	"baton": {"name": "Security Baton", "icon": "res://assets/Baton 16.png"},
+	"physical_bitcoin": {"name": "Physical Bitcoin", "icon": "res://assets/Bitcoin 32.png"},
+	"manager_coffee": {"name": "Manager's Coffee", "icon": "res://assets/Coffee 32.png"},
 	"security_keycard": {"name": "Security Keycard", "icon": ""},
 	"manager_access": {"name": "Manager's Office Clearance", "icon": ""},
 }
@@ -50,6 +51,7 @@ func get_item_icon(item_type: String) -> Texture2D:
 @onready var overworld_hud: Control = $OverworldLayer/OverworldHUD
 @onready var hud_hp_label: Label = $OverworldLayer/OverworldHUD/VBox/HPLabel
 @onready var hud_items_label: Label = $OverworldLayer/OverworldHUD/VBox/ItemsLabel
+@onready var hud_icon_row: HBoxContainer = get_node_or_null("OverworldLayer/OverworldHUD/VBox/IconRow")
 @onready var pause_menu: ColorRect = $OverworldLayer/PauseMenu
 @onready var pause_resume: Button = $OverworldLayer/PauseMenu/Center/Panel/VBox/ResumeButton
 @onready var pause_volume: HSlider = $OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow/VolumeSlider
@@ -64,6 +66,7 @@ func get_item_icon(item_type: String) -> Texture2D:
 @export var pickup_sfx: AudioStream
 
 var is_transitioning: bool = false
+var _last_hud_icons: Array[String] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -94,6 +97,41 @@ func _process(_delta: float) -> void:
 	if has_manager_coffee: parts.append("Coffee")
 	if has_baton: parts.append("Baton")
 	hud_items_label.text = " | ".join(parts)
+	_sync_hud_icons()
+
+func _sync_hud_icons() -> void:
+	if not hud_icon_row:
+		return
+	var icons: Array[String] = []
+	if has_fixed_keycard:
+		icons.append("fixed_keycard")
+	elif cracked_keycards > 0:
+		icons.append("keycard")
+	if has_physical_bitcoin:
+		icons.append("physical_bitcoin")
+	if has_tape_gun:
+		icons.append("tape_gun")
+	if has_manager_coffee:
+		icons.append("manager_coffee")
+	if has_baton:
+		icons.append("baton")
+	if icons == _last_hud_icons:
+		return
+	_last_hud_icons = icons.duplicate()
+	for child in hud_icon_row.get_children():
+		child.queue_free()
+	hud_icon_row.visible = not icons.is_empty()
+	for item_id in icons:
+		var tex: Texture2D = get_item_icon(item_id)
+		if not tex:
+			continue
+		var rect := TextureRect.new()
+		rect.texture = tex
+		rect.custom_minimum_size = Vector2(22, 22)
+		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud_icon_row.add_child(rect)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and _is_in_overworld_room() and not is_transitioning:

@@ -7,6 +7,15 @@
 [ext_resource type="Texture2D" uid="uid://2jylaubyvm6u" path="res://assets/sprites/Boss guede/finance.png" id="4_ue6at"]
 [ext_resource type="Texture2D" uid="uid://dsnsvj4mg1l5w" path="res://assets/sprites/Boss guede/finance-hurt.png" id="5_r1s27"]
 [ext_resource type="PackedScene" uid="uid://bwgahfgcav6w8" path="res://scenes/Prefabs/ItemPickup.tscn" id="7_r1s27"]
+[ext_resource type="Texture2D" path="res://assets/Ticker panels 32.png" id="8_ticker"]
+[ext_resource type="Texture2D" path="res://assets/vault 32.png" id="9_vault"]
+[ext_resource type="Texture2D" path="res://assets/printer 32.png" id="10_printer"]
+[ext_resource type="Texture2D" path="res://assets/Small gate in accountant 32.png" id="11_gate"]
+[ext_resource type="Texture2D" path="res://assets/Bitcoin miner 32.png" id="12_miner"]
+[ext_resource type="Texture2D" path="res://assets/Trading PC 32.png" id="13_trading_pc"]
+[ext_resource type="Texture2D" path="res://assets/chair manager office 32.png" id="14_chair"]
+[ext_resource type="Texture2D" path="res://assets/shredder 32.png" id="15_shredder"]
+[ext_resource type="Texture2D" path="res://assets/carpet vert 32.png" id="16_carpet_v"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_top_left"]
 b = Vector2(458, 0)
@@ -60,6 +69,33 @@ color = Color(0.137255, 0.282353, 0.211765, 1)
 
 [node name="FloorPatternSprite" type="Sprite2D" parent="Background" unique_id=1914395853]
 position = Vector2(576, 357)
+
+[node name="CarpetRunner" type="Node2D" parent="Background" unique_id=1443001001]
+
+[node name="Carpet0" type="Sprite2D" parent="Background/CarpetRunner" unique_id=1443001002]
+position = Vector2(576, 150)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_v")
+
+[node name="Carpet1" type="Sprite2D" parent="Background/CarpetRunner" unique_id=1443001003]
+position = Vector2(576, 214)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_v")
+
+[node name="Carpet2" type="Sprite2D" parent="Background/CarpetRunner" unique_id=1443001004]
+position = Vector2(576, 278)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_v")
+
+[node name="Carpet3" type="Sprite2D" parent="Background/CarpetRunner" unique_id=1443001005]
+position = Vector2(576, 342)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_v")
+
+[node name="Carpet4" type="Sprite2D" parent="Background/CarpetRunner" unique_id=1443001006]
+position = Vector2(576, 406)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_v")
 
 [node name="Entrance" type="Node2D" parent="." unique_id=1797934509]
 
@@ -119,41 +155,65 @@ shape = SubResource("SegmentShape2D_side")
 
 [node name="FrameLeft1" type="Sprite2D" parent="TopWallFramesLeft" unique_id=685746382]
 position = Vector2(66, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="FrameLeft2" type="Sprite2D" parent="TopWallFramesLeft" unique_id=1587180096]
 position = Vector2(136, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="FrameLeft3" type="Sprite2D" parent="TopWallFramesLeft" unique_id=1614791224]
 position = Vector2(206, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="FrameLeft4" type="Sprite2D" parent="TopWallFramesLeft" unique_id=843224712]
 position = Vector2(276, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="FrameLeft5" type="Sprite2D" parent="TopWallFramesLeft" unique_id=195048903]
 position = Vector2(346, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="FrameLeft6" type="Sprite2D" parent="TopWallFramesLeft" unique_id=1894432540]
 position = Vector2(416, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="TopWallFramesRight" type="Node2D" parent="." unique_id=753686594]
 
 [node name="FrameRight1" type="Sprite2D" parent="TopWallFramesRight" unique_id=1371228643]
 position = Vector2(736, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="FrameRight2" type="Sprite2D" parent="TopWallFramesRight" unique_id=2017679974]
 position = Vector2(806, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="FrameRight3" type="Sprite2D" parent="TopWallFramesRight" unique_id=1172008240]
 position = Vector2(876, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="FrameRight4" type="Sprite2D" parent="TopWallFramesRight" unique_id=211406510]
 position = Vector2(946, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="FrameRight5" type="Sprite2D" parent="TopWallFramesRight" unique_id=1018581354]
 position = Vector2(1016, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="FrameRight6" type="Sprite2D" parent="TopWallFramesRight" unique_id=83712108]
 position = Vector2(1086, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("8_ticker")
 
 [node name="Props" type="Node2D" parent="." unique_id=470330291]
 
@@ -161,6 +221,8 @@ position = Vector2(1086, 114)
 position = Vector2(202, 236)
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/BullStatue" unique_id=1699293006]
+scale = Vector2(2.6, 2.6)
+texture = ExtResource("9_vault")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/BullStatue" unique_id=1265395592]
 position = Vector2(0, 10)
@@ -170,6 +232,8 @@ shape = SubResource("RectangleShape2D_bull")
 position = Vector2(944, 236)
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/MoneyPrinter" unique_id=1248702465]
+scale = Vector2(2.6, 2.6)
+texture = ExtResource("10_printer")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/MoneyPrinter" unique_id=1831305150]
 position = Vector2(0, 10)
@@ -177,6 +241,46 @@ shape = SubResource("RectangleShape2D_printer")
 
 [node name="FloorDividerLine" type="Sprite2D" parent="Props" unique_id=1287504815]
 position = Vector2(574, 262)
+
+[node name="GateL0" type="Sprite2D" parent="Props/FloorDividerLine" unique_id=1443001010]
+position = Vector2(-424, 0)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("11_gate")
+
+[node name="GateL1" type="Sprite2D" parent="Props/FloorDividerLine" unique_id=1443001011]
+position = Vector2(-344, 0)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("11_gate")
+
+[node name="GateL2" type="Sprite2D" parent="Props/FloorDividerLine" unique_id=1443001012]
+position = Vector2(-264, 0)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("11_gate")
+
+[node name="GateL3" type="Sprite2D" parent="Props/FloorDividerLine" unique_id=1443001013]
+position = Vector2(-184, 0)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("11_gate")
+
+[node name="GateR0" type="Sprite2D" parent="Props/FloorDividerLine" unique_id=1443001014]
+position = Vector2(186, 0)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("11_gate")
+
+[node name="GateR1" type="Sprite2D" parent="Props/FloorDividerLine" unique_id=1443001015]
+position = Vector2(266, 0)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("11_gate")
+
+[node name="GateR2" type="Sprite2D" parent="Props/FloorDividerLine" unique_id=1443001016]
+position = Vector2(346, 0)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("11_gate")
+
+[node name="GateR3" type="Sprite2D" parent="Props/FloorDividerLine" unique_id=1443001017]
+position = Vector2(426, 0)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("11_gate")
 
 [node name="FloorVent" type="Sprite2D" parent="Props" unique_id=1326942582]
 position = Vector2(1088, 286)
@@ -187,6 +291,8 @@ position = Vector2(1088, 286)
 position = Vector2(68, 358)
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/LeftServerRacks/ServerRack1" unique_id=639940267]
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("12_miner")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LeftServerRacks/ServerRack1" unique_id=717165304]
 shape = SubResource("RectangleShape2D_server")
@@ -195,6 +301,8 @@ shape = SubResource("RectangleShape2D_server")
 position = Vector2(68, 418)
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/LeftServerRacks/ServerRack2" unique_id=681114444]
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("12_miner")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LeftServerRacks/ServerRack2" unique_id=1464193152]
 shape = SubResource("RectangleShape2D_server")
@@ -203,6 +311,8 @@ shape = SubResource("RectangleShape2D_server")
 position = Vector2(68, 478)
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/LeftServerRacks/ServerRack3" unique_id=2105752279]
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("12_miner")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LeftServerRacks/ServerRack3" unique_id=703210485]
 shape = SubResource("RectangleShape2D_server")
@@ -211,6 +321,8 @@ shape = SubResource("RectangleShape2D_server")
 position = Vector2(68, 538)
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/LeftServerRacks/ServerRack4" unique_id=1916455065]
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("12_miner")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LeftServerRacks/ServerRack4" unique_id=398462848]
 shape = SubResource("RectangleShape2D_server")
@@ -219,6 +331,8 @@ shape = SubResource("RectangleShape2D_server")
 position = Vector2(68, 598)
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/LeftServerRacks/ServerRack5" unique_id=912657301]
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("12_miner")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LeftServerRacks/ServerRack5" unique_id=1439849456]
 shape = SubResource("RectangleShape2D_server")
@@ -236,7 +350,9 @@ shape = SubResource("RectangleShape2D_desk")
 position = Vector2(-180, -28)
 
 [node name="Monitor2" type="Sprite2D" parent="Props/TradingDesk" unique_id=1178422252]
-position = Vector2(-108, -28)
+position = Vector2(-108, -10)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("13_trading_pc")
 
 [node name="Monitor3" type="Sprite2D" parent="Props/TradingDesk" unique_id=338394098]
 position = Vector2(-36, -28)
@@ -245,15 +361,24 @@ position = Vector2(-36, -28)
 position = Vector2(36, -28)
 
 [node name="Monitor5" type="Sprite2D" parent="Props/TradingDesk" unique_id=866785394]
-position = Vector2(108, -28)
+position = Vector2(108, -10)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("13_trading_pc")
 
 [node name="Monitor6" type="Sprite2D" parent="Props/TradingDesk" unique_id=41517268]
 position = Vector2(180, -28)
+
+[node name="Chair" type="Sprite2D" parent="Props/TradingDesk" unique_id=1443001018]
+position = Vector2(0, -48)
+scale = Vector2(2, 2)
+texture = ExtResource("14_chair")
 
 [node name="PaperShredder" type="StaticBody2D" parent="Props" unique_id=89948467]
 position = Vector2(1056, 514)
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/PaperShredder" unique_id=993468928]
+scale = Vector2(2.35, 2.35)
+texture = ExtResource("15_shredder")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PaperShredder" unique_id=126422660]
 position = Vector2(0, 8)

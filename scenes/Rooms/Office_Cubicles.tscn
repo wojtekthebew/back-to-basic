@@ -9,6 +9,16 @@
 [ext_resource type="PackedScene" uid="uid://be517c5kgpblc" path="res://scenes/HintNPC.tscn" id="7_s6u8t"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/intern1.png" id="8_intern"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/intern1-hurt.png" id="9_intern_hurt"]
+[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="10_hint"]
+[ext_resource type="Texture2D" path="res://assets/window 32.png" id="11_window"]
+[ext_resource type="Texture2D" path="res://assets/whiteboard company 32.png" id="12_whiteboard"]
+[ext_resource type="Texture2D" path="res://assets/beanbag 32.png" id="13_beanbag"]
+[ext_resource type="Texture2D" path="res://assets/printer 32.png" id="14_printer"]
+[ext_resource type="Texture2D" path="res://assets/Bitcoin miner 32.png" id="15_miner"]
+[ext_resource type="Texture2D" path="res://assets/carpet hori 32.png" id="16_carpet_h"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_printer"]
+size = Vector2(56, 56)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s6u8t"]
 size = Vector2(4, 381)
@@ -612,6 +622,71 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Managers office"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="OfficeDecor" type="Node2D" parent="." unique_id=1442001001]
+
+[node name="Carpet0" type="Sprite2D" parent="OfficeDecor" unique_id=1442001002]
+position = Vector2(1000, 271)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_h")
+
+[node name="Carpet1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001003]
+position = Vector2(1064, 271)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_h")
+
+[node name="Window0" type="Sprite2D" parent="OfficeDecor" unique_id=1442001004]
+position = Vector2(160, 30)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("11_window")
+
+[node name="Window1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001005]
+position = Vector2(310, 30)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("11_window")
+
+[node name="Window2" type="Sprite2D" parent="OfficeDecor" unique_id=1442001006]
+position = Vector2(655, 30)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("11_window")
+
+[node name="Window3" type="Sprite2D" parent="OfficeDecor" unique_id=1442001007]
+position = Vector2(960, 30)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("11_window")
+
+[node name="CompanyWhiteboard" type="Sprite2D" parent="OfficeDecor" unique_id=1442001008]
+position = Vector2(245, 34)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("12_whiteboard")
+
+[node name="Beanbag1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001009]
+position = Vector2(255, 220)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("13_beanbag")
+
+[node name="Beanbag2" type="Sprite2D" parent="OfficeDecor" unique_id=1442001010]
+position = Vector2(295, 265)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("13_beanbag")
+
+[node name="MinerRig" type="Sprite2D" parent="OfficeDecor" unique_id=1442001011]
+position = Vector2(495, 95)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("15_miner")
+
+[node name="OfficePrinter" type="StaticBody2D" parent="OfficeDecor" unique_id=1442001012]
+position = Vector2(240, 495)
+script = ExtResource("10_hint")
+npc_name = ""
+dialogue_lines = Array[String](["A perpetually jammed printer. Still warmer than the coffee."])
+
+[node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficePrinter" unique_id=1442001013]
+scale = Vector2(2, 2)
+texture = ExtResource("14_printer")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDecor/OfficePrinter" unique_id=1442001014]
+shape = SubResource("RectangleShape2D_printer")
 
 [node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("2_xvvl7")]
 position = Vector2(62.99997, 80.00003)

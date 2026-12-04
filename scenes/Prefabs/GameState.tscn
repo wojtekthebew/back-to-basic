@@ -58,6 +58,11 @@ theme_override_colors/font_color = Color(0.88, 0.91, 0.96, 1)
 theme_override_font_sizes/font_size = 12
 text = "Keycards: 0/3"
 
+[node name="IconRow" type="HBoxContainer" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001020]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
 [node name="PauseMenu" type="ColorRect" parent="OverworldLayer" unique_id=1427001006]
 visible = false
 anchors_preset = 15

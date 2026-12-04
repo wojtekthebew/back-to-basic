@@ -1,15 +1,7 @@
 [gd_scene format=3 uid="uid://bx6ae5x4splsd"]
 
 [ext_resource type="Script" uid="uid://c2y17kkm6tu7o" path="res://scripts/CoffeeStation.gd" id="1_2nspl"]
-
-[sub_resource type="Gradient" id="Gradient_fxchu"]
-offsets = PackedFloat32Array(0, 0.7901338)
-colors = PackedColorArray(0.30839553, 0.13108888, 0.054100044, 1, 0.24440461, 0.2492618, 0.24201399, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_s41jt"]
-gradient = SubResource("Gradient_fxchu")
-fill_from = Vector2(0.27351484, 0.16707921)
-fill_to = Vector2(0.28170732, 0.8231707)
+[ext_resource type="Texture2D" path="res://assets/Coffee machine.png" id="2_coffee_tex"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_byw3s"]
 
@@ -17,9 +9,8 @@ fill_to = Vector2(0.28170732, 0.8231707)
 script = ExtResource("1_2nspl")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=133568207]
-position = Vector2(1, 0)
-scale = Vector2(0.45, 0.45)
-texture = SubResource("GradientTexture2D_s41jt")
+scale = Vector2(2, 2)
+texture = ExtResource("2_coffee_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1780346611]
 shape = SubResource("CapsuleShape2D_byw3s")

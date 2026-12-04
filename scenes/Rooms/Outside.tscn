@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="9_xp3ge"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/security.png" id="10_sec"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/security-hurt.png" id="11_sec_hurt"]
+[ext_resource type="Texture2D" path="res://assets/Bush 16.png" id="12_bush"]
+[ext_resource type="Texture2D" path="res://assets/Security post 32.png" id="13_sec_post"]
+[ext_resource type="Texture2D" path="res://assets/window 32.png" id="14_window"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ve4nt"]
 size = Vector2(512.5, 106.6)
@@ -73,6 +76,46 @@ offset_bottom = 106.2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 14
 text = "B.A.S.I.C. TOWER (front of the building)"
+
+[node name="Window0" type="Sprite2D" parent="Background" unique_id=1440001001]
+position = Vector2(90, 150)
+scale = Vector2(2, 2)
+texture = ExtResource("14_window")
+
+[node name="Window1" type="Sprite2D" parent="Background" unique_id=1440001002]
+position = Vector2(210, 150)
+scale = Vector2(2, 2)
+texture = ExtResource("14_window")
+
+[node name="Window2" type="Sprite2D" parent="Background" unique_id=1440001003]
+position = Vector2(330, 150)
+scale = Vector2(2, 2)
+texture = ExtResource("14_window")
+
+[node name="Window3" type="Sprite2D" parent="Background" unique_id=1440001004]
+position = Vector2(445, 150)
+scale = Vector2(2, 2)
+texture = ExtResource("14_window")
+
+[node name="Window4" type="Sprite2D" parent="Background" unique_id=1440001005]
+position = Vector2(705, 150)
+scale = Vector2(2, 2)
+texture = ExtResource("14_window")
+
+[node name="Window5" type="Sprite2D" parent="Background" unique_id=1440001006]
+position = Vector2(820, 150)
+scale = Vector2(2, 2)
+texture = ExtResource("14_window")
+
+[node name="Window6" type="Sprite2D" parent="Background" unique_id=1440001007]
+position = Vector2(935, 150)
+scale = Vector2(2, 2)
+texture = ExtResource("14_window")
+
+[node name="Window7" type="Sprite2D" parent="Background" unique_id=1440001008]
+position = Vector2(1050, 150)
+scale = Vector2(2, 2)
+texture = ExtResource("14_window")
 
 [node name="Sidewalk" type="ColorRect" parent="Background" unique_id=1756278317]
 offset_left = 2.0
@@ -252,9 +295,10 @@ shape = SubResource("RectangleShape2D_g14qc")
 position = Vector2(186.5, 237.4)
 script = ExtResource("1_627xb")
 npc_name = ""
-dialogue_lines = Array[String](["(Placeholder) Corporate shrubs. Perfectly trimmed. Soulless."])
+dialogue_lines = Array[String](["Corporate shrubs. Perfectly trimmed. Soulless."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/PlanterLeft" unique_id=1155907175]
+visible = false
 offset_left = -82.0
 offset_top = -24.6
 offset_right = 82.0
@@ -263,6 +307,7 @@ mouse_filter = 2
 color = Color(0.35, 0.55, 0.3, 1)
 
 [node name="Label" type="Label" parent="Props/PlanterLeft" unique_id=733911467]
+visible = false
 offset_left = -82.0
 offset_top = -24.6
 offset_right = 82.0
@@ -272,6 +317,20 @@ theme_override_font_sizes/font_size = 10
 text = "planter"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="BushLeft" type="Sprite2D" parent="Props/PlanterLeft" unique_id=1440001010]
+position = Vector2(-52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushMid" type="Sprite2D" parent="Props/PlanterLeft" unique_id=1440001011]
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushRight" type="Sprite2D" parent="Props/PlanterLeft" unique_id=1440001012]
+position = Vector2(52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterLeft" unique_id=1247949609]
 shape = SubResource("RectangleShape2D_e5dtu")
@@ -280,9 +339,10 @@ shape = SubResource("RectangleShape2D_e5dtu")
 position = Vector2(986, 237.4)
 script = ExtResource("1_627xb")
 npc_name = ""
-dialogue_lines = Array[String](["(Placeholder) More corporate shrubs."])
+dialogue_lines = Array[String](["More corporate shrubs."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/PlanterRight" unique_id=624077644]
+visible = false
 offset_left = -82.0
 offset_top = -24.6
 offset_right = 82.0
@@ -291,6 +351,7 @@ mouse_filter = 2
 color = Color(0.35, 0.55, 0.3, 1)
 
 [node name="Label" type="Label" parent="Props/PlanterRight" unique_id=1393364426]
+visible = false
 offset_left = -82.0
 offset_top = -24.6
 offset_right = 82.0
@@ -301,6 +362,20 @@ text = "planter"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="BushLeft" type="Sprite2D" parent="Props/PlanterRight" unique_id=1440001013]
+position = Vector2(-52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushMid" type="Sprite2D" parent="Props/PlanterRight" unique_id=1440001014]
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushRight" type="Sprite2D" parent="Props/PlanterRight" unique_id=1440001015]
+position = Vector2(52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterRight" unique_id=858672438]
 shape = SubResource("RectangleShape2D_igkey")
 
@@ -308,7 +383,7 @@ shape = SubResource("RectangleShape2D_igkey")
 position = Vector2(371, 253.79999)
 script = ExtResource("1_627xb")
 npc_name = ""
-dialogue_lines = Array[String](["(Placeholder) A sign: a guy carrying a box, crossed out. Rude."])
+dialogue_lines = Array[String](["A sign: a guy carrying a box, crossed out. Rude."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/NoExEmployeesSign" unique_id=357921096]
 offset_left = -41.0
@@ -338,9 +413,10 @@ shape = SubResource("RectangleShape2D_j4vgv")
 position = Vector2(817.9, 274.3)
 script = ExtResource("1_627xb")
 npc_name = ""
-dialogue_lines = Array[String](["(Placeholder) The Security Guard's hideout. There's a half-eaten donut inside."])
+dialogue_lines = Array[String](["The Security Guard's hideout. There's a half-eaten donut inside."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/SecurityBooth" unique_id=1972339842]
+visible = false
 offset_left = -53.3
 offset_top = -53.3
 offset_right = 53.3
@@ -349,6 +425,7 @@ mouse_filter = 2
 color = Color(0.82, 0.85, 0.9, 1)
 
 [node name="Label" type="Label" parent="Props/SecurityBooth" unique_id=597161255]
+visible = false
 offset_left = -53.3
 offset_top = -53.3
 offset_right = 53.3
@@ -359,6 +436,10 @@ text = "SECURITY
 BOOTH"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/SecurityBooth" unique_id=1440001016]
+scale = Vector2(3.3, 3.3)
+texture = ExtResource("13_sec_post")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/SecurityBooth" unique_id=1018286480]
 shape = SubResource("RectangleShape2D_sbimm")
@@ -438,7 +519,7 @@ text = "Security Guard"
 position = Vector2(420.19998, 327.59998)
 ambush_id = "security_ambush"
 target_enemy = NodePath("../SecurityGuard")
-ambush_dialogue = Array[String](["(Placeholder) HEY! You! Stop right there!"])
+ambush_dialogue = Array[String](["HEY! You! Stop right there!"])
 
 [node name="TripwireShape" parent="SecurityAmbush" index="0" unique_id=1696043443]
 shape = SubResource("RectangleShape2D_lehja")

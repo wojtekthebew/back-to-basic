@@ -8,9 +8,23 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/janitor.png" id="6_jan"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/janitor-hurt.png" id="7_jan_hurt"]
 [ext_resource type="Script" path="res://scripts/HintNPC.gd" id="8_hint"]
+[ext_resource type="Texture2D" path="res://assets/carpet vert 32.png" id="9_carpet_v"]
+[ext_resource type="Texture2D" path="res://assets/receptionist desk 32.png" id="10_rec_desk"]
+[ext_resource type="Texture2D" path="res://assets/Sofa 32.png" id="11_sofa"]
+[ext_resource type="Texture2D" path="res://assets/aquarium 32.png" id="12_aquarium"]
+[ext_resource type="Texture2D" path="res://assets/Bush 16.png" id="13_bush"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lift"]
 size = Vector2(96, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_desk"]
+size = Vector2(72, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sofa"]
+size = Vector2(64, 58)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_aq"]
+size = Vector2(64, 60)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(10.676825, 14.406761)
@@ -96,6 +110,89 @@ offset_right = 349.0
 offset_bottom = 73.0
 scale = Vector2(9.36, 16.727364)
 color = Color(0.2159017, 0.21590173, 0.2159017, 1)
+
+[node name="CarpetRunner" type="Node2D" parent="." unique_id=1441001001]
+
+[node name="Carpet0" type="Sprite2D" parent="CarpetRunner" unique_id=1441001002]
+position = Vector2(463, 240)
+scale = Vector2(2, 2)
+texture = ExtResource("9_carpet_v")
+
+[node name="Carpet1" type="Sprite2D" parent="CarpetRunner" unique_id=1441001003]
+position = Vector2(463, 304)
+scale = Vector2(2, 2)
+texture = ExtResource("9_carpet_v")
+
+[node name="Carpet2" type="Sprite2D" parent="CarpetRunner" unique_id=1441001004]
+position = Vector2(463, 368)
+scale = Vector2(2, 2)
+texture = ExtResource("9_carpet_v")
+
+[node name="Carpet3" type="Sprite2D" parent="CarpetRunner" unique_id=1441001005]
+position = Vector2(463, 432)
+scale = Vector2(2, 2)
+texture = ExtResource("9_carpet_v")
+
+[node name="Carpet4" type="Sprite2D" parent="CarpetRunner" unique_id=1441001006]
+position = Vector2(463, 496)
+scale = Vector2(2, 2)
+texture = ExtResource("9_carpet_v")
+
+[node name="Carpet5" type="Sprite2D" parent="CarpetRunner" unique_id=1441001007]
+position = Vector2(463, 560)
+scale = Vector2(2, 2)
+texture = ExtResource("9_carpet_v")
+
+[node name="Props" type="Node2D" parent="." unique_id=1441001010]
+
+[node name="ReceptionDesk" type="StaticBody2D" parent="Props" unique_id=1441001011]
+position = Vector2(595, 360)
+script = ExtResource("8_hint")
+npc_name = ""
+dialogue_lines = Array[String](["The receptionist desk. Nobody has staffed it since the Series B."])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ReceptionDesk" unique_id=1441001012]
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("10_rec_desk")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ReceptionDesk" unique_id=1441001013]
+shape = SubResource("RectangleShape2D_desk")
+
+[node name="LobbySofa" type="StaticBody2D" parent="Props" unique_id=1441001014]
+position = Vector2(348, 520)
+script = ExtResource("8_hint")
+npc_name = ""
+dialogue_lines = Array[String](["A lobby sofa that costs more than your first salary."])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/LobbySofa" unique_id=1441001015]
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("11_sofa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LobbySofa" unique_id=1441001016]
+shape = SubResource("RectangleShape2D_sofa")
+
+[node name="LobbyAquarium" type="StaticBody2D" parent="Props" unique_id=1441001017]
+position = Vector2(618, 235)
+script = ExtResource("8_hint")
+npc_name = ""
+dialogue_lines = Array[String](["An aquarium. All the fish are plastic for budget synergy."])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/LobbyAquarium" unique_id=1441001018]
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("12_aquarium")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LobbyAquarium" unique_id=1441001019]
+shape = SubResource("RectangleShape2D_aq")
+
+[node name="BushLeft" type="Sprite2D" parent="Props" unique_id=1441001020]
+position = Vector2(395, 625)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("13_bush")
+
+[node name="BushRight" type="Sprite2D" parent="Props" unique_id=1441001021]
+position = Vector2(530, 625)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("13_bush")
 
 [node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("1_62v84")]
 position = Vector2(463, 601)

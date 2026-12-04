@@ -15,6 +15,8 @@ func _ready() -> void:
 	var tex: Texture2D = item_texture if item_texture else GameState.get_item_icon(item_type)
 	if tex:
 		sprite.texture = tex
+		var s: float = 36.0 / maxf(float(tex.get_width()), float(tex.get_height()))
+		sprite.scale = Vector2(s, s)
 
 func interact(player: CharacterBody2D) -> void:
 	if landing:
