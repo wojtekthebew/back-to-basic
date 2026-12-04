@@ -6,7 +6,7 @@ extends Area2D
 @export var trigger_on_touch: bool = true
 
 @export_group("Lock Settings")
-@export_enum("none", "security_keycard", "physical_bitcoin", "manager_access", "fixed_keycard") var required_item: String = "none"
+@export_enum("none", "security_keycard", "physical_bitcoin", "fixed_keycard") var required_item: String = "none"
 @export var locked_message: String = "It's locked."
 
 @export_group("Stairs Transition (Optional)")
@@ -44,4 +44,6 @@ func _has_required_key() -> bool:
 		return true
 	if required_item == "fixed_keycard":
 		return GameState.has_fixed_keycard
+	if required_item == "physical_bitcoin":
+		return GameState.has_physical_bitcoin or ("physical_bitcoin" in GameState.collected_items)
 	return required_item in GameState.collected_items

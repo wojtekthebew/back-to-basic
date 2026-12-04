@@ -39,6 +39,9 @@ extends StaticBody2D
 @export var loss_start_floor: int = 0 # Set both floors to play the stairs counter (e.g. 2 -> 15)
 @export var loss_end_floor: int = 0
 
+@export_group("When The Player Wins")
+@export_file("*.tscn") var victory_scene: String = "" # Optional: go here instead of back to the room (e.g. EndingCutscene)
+
 @export_group("")
 @export_file("*.tscn") var battle_scene_path: String = "res://scenes/BossBattle.tscn"
 
@@ -97,7 +100,8 @@ func interact(player: CharacterBody2D) -> void:
 		"loss_spawn_id": loss_spawn_id,
 		"loss_stair_text": loss_stair_text,
 		"loss_start_floor": loss_start_floor,
-		"loss_end_floor": loss_end_floor
+		"loss_end_floor": loss_end_floor,
+		"victory_scene": victory_scene
 	}
 
 	GameState.start_battle_transition(battle_scene_path)

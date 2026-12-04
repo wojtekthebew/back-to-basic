@@ -535,6 +535,9 @@ color = Color(0.8, 0.2, 0.2, 0.6)
 [node name="street_start" type="Marker2D" parent="." unique_id=1959447747 groups=["spawn_points"]]
 position = Vector2(84, 360.4)
 
+[node name="from_lobby" type="Marker2D" parent="." unique_id=1421004001 groups=["spawn_points"]]
+position = Vector2(576, 225)
+
 [node name="Player" parent="." unique_id=870569959 instance=ExtResource("9_xp3ge")]
 position = Vector2(84, 360.4)
 

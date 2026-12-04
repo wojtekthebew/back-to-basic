@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="2_wb17c"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="3_4fywh"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_d31rk"]
+[ext_resource type="PackedScene" path="res://scenes/Prefabs/BitcoinRock.tscn" id="5_rock"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(10.676825, 14.406761)
@@ -107,7 +108,7 @@ player_loss_dialogue = Array[String](["Take the stairs dude."])
 position = Vector2(499, 182)
 rotation = 1.5707964
 scale = Vector2(-0.2783272, 2.9401534)
-ambush_id = "Janitor"
+ambush_id = "janitor_ambush"
 target_enemy = NodePath("../Janitor")
 speaker_name = "Janitor"
 ambush_dialogue = Array[String](["Hey you!", "Walk over here right now!"])
@@ -118,11 +119,38 @@ position = Vector2(244.31677, 9.536743e-07)
 [node name="Point2" type="Marker2D" parent="JanitorAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=1681997218]
 position = Vector2(240.72383, 44.5555)
 
+[node name="BitcoinRock" parent="." unique_id=1421003001 instance=ExtResource("5_rock")]
+position = Vector2(370, 420)
+
 [node name="from_outside" type="Marker2D" parent="." unique_id=1421001001 groups=["spawn_points"]]
-position = Vector2(463, 601)
+position = Vector2(463, 615)
 
 [node name="from_cubicles" type="Marker2D" parent="." unique_id=1421001002 groups=["spawn_points"]]
 position = Vector2(640, 99)
+
+[node name="OutsideDoor" parent="." unique_id=1421003002 instance=ExtResource("4_d31rk")]
+position = Vector2(463, 665)
+scale = Vector2(3, 1)
+target_scene = "res://scenes/Rooms/Outside.tscn"
+target_spawn_id = "from_lobby"
+
+[node name="DoorVisual" type="ColorRect" parent="OutsideDoor" unique_id=1421003003]
+offset_left = -17.0
+offset_top = -16.0
+offset_right = 17.0
+offset_bottom = 17.0
+mouse_filter = 2
+color = Color(0.55, 0.75, 0.85, 1)
+
+[node name="Label" type="Label" parent="OutsideDoor/DoorVisual" unique_id=1421003004]
+layout_mode = 0
+offset_right = 34.0
+offset_bottom = 33.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 10
+text = "OUT"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Stairs" parent="." unique_id=1001734089 instance=ExtResource("4_d31rk")]
 position = Vector2(686, 99)

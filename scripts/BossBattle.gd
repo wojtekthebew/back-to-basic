@@ -308,6 +308,13 @@ func _on_enemy_defeated() -> void:
 
 	GameState.defeated_enemies.append(enemy_data.get("id", ""))
 	GameState.just_defeated = enemy_data.get("id", "") # Lets the enemy's drops pop out when the room reloads
+
+	var victory_scene: String = enemy_data.get("victory_scene", "")
+	if victory_scene != "":
+		GameState.has_return_position = false
+		GameState.change_room(victory_scene, "default")
+		return
+
 	if GameState.return_scene_path != "":
 		get_tree().change_scene_to_file(GameState.return_scene_path)
 

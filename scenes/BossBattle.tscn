@@ -102,9 +102,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -175.0
+offset_left = -210.0
 offset_top = -359.0
-offset_right = 175.0
+offset_right = 210.0
 offset_bottom = -99.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -129,12 +129,13 @@ shape = SubResource("CircleShape2D_byw3s")
 [node name="Node2D" type="Node2D" parent="UndertaleView/DodgeBox" unique_id=990552516]
 
 [node name="DodgeBoxBoundry" type="StaticBody2D" parent="UndertaleView/DodgeBox/Node2D" unique_id=1302395235]
+collision_layer = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=1579715928]
 shape = SubResource("SegmentShape2D_byw3s")
 
 [node name="g" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=744090636]
-position = Vector2(423, 2)
+position = Vector2(420, 0)
 shape = SubResource("SegmentShape2D_byw3s")
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=578690068]

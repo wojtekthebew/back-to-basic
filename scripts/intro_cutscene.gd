@@ -75,12 +75,13 @@ func _time_skip() -> void:
 	hint_label.visible = false
 	panel_rect.visible = false
 	caption_label.visible = false
-	big_label.text = time_skip_text
-	big_label.visible = true
-	await get_tree().create_timer(time_skip_seconds).timeout
-	if finished:
-		return # Skipped with Esc during the card
-	big_label.visible = false
+	if time_skip_text != "" and time_skip_seconds > 0.0:
+		big_label.text = time_skip_text
+		big_label.visible = true
+		await get_tree().create_timer(time_skip_seconds).timeout
+		if finished:
+			return # Skipped with Esc during the card
+		big_label.visible = false
 
 	if final_shot:
 		panel_rect.texture = final_shot

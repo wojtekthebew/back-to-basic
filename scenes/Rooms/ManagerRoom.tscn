@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://fm88tjcb0u5t" path="res://scripts/ManagerBoss.gd" id="2_4riff"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="3_a8w4x"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_47sg7"]
-[ext_resource type="PackedScene" uid="uid://bx6ae5x4splsd" path="res://scenes/Prefabs/CoffeeStation.tscn" id="7_52vdf"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w67fl"]
 size = Vector2(660, 20)
@@ -110,14 +109,3 @@ offset_right = 17.0
 offset_bottom = 17.0
 mouse_filter = 2
 color = Color(0.2, 0.6, 0.3, 1)
-
-[node name="CoffeeStation_TEST_ONLY" parent="." unique_id=60177490 instance=ExtResource("7_52vdf")]
-position = Vector2(90, 320)
-
-[node name="TestCoffeeLabel" type="Label" parent="." unique_id=1750310226]
-offset_left = 30.0
-offset_top = 280.0
-offset_right = 30.0
-offset_bottom = 280.0
-theme_override_font_sizes/font_size = 12
-text = "TEST coffee (delete later)"

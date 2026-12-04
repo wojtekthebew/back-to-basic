@@ -10,9 +10,10 @@ extends StaticBody2D
 @export_multiline var locked_dialogue: Array[String] = ["Talk to me after someone puts the F.U.N.D. in their place."]
 
 @export_group("Quest & Reward")
+@export var gives_reward_directly: bool = true
 @export_multiline var quest_dialogue: Array[String] = ["Here, take this Physical Bitcoin—go crash the F.U.N.D."]
 @export var reward_unique_id: String = "physical_bitcoin"
-@export_enum("physical_bitcoin", "keycard", "manager_access", "tape_gun", "baton") var reward_type: String = "physical_bitcoin"
+@export_enum("physical_bitcoin", "keycard", "tape_gun", "baton") var reward_type: String = "physical_bitcoin"
 @export_multiline var completed_dialogue: Array[String] = ["Good luck up there!"]
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -22,8 +23,9 @@ func _ready() -> void:
 		sprite.texture = npc_texture
 
 func interact(player: CharacterBody2D) -> void:
-	# 1. Already gave reward
-	if reward_unique_id in GameState.collected_items:
+	# 1. Already has the quest item
+	var has_reward: bool = (reward_unique_id in GameState.collected_items) or (reward_type == "physical_bitcoin" and GameState.has_physical_bitcoin)
+	if has_reward:
 		await DialogueBox.start_dialogue(_format(completed_dialogue), player)
 		return
 
@@ -32,11 +34,12 @@ func interact(player: CharacterBody2D) -> void:
 		await DialogueBox.start_dialogue(_format(locked_dialogue), player)
 		return
 
-	# 3. Play quest dialogue and grant reward
+	# 3. Play quest dialogue and optionally grant reward directly
 	await DialogueBox.start_dialogue(_format(quest_dialogue), player)
-	var item_msg := GameState.collect_item(reward_unique_id, reward_type)
-	if item_msg != "":
-		await DialogueBox.start_dialogue([{"speaker": "", "text": item_msg}], player)
+	if gives_reward_directly:
+		var item_msg := GameState.collect_item(reward_unique_id, reward_type)
+		if item_msg != "":
+			await DialogueBox.start_dialogue([{"speaker": "", "text": item_msg}], player)
 
 func _format(raw: Array[String]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

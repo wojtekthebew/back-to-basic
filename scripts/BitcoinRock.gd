@@ -1,0 +1,64 @@
+# res://scripts/BitcoinRock.gd
+extends StaticBody2D
+
+@export var rock_id: String = "lobby_bitcoin_rock"
+@export var hits_to_break: int = 3
+@export var drop_type: String = "physical_bitcoin"
+@export var drop_unique_id: String = "physical_bitcoin"
+@export var drop_offset: Vector2 = Vector2(0, 28)
+@export var rock_texture: Texture2D
+
+@onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
+@onready var placeholder: ColorRect = get_node_or_null("Placeholder")
+@onready var status_label: Label = get_node_or_null("Label")
+
+var hits_left: int = 3
+var breaking: bool = false
+
+func _ready() -> void:
+	hits_left = hits_to_break
+	if rock_texture and sprite:
+		sprite.texture = rock_texture
+		sprite.visible = true
+		if placeholder:
+			placeholder.visible = false
+
+	# Already smashed earlier in this run: keep uncollected coin on floor, remove rock
+	if rock_id in GameState.collected_items or drop_unique_id in GameState.collected_items:
+		if not (drop_unique_id in GameState.collected_items):
+			ItemDrops.spawn_drop(get_parent(), global_position, global_position + drop_offset, drop_unique_id, drop_type, false)
+		queue_free()
+
+func interact(player: CharacterBody2D) -> void:
+	if breaking or hits_left <= 0:
+		return
+
+	hits_left -= 1
+	await _play_hit_shake()
+
+	if hits_left > 0:
+		if status_label:
+			status_label.text = "*CRACK!* (%d)" % hits_left
+		return
+
+	breaking = true
+	GameState.collected_items.append(rock_id)
+	visible = false
+	$CollisionShape2D.set_deferred("disabled", true)
+
+	await DialogueBox.start_dialogue([
+		{"speaker": "", "text": "You smashed the mysterious rock! Something shiny tumbled out!"}
+	], player)
+
+	ItemDrops.spawn_drop(get_parent(), global_position, global_position + drop_offset, drop_unique_id, drop_type, true)
+	queue_free()
+
+func _play_hit_shake() -> void:
+	var orig_x: float = position.x
+	modulate = Color(1.0, 0.75, 0.4)
+	var tween := create_tween()
+	tween.tween_property(self, "position:x", orig_x + 6.0, 0.04)
+	tween.tween_property(self, "position:x", orig_x - 6.0, 0.04)
+	tween.tween_property(self, "position:x", orig_x, 0.04)
+	await tween.finished
+	modulate = Color.WHITE

@@ -507,6 +507,7 @@ scale = Vector2(3.36, 0.9200011)
 target_scene = "uid://dv4roy38ucofo"
 target_spawn_id = "marker1"
 required_item = "physical_bitcoin"
+locked_message = "It's locked. (Requires Physical Bitcoin)"
 
 [node name="FundDoor" type="ColorRect" parent="FUND office door" unique_id=694597706]
 offset_left = -16.964302
@@ -530,6 +531,10 @@ vertical_alignment = 1
 [node name="BitCoin Guy" parent="." unique_id=7351866 instance=ExtResource("6_ke0bf")]
 position = Vector2(454, 110)
 scale = Vector2(0.6, 0.6)
+speaker_name = "BitCoin Guy"
+gives_reward_directly = false
+quest_dialogue = Array[String](["Yo, the F.U.N.D. and Manager doors only open for a Physical Bitcoin.", "I spotted a weird shiny rock down in the Lobby. Go smash it open and mine one yourself!"])
+completed_dialogue = Array[String](["WHOA—you actually pulled a real Physical Bitcoin out of that rock?!", "You're a literal prodigy at bitcoin mining!!", "Go unlock those doors with it, legend."])
 
 [node name="RegularDude" parent="." unique_id=1108527326 instance=ExtResource("7_s6u8t")]
 position = Vector2(562, 203.00002)
@@ -553,7 +558,8 @@ position = Vector2(1132, 271)
 scale = Vector2(1, 5.16)
 target_scene = "res://scenes/Rooms/CEORoom.tscn"
 target_spawn_id = "from_stairs"
-locked_message = "It's locked. (Require Manager Access Card))"
+required_item = "fixed_keycard"
+locked_message = "It's locked. (Requires Repaired CEO Keycard)"
 
 [node name="ColorRect" type="ColorRect" parent="CEO Stairs" unique_id=1834947508]
 offset_left = 1.0
@@ -580,7 +586,8 @@ rotation = 3.1415927
 scale = Vector2(3.36, 0.9200011)
 target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
 target_spawn_id = "from_cubicles"
-locked_message = "It's locked. (Requires Manager Access)"
+required_item = "physical_bitcoin"
+locked_message = "It's locked. (Requires Physical Bitcoin)"
 
 [node name="ManagerDoor" type="ColorRect" parent="Manager office door" unique_id=1793971755]
 offset_left = -16.964302

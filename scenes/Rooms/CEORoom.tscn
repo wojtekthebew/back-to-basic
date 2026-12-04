@@ -362,6 +362,7 @@ mid_fight_banter = Array[String](["(Placeholder) Sorry, you cut out there.", "(P
 talk_responses = Array[String](["(Placeholder) He's playing with a beach ball. He isn't listening."])
 defeat_dialogue = Array[String](["(Placeholder) ...the call has ended."])
 player_loss_dialogue = Array[String](["(Placeholder) Let's take this offline."])
+victory_scene = "res://scenes/EndingCutscene.tscn"
 
 [node name="LaptopPlaceholder" type="ColorRect" parent="CEO_ZoomLaptop" unique_id=1021777796]
 offset_left = -22.0
