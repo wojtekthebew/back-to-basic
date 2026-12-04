@@ -284,9 +284,13 @@ fight_texture = ExtResource("4_ue6at")
 fight_hurt_texture = ExtResource("5_r1s27")
 max_hp = 100
 intro_slide_in = true
+dodges_first_slap = true
 personality_style = "finance"
-attacks = Array[String](["stock_line", "bear_and_bull", "spreadsheet_rain"])
-attack_banter = Array[String](["Green means growth, red means layoffs! (Green = SAFE, Red = HURTS!)", "BULL MARKET! WATCH OUT FOR THE CRASH!", "TIME TO BALANCE THE SPREADSHEET!"])
+attacks = Array[String](["stock_line+audit_blasters", "bear_and_bull+audit_blasters"])
+attack_banter = Array[String](["Green means growth, red means layoffs! Watch the audits!", "BULL MARKET MEETS THE AUDITORS!"])
+phase_2_hp_threshold = 50
+phase_2_attacks = Array[String](["wall_slam+audit_waves", "candlestick_waves+audit_blasters", "spreadsheet_rain+wall_slam"])
+phase_2_dialogue = Array[String](["AFTER-HOURS TRADING! LET'S LIQUIDATE YOUR PORTFOLIO!"])
 starter_dialogue = Array[String](["You want back in? Let's see if you survive Q4!"])
 slap_story_dialogue = Array[String](["Finance Guy: Ow! You think you can just walk in after we 'restructured' you out?! | You: You forged my severance while I was fixing the servers!", "Finance Guy: We turned your boring garage tool into a billion-dollar hype machine! | You: You replaced the actual product with Physical Bitcoins and buzzwords!", "Finance Guy: Wait—stop hitting me! Even I haven't seen the C.E.O. in person for six months! | You: Wait, what?!", "Finance Guy: Fine, I'm sweating! One more slap and I'm liquidating my desk—take the tape gun and keycard!"])
 hit_cap_dialogue = Array[String](["Finance Guy: Too slow! That's what happens when you don't hedge your risk!"])

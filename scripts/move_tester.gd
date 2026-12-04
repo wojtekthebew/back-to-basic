@@ -9,24 +9,34 @@ const MOVES: Array[String] = [
 	"spinning_baton",
 	"baton_sweep",
 	"janitor_wipe",
+	"blame_game",
 	"coffee_orders",
 	"paper_jam",
 	"stock_line",
 	"bear_and_bull",
 	"spreadsheet_rain",
+	"audit_blasters",
+	"wall_slam",
+	"audit_waves",
+	"candlestick_waves",
 	"micromanage_shrink",
+	"scope_creep",
 	"corner_push",
 	"office_maze",
+	"round_of_layoffs",
+	"hotel_wifi",
+	"restructuring",
 	"ceo_synergy",
 	"stock_shrink",
 	"infinity",
 	"infinity_top",
 	"infinity_bottom",
+	"executive_review",
 	"horizontal_wave",
 	"falling_objects",
 ]
 
-const SOUL_SPEED: float = 155.0
+const SOUL_SPEED: float = 180.0
 const SOUL_RADIUS: float = 17.0
 const DEFAULT_BOX_SIZE := Vector2(420.0, 260.0)
 const BOX_CENTER_Y := -190.0
@@ -47,6 +57,8 @@ var in_dodge_phase: bool = false
 var invuln_timer: float = 0.0
 var hits_taken: int = 0
 var run_token: int = 0
+var undo_epoch: int = 0
+var color_bullets: Array[Area2D] = []
 var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
 var no_box_mode: bool = false
 var box_tween: Tween = null
@@ -73,6 +85,44 @@ func _physics_process(delta: float) -> void:
 	soul_player.velocity = dir * SOUL_SPEED
 	soul_player.move_and_slide()
 	_clamp_soul()
+
+	var i := color_bullets.size() - 1
+	while i >= 0:
+		var b: Area2D = color_bullets[i]
+		if not is_instance_valid(b):
+			color_bullets.remove_at(i)
+		elif b.monitoring and b.overlaps_body(soul_player) and is_bullet_hit_valid(b):
+			damage_player(enemy_data.get("damage", 15))
+		i -= 1
+
+func register_color_bullet(area: Area2D) -> void:
+	color_bullets.append(area)
+
+func is_bullet_hit_valid(bullet: Area2D) -> bool:
+	var mode: String = str(bullet.get_meta("color_mode", "red"))
+	if mode == "cyan":
+		return soul_player.velocity.length() > 12.0
+	if mode == "orange":
+		return soul_player.velocity.length() <= 12.0
+	return true
+
+func shake_box(strength: float = 5.0, duration: float = 0.14) -> void:
+	var orig := position
+	var tw := create_tween()
+	var step := duration / 4.0
+	tw.tween_property(self, "position", orig + Vector2(strength, -strength * 0.5), step)
+	tw.tween_property(self, "position", orig + Vector2(-strength, strength * 0.5), step)
+	tw.tween_property(self, "position", orig + Vector2(strength * 0.5, 0.0), step)
+	tw.tween_property(self, "position", orig, step)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Z and in_dodge_phase:
+		undo_epoch += 1
+		invuln_timer = maxf(invuln_timer, 0.75)
+		_clear_bullets(true)
+		if not no_box_mode:
+			reset_dodge_box(0.18)
+		_update_status("CTRL+Z UNDO triggered!  |  Hits: %d" % hits_taken)
 
 func box_to_view(local_pos: Vector2) -> Vector2:
 	return dodge_box.position + local_pos
@@ -195,10 +245,15 @@ func damage_player(_amount: int) -> void:
 	hits_taken += 1
 	_update_status("HIT!  |  Total Hits: %d" % hits_taken)
 
-func _clear_bullets() -> void:
+func _clear_bullets(keep_persistent: bool = false) -> void:
+	color_bullets.clear()
 	for child in box_bullets.get_children():
+		if keep_persistent and child.is_in_group("ctrl_z_keep"):
+			continue
 		child.queue_free()
 	for child in arena_bullets.get_children():
+		if keep_persistent and child.is_in_group("ctrl_z_keep"):
+			continue
 		child.queue_free()
 
 func _update_status(text: String) -> void:

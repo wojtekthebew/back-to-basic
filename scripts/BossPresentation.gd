@@ -15,8 +15,8 @@ static func apply_theme(battle: Control) -> void:
 			right_text = "[CAUTION]\n- Badge: MISSING\n- Box: CARDBOARD\n- Pants: OPTIONAL"
 		"intern":
 			border_color = Color(0.85, 0.68, 0.48)
-			right_title = "ORDER QUEUE"
-			right_text = "#141 ICED OAT LATTE\n#142 NO FOAM\n#143 EXTRA HOT\n#144 DECAF"
+			right_title = "BLAME LOG"
+			right_text = "[INCIDENT REPORT]\n- Printer: JAMMED\n- Coffee: BURNT\n- Servers: WARM\nTIP: Press [Z] to CTRL+Z!"
 		"finance":
 			border_color = Color(0.25, 0.9, 0.45)
 			right_title = "LIVE TICKER"
@@ -29,10 +29,10 @@ static func apply_theme(battle: Control) -> void:
 			bubble_sb.bg_color = Color(0.28, 0.06, 0.08, 0.95)
 			bubble_sb.border_color = Color(1.0, 0.35, 0.35)
 			bubble_sb.set_border_width_all(2)
-			bubble_sb.content_margin_left = 14
-			bubble_sb.content_margin_top = 10
-			bubble_sb.content_margin_right = 14
-			bubble_sb.content_margin_bottom = 10
+			bubble_sb.content_margin_left = 10
+			bubble_sb.content_margin_top = 6
+			bubble_sb.content_margin_right = 10
+			bubble_sb.content_margin_bottom = 6
 			battle.banter_bubble.add_theme_stylebox_override("panel", bubble_sb)
 		"ceo":
 			border_color = Color(0.32, 0.68, 1.0)
@@ -56,6 +56,9 @@ static func apply_theme(battle: Control) -> void:
 		battle.muted_badge.modulate = Color(1.0, 0.35, 0.35)
 		battle.muted_badge.position = Vector2(battle.enemy_top_sprite.size.x * 0.5 - 32.0, -24.0)
 		battle.enemy_top_sprite.add_child(battle.muted_badge)
+	var ctrl_lbl: Label = battle.get_node_or_null("UndertaleView/LeftSidePanel/VBox/ControlsLabel")
+	if ctrl_lbl:
+		ctrl_lbl.text = "WASD: Dodge\nSPACE: Select / Next\nZ / CTRL+Z: Undo (1x)"
 
 static func update_side_status(battle: Control) -> void:
 	if not battle.left_side_status:
@@ -63,10 +66,15 @@ static func update_side_status(battle: Control) -> void:
 	var tags: Array[String] = ["TURN %d" % max(battle.turn_index, 1)]
 	if battle.is_muted:
 		tags.append("STATUS: ON MUTE (Use TALK)")
-	if battle.in_phase_2:
-		tags.append("PHASE 2: FULL SCREEN")
+	if battle.current_phase >= 3:
+		tags.append("PHASE 3: FULL SCREEN" if battle.phase_2_box_open else "PHASE 3")
+	elif battle.current_phase == 2:
+		tags.append("PHASE 2: FULL SCREEN" if battle.phase_2_box_open else "PHASE 2")
 	if battle.next_turn_debuffed:
 		tags.append("EFFECT: BOSS RATTLED")
+	if not battle.enemy_data.get("undodgeable", false):
+		var z_state := "READY [Z]" if battle.ctrl_z_charges > 0 else "USED"
+		tags.append("CTRL+Z: %s" % z_state)
 	battle.left_side_status.text = "\n".join(tags)
 
 static func update_idle(battle: Control, idle_time: float) -> void:
@@ -82,8 +90,8 @@ static func update_idle(battle: Control, idle_time: float) -> void:
 		"manager":
 			sprite.position = base + Vector2(0.0, abs(sin(idle_time * 6.0 * panic_mult)) * -5.0)
 		"ceo":
-			if battle.in_phase_2:
-				sprite.position = base + Vector2(sin(idle_time * 1.9) * 140.0, sin(idle_time * 3.8) * 32.0)
+			if battle.phase_2_box_open:
+				sprite.position = base + Vector2(sin(idle_time * 1.9) * 145.0, sin(idle_time * 3.8) * 32.0)
 			elif fmod(idle_time, 2.4) < 0.14:
 				sprite.position = base + Vector2(randf_range(-3.0, 3.0), 0.0)
 			else:
@@ -91,19 +99,31 @@ static func update_idle(battle: Control, idle_time: float) -> void:
 		_:
 			sprite.position = base + Vector2(0.0, sin(idle_time * 3.0 * panic_mult) * 3.0)
 
-static func show_banter_and_wait(battle: Control, text: String) -> void:
+static func show_banter_live(battle: Control, text: String, shake_bubble: bool = false) -> void:
 	battle.banter_label.text = text
-	battle.banter_bubble.visible = true
+	var bb: Control = battle.banter_bubble
+	bb.visible = true
+	if not bb.has_meta("orig_x"):
+		bb.set_meta("orig_x", bb.position.x)
+	if bb.has_meta("shake_tw"):
+		var prev_tw = bb.get_meta("shake_tw")
+		if is_instance_valid(prev_tw):
+			prev_tw.kill()
+	var ox: float = float(bb.get_meta("orig_x"))
+	bb.position.x = ox
+	if shake_bubble:
+		var shake: Tween = bb.create_tween().set_loops(8)
+		bb.set_meta("shake_tw", shake)
+		shake.tween_property(bb, "position:x", ox + 5.0, 0.04)
+		shake.tween_property(bb, "position:x", ox - 5.0, 0.04)
+		shake.tween_callback(func(): bb.position.x = ox)
+
+static func show_banter_and_wait(battle: Control, text: String) -> void:
+	show_banter_live(battle, text, battle.enemy_data.get("personality_style", "") == "manager" and text == text.to_upper())
 	var pop := battle.create_tween()
 	battle.enemy_top_sprite.pivot_offset = battle.enemy_top_sprite.size * 0.5
 	pop.tween_property(battle.enemy_top_sprite, "scale", Vector2(1.08, 0.94), 0.08)
 	pop.tween_property(battle.enemy_top_sprite, "scale", Vector2.ONE, 0.1)
-	if battle.enemy_data.get("personality_style", "") == "manager" and text == text.to_upper():
-		var shake := battle.create_tween()
-		var ox: float = battle.banter_bubble.position.x
-		shake.tween_property(battle.banter_bubble, "position:x", ox + 6.0, 0.04)
-		shake.tween_property(battle.banter_bubble, "position:x", ox - 6.0, 0.04)
-		shake.tween_property(battle.banter_bubble, "position:x", ox, 0.04)
 	await battle.get_tree().create_timer(1.05).timeout
 
 static func play_hit_effect(battle: Control, target: TextureRect) -> void:
@@ -124,3 +144,34 @@ static func play_hit_effect(battle: Control, target: TextureRect) -> void:
 	target.modulate = Color.WHITE
 	if battle.enemy_hp > 0 and normal_tex:
 		target.texture = normal_tex
+
+static func play_ceo_slap_payoff(battle: Control) -> void:
+	# Freeze-frame impact + screen shake + pointer flying off
+	var hurt_tex: Texture2D = battle.enemy_data.get("fight_hurt_texture")
+	if hurt_tex:
+		battle.enemy_top_sprite.texture = hurt_tex
+		battle.enemy_far_sprite.texture = hurt_tex
+	battle.enemy_top_sprite.modulate = Color(1.0, 0.35, 0.35)
+	await battle.get_tree().create_timer(0.12).timeout
+	if not is_instance_valid(battle):
+		return
+	var orig := battle.position
+	var sh := battle.create_tween()
+	for _i in range(4):
+		sh.tween_property(battle, "position", orig + Vector2(randf_range(-10, 10), randf_range(-8, 8)), 0.04)
+	sh.tween_property(battle, "position", orig, 0.04)
+
+	var ptr := Polygon2D.new()
+	ptr.polygon = PackedVector2Array([Vector2(0, 0), Vector2(26, 12), Vector2(14, 16), Vector2(22, 30), Vector2(16, 33), Vector2(8, 19), Vector2(2, 26)])
+	ptr.color = Color.WHITE
+	ptr.z_index = 25
+	ptr.position = battle.get_viewport_rect().size * Vector2(0.5, 0.28)
+	battle.add_child(ptr)
+	var fly := ptr.create_tween().set_parallel(true)
+	fly.tween_property(ptr, "position", ptr.position + Vector2(360, -240), 0.45)
+	fly.tween_property(ptr, "rotation", TAU * 2.5, 0.45)
+	fly.tween_property(ptr, "modulate:a", 0.0, 0.45)
+	await sh.finished
+	await battle.get_tree().create_timer(0.32).timeout
+	if is_instance_valid(ptr):
+		ptr.queue_free()

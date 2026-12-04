@@ -13,17 +13,31 @@ extends StaticBody2D
 @export var intro_slide_in: bool = false # Slide sprite up from below at battle start
 @export var forfeit_immediately: bool = false # Intern 2 fake-out fight
 @export var requires_talk_to_damage: bool = false # ON = Slap deals 0 until Talk is used
+@export var dodges_first_slap: bool = false # Finance Guy Sans-style first-slap sidestep
+@export var player_acts_first: bool = true # Undertale pacing: open AttackMenu before Turn 1
 @export_enum("default", "guard", "intern", "finance", "manager", "ceo") var personality_style: String = "default"
 
 @export_group("Attacks")
-@export_enum("horizontal_wave", "falling_objects", "coffee_orders", "paper_jam", "flashlight_sweep", "spinning_baton", "baton_sweep", "stock_line", "bear_and_bull", "spreadsheet_rain", "micromanage_shrink", "corner_push", "office_maze", "ceo_synergy", "stock_shrink", "infinity") var attacks: Array[String] = ["horizontal_wave", "falling_objects"]
+# Supports single patterns or "+"-separated back-to-back combos (e.g. "stock_line+audit_blasters").
+# Available: horizontal_wave, falling_objects, coffee_orders, paper_jam, blame_game,
+# flashlight_sweep, spinning_baton, baton_sweep, stock_line, bear_and_bull, spreadsheet_rain,
+# audit_blasters, wall_slam, audit_waves, candlestick_waves, micromanage_shrink, scope_creep, corner_push,
+# office_maze, round_of_layoffs, hotel_wifi, restructuring, ceo_synergy, stock_shrink,
+# infinity, infinity_top, infinity_bottom, executive_review, janitor_wipe
+@export var attacks: Array[String] = ["horizontal_wave", "falling_objects"]
 @export_multiline var attack_banter: Array[String] = [] # Shown in BanterBubble BEFORE each attack
 
 @export_group("Phase 2 (Optional)")
 @export var phase_2_hp_threshold: int = 0 # > 0 triggers Phase 2 when HP <= threshold
-@export_enum("horizontal_wave", "falling_objects", "coffee_orders", "paper_jam", "flashlight_sweep", "spinning_baton", "baton_sweep", "stock_line", "bear_and_bull", "spreadsheet_rain", "micromanage_shrink", "corner_push", "office_maze", "ceo_synergy", "stock_shrink", "infinity") var phase_2_attacks: Array[String] = []
+@export var phase_2_attacks: Array[String] = []
 @export_multiline var phase_2_dialogue: Array[String] = []
 @export var break_box_in_phase_2: bool = false
+
+@export_group("Phase 3 (Optional)")
+@export var phase_3_hp_threshold: int = 0 # > 0 triggers Phase 3 when HP <= threshold
+@export var phase_3_attacks: Array[String] = []
+@export_multiline var phase_3_dialogue: Array[String] = []
+@export var break_box_in_phase_3: bool = false
 
 @export_group("Dialogue")
 @export_multiline var pre_fight_dialogue: Array[String] = [] # Plays in the room before the flash & battle transition
@@ -91,14 +105,6 @@ func interact(player: CharacterBody2D) -> void:
 	var should_skip := skip_next_pre_dialogue
 	skip_next_pre_dialogue = false
 
-	if not should_skip and not pre_fight_dialogue.is_empty():
-		var pre_lines: Array[Dictionary] = []
-		for line in pre_fight_dialogue:
-			pre_lines.append({"speaker": display_name, "text": line})
-		await DialogueBox.start_dialogue(pre_lines)
-		if not is_instance_valid(self) or not is_inside_tree():
-			return
-	
 	if triggered:
 		return
 	triggered = true
@@ -106,7 +112,7 @@ func interact(player: CharacterBody2D) -> void:
 	if player.has_method("update_movement_visuals"):
 		player.update_movement_visuals(Vector2.ZERO)
 
-	if not pre_fight_dialogue.is_empty():
+	if not should_skip and not pre_fight_dialogue.is_empty():
 		var pre_lines: Array[Dictionary] = []
 		for line in pre_fight_dialogue:
 			pre_lines.append({"speaker": display_name, "text": line})
@@ -130,6 +136,8 @@ func interact(player: CharacterBody2D) -> void:
 		"intro_slide_in": intro_slide_in,
 		"forfeit_immediately": forfeit_immediately,
 		"requires_talk_to_damage": requires_talk_to_damage,
+		"dodges_first_slap": dodges_first_slap,
+		"player_acts_first": player_acts_first,
 		"personality_style": personality_style,
 		"attacks": attacks.duplicate(),
 		"attack_banter": attack_banter.duplicate(),
@@ -137,6 +145,10 @@ func interact(player: CharacterBody2D) -> void:
 		"phase_2_attacks": phase_2_attacks.duplicate(),
 		"phase_2_dialogue": phase_2_dialogue.duplicate(),
 		"break_box_in_phase_2": break_box_in_phase_2,
+		"phase_3_hp_threshold": phase_3_hp_threshold,
+		"phase_3_attacks": phase_3_attacks.duplicate(),
+		"phase_3_dialogue": phase_3_dialogue.duplicate(),
+		"break_box_in_phase_3": break_box_in_phase_3,
 		"starter_dialogue": starter_dialogue,
 		"slap_story_dialogue": slap_story_dialogue,
 		"hit_cap_dialogue": hit_cap_dialogue,

@@ -49,11 +49,18 @@ var debuff_applied: bool = false
 var next_turn_debuffed: bool = false
 var is_muted: bool = false
 var failed_slap_count: int = 0
+var dodged_first_slap: bool = false
 var low_hp_played: bool = false
+var current_phase: int = 1
 var in_phase_2: bool = false
 var phase_2_box_open: bool = false
 var phase_2_slapped: bool = false
 var maze_cleared: bool = false
+
+var ctrl_z_charges: int = 1
+var undo_epoch: int = 0
+var janitor_undo_gag_shown: bool = false
+var color_bullets: Array[Area2D] = []
 
 var in_dodge_phase: bool = false
 var invuln_timer: float = 0.0
@@ -69,7 +76,7 @@ var muted_badge: Label = null
 var phase_2_touch_area: Area2D = null
 
 const ADMIN_KEYS_ENABLED: bool = true
-const SOUL_SPEED: float = 155.0
+const SOUL_SPEED: float = 180.0
 const SOUL_RADIUS: float = 17.0
 const SLAP_DAMAGE: int = 20
 const DEFAULT_BOX_SIZE := Vector2(420.0, 260.0)
@@ -163,7 +170,17 @@ func _run_battle_start() -> void:
 		_finish_win_cleanup()
 		return
 
-	_start_enemy_turn()
+	if enemy_data.get("player_acts_first", true):
+		_open_attack_menu()
+	else:
+		_start_enemy_turn()
+
+func _get_active_attacks() -> Array:
+	if current_phase >= 3 and not enemy_data.get("phase_3_attacks", []).is_empty():
+		return enemy_data.get("phase_3_attacks", [])
+	if current_phase >= 2 and not enemy_data.get("phase_2_attacks", []).is_empty():
+		return enemy_data.get("phase_2_attacks", [])
+	return enemy_data.get("attacks", ["horizontal_wave", "falling_objects"])
 
 func _start_enemy_turn() -> void:
 	if battle_over:
@@ -175,10 +192,11 @@ func _start_enemy_turn() -> void:
 	hits_this_turn = 0
 	turn_hit_cap_reached = false
 	phase_2_slapped = false
+	janitor_undo_gag_shown = false
 
-	var active_attacks: Array = enemy_data.get("phase_2_attacks", []) if (in_phase_2 and not enemy_data.get("phase_2_attacks", []).is_empty()) else enemy_data.get("attacks", ["horizontal_wave", "falling_objects"])
+	var active_attacks: Array = _get_active_attacks()
 	var idx: int = turn_index % active_attacks.size()
-	var current_attack: String = "janitor_wipe" if enemy_data.get("undodgeable", false) else active_attacks[idx]
+	var current_attack: String = "janitor_wipe" if enemy_data.get("undodgeable", false) else str(active_attacks[idx])
 
 	# Talk-First-Then-Attack: show attack callout before bullets spawn
 	BossPresentation.update_side_status(self)
@@ -195,13 +213,21 @@ func _start_enemy_turn() -> void:
 	soul_player.position = box_to_view(dodge_box.size * 0.5)
 	in_dodge_phase = true
 	turn_index += 1
+	BossPresentation.update_side_status(self)
 
 	if phase_2_box_open:
 		_enable_phase_2_sprite_target(true)
 
 	var debuffed: bool = next_turn_debuffed
 	next_turn_debuffed = false
-	await BossAttacks.run_pattern(self, current_attack, debuffed)
+	var sub_patterns: PackedStringArray = current_attack.split("+", false)
+	for p_i in range(sub_patterns.size()):
+		if is_turn_ended():
+			break
+		await BossAttacks.run_pattern(self, sub_patterns[p_i].strip_edges(), debuffed)
+		if p_i < sub_patterns.size() - 1 and not is_turn_ended():
+			_clear_bullets(true)
+			await get_tree().create_timer(0.22).timeout
 
 	_enable_phase_2_sprite_target(false)
 	in_dodge_phase = false
@@ -223,19 +249,21 @@ func _start_enemy_turn() -> void:
 		var cap_text: String = str(cap_lines[turn_index % cap_lines.size()]) if not cap_lines.is_empty() else "That's enough for one turn—pay attention!"
 		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Enemy"), "text": cap_text}])
 
-	# If Phase 2 touch-slap happened during the dodge phase, resolve it or win
+	# If Phase 2/3 touch-slap happened during the dodge phase, resolve it or win
 	if phase_2_slapped:
 		if enemy_hp <= 0:
 			_on_enemy_defeated()
 		else:
+			await _check_phase_transitions()
 			_open_attack_menu()
 		return
 
 	_open_attack_menu()
 
 func _open_attack_menu() -> void:
+	BossPresentation.update_side_status(self)
 	attack_menu.visible = true
-	if in_phase_2 and enemy_data.get("break_box_in_phase_2", false):
+	if phase_2_box_open:
 		slap_button.disabled = true
 		slap_button.text = "WALK TO HIM!"
 		talk_button.grab_focus()
@@ -246,10 +274,26 @@ func _open_attack_menu() -> void:
 
 func _pick_turn_callout(attack_idx: int, attack_name: String) -> String:
 	var attack_banter: Array = enemy_data.get("attack_banter", [])
-	if not in_phase_2 and attack_idx < attack_banter.size() and str(attack_banter[attack_idx]) != "":
+	if current_phase == 1 and attack_idx < attack_banter.size() and str(attack_banter[attack_idx]) != "":
 		return str(attack_banter[attack_idx])
-	if attack_name == "infinity":
-		return "CAN YOU DODGE INFINITE SYNERGY?!"
+	var first_move := attack_name.split("+")[0].strip_edges()
+	match first_move:
+		"infinity", "infinity_top", "infinity_bottom":
+			return "CAN YOU DODGE INFINITE SYNERGY?!"
+		"restructuring":
+			return "Q3 RESTRUCTURING! TIME TO TRIM THE FAT!"
+		"executive_review":
+			return "COME SAY THAT TO MY FACE!"
+		"wall_slam":
+			return "MARGIN CALL! WATCH EVERY WALL!"
+		"audit_waves":
+			return "CYAN MEANS FREEZE! ORANGE MEANS KEEP MOVING!"
+		"office_maze":
+			return "GRAB THE KEYCARD AND BEAT THE CLOCK!"
+		"blame_game":
+			return "WAIT—READ MY EXCUSE CAREFULLY!"
+		"scope_creep":
+			return "SCOPE CREEP! ADJUST YOUR BANDWIDTH!"
 	var banter_list: Array = enemy_data.get("banter", [])
 	if turn_index > 0 and not banter_list.is_empty():
 		return str(banter_list[(turn_index - 1) % banter_list.size()])
@@ -283,6 +327,49 @@ func _physics_process(delta: float) -> void:
 			var anim_name := "walk_right" if dir.x > 0 else ("walk_left" if dir.x < 0 else ("walk_down" if dir.y > 0 else "walk_up"))
 			if anim.sprite_frames.has_animation(anim_name) and (anim.animation != anim_name or not anim.is_playing()):
 				anim.play(anim_name)
+
+	# Continuous check for Cyan (stand still) / Orange (keep moving) beams
+	var i := color_bullets.size() - 1
+	while i >= 0:
+		var b: Area2D = color_bullets[i]
+		if not is_instance_valid(b):
+			color_bullets.remove_at(i)
+		elif b.monitoring and b.overlaps_body(soul_player) and is_bullet_hit_valid(b):
+			damage_player(enemy_data.get("damage", 15))
+		i -= 1
+
+func register_color_bullet(area: Area2D) -> void:
+	color_bullets.append(area)
+
+func is_bullet_hit_valid(bullet: Area2D) -> bool:
+	var mode: String = str(bullet.get_meta("color_mode", "red"))
+	if mode == "cyan":
+		return soul_player.velocity.length() > 12.0
+	if mode == "orange":
+		return soul_player.velocity.length() <= 12.0
+	return true
+
+func shake_box(strength: float = 5.0, duration: float = 0.14) -> void:
+	var orig := undertale_view.position
+	var tw := create_tween()
+	var step := duration / 4.0
+	tw.tween_property(undertale_view, "position", orig + Vector2(strength, -strength * 0.5), step)
+	tw.tween_property(undertale_view, "position", orig + Vector2(-strength, strength * 0.5), step)
+	tw.tween_property(undertale_view, "position", orig + Vector2(strength * 0.5, 0.0), step)
+	tw.tween_property(undertale_view, "position", orig, step)
+
+func _show_floating_toast(text: String, pos: Vector2, color: Color, life: float = 0.75) -> void:
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.modulate = color
+	lbl.z_index = 20
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.position = pos - Vector2(40, 10)
+	undertale_view.add_child(lbl)
+	var tw := lbl.create_tween().set_parallel(true)
+	tw.tween_property(lbl, "position:y", lbl.position.y - 22.0, life)
+	tw.tween_property(lbl, "modulate:a", 0.0, life)
+	tw.chain().tween_callback(lbl.queue_free)
 
 func box_to_view(local_pos: Vector2) -> Vector2:
 	return dodge_box.position + local_pos
@@ -385,11 +472,36 @@ func damage_player(amount: int) -> void:
 	if hits_this_turn >= 2:
 		turn_hit_cap_reached = true
 
-func _clear_bullets() -> void:
+func _clear_bullets(keep_persistent: bool = false) -> void:
+	color_bullets.clear()
 	for child in box_bullets.get_children():
+		if keep_persistent and child.is_in_group("ctrl_z_keep"):
+			continue
 		child.queue_free()
 	for child in arena_bullets.get_children():
+		if keep_persistent and child.is_in_group("ctrl_z_keep"):
+			continue
 		child.queue_free()
+
+func _trigger_ctrl_z() -> void:
+	if not in_dodge_phase or battle_over or turn_hit_cap_reached:
+		return
+	if enemy_data.get("undodgeable", false):
+		if not janitor_undo_gag_shown:
+			janitor_undo_gag_shown = true
+			BossPresentation.show_banter_live(self, "Nice try. Can't Ctrl+Z a wet floor.")
+		return
+	if ctrl_z_charges <= 0:
+		_show_floating_toast("CTRL+Z ALREADY USED", soul_player.position + Vector2(0, -24), Color(0.7, 0.7, 0.75), 0.55)
+		return
+	ctrl_z_charges -= 1
+	undo_epoch += 1
+	invuln_timer = maxf(invuln_timer, 0.75)
+	_clear_bullets(true)
+	if not no_box_mode:
+		reset_dodge_box(0.18)
+	_show_floating_toast("CTRL+Z UNDO!", soul_player.position + Vector2(0, -28), Color(0.3, 0.95, 1.0), 0.8)
+	BossPresentation.update_side_status(self)
 
 func _enable_phase_2_sprite_target(enabled: bool) -> void:
 	if not enabled:
@@ -464,6 +576,21 @@ func _on_slap_pressed() -> void:
 	if outcome_played:
 		return
 
+	if enemy_data.get("dodges_first_slap", false) and not dodged_first_slap:
+		dodged_first_slap = true
+		var orig_x: float = enemy_far_sprite.position.x
+		var dodge_tw := create_tween()
+		dodge_tw.tween_property(enemy_far_sprite, "position:x", orig_x + 115.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await dodge_tw.finished
+		_show_floating_toast("MISS!", enemy_far_sprite.position + Vector2(40, 20), Color(1.0, 0.85, 0.25), 0.7)
+		await get_tree().create_timer(0.32).timeout
+		var back_tw := create_tween()
+		back_tw.tween_property(enemy_far_sprite, "position:x", orig_x, 0.14)
+		await back_tw.finished
+		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Finance Guy"), "text": "Missed! Hedge fund reflexes, baby."}])
+		_start_enemy_turn()
+		return
+
 	enemy_hp -= SLAP_DAMAGE
 	slap_count += 1
 	_play_sfx(slap_sfx)
@@ -487,11 +614,16 @@ func _on_slap_pressed() -> void:
 		low_hp_played = true
 		await DialogueBox.start_dialogue(_format_lines(low_lines))
 
-	# Optional Phase 2 transition (e.g. C.E.O. Full Screen)
+	await _check_phase_transitions()
+	_start_enemy_turn()
+
+func _check_phase_transitions() -> void:
 	var p2_thresh: int = enemy_data.get("phase_2_hp_threshold", 0)
-	if p2_thresh > 0 and not in_phase_2 and enemy_hp <= p2_thresh:
+	if p2_thresh > 0 and current_phase < 2 and enemy_hp <= p2_thresh:
+		current_phase = 2
 		in_phase_2 = true
-		await DialogueBox.start_dialogue([{"speaker": "", "text": "Reconnecting..."}])
+		if enemy_data.get("break_box_in_phase_2", false) or enemy_data.get("personality_style", "") == "ceo":
+			await DialogueBox.start_dialogue([{"speaker": "", "text": "Reconnecting..."}])
 		var p2_lines: Array = enemy_data.get("phase_2_dialogue", [])
 		if not p2_lines.is_empty():
 			await DialogueBox.start_dialogue(_format_lines(p2_lines))
@@ -499,7 +631,18 @@ func _on_slap_pressed() -> void:
 			phase_2_box_open = true
 			set_box_top_open(true)
 
-	_start_enemy_turn()
+	var p3_thresh: int = enemy_data.get("phase_3_hp_threshold", 0)
+	if p3_thresh > 0 and current_phase < 3 and enemy_hp <= p3_thresh:
+		current_phase = 3
+		in_phase_2 = true
+		if enemy_data.get("personality_style", "") == "ceo":
+			await DialogueBox.start_dialogue([{"speaker": "", "text": "Reconnecting..."}])
+		var p3_lines: Array = enemy_data.get("phase_3_dialogue", [])
+		if not p3_lines.is_empty():
+			await DialogueBox.start_dialogue(_format_lines(p3_lines))
+		if enemy_data.get("break_box_in_phase_3", false):
+			phase_2_box_open = true
+			set_box_top_open(true)
 
 func _on_talk_pressed() -> void:
 	attack_menu.visible = false
@@ -549,6 +692,8 @@ func _on_enemy_defeated() -> void:
 	battle_over = true
 	if music_player:
 		music_player.stop()
+	if enemy_data.get("personality_style", "") == "ceo":
+		await BossPresentation.play_ceo_slap_payoff(self)
 	var lines := _format_lines(enemy_data.get("defeat_dialogue", ["You defeated me..."]))
 	await DialogueBox.start_dialogue(lines)
 	_finish_win_cleanup()
@@ -615,9 +760,14 @@ func _add_admin_hint() -> void:
 	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 8)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _admin_keys_active() or outcome_played:
+	if outcome_played:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_Z and in_dodge_phase:
+			_trigger_ctrl_z()
+			return
+		if not _admin_keys_active():
+			return
 		if event.keycode == KEY_K:
 			_admin_end_fight(true)
 		elif event.keycode == KEY_L:
