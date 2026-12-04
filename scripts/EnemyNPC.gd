@@ -27,6 +27,8 @@ extends StaticBody2D
 @export_group("Dialogue")
 @export_multiline var pre_fight_dialogue: Array[String] = [] # Plays in the room before the flash & battle transition
 @export_multiline var starter_dialogue: Array[String] = ["Halt! Show your badge!"]
+@export_multiline var slap_story_dialogue: Array[String] = [] # Story lines played after each SLAP (so SLAP-only players still get the story!)
+@export_multiline var hit_cap_dialogue: Array[String] = [] # Spoken if the player hits the 2-hit turn cap and the attack cuts short
 @export_multiline var mid_fight_banter: Array[String] = ["Not bad...", "Stop slapping me!"]
 @export_multiline var low_hp_dialogue: Array[String] = [] # Plays once when boss drops <= 50% HP
 # Separate multi-line TALK exchanges with " | " (e.g. "You: Hey! | Guard: What? | : Narration")
@@ -134,6 +136,8 @@ func interact(player: CharacterBody2D) -> void:
 		"phase_2_dialogue": phase_2_dialogue.duplicate(),
 		"break_box_in_phase_2": break_box_in_phase_2,
 		"starter_dialogue": starter_dialogue,
+		"slap_story_dialogue": slap_story_dialogue,
+		"hit_cap_dialogue": hit_cap_dialogue,
 		"banter": mid_fight_banter,
 		"low_hp_dialogue": low_hp_dialogue,
 		"talk_responses": talk_responses,

@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="3_4fywh"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_d31rk"]
 [ext_resource type="PackedScene" path="res://scenes/Prefabs/BitcoinRock.tscn" id="5_rock"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/janitor.png" id="6_jan"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/janitor-hurt.png" id="7_jan_hurt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(10.676825, 14.406761)
@@ -98,6 +100,8 @@ position = Vector2(463, 601)
 position = Vector2(341, 115)
 enemy_id = "Janitor"
 display_name = "Janitor"
+fight_texture = ExtResource("6_jan")
+fight_hurt_texture = ExtResource("7_jan_hurt")
 max_hp = 100
 attack_damage = 100
 undodgeable_wipe = true

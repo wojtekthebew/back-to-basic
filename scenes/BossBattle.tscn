@@ -99,10 +99,10 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -106.5
-offset_top = 48.0
-offset_right = 106.5
-offset_bottom = 261.0
+offset_left = -100.0
+offset_top = 66.0
+offset_right = 100.0
+offset_bottom = 266.0
 grow_horizontal = 2
 texture = SubResource("PlaceholderTexture2D_byw3s")
 expand_mode = 1
@@ -114,9 +114,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = 135.0
-offset_top = 74.0
+offset_top = 80.0
 offset_right = 375.0
-offset_bottom = 174.0
+offset_bottom = 180.0
 grow_horizontal = 2
 
 [node name="BanterLabel" type="Label" parent="UndertaleView/BanterBubble" unique_id=858830058]

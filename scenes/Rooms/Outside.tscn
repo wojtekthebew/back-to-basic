@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="4_3xntk"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="7_qay8k"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="9_xp3ge"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/security.png" id="10_sec"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/security-hurt.png" id="11_sec_hurt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ve4nt"]
 size = Vector2(512.5, 106.6)
@@ -388,12 +390,16 @@ text = "REVOLVING DOOR"
 
 [node name="SecurityGuard" parent="." unique_id=1878682137 instance=ExtResource("4_3xntk")]
 position = Vector2(576, 233.3)
+fight_texture = ExtResource("10_sec")
+fight_hurt_texture = ExtResource("11_sec_hurt")
 attack_damage = 10
 personality_style = "guard"
 attacks = Array[String](["flashlight_sweep", "spinning_baton", "baton_sweep"])
 attack_banter = Array[String](["Hold still! Checking the perimeter!", "Standard-issue baton spin!", "Watch the lane—SWEEP INCOMING!"])
 pre_fight_dialogue = Array[String](["Oi cunt oi cunt", "Imma fuck u"])
 starter_dialogue = Array[String](["Whoa, whoa, whoa. You don't work here anymore, pal.", "Badge, please. ...That's a cardboard box."])
+slap_story_dialogue = Array[String](["Security Guard: Ow! Look, they told me to keep all ex-founders out—especially you!", "Security Guard: Ever since you left, the new guys locked the upper floors behind crazy hoops!"])
+hit_cap_dialogue = Array[String](["Security Guard: Ha! Caught you slipping! Stay behind the yellow line!"])
 mid_fight_banter = Array[String](["I've been trained for this! (He hasn't.)", "Not the face!"])
 low_hp_dialogue = Array[String](["Okay, ow! Not the face! I'm on break anyway!"])
 talk_responses = Array[String](["You: You let me into this building every morning for three years, Carl. | Security Guard: D-Don't use my first name! Orders are orders! | : He's second-guessing himself. His next attack is 25% slower.", "You: They didn't even tell you why they revoked my badge, did they? | Security Guard: Paperwork just said 'Code Red: Unapproved Common Sense.' Whatever that means.", "You: Step aside and I won't tell HR you're skipping leg day. | Security Guard: My uniform is regulation! Just—stop talking and fight!"])

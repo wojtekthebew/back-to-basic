@@ -7,8 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_ihlaw"]
 [ext_resource type="PackedScene" uid="uid://tr2nxr12elto" path="res://scenes/QuestNPC.tscn" id="6_ke0bf"]
 [ext_resource type="PackedScene" uid="uid://be517c5kgpblc" path="res://scenes/HintNPC.tscn" id="7_s6u8t"]
-[ext_resource type="Texture2D" uid="uid://c7dkg52ksjkiv" path="res://assets/sprites/Boss guede/intern2.png" id="8_intern"]
-[ext_resource type="Texture2D" uid="uid://5wipdoili6vf" path="res://assets/sprites/Boss guede/intern2-hurt.png" id="9_intern_hurt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/intern1.png" id="8_intern"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/intern1-hurt.png" id="9_intern_hurt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s6u8t"]
 size = Vector2(4, 381)
@@ -475,6 +475,8 @@ personality_style = "intern"
 attacks = Array[String](["coffee_orders", "paper_jam"])
 attack_banter = Array[String](["FOURTEEN ORDERS AND ZERO SLEEP!", "THE PRINTER IS JAMMED AGAIN!"])
 starter_dialogue = Array[String](["Hey you!", "You can't be here!"])
+slap_story_dialogue = Array[String](["Intern 1: Ow! Look, I'm just trying to survive my unpaid internship!", "Intern 1: The Manager's been screaming for her oat latte all morning—nobody else will even go near her office!"])
+hit_cap_dialogue = Array[String](["Intern 1: Ugh, stop getting hit and let me finish these coffee orders!"])
 talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern 1: Pay?! They said 'founder proximity' counts as compensation! | : Her morale drops. Projectiles move 20% slower next turn.", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern 1: Wait—you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern 1: I can't! If I miss the Manager's oat latte run, I'm dead!"])
 defeat_dialogue = Array[String](["Man, I'm not paid enough for this.", "I still have to rush up to the Manager's office without her coffee..."])
 

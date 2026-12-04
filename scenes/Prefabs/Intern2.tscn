@@ -1,12 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/Intern2.gd" id="1_qdj4c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/intern2.png" id="2_intern2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3fby6"]
 size = Vector2(24, 40)
 
 [node name="Intern2" type="StaticBody2D" unique_id=639682943]
 script = ExtResource("1_qdj4c")
+fight_texture = ExtResource("2_intern2")
 
 [node name="Placeholder" type="ColorRect" parent="." unique_id=1233002217]
 offset_left = -12.0

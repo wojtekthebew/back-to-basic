@@ -46,6 +46,8 @@ var maze_cleared: bool = false
 var in_dodge_phase: bool = false
 var invuln_timer: float = 0.0
 var hits_this_turn: int = 0
+var turn_hit_cap_reached: bool = false
+var slap_count: int = 0
 var battle_over: bool = false
 var outcome_played: bool = false
 
@@ -182,6 +184,7 @@ func _start_enemy_turn() -> void:
 	pokemon_view.visible = false
 	attack_menu.visible = false
 	hits_this_turn = 0
+	turn_hit_cap_reached = false
 	phase_2_slapped = false
 
 	var active_attacks: Array = enemy_data.get("phase_2_attacks", []) if (in_phase_2 and not enemy_data.get("phase_2_attacks", []).is_empty()) else enemy_data.get("attacks", ["horizontal_wave", "falling_objects"])
@@ -221,6 +224,11 @@ func _start_enemy_turn() -> void:
 	if GameState.player_hp <= 0:
 		_on_player_defeated()
 		return
+
+	if turn_hit_cap_reached:
+		var cap_lines: Array = enemy_data.get("hit_cap_dialogue", [])
+		var cap_text: String = str(cap_lines[turn_index % cap_lines.size()]) if not cap_lines.is_empty() else "That's enough for one turn—pay attention!"
+		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Enemy"), "text": cap_text}])
 
 	# If Phase 2 touch-slap happened during the dodge phase, resolve it or win
 	if phase_2_slapped:
@@ -320,10 +328,10 @@ func set_dodge_box_size(target_size: Vector2, duration: float = 0.3) -> void:
 	soul_player.position = soul_player.position.clamp(Vector2(20, 20), target_size - Vector2(20, 20))
 
 func is_turn_ended() -> bool:
-	return battle_over or phase_2_slapped or not in_dodge_phase
+	return battle_over or phase_2_slapped or turn_hit_cap_reached or not in_dodge_phase
 
 func damage_player(amount: int) -> void:
-	if invuln_timer > 0.0 or battle_over or hits_this_turn >= 2:
+	if invuln_timer > 0.0 or battle_over or turn_hit_cap_reached:
 		return
 	hits_this_turn += 1
 	invuln_timer = 0.5
@@ -335,6 +343,10 @@ func damage_player(amount: int) -> void:
 		in_dodge_phase = false
 		_clear_bullets()
 		_on_player_defeated()
+		return
+
+	if hits_this_turn >= 2:
+		turn_hit_cap_reached = true
 
 func _clear_bullets() -> void:
 	for child in bullet_container.get_children():
@@ -414,6 +426,7 @@ func _on_slap_pressed() -> void:
 		return
 
 	enemy_hp -= SLAP_DAMAGE
+	slap_count += 1
 	_update_hud()
 	await _play_pokemon_hit_effect(enemy_far_sprite)
 	if outcome_played:
@@ -422,6 +435,11 @@ func _on_slap_pressed() -> void:
 	if enemy_hp <= 0:
 		_on_enemy_defeated()
 		return
+
+	# Story dialogue tied to SLAP progress so SLAP-only players still get the story
+	var story_lines: Array = enemy_data.get("slap_story_dialogue", [])
+	if slap_count - 1 < story_lines.size() and str(story_lines[slap_count - 1]) != "":
+		await DialogueBox.start_dialogue(_parse_talk_sequence(str(story_lines[slap_count - 1])))
 
 	# Optional low-HP dialogue beat
 	var low_lines: Array = enemy_data.get("low_hp_dialogue", [])

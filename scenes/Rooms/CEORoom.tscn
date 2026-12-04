@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/Player.gd" id="8_047o5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/CEO.png" id="9_ceo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/CEO-hurt.png" id="10_ceo_hurt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/CEO-cardboard.png" id="11_cardboard"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3dj3j"]
 size = Vector2(1120, 10)
@@ -312,23 +313,9 @@ script = ExtResource("1_kyq6j")
 npc_name = ""
 dialogue_lines = Array[String](["(Placeholder) Still cardboard."])
 
-[node name="Placeholder" type="ColorRect" parent="Props/CardboardCEO" unique_id=1909063351]
-offset_left = -17.0
-offset_top = -32.0
-offset_right = 17.0
-offset_bottom = 32.0
-mouse_filter = 2
-color = Color(0.76, 0.62, 0.42, 1)
-
-[node name="Label" type="Label" parent="Props/CardboardCEO" unique_id=766441214]
-offset_left = -13.0
-offset_top = -30.0
-offset_right = 13.0
-offset_bottom = 30.0
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Sprite2D" type="Sprite2D" parent="Props/CardboardCEO" unique_id=1423001001]
+scale = Vector2(0.032, 0.032)
+texture = ExtResource("11_cardboard")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CardboardCEO" unique_id=1123501664]
 shape = SubResource("RectangleShape2D_2jocs")
@@ -368,6 +355,8 @@ phase_2_attacks = Array[String](["infinity"])
 phase_2_dialogue = Array[String](["LET'S TAKE THIS FULL SCREEN!"])
 break_box_in_phase_2 = true
 starter_dialogue = Array[String](["Can you hear me? I think you're on mute."])
+slap_story_dialogue = Array[String](["C.E.O.: Ow! You seriously climbed 30 floors just to interrupt my beach call?!", "C.E.O.: We didn't fire you out of malice—you just kept asking 'what does B.A.S.I.C. actually do?'!"])
+hit_cap_dialogue = Array[String](["C.E.O.: Ouch! Looks like your connection is dropping—let's pause there!"])
 mid_fight_banter = Array[String](["Sorry, you cut out there.", "Let's circle back on that."])
 talk_responses = Array[String](["You: UNMUTE YOUR MIC! You stole the company we built in a garage! | C.E.O.: Oh—sorry! Can you hear me now?! Look, we 'pivoted' away from your vision! | : He's unmuted and defensive—SLAP him now!", "You: You're not even in the building, are you? | C.E.O.: I'm synergizing remotely from an undisclosed beach! Completely normal!", "You: There's nobody left in this tower except middle managers and a janitor! | C.E.O.: AND OUR VALUATION HAS NEVER BEEN HIGHER!", "You: Log off. The company is mine again. | C.E.O.: THE CONNECTION IS BREAKING UP—I CAN'T HEAR YOU—"])
 defeat_dialogue = Array[String](["...the call has ended."])
