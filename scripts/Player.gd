@@ -8,6 +8,7 @@ var facing_dir: Vector2 = Vector2.DOWN
 @onready var interact_pivot: Marker2D = $InteractPivot
 @onready var interact_zone: Area2D = $InteractPivot/InteractZone
 @onready var anim_sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
+@onready var interact_prompt: Control = get_node_or_null("InteractPrompt")
 
 func _ready() -> void:
 	add_to_group("player") # Lets cutscene scripts (e.g. Intern 2) find the player
@@ -28,12 +29,16 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if not can_move:
 		velocity = Vector2.ZERO
+		if interact_prompt:
+			interact_prompt.visible = false
 		return
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = input_dir * speed
 	move_and_slide()
 	update_movement_visuals(input_dir)
+	if interact_prompt:
+		interact_prompt.visible = _get_closest_interactable() != null
 
 func update_movement_visuals(dir: Vector2) -> void:
 	if dir == Vector2.ZERO:

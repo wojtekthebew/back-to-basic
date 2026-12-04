@@ -8,6 +8,18 @@
 radius = 17.0
 height = 40.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.06, 0.07, 0.1, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.96, 0.82, 0.3, 1)
+
 [node name="CharacterBody2D" type="CharacterBody2D" unique_id=870569959]
 script = ExtResource("1_p0vlq")
 
@@ -32,3 +44,20 @@ position = Vector2(12, 0)
 shape = SubResource("CapsuleShape2D_6iege")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1369638960]
+
+[node name="InteractPrompt" type="PanelContainer" parent="." unique_id=1426001001]
+visible = false
+z_index = 20
+offset_left = -36.0
+offset_top = -48.0
+offset_right = 36.0
+offset_bottom = -24.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_prompt")
+
+[node name="Label" type="Label" parent="InteractPrompt" unique_id=1426001002]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 11
+text = "[SPACE]"
+horizontal_alignment = 1

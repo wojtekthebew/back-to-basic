@@ -7,6 +7,10 @@
 [ext_resource type="PackedScene" path="res://scenes/Prefabs/BitcoinRock.tscn" id="5_rock"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/janitor.png" id="6_jan"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/janitor-hurt.png" id="7_jan_hurt"]
+[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="8_hint"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lift"]
+size = Vector2(96, 36)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(10.676825, 14.406761)
@@ -125,6 +129,41 @@ position = Vector2(240.72383, 44.5555)
 
 [node name="BitcoinRock" parent="." unique_id=1421003001 instance=ExtResource("5_rock")]
 position = Vector2(370, 420)
+
+[node name="Lift" type="StaticBody2D" parent="." unique_id=1421003010]
+position = Vector2(450, 46)
+script = ExtResource("8_hint")
+npc_name = ""
+dialogue_lines = Array[String](["The elevator is locked down by the Janitor. Better take the stairs."])
+
+[node name="DoorVisual" type="ColorRect" parent="Lift" unique_id=1421003011]
+offset_left = -48.0
+offset_top = -18.0
+offset_right = 48.0
+offset_bottom = 18.0
+mouse_filter = 2
+color = Color(0.45, 0.48, 0.55, 1)
+
+[node name="Seam" type="ColorRect" parent="Lift/DoorVisual" unique_id=1421003012]
+layout_mode = 0
+offset_left = 47.0
+offset_right = 49.0
+offset_bottom = 36.0
+mouse_filter = 2
+color = Color(0.15, 0.16, 0.2, 1)
+
+[node name="Label" type="Label" parent="Lift/DoorVisual" unique_id=1421003013]
+layout_mode = 0
+offset_right = 96.0
+offset_bottom = 36.0
+theme_override_colors/font_color = Color(0.1, 0.12, 0.16, 1)
+theme_override_font_sizes/font_size = 11
+text = "LIFT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lift" unique_id=1421003014]
+shape = SubResource("RectangleShape2D_lift")
 
 [node name="from_outside" type="Marker2D" parent="." unique_id=1421001001 groups=["spawn_points"]]
 position = Vector2(463, 615)

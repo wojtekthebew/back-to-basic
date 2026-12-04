@@ -47,7 +47,64 @@ func get_item_icon(item_type: String) -> Texture2D:
 @onready var transition_ui: Control = $TransitionLayer/UIRoot
 @onready var fade_rect: ColorRect = $TransitionLayer/UIRoot/FadeRect
 @onready var stair_label: Label = $TransitionLayer/UIRoot/StairLabel
+@onready var overworld_hud: Control = $OverworldLayer/OverworldHUD
+@onready var hud_hp_label: Label = $OverworldLayer/OverworldHUD/VBox/HPLabel
+@onready var hud_items_label: Label = $OverworldLayer/OverworldHUD/VBox/ItemsLabel
+@onready var pause_menu: ColorRect = $OverworldLayer/PauseMenu
+@onready var pause_resume: Button = $OverworldLayer/PauseMenu/Center/Panel/VBox/ResumeButton
+@onready var pause_volume: HSlider = $OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow/VolumeSlider
+@onready var pause_fullscreen: CheckButton = $OverworldLayer/PauseMenu/Center/Panel/VBox/FullscreenCheck
+@onready var pause_menu_btn: Button = $OverworldLayer/PauseMenu/Center/Panel/VBox/MenuButton
 var is_transitioning: bool = false
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_resume.pressed.connect(func(): _set_paused(false))
+	pause_volume.value_changed.connect(_on_volume_changed)
+	pause_fullscreen.toggled.connect(func(on: bool): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED))
+	pause_menu_btn.pressed.connect(_on_quit_to_menu)
+
+func _is_in_overworld_room() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and "/Rooms/" in scene.scene_file_path
+
+func _process(_delta: float) -> void:
+	var show_hud: bool = _is_in_overworld_room() and not is_transitioning and not pause_menu.visible
+	overworld_hud.visible = show_hud
+	if not show_hud:
+		return
+	hud_hp_label.text = "HP: %d/%d" % [player_hp, player_max_hp]
+	var parts: Array[String] = []
+	parts.append("CEO Keycard: READY" if has_fixed_keycard else "Keycards: %d/3" % cracked_keycards)
+	if has_physical_bitcoin: parts.append("Bitcoin")
+	if has_tape_gun: parts.append("Tape Gun")
+	if has_manager_coffee: parts.append("Coffee")
+	if has_baton: parts.append("Baton")
+	hud_items_label.text = " | ".join(parts)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _is_in_overworld_room() and not is_transitioning:
+		if DialogueBox.is_active and not pause_menu.visible:
+			return
+		get_viewport().set_input_as_handled()
+		_set_paused(not pause_menu.visible)
+
+func _set_paused(paused: bool) -> void:
+	pause_menu.visible = paused
+	get_tree().paused = paused
+	if paused:
+		pause_volume.value = db_to_linear(AudioServer.get_bus_volume_db(0)) * 100.0
+		pause_fullscreen.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		pause_resume.grab_focus()
+
+func _on_volume_changed(value: float) -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(max(value / 100.0, 0.0001)))
+	AudioServer.set_bus_mute(0, value <= 0.0)
+
+func _on_quit_to_menu() -> void:
+	_set_paused(false)
+	reset()
+	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
 
 # Wipe all progress for a fresh run (called by the main menu's Start button)
 func reset() -> void:

@@ -2,8 +2,118 @@
 
 [ext_resource type="Script" uid="uid://bintexypd17ww" path="res://scripts/GameState.gd" id="1_73xnn"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.055, 0.063, 0.086, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.89, 0.94, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.055, 0.063, 0.086, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.92, 0.94, 0.98, 1)
+
 [node name="GameState" type="Node" unique_id=1678392764]
 script = ExtResource("1_73xnn")
+
+[node name="OverworldLayer" type="CanvasLayer" parent="." unique_id=1427001001]
+process_mode = 3
+layer = 10
+
+[node name="OverworldHUD" type="PanelContainer" parent="OverworldLayer" unique_id=1427001002]
+visible = false
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 230.0
+offset_bottom = 78.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="OverworldLayer/OverworldHUD" unique_id=1427001003]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="HPLabel" type="Label" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001004]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.84, 0.38, 1)
+theme_override_font_sizes/font_size = 13
+text = "HP: 100/100"
+
+[node name="ItemsLabel" type="Label" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001005]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.91, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "Keycards: 0/3"
+
+[node name="PauseMenu" type="ColorRect" parent="OverworldLayer" unique_id=1427001006]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="OverworldLayer/PauseMenu" unique_id=1427001007]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="OverworldLayer/PauseMenu/Center" unique_id=1427001008]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pause")
+
+[node name="VBox" type="VBoxContainer" parent="OverworldLayer/PauseMenu/Center/Panel" unique_id=1427001009]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001010]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001011]
+layout_mode = 2
+text = "Resume"
+
+[node name="VolumeRow" type="HBoxContainer" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001012]
+layout_mode = 2
+
+[node name="VolumeLabel" type="Label" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow" unique_id=1427001013]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "Volume"
+
+[node name="VolumeSlider" type="HSlider" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow" unique_id=1427001014]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+
+[node name="FullscreenCheck" type="CheckButton" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001015]
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="MenuButton" type="Button" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001016]
+layout_mode = 2
+text = "Quit to Menu"
 
 [node name="TransitionLayer" type="CanvasLayer" parent="." unique_id=2056041709]
 layer = 100
