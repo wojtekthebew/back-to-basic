@@ -6,6 +6,7 @@ signal dialogue_finished
 @onready var panel: PanelContainer = $UIRoot/Panel
 @onready var speaker_label: Label = $UIRoot/Panel/MarginContainer/VBoxContainer/SpeakerLabel
 @onready var body_label: RichTextLabel = $UIRoot/Panel/MarginContainer/VBoxContainer/BodyLabel
+@onready var continue_hint: Label = get_node_or_null("UIRoot/Panel/MarginContainer/VBoxContainer/ContinueHint")
 
 var queue: Array[Dictionary] = []
 var is_active: bool = false
@@ -41,12 +42,16 @@ func _show_next_line() -> void:
 		return
 
 	var line: Dictionary = queue.pop_front()
-	speaker_label.text = line.get("speaker", "")
+	var spk: String = line.get("speaker", "")
+	speaker_label.text = spk
+	speaker_label.visible = spk != ""
 	full_text = line.get("text", "")
 	body_label.text = full_text
 	body_label.visible_characters = 0
 	is_typing = true
 	char_timer = 0.0
+	if continue_hint:
+		continue_hint.visible = false
 
 func _process(delta: float) -> void:
 	if not is_active or not is_typing:
@@ -58,6 +63,8 @@ func _process(delta: float) -> void:
 		body_label.visible_characters += 1
 		if body_label.visible_characters >= full_text.length():
 			is_typing = false
+			if continue_hint:
+				continue_hint.visible = true
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_active:
@@ -68,6 +75,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if is_typing:
 			body_label.visible_characters = -1
 			is_typing = false
+			if continue_hint:
+				continue_hint.visible = true
 		else:
 			_show_next_line()
 

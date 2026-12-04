@@ -1,6 +1,5 @@
 # res://scripts/BossAttacks.gd
 # Pattern builders for BossBattle.gd. Keeps all 15+ bullet/maze/shrink patterns modular.
-class_name BossAttacks
 extends RefCounted
 
 static func run_pattern(battle: Control, pattern: String, debuffed: bool) -> void:
@@ -136,7 +135,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool) -> voi
 				[Vector2(w + bar_sz.x * 0.5, h + bar_sz.y * 0.5), Vector2(w - bar_sz.x * 0.42, h - bar_sz.y * 0.42)],
 			]
 			for c in corners:
-				var b := _spawn_rect_bullet_to(battle, c[0], c[1], bar_sz, 2.2 / speed_mult, Color(0.95, 0.25, 0.25, 0.9))
+				var b := _spawn_rect_bullet_to(battle, c[0] as Vector2, c[1] as Vector2, bar_sz, 2.2 / speed_mult, Color(0.95, 0.25, 0.25, 0.9))
 				var hold := battle.create_tween()
 				hold.tween_interval(3.4)
 				hold.tween_callback(b.queue_free)

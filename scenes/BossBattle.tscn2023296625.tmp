@@ -1,0 +1,413 @@
+[gd_scene format=3 uid="uid://bi0xt5y0dqak5"]
+
+[ext_resource type="Script" uid="uid://b4uhxsubfehm7" path="res://scripts/BossBattle.gd" id="1_g8hxg"]
+[ext_resource type="Texture2D" uid="uid://ba1x1dltqjod8" path="res://icon.svg" id="2_ds5rg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.08, 0.095, 0.13, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.89, 0.94, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_fill"]
+bg_color = Color(0.96, 0.77, 0.26, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemy_fill"]
+bg_color = Color(0.94, 0.27, 0.27, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_side_panel"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.055, 0.065, 0.09, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.26, 0.34, 0.65)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_byw3s"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banter"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.055, 0.063, 0.086, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.94, 0.98, 1)
+
+[sub_resource type="Gradient" id="Gradient_ds5rg"]
+colors = PackedColorArray(0.4877879, 0.0030940373, 0.97009796, 1, 0.007843138, 0.9098039, 0.7764706, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_byw3s"]
+gradient = SubResource("Gradient_ds5rg")
+width = 32
+height = 32
+fill_from = Vector2(0.85, 0.8207317)
+fill_to = Vector2(0.069512196, 0.13780488)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_byw3s"]
+radius = 18.027756
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_byw3s"]
+b = Vector2(-1, 261)
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_6iege"]
+b = Vector2(421, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(0.06, 0.07, 0.095, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.62, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
+bg_color = Color(0.16, 0.12, 0.04, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.99, 0.88, 0.28, 1)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_nniem"]
+size = Vector2(32, 32)
+
+[node name="BossBattle" type="Control" unique_id=253933176]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_g8hxg")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1548478296]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.043, 0.051, 0.071, 1)
+
+[node name="HUD" type="HBoxContainer" parent="." unique_id=537415819]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 32.0
+offset_top = 14.0
+offset_right = -32.0
+offset_bottom = 56.0
+grow_horizontal = 2
+theme_override_constants/separation = 48
+
+[node name="PlayerBox" type="VBoxContainer" parent="HUD" unique_id=1422001001]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="PlayerHPLabel" type="Label" parent="HUD/PlayerBox" unique_id=289979024]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.84, 0.38, 1)
+theme_override_font_sizes/font_size = 15
+text = "YOU HP: 100/100"
+
+[node name="PlayerHPBar" type="ProgressBar" parent="HUD/PlayerBox" unique_id=1422001002]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_player_fill")
+value = 100.0
+show_percentage = false
+
+[node name="EnemyBox" type="VBoxContainer" parent="HUD" unique_id=1422001003]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="EnemyHPLabel" type="Label" parent="HUD/EnemyBox" unique_id=424447177]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.96, 0.98, 1)
+theme_override_font_sizes/font_size = 15
+text = "ENEMY HP: 60/60"
+horizontal_alignment = 2
+
+[node name="EnemyHPBar" type="ProgressBar" parent="HUD/EnemyBox" unique_id=1422001004]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_enemy_fill")
+max_value = 60.0
+value = 60.0
+show_percentage = false
+
+[node name="UndertaleView" type="Control" parent="." unique_id=2079353107]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftSidePanel" type="PanelContainer" parent="UndertaleView" unique_id=1425001001]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 28.0
+offset_top = -170.0
+offset_right = 276.0
+offset_bottom = 190.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_side_panel")
+
+[node name="VBox" type="VBoxContainer" parent="UndertaleView/LeftSidePanel" unique_id=1425001002]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="UndertaleView/LeftSidePanel/VBox" unique_id=1425001003]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.72, 0.84, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "ARENA STATUS"
+
+[node name="StatusLabel" type="Label" parent="UndertaleView/LeftSidePanel/VBox" unique_id=1425001004]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.89, 0.94, 0.85)
+theme_override_font_sizes/font_size = 14
+text = "TURN 1"
+autowrap_mode = 3
+
+[node name="ControlsLabel" type="Label" parent="UndertaleView/LeftSidePanel/VBox" unique_id=1425001005]
+layout_mode = 2
+size_flags_vertical = 10
+theme_override_colors/font_color = Color(0.55, 0.6, 0.7, 0.8)
+theme_override_font_sizes/font_size = 12
+text = "WASD: Dodge
+SPACE: Select / Next"
+
+[node name="RightSidePanel" type="PanelContainer" parent="UndertaleView" unique_id=1425001006]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -276.0
+offset_top = -170.0
+offset_right = -28.0
+offset_bottom = 190.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_side_panel")
+
+[node name="VBox" type="VBoxContainer" parent="UndertaleView/RightSidePanel" unique_id=1425001007]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="UndertaleView/RightSidePanel/VBox" unique_id=1425001008]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.72, 0.84, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "SIDE FEED (PLACEHOLDER)"
+
+[node name="PropLabel" type="Label" parent="UndertaleView/RightSidePanel/VBox" unique_id=1425001009]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.8, 0.88, 0.8)
+theme_override_font_sizes/font_size = 13
+text = "..."
+autowrap_mode = 3
+
+[node name="EnemyTopSprite" type="TextureRect" parent="UndertaleView" unique_id=679756164]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 66.0
+offset_right = 100.0
+offset_bottom = 266.0
+grow_horizontal = 2
+texture = SubResource("PlaceholderTexture2D_byw3s")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BanterBubble" type="PanelContainer" parent="UndertaleView" unique_id=1486912462]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 135.0
+offset_top = 80.0
+offset_right = 385.0
+offset_bottom = 176.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banter")
+
+[node name="BanterLabel" type="Label" parent="UndertaleView/BanterBubble" unique_id=858830058]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "..."
+autowrap_mode = 3
+
+[node name="DodgeBox" type="Panel" parent="UndertaleView" unique_id=699671256]
+custom_minimum_size = Vector2(420, 260)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -359.0
+offset_right = 210.0
+offset_bottom = -99.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="SoulPlayer" type="CharacterBody2D" parent="UndertaleView/DodgeBox" unique_id=830504623]
+collision_mask = 2
+motion_mode = 1
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="UndertaleView/DodgeBox/SoulPlayer" unique_id=146141965]
+
+[node name="placeholderbox" type="TextureRect" parent="UndertaleView/DodgeBox/SoulPlayer" unique_id=1993865567]
+offset_right = 33.0
+offset_bottom = 34.0
+texture = SubResource("GradientTexture2D_byw3s")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UndertaleView/DodgeBox/SoulPlayer" unique_id=2094595519]
+position = Vector2(16, 17)
+shape = SubResource("CircleShape2D_byw3s")
+
+[node name="BulletContainer" type="Node2D" parent="UndertaleView/DodgeBox" unique_id=194340197]
+
+[node name="Node2D" type="Node2D" parent="UndertaleView/DodgeBox" unique_id=990552516]
+
+[node name="DodgeBoxBoundry" type="StaticBody2D" parent="UndertaleView/DodgeBox/Node2D" unique_id=1302395235]
+collision_layer = 2
+
+[node name="LeftWall" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=1579715928]
+shape = SubResource("SegmentShape2D_byw3s")
+
+[node name="RightWall" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=744090636]
+position = Vector2(420, 0)
+shape = SubResource("SegmentShape2D_byw3s")
+
+[node name="TopWall" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=578690068]
+shape = SubResource("SegmentShape2D_6iege")
+
+[node name="BottomWall" type="CollisionShape2D" parent="UndertaleView/DodgeBox/Node2D/DodgeBoxBoundry" unique_id=21410420]
+position = Vector2(-5, 260)
+shape = SubResource("SegmentShape2D_6iege")
+
+[node name="AttackMenu" type="HBoxContainer" parent="." unique_id=932791958]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -74.0
+offset_right = 180.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="SlapButton" type="Button" parent="AttackMenu" unique_id=874924015]
+custom_minimum_size = Vector2(164, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.68, 0.18, 1)
+theme_override_colors/font_focus_color = Color(1, 0.94, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "SLAP"
+
+[node name="TalkButton" type="Button" parent="AttackMenu" unique_id=1140713953]
+custom_minimum_size = Vector2(164, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.68, 0.18, 1)
+theme_override_colors/font_focus_color = Color(1, 0.94, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "TALK"
+
+[node name="PokemonView" type="Control" parent="." unique_id=157629483]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ColorRect2" type="ColorRect" parent="PokemonView" unique_id=572607086]
+layout_mode = 0
+offset_left = 796.0
+offset_top = 208.0
+offset_right = 892.4286
+offset_bottom = 238.0
+color = Color(0.074991725, 0.12954119, 0.12659836, 1)
+
+[node name="ColorRect" type="ColorRect" parent="PokemonView" unique_id=887151663]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 338.0
+offset_right = 580.0
+offset_bottom = 394.0
+color = Color(0.074991725, 0.12954119, 0.12659836, 1)
+
+[node name="EnemyFarSprite" type="TextureRect" parent="PokemonView" unique_id=1514746224]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -330.0
+offset_top = 182.0
+offset_right = -290.0
+offset_bottom = 222.0
+grow_horizontal = 0
+texture = SubResource("PlaceholderTexture2D_nniem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerBackSprite" type="TextureRect" parent="PokemonView" unique_id=1768361155]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 424.0
+offset_top = -407.0
+offset_right = 552.0
+offset_bottom = -279.0
+grow_vertical = 0
+texture = ExtResource("2_ds5rg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SlapAnimSprite" type="AnimatedSprite2D" parent="PokemonView" unique_id=620904785]

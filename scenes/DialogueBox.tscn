@@ -2,6 +2,18 @@
 
 [ext_resource type="Script" uid="uid://bsxc40b2damv4" path="res://scripts/dialogue_box.gd" id="1_r2og1"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.055, 0.063, 0.086, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.92, 0.94, 0.98, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [node name="DialogueBox" type="CanvasLayer" unique_id=512533657]
 script = ExtResource("1_r2og1")
 
@@ -15,31 +27,48 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="UIRoot" unique_id=2031296523]
+custom_minimum_size = Vector2(0, 124)
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -59.0
+offset_left = 48.0
+offset_top = -144.0
+offset_right = -48.0
+offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
-offset_transform_enabled = true
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="MarginContainer" type="MarginContainer" parent="UIRoot/Panel" unique_id=1692287546]
 layout_mode = 2
-theme_override_constants/margin_left = 16
+theme_override_constants/margin_left = 22
 theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_right = 22
 theme_override_constants/margin_bottom = 16
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UIRoot/Panel/MarginContainer" unique_id=1959967689]
 layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="SpeakerLabel" type="Label" parent="UIRoot/Panel/MarginContainer/VBoxContainer" unique_id=1607168979]
 layout_mode = 2
-text = "\"Speaker\""
+theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
+theme_override_font_sizes/font_size = 18
+text = "Speaker"
 
 [node name="BodyLabel" type="RichTextLabel" parent="UIRoot/Panel/MarginContainer/VBoxContainer" unique_id=1021423540]
 layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.95, 0.96, 0.98, 1)
+theme_override_font_sizes/font_size = 20
 fit_content = true
 scroll_active = false
+
+[node name="ContinueHint" type="Label" parent="UIRoot/Panel/MarginContainer/VBoxContainer" unique_id=1424001001]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.76, 0.85, 0.85)
+theme_override_font_sizes/font_size = 13
+text = "[SPACE] ▼"
+horizontal_alignment = 2

@@ -1,6 +1,9 @@
 # res://scripts/BossBattle.gd
 extends Control
 
+const BossAttacks = preload("res://scripts/BossAttacks.gd")
+const BossPresentation = preload("res://scripts/BossPresentation.gd")
+
 # --- UI & View References ---
 @onready var player_hp_label: Label = $HUD/PlayerBox/PlayerHPLabel
 @onready var player_hp_bar: ProgressBar = $HUD/PlayerBox/PlayerHPBar
@@ -8,6 +11,9 @@ extends Control
 @onready var enemy_hp_bar: ProgressBar = $HUD/EnemyBox/EnemyHPBar
 
 @onready var undertale_view: Control = $UndertaleView
+@onready var left_side_status: Label = get_node_or_null("UndertaleView/LeftSidePanel/VBox/StatusLabel")
+@onready var right_side_title: Label = get_node_or_null("UndertaleView/RightSidePanel/VBox/Title")
+@onready var right_side_prop: Label = get_node_or_null("UndertaleView/RightSidePanel/VBox/PropLabel")
 @onready var enemy_top_sprite: TextureRect = $UndertaleView/EnemyTopSprite
 @onready var banter_bubble: PanelContainer = $UndertaleView/BanterBubble
 @onready var banter_label: Label = $UndertaleView/BanterBubble/BanterLabel
@@ -77,40 +83,11 @@ func _ready() -> void:
 	slap_button.pressed.connect(_on_slap_pressed)
 	talk_button.pressed.connect(_on_talk_pressed)
 
-	_apply_personality_theme()
+	BossPresentation.apply_theme(self)
+	BossPresentation.update_side_status(self)
 	_update_hud()
 	_add_admin_hint()
 	_run_battle_start()
-
-func _apply_personality_theme() -> void:
-	var style: String = enemy_data.get("personality_style", "default")
-	var border_color := Color(1, 1, 1, 0.85)
-	match style:
-		"guard": border_color = Color(0.95, 0.82, 0.25)
-		"intern": border_color = Color(0.85, 0.68, 0.48)
-		"finance": border_color = Color(0.25, 0.9, 0.45)
-		"manager":
-			border_color = Color(0.95, 0.28, 0.28)
-			var bubble_sb := StyleBoxFlat.new()
-			bubble_sb.bg_color = Color(0.28, 0.06, 0.08, 0.95)
-			bubble_sb.border_color = Color(1.0, 0.35, 0.35)
-			bubble_sb.set_border_width_all(2)
-			bubble_sb.set_content_margin_all(10)
-			banter_bubble.add_theme_stylebox_override("panel", bubble_sb)
-		"ceo": border_color = Color(0.32, 0.68, 1.0)
-
-	var box_sb := StyleBoxFlat.new()
-	box_sb.bg_color = Color(0.06, 0.06, 0.08, 0.92)
-	box_sb.border_color = border_color
-	box_sb.set_border_width_all(3)
-	dodge_box.add_theme_stylebox_override("panel", box_sb)
-
-	if is_muted:
-		muted_badge = Label.new()
-		muted_badge.text = "[MUTED]"
-		muted_badge.modulate = Color(1.0, 0.35, 0.35)
-		muted_badge.position = Vector2(enemy_top_sprite.size.x * 0.5 - 32.0, -24.0)
-		enemy_top_sprite.add_child(muted_badge)
 
 func _update_hud() -> void:
 	player_hp_label.text = "YOU HP: %d/%d" % [GameState.player_hp, GameState.player_max_hp]
@@ -126,22 +103,7 @@ func _process(delta: float) -> void:
 	if not undertale_view.visible or battle_over:
 		return
 	idle_time += delta
-	var panic_mult: float = 1.8 if enemy_hp <= enemy_max_hp * 0.5 else 1.0
-	var style: String = enemy_data.get("personality_style", "default")
-	match style:
-		"intern":
-			enemy_top_sprite.position = base_enemy_top_pos + Vector2(sin(idle_time * 18.0) * 2.5, cos(idle_time * 14.0) * 2.0)
-		"finance":
-			enemy_top_sprite.position = base_enemy_top_pos + Vector2(0.0, sin(idle_time * 2.6 * panic_mult) * 6.0)
-		"manager":
-			enemy_top_sprite.position = base_enemy_top_pos + Vector2(0.0, abs(sin(idle_time * 6.0 * panic_mult)) * -5.0)
-		"ceo":
-			if fmod(idle_time, 2.4) < 0.14:
-				enemy_top_sprite.position = base_enemy_top_pos + Vector2(randf_range(-3.0, 3.0), 0.0)
-			else:
-				enemy_top_sprite.position = base_enemy_top_pos + Vector2(0.0, sin(idle_time * 2.2) * 3.0)
-		_:
-			enemy_top_sprite.position = base_enemy_top_pos + Vector2(0.0, sin(idle_time * 3.0 * panic_mult) * 3.0)
+	BossPresentation.update_idle(self, idle_time)
 
 # ==============================================================================
 # 1. START -> UNDERTALE DODGE PHASE
@@ -192,9 +154,10 @@ func _start_enemy_turn() -> void:
 	var current_attack: String = "janitor_wipe" if enemy_data.get("undodgeable", false) else active_attacks[idx]
 
 	# Talk-First-Then-Attack: show attack callout before bullets spawn
+	BossPresentation.update_side_status(self)
 	var callout: String = _pick_turn_callout(idx, current_attack)
 	if callout != "":
-		await _show_banter_and_wait(callout)
+		await BossPresentation.show_banter_and_wait(self, callout)
 	else:
 		banter_bubble.visible = false
 
@@ -261,21 +224,6 @@ func _pick_turn_callout(attack_idx: int, attack_name: String) -> String:
 	if turn_index > 0 and not banter_list.is_empty():
 		return str(banter_list[(turn_index - 1) % banter_list.size()])
 	return ""
-
-func _show_banter_and_wait(text: String) -> void:
-	banter_label.text = text
-	banter_bubble.visible = true
-	var pop := create_tween()
-	enemy_top_sprite.pivot_offset = enemy_top_sprite.size * 0.5
-	pop.tween_property(enemy_top_sprite, "scale", Vector2(1.08, 0.94), 0.08)
-	pop.tween_property(enemy_top_sprite, "scale", Vector2.ONE, 0.1)
-	if enemy_data.get("personality_style", "") == "manager" and text == text.to_upper():
-		var shake := create_tween()
-		var ox := banter_bubble.position.x
-		shake.tween_property(banter_bubble, "position:x", ox + 6.0, 0.04)
-		shake.tween_property(banter_bubble, "position:x", ox - 6.0, 0.04)
-		shake.tween_property(banter_bubble, "position:x", ox, 0.04)
-	await get_tree().create_timer(1.05).timeout
 
 # ==============================================================================
 # 2. SOUL MOVEMENT, BOX RESIZE & DAMAGE CAP
@@ -428,7 +376,7 @@ func _on_slap_pressed() -> void:
 	enemy_hp -= SLAP_DAMAGE
 	slap_count += 1
 	_update_hud()
-	await _play_pokemon_hit_effect(enemy_far_sprite)
+	await BossPresentation.play_hit_effect(self, enemy_far_sprite)
 	if outcome_played:
 		return
 
@@ -498,25 +446,6 @@ func _parse_talk_sequence(raw: String) -> Array[Dictionary]:
 		else:
 			out.append({"speaker": default_speaker, "text": s})
 	return out
-
-func _play_pokemon_hit_effect(target: TextureRect) -> void:
-	var orig_pos := target.position
-	var hurt_tex: Texture2D = enemy_data.get("fight_hurt_texture")
-	var normal_tex: Texture2D = enemy_data.get("fight_texture")
-	if hurt_tex:
-		target.texture = hurt_tex
-
-	target.modulate = Color(1.0, 0.25, 0.25)
-	var shake := create_tween()
-	shake.tween_property(target, "position:x", orig_pos.x + 12, 0.05)
-	shake.tween_property(target, "position:x", orig_pos.x - 12, 0.05)
-	shake.tween_property(target, "position:x", orig_pos.x + 8, 0.05)
-	shake.tween_property(target, "position:x", orig_pos.x, 0.05)
-	await shake.finished
-
-	target.modulate = Color.WHITE
-	if enemy_hp > 0 and normal_tex:
-		target.texture = normal_tex
 
 # ==============================================================================
 # 4. WIN / LOSS OUTCOMES
