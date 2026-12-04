@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 @export var speed: float = 160.0
 var can_move: bool = true
+var facing_dir: Vector2 = Vector2.DOWN
 
 @onready var interact_pivot: Marker2D = $InteractPivot
 @onready var interact_zone: Area2D = $InteractPivot/InteractZone
@@ -10,6 +11,7 @@ var can_move: bool = true
 
 func _ready() -> void:
 	add_to_group("player") # Lets cutscene scripts (e.g. Intern 2) find the player
+	interact_pivot.rotation = facing_dir.angle()
 
 	# Coming back from a fight in this same room: stand exactly where you were
 	if GameState.has_return_position and get_tree().current_scene and get_tree().current_scene.scene_file_path == GameState.return_scene_path:
@@ -42,19 +44,12 @@ func update_movement_visuals(dir: Vector2) -> void:
 
 	var anim_name: String = "walk_down"
 	if abs(dir.x) > abs(dir.y):
-		if dir.x > 0:
-			interact_pivot.rotation = 0.0
-			anim_name = "walk_right"
-		else:
-			interact_pivot.rotation = PI
-			anim_name = "walk_left"
+		facing_dir = Vector2.RIGHT if dir.x > 0 else Vector2.LEFT
+		anim_name = "walk_right" if dir.x > 0 else "walk_left"
 	else:
-		if dir.y > 0:
-			interact_pivot.rotation = PI / 2.0
-			anim_name = "walk_down"
-		else:
-			interact_pivot.rotation = -PI / 2.0
-			anim_name = "walk_up"
+		facing_dir = Vector2.DOWN if dir.y > 0 else Vector2.UP
+		anim_name = "walk_down" if dir.y > 0 else "walk_up"
+	interact_pivot.rotation = facing_dir.angle()
 
 	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation(anim_name):
 		if anim_sprite.animation != anim_name or not anim_sprite.is_playing():
@@ -67,11 +62,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		_try_interact()
 
 func _try_interact() -> void:
+	var target := _get_closest_interactable()
+	if target:
+		target.interact(self)
+
+func _get_closest_interactable() -> Node2D:
+	var candidates: Array[Node2D] = []
+
 	for body in interact_zone.get_overlapping_bodies():
-		if body.has_method("interact"):
-			body.interact(self)
-			return
+		if body != self and body.has_method("interact"):
+			candidates.append(body)
+
 	for area in interact_zone.get_overlapping_areas():
 		if area.has_method("interact"):
-			area.interact(self)
-			return
+			candidates.append(area)
+
+	var closest: Node2D = null
+	var best_dist: float = INF
+	for target in candidates:
+		var d := global_position.distance_squared_to(target.global_position)
+		if d < best_dist:
+			best_dist = d
+			closest = target
+
+	return closest

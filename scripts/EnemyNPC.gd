@@ -47,6 +47,7 @@ extends StaticBody2D
 
 @onready var sprite: Sprite2D = $Sprite2D
 var triggered: bool = false
+var skip_next_pre_dialogue: bool = false
 
 func _ready() -> void:
 	if overworld_texture:
@@ -62,6 +63,17 @@ func _ready() -> void:
 		queue_free()
 
 func interact(player: CharacterBody2D) -> void:
+	var should_skip := skip_next_pre_dialogue
+	skip_next_pre_dialogue = false
+
+	if not should_skip and not pre_fight_dialogue.is_empty():
+		var pre_lines: Array[Dictionary] = []
+		for line in pre_fight_dialogue:
+			pre_lines.append({"speaker": display_name, "text": line})
+		await DialogueBox.start_dialogue(pre_lines)
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+	
 	if triggered:
 		return
 	triggered = true

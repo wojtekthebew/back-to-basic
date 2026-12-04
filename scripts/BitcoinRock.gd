@@ -2,6 +2,8 @@
 extends StaticBody2D
 
 @export var rock_id: String = "lobby_bitcoin_rock"
+@export var required_quest_id: String = "quest_bitcoin"
+@export_multiline var locked_message: String = "A weirdly shiny decorative boulder. Why is this in a lobby?"
 @export var hits_to_break: int = 3
 @export var drop_type: String = "physical_bitcoin"
 @export var drop_unique_id: String = "physical_bitcoin"
@@ -31,6 +33,10 @@ func _ready() -> void:
 
 func interact(player: CharacterBody2D) -> void:
 	if breaking or hits_left <= 0:
+		return
+
+	if required_quest_id != "" and not (required_quest_id in GameState.started_quests):
+		await DialogueBox.start_dialogue([{"speaker": "", "text": locked_message}], player)
 		return
 
 	hits_left -= 1

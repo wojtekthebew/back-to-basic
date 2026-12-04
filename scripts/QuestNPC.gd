@@ -36,6 +36,8 @@ func interact(player: CharacterBody2D) -> void:
 
 	# 3. Play quest dialogue and optionally grant reward directly
 	await DialogueBox.start_dialogue(_format(quest_dialogue), player)
+	if quest_id != "" and not (quest_id in GameState.started_quests):
+		GameState.started_quests.append(quest_id)
 	if gives_reward_directly:
 		var item_msg := GameState.collect_item(reward_unique_id, reward_type)
 		if item_msg != "":

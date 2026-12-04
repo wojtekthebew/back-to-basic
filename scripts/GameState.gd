@@ -16,6 +16,7 @@ var has_physical_bitcoin: bool = false
 var has_manager_coffee: bool = false
 
 var collected_items: Array[String] = []
+var started_quests: Array[String] = []
 var defeated_enemies: Array[String] = []
 var active_enemy: Dictionary = {}
 var just_defeated: String = "" # enemy_id of the fight you just won; its drops play the pop animation once
@@ -60,6 +61,7 @@ func reset() -> void:
 	has_physical_bitcoin = false
 	has_manager_coffee = false
 	collected_items.clear()
+	started_quests.clear()
 	defeated_enemies.clear()
 	active_enemy = {}
 	just_defeated = ""

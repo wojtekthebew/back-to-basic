@@ -70,7 +70,9 @@ func _on_body_entered(body: Node2D) -> void:
 	if player.has_method("update_movement_visuals"):
 		player.update_movement_visuals(Vector2.ZERO)
 
-	# 5. Trigger the fight
+# 5. Trigger the fight (skip pre_fight_dialogue since ambush_dialogue just played)
 	GameState.defeated_enemies.append(ambush_id)
 	if target_enemy and target_enemy.has_method("interact"):
+		if "skip_next_pre_dialogue" in target_enemy:
+			target_enemy.skip_next_pre_dialogue = true
 		target_enemy.interact(player)
