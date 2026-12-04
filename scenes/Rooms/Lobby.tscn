@@ -5,26 +5,14 @@
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="3_4fywh"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_d31rk"]
 [ext_resource type="PackedScene" path="res://scenes/Prefabs/BitcoinRock.tscn" id="5_rock"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/janitor.png" id="6_jan"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/janitor-hurt.png" id="7_jan_hurt"]
-[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="8_hint"]
-[ext_resource type="Texture2D" path="res://assets/carpet vert 32.png" id="9_carpet_v"]
-[ext_resource type="Texture2D" path="res://assets/receptionist desk 32.png" id="10_rec_desk"]
-[ext_resource type="Texture2D" path="res://assets/Sofa 32.png" id="11_sofa"]
-[ext_resource type="Texture2D" path="res://assets/aquarium 32.png" id="12_aquarium"]
-[ext_resource type="Texture2D" path="res://assets/Bush 16.png" id="13_bush"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_lift"]
-size = Vector2(96, 36)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_desk"]
-size = Vector2(72, 64)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_sofa"]
-size = Vector2(64, 58)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_aq"]
-size = Vector2(64, 60)
+[ext_resource type="Texture2D" uid="uid://jk1p7nm8ogte" path="res://assets/pot bush 32.png" id="6_avvv0"]
+[ext_resource type="Texture2D" uid="uid://bn0x47v3tl6d6" path="res://assets/sprites/Boss guede/janitor.png" id="6_jan"]
+[ext_resource type="Texture2D" uid="uid://difkttqsqoofk" path="res://assets/sprites/Boss guede/janitor-hurt.png" id="7_jan_hurt"]
+[ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="8_hint"]
+[ext_resource type="Texture2D" uid="uid://b46ahp6bxkm3p" path="res://assets/carpet vert 32.png" id="9_carpet_v"]
+[ext_resource type="Texture2D" uid="uid://6xf01pmcycbu" path="res://assets/receptionist desk 32.png" id="10_rec_desk"]
+[ext_resource type="Texture2D" uid="uid://0qpeof8d2ggx" path="res://assets/Sofa 32.png" id="11_sofa"]
+[ext_resource type="Texture2D" uid="uid://7j7rwht6n5bv" path="res://assets/aquarium 32.png" id="12_aquarium"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(10.676825, 14.406761)
@@ -37,6 +25,18 @@ size = Vector2(401.81348, 28.710865)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8iprt"]
 size = Vector2(5.140886, 40.91198)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_desk"]
+size = Vector2(72, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sofa"]
+size = Vector2(64, 58)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_aq"]
+size = Vector2(64, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lift"]
+size = Vector2(96, 36)
 
 [node name="Lobby" type="Node2D" unique_id=159663435]
 
@@ -186,13 +186,13 @@ shape = SubResource("RectangleShape2D_aq")
 
 [node name="BushLeft" type="Sprite2D" parent="Props" unique_id=1441001020]
 position = Vector2(395, 625)
-scale = Vector2(2.5, 2.5)
-texture = ExtResource("13_bush")
+scale = Vector2(1.1726551, 1.4140738)
+texture = ExtResource("6_avvv0")
 
 [node name="BushRight" type="Sprite2D" parent="Props" unique_id=1441001021]
 position = Vector2(530, 625)
-scale = Vector2(2.5, 2.5)
-texture = ExtResource("13_bush")
+scale = Vector2(1.1726549, 1.4140738)
+texture = ExtResource("6_avvv0")
 
 [node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("1_62v84")]
 position = Vector2(463, 601)

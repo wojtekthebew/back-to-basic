@@ -4,17 +4,17 @@
 [ext_resource type="Script" uid="uid://fm88tjcb0u5t" path="res://scripts/ManagerBoss.gd" id="2_4riff"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="3_a8w4x"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_47sg7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/manager.png" id="6_mgr"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/manager-hurt.png" id="7_mgr_hurt"]
-[ext_resource type="Texture2D" path="res://assets/manager office table.png" id="8_table"]
-[ext_resource type="Texture2D" path="res://assets/chair manager office 32.png" id="9_chair"]
-[ext_resource type="Texture2D" path="res://assets/carpet vert 32.png" id="10_carpet_v"]
-[ext_resource type="Texture2D" path="res://assets/window 32.png" id="11_window"]
-[ext_resource type="Texture2D" path="res://assets/whiteboard company 32.png" id="12_whiteboard"]
-[ext_resource type="Texture2D" path="res://assets/Sofa 32.png" id="13_sofa"]
-[ext_resource type="Texture2D" path="res://assets/printer 32.png" id="14_printer"]
-[ext_resource type="Texture2D" path="res://assets/Bush 16.png" id="15_bush"]
-[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="16_hint"]
+[ext_resource type="Texture2D" uid="uid://cgawsd1g6pbvg" path="res://assets/sprites/Boss guede/manager.png" id="6_mgr"]
+[ext_resource type="Texture2D" uid="uid://jk1p7nm8ogte" path="res://assets/pot bush 32.png" id="6_qc105"]
+[ext_resource type="Texture2D" uid="uid://dd7fmvkgydhpw" path="res://assets/sprites/Boss guede/manager-hurt.png" id="7_mgr_hurt"]
+[ext_resource type="Texture2D" uid="uid://cesb7koam3v6b" path="res://assets/manager office table.png" id="8_table"]
+[ext_resource type="Texture2D" uid="uid://bckc7m55mk6yc" path="res://assets/chair manager office 32.png" id="9_chair"]
+[ext_resource type="Texture2D" uid="uid://b46ahp6bxkm3p" path="res://assets/carpet vert 32.png" id="10_carpet_v"]
+[ext_resource type="Texture2D" uid="uid://btbxiq51ao6yk" path="res://assets/window 32.png" id="11_window"]
+[ext_resource type="Texture2D" uid="uid://d35wy4ip2tkai" path="res://assets/whiteboard company 32.png" id="12_whiteboard"]
+[ext_resource type="Texture2D" uid="uid://0qpeof8d2ggx" path="res://assets/Sofa 32.png" id="13_sofa"]
+[ext_resource type="Texture2D" uid="uid://dov0g2h07pejs" path="res://assets/printer 32.png" id="14_printer"]
+[ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="16_hint"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w67fl"]
 size = Vector2(660, 20)
@@ -122,13 +122,13 @@ texture = ExtResource("8_table")
 
 [node name="PlantLeft" type="Sprite2D" parent="RoomDecor" unique_id=1444001010]
 position = Vector2(52, 60)
-scale = Vector2(2.4, 2.4)
-texture = ExtResource("15_bush")
+scale = Vector2(1.173, 1.414)
+texture = ExtResource("6_qc105")
 
 [node name="PlantRight" type="Sprite2D" parent="RoomDecor" unique_id=1444001011]
 position = Vector2(588, 60)
-scale = Vector2(2.4, 2.4)
-texture = ExtResource("15_bush")
+scale = Vector2(1.173, 1.414)
+texture = ExtResource("6_qc105")
 
 [node name="OfficeSofa" type="StaticBody2D" parent="RoomDecor" unique_id=1444001012]
 position = Vector2(72, 215)

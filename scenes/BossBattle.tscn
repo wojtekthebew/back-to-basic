@@ -3,30 +3,6 @@
 [ext_resource type="Script" uid="uid://b4uhxsubfehm7" path="res://scripts/BossBattle.gd" id="1_g8hxg"]
 [ext_resource type="Texture2D" uid="uid://ba1x1dltqjod8" path="res://icon.svg" id="2_ds5rg"]
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_byw3s"]
-
-[sub_resource type="Gradient" id="Gradient_ds5rg"]
-colors = PackedColorArray(0.4877879, 0.0030940373, 0.97009796, 1, 0.007843138, 0.9098039, 0.7764706, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_byw3s"]
-gradient = SubResource("Gradient_ds5rg")
-width = 32
-height = 32
-fill_from = Vector2(0.85, 0.8207317)
-fill_to = Vector2(0.069512196, 0.13780488)
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_byw3s"]
-radius = 18.027756
-
-[sub_resource type="SegmentShape2D" id="SegmentShape2D_byw3s"]
-b = Vector2(-1, 261)
-
-[sub_resource type="SegmentShape2D" id="SegmentShape2D_6iege"]
-b = Vector2(421, 0)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_nniem"]
-size = Vector2(32, 32)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
 bg_color = Color(0.08, 0.095, 0.13, 1)
 border_width_left = 2
@@ -41,6 +17,20 @@ bg_color = Color(0.96, 0.77, 0.26, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemy_fill"]
 bg_color = Color(0.94, 0.27, 0.27, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_side_panel"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.055, 0.065, 0.09, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.26, 0.34, 0.65)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_byw3s"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banter"]
 content_margin_left = 10.0
 content_margin_top = 6.0
@@ -52,6 +42,19 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.92, 0.94, 0.98, 1)
+
+[sub_resource type="Gradient" id="Gradient_ds5rg"]
+colors = PackedColorArray(0.4877879, 0.0030940373, 0.97009796, 1, 0.007843138, 0.9098039, 0.7764706, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_byw3s"]
+gradient = SubResource("Gradient_ds5rg")
+width = 32
+height = 32
+fill_from = Vector2(0.85, 0.8207317)
+fill_to = Vector2(0.069512196, 0.13780488)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_byw3s"]
+radius = 18.027756
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 bg_color = Color(0.06, 0.07, 0.095, 1)
@@ -69,17 +72,8 @@ border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.99, 0.88, 0.28, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_side_panel"]
-content_margin_left = 14.0
-content_margin_top = 14.0
-content_margin_right = 14.0
-content_margin_bottom = 14.0
-bg_color = Color(0.055, 0.065, 0.09, 0.72)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.22, 0.26, 0.34, 0.65)
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_nniem"]
+size = Vector2(32, 32)
 
 [node name="BossBattle" type="Control" unique_id=253933176]
 layout_mode = 3
@@ -91,6 +85,7 @@ grow_vertical = 2
 script = ExtResource("1_g8hxg")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1548478296]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -101,6 +96,7 @@ mouse_filter = 2
 color = Color(0.043, 0.051, 0.071, 1)
 
 [node name="HUD" type="HBoxContainer" parent="." unique_id=537415819]
+visible = false
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -152,6 +148,7 @@ value = 60.0
 show_percentage = false
 
 [node name="UndertaleView" type="Control" parent="." unique_id=2079353107]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -195,7 +192,8 @@ layout_mode = 2
 size_flags_vertical = 10
 theme_override_colors/font_color = Color(0.55, 0.6, 0.7, 0.8)
 theme_override_font_sizes/font_size = 12
-text = "WASD: Dodge\nSPACE: Select / Next"
+text = "WASD: Dodge
+SPACE: Select / Next"
 
 [node name="RightSidePanel" type="PanelContainer" parent="UndertaleView" unique_id=1425001006]
 layout_mode = 1
@@ -254,8 +252,6 @@ offset_left = 110.0
 offset_top = 82.0
 offset_right = 290.0
 offset_bottom = 148.0
-grow_horizontal = 1
-grow_vertical = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_banter")
 
 [node name="BanterLabel" type="Label" parent="UndertaleView/BanterBubble" unique_id=858830058]
@@ -355,21 +351,22 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ColorRect2" type="ColorRect" parent="PokemonView" unique_id=572607086]
-layout_mode = 0
-offset_left = 796.0
-offset_top = 208.0
-offset_right = 892.4286
-offset_bottom = 238.0
-color = Color(0.074991725, 0.12954119, 0.12659836, 1)
-
 [node name="ColorRect" type="ColorRect" parent="PokemonView" unique_id=887151663]
 layout_mode = 0
-offset_left = 400.0
-offset_top = 338.0
-offset_right = 580.0
-offset_bottom = 394.0
-color = Color(0.074991725, 0.12954119, 0.12659836, 1)
+offset_left = 175.0
+offset_top = 381.0
+offset_right = 468.0
+offset_bottom = 437.0
+color = Color(0.17833862, 0.27509248, 0.26814637, 1)
+
+[node name="ColorRect2" type="ColorRect" parent="PokemonView" unique_id=572607086]
+layout_mode = 0
+offset_left = 881.0
+offset_top = 295.0
+offset_right = 987.6233
+offset_bottom = 325.0
+scale = Vector2(1.791354, 1.791354)
+color = Color(0.17833862, 0.27509248, 0.26814637, 1)
 
 [node name="EnemyFarSprite" type="TextureRect" parent="PokemonView" unique_id=1514746224]
 texture_filter = 2
@@ -377,11 +374,12 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -330.0
-offset_top = 182.0
-offset_right = -290.0
-offset_bottom = 222.0
+offset_left = -440.00006
+offset_top = 44.0
+offset_right = -271.97058
+offset_bottom = 212.02933
 grow_horizontal = 0
+scale = Vector2(1.791354, 1.791354)
 texture = SubResource("PlaceholderTexture2D_nniem")
 expand_mode = 1
 stretch_mode = 5
@@ -391,11 +389,12 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 424.0
-offset_top = -407.0
-offset_right = 552.0
-offset_bottom = -279.0
+offset_left = 189.0
+offset_top = -479.0
+offset_right = 355.84012
+offset_bottom = -312.15988
 grow_vertical = 0
+scale = Vector2(1.5104278, 1.5104278)
 texture = ExtResource("2_ds5rg")
 expand_mode = 1
 stretch_mode = 5

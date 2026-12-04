@@ -1,15 +1,15 @@
 [gd_scene format=3 uid="uid://dtoagjtsn46tg"]
 
+[ext_resource type="Texture2D" uid="uid://b314wrlyn6x01" path="res://assets/window no build 32.png" id="1_3hn4u"]
 [ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="1_627xb"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="2_3hn4u"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="4_3xntk"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="7_qay8k"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="9_xp3ge"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/security.png" id="10_sec"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/security-hurt.png" id="11_sec_hurt"]
-[ext_resource type="Texture2D" path="res://assets/Bush 16.png" id="12_bush"]
-[ext_resource type="Texture2D" path="res://assets/Security post 32.png" id="13_sec_post"]
-[ext_resource type="Texture2D" path="res://assets/window 32.png" id="14_window"]
+[ext_resource type="Texture2D" uid="uid://4uwx2hflsoaf" path="res://assets/sprites/Boss guede/security.png" id="10_sec"]
+[ext_resource type="Texture2D" uid="uid://cuahtaokm1qxa" path="res://assets/sprites/Boss guede/security-hurt.png" id="11_sec_hurt"]
+[ext_resource type="Texture2D" uid="uid://vx52u1m46r48" path="res://assets/Bush 16.png" id="12_bush"]
+[ext_resource type="Texture2D" uid="uid://1hxw5tyo0bl" path="res://assets/Security post 32.png" id="13_sec_post"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ve4nt"]
 size = Vector2(512.5, 106.6)
@@ -80,42 +80,42 @@ text = "B.A.S.I.C. TOWER (front of the building)"
 [node name="Window0" type="Sprite2D" parent="Background" unique_id=1440001001]
 position = Vector2(90, 150)
 scale = Vector2(2, 2)
-texture = ExtResource("14_window")
+texture = ExtResource("1_3hn4u")
 
 [node name="Window1" type="Sprite2D" parent="Background" unique_id=1440001002]
 position = Vector2(210, 150)
 scale = Vector2(2, 2)
-texture = ExtResource("14_window")
+texture = ExtResource("1_3hn4u")
 
 [node name="Window2" type="Sprite2D" parent="Background" unique_id=1440001003]
 position = Vector2(330, 150)
 scale = Vector2(2, 2)
-texture = ExtResource("14_window")
+texture = ExtResource("1_3hn4u")
 
 [node name="Window3" type="Sprite2D" parent="Background" unique_id=1440001004]
 position = Vector2(445, 150)
 scale = Vector2(2, 2)
-texture = ExtResource("14_window")
+texture = ExtResource("1_3hn4u")
 
 [node name="Window4" type="Sprite2D" parent="Background" unique_id=1440001005]
 position = Vector2(705, 150)
 scale = Vector2(2, 2)
-texture = ExtResource("14_window")
+texture = ExtResource("1_3hn4u")
 
 [node name="Window5" type="Sprite2D" parent="Background" unique_id=1440001006]
 position = Vector2(820, 150)
 scale = Vector2(2, 2)
-texture = ExtResource("14_window")
+texture = ExtResource("1_3hn4u")
 
 [node name="Window6" type="Sprite2D" parent="Background" unique_id=1440001007]
 position = Vector2(935, 150)
 scale = Vector2(2, 2)
-texture = ExtResource("14_window")
+texture = ExtResource("1_3hn4u")
 
 [node name="Window7" type="Sprite2D" parent="Background" unique_id=1440001008]
 position = Vector2(1050, 150)
 scale = Vector2(2, 2)
-texture = ExtResource("14_window")
+texture = ExtResource("1_3hn4u")
 
 [node name="Sidewalk" type="ColorRect" parent="Background" unique_id=1756278317]
 offset_left = 2.0
