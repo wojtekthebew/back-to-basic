@@ -4,6 +4,7 @@
 extends RefCounted
 
 const TextStylizer = preload("res://scripts/TextStylizer.gd")
+const BATON_TEX: Texture2D = preload("res://assets/Baton 16.png")
 
 static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom_speed_mult: float = -1.0) -> void:
 	var box: Panel = battle.dodge_box
@@ -21,10 +22,11 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 			for pass_idx in range(2):
 				if battle.is_turn_ended(): break
 				var from_left := pass_idx % 2 == 0
-				var start_x := -30.0 if from_left else box.size.x + 30.0
-				var end_x := box.size.x + 30.0 if from_left else -30.0
+				var start_x := -60.0 if from_left else box.size.x + 60.0
+				var end_x := box.size.x + 60.0 if from_left else -60.0
 				var y_pos := box.size.y * (0.38 if pass_idx == 0 else 0.65)
-				var baton := _spawn_rect_bullet_to(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), Vector2(92, 16), 2.2 / speed_mult, Color(0.75, 0.8, 0.88))
+				var baton := _spawn_rect_bullet_to(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), Vector2(120, 20), 2.2 / speed_mult, Color(0.75, 0.8, 0.88))
+				_skin_bullet_as_baton(baton, Vector2(120, 20), not from_left)
 				var spin := battle.create_tween()
 				spin.tween_property(baton, "rotation", TAU * 3.0 * (1.0 if from_left else -1.0), 2.2 / speed_mult)
 				await battle.get_tree().create_timer(2.35 / speed_mult).timeout
@@ -32,13 +34,14 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 		"baton_sweep":
 			for i in range(3):
 				if battle.is_turn_ended(): break
-				var y_pos := randf_range(36.0, box.size.y - 36.0)
-				await _flash_warning_lane(battle, Vector2(box.size.x * 0.5, y_pos), Vector2(box.size.x, 32.0), 0.5)
+				var y_pos := randf_range(40.0, box.size.y - 40.0)
+				await _flash_warning_lane(battle, Vector2(box.size.x * 0.5, y_pos), Vector2(box.size.x, 38.0), 0.5)
 				if battle.is_turn_ended(): break
 				var from_left := i % 2 == 0
-				var start_x := -40.0 if from_left else box.size.x + 40.0
-				var end_x := box.size.x + 40.0 if from_left else -40.0
-				_spawn_rect_bullet_to(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), Vector2(76, 24), 0.75 / speed_mult, Color(0.95, 0.35, 0.35))
+				var start_x := -55.0 if from_left else box.size.x + 55.0
+				var end_x := box.size.x + 55.0 if from_left else -55.0
+				var sweep_baton := _spawn_rect_bullet_to(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), Vector2(104, 28), 0.75 / speed_mult, Color(0.95, 0.35, 0.35))
+				_skin_bullet_as_baton(sweep_baton, Vector2(104, 28), not from_left)
 				await battle.get_tree().create_timer(0.85 / speed_mult).timeout
 
 		"coffee_orders":
@@ -274,67 +277,244 @@ static func _run_flashlight_sweep(battle: Control, box: Panel, speed_mult: float
 	var w: float = box.size.x
 	var h: float = box.size.y
 	var beam_len := 200.0 if debuffed else 215.0
+	var tip_width := 70.0 if debuffed else 80.0 # cone width at the far end of the beam
+	var beam_color := Color(1.0, 0.92, 0.3, 0.8)
 	var passes := [
-		{"pivot": Vector2(0.0, 0.0), "start": 0.12, "end": 1.65, "warn": Vector2(w * 0.25, h * 0.25)},
-		{"pivot": Vector2(w, h), "start": PI + 0.12, "end": PI + 1.65, "warn": Vector2(w * 0.75, h * 0.75)},
-		{"pivot": Vector2(w * 0.5, 0.0), "start": 0.45, "end": PI - 0.45, "warn": Vector2(w * 0.5, h * 0.3)},
+		{"pivot": Vector2(0.0, 0.0), "start": 0.12, "end": 1.65},
+		{"pivot": Vector2(w, h), "start": PI + 0.12, "end": PI + 1.65},
+		{"pivot": Vector2(w * 0.5, 0.0), "start": 0.45, "end": PI - 0.45},
 	]
-	for p in passes:
+	for pass_idx in range(passes.size()):
+		var p: Dictionary = passes[pass_idx]
 		if battle.is_turn_ended(): break
-		var first_tut: bool = bool(battle.get("is_first_tutorial_dodge"))
-		var warn_dur: float = (0.76 if first_tut else 0.62) / speed_mult
-		await _flash_warning_lane(battle, p["warn"] as Vector2, Vector2(72.0, 72.0), warn_dur, Color(1.0, 0.92, 0.3))
+		var first_tut: bool = battle.get("is_first_tutorial_dodge") == true
+		var warn_dur: float = (0.9 if first_tut else 0.72) / speed_mult
+		var pivot_pos: Vector2 = p["pivot"]
+		var start_a: float = p["start"]
+		var end_a: float = p["end"]
+
+		# Telegraph: faint wedge over the whole area the beam will cover,
+		# plus the beam "clicking on" a few times at its starting angle.
+		await _flashlight_telegraph(battle, pivot_pos, start_a, end_a, beam_len, tip_width, warn_dur)
 		if battle.is_turn_ended(): break
+
 		var pivot := Node2D.new()
-		pivot.position = p["pivot"] as Vector2
-		pivot.rotation = float(p["start"])
+		pivot.position = pivot_pos
+		pivot.rotation = start_a
 		battle.bullet_container.add_child(pivot)
-		_create_bullet_area(battle, Vector2(beam_len * 0.5, 0.0), Vector2(beam_len, 30.0), Color(1.0, 0.92, 0.3, 0.85), pivot)
+		var beam := _create_cone_bullet(battle, pivot, beam_len, 12.0, tip_width, beam_color)
 		var sweep_dur := (0.68 if debuffed else 0.54) / speed_mult
 		var tw := pivot.create_tween()
-		tw.tween_property(pivot, "rotation", float(p["end"]), sweep_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		tw.tween_callback(pivot.queue_free)
-		await battle.get_tree().create_timer(sweep_dur + 0.25).timeout
+		tw.tween_property(pivot, "rotation", end_a, sweep_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
-static func _run_janitor_wipe(battle: Control, _box: Panel) -> void:
-	battle.set_no_box_mode(true)
-	var vp: Vector2 = battle.get_viewport_rect().size
-	var pivot_pos := Vector2(vp.x * 0.5, vp.y * 0.88)
+		# Last pass: the flashlight's batteries die mid-sweep, giving a short safe gap.
+		if pass_idx == passes.size() - 1:
+			await battle.get_tree().create_timer(sweep_dur * 0.4).timeout
+			if is_instance_valid(beam) and not battle.is_turn_ended():
+				tw.pause()
+				await _flashlight_low_battery(battle, beam, pivot_pos, w)
+				if is_instance_valid(pivot):
+					tw.play()
+			# Use timers, not tw.finished: if the turn ends and the pivot is freed, the tween dies and would never finish.
+			await battle.get_tree().create_timer(sweep_dur * 0.6).timeout
+		else:
+			await battle.get_tree().create_timer(sweep_dur).timeout
+		if is_instance_valid(pivot):
+			pivot.queue_free()
+		await battle.get_tree().create_timer(0.25).timeout
 
-	# Right-side glint warning before 180-deg right-to-left sweep
-	var warn := ColorRect.new()
-	warn.size = Vector2(96, vp.y * 0.52)
-	warn.position = Vector2(vp.x * 0.78, vp.y * 0.24)
-	warn.color = Color(0.5, 0.92, 1.0, 0.35)
-	warn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	battle.arena_bullets.add_child(warn)
-	var glint := Label.new()
-	glint.text = "! MOP SWEEP !"
-	glint.modulate = Color(0.6, 0.95, 1.0)
-	glint.position = Vector2(vp.x * 0.72, vp.y * 0.20)
-	battle.arena_bullets.add_child(glint)
-	await battle.get_tree().create_timer(0.55).timeout
-	if is_instance_valid(warn): warn.queue_free()
-	if is_instance_valid(glint): glint.queue_free()
+# Builds a flashlight-cone bullet: narrow at the pivot, wide at the tip. Hitbox matches the cone.
+static func _create_cone_bullet(battle: Control, parent_node: Node2D, length: float, base_width: float, tip_width: float, color: Color) -> Area2D:
+	var pts := PackedVector2Array([
+		Vector2(0.0, -base_width * 0.5), Vector2(length, -tip_width * 0.5),
+		Vector2(length, tip_width * 0.5), Vector2(0.0, base_width * 0.5),
+	])
+	var area := Area2D.new()
+	area.collision_layer = 2
+	area.collision_mask = 1
+	area.set_meta("is_bullet", true)
+	var col := CollisionPolygon2D.new()
+	col.polygon = pts
+	area.add_child(col)
+	var visual := Polygon2D.new()
+	visual.polygon = pts
+	visual.color = color
+	# Brighter near the flashlight, fading toward the tip
+	visual.vertex_colors = PackedColorArray([color, Color(color.r, color.g, color.b, color.a * 0.45), Color(color.r, color.g, color.b, color.a * 0.45), color])
+	area.add_child(visual)
+	area.body_entered.connect(func(body: Node2D):
+		if body == battle.soul_player:
+			if battle.has_method("is_bullet_hit_valid") and not battle.is_bullet_hit_valid(area):
+				return
+			battle.damage_player(battle.enemy_data.get("damage", 15))
+	)
+	parent_node.add_child(area)
+	return area
+
+static func _flashlight_telegraph(battle: Control, pivot_pos: Vector2, start_a: float, end_a: float, length: float, tip_width: float, duration: float) -> void:
+	var holder := Node2D.new()
+	holder.position = pivot_pos
+	battle.bullet_container.add_child(holder)
+	# Danger wedge (pie slice) covering the full sweep
+	var wedge := Polygon2D.new()
+	var pts := PackedVector2Array([Vector2.ZERO])
+	var steps := 16
+	for i in range(steps + 1):
+		var a: float = lerpf(start_a, end_a, float(i) / steps)
+		pts.append(Vector2.from_angle(a) * length)
+	wedge.polygon = pts
+	wedge.color = Color(1.0, 0.92, 0.3, 0.1)
+	holder.add_child(wedge)
+	# Ghost beam at the start angle that flickers on like a flashlight switch
+	var ghost := Polygon2D.new()
+	ghost.polygon = PackedVector2Array([
+		Vector2(0.0, -6.0), Vector2(length, -tip_width * 0.5),
+		Vector2(length, tip_width * 0.5), Vector2(0.0, 6.0),
+	])
+	ghost.rotation = start_a
+	ghost.color = Color(1.0, 0.92, 0.3, 0.0)
+	holder.add_child(ghost)
+	var flick := ghost.create_tween()
+	var blink := duration / 6.0
+	for i in range(3):
+		flick.tween_property(ghost, "color:a", 0.35, 0.0)
+		flick.tween_interval(blink)
+		flick.tween_property(ghost, "color:a", 0.0, 0.0)
+		flick.tween_interval(blink)
+	await battle.get_tree().create_timer(duration).timeout
+	if is_instance_valid(holder):
+		holder.queue_free()
+
+# Gag: beam sputters out for a moment ("low battery"), then comes back on.
+static func _flashlight_low_battery(battle: Control, beam: Area2D, pivot_pos: Vector2, box_w: float) -> void:
+	var lbl := Label.new()
+	lbl.text = "*click click* ...LOW BATTERY?!"
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.modulate = Color(1.0, 0.92, 0.3)
+	lbl.position = Vector2(clampf(pivot_pos.x - 110.0, 4.0, box_w - 224.0), pivot_pos.y + 8.0)
+	battle.bullet_container.add_child(lbl)
+	# Sputter: blink twice, then fully off (no hitbox) for a short safe window
+	for i in range(2):
+		beam.visible = false
+		await battle.get_tree().create_timer(0.07).timeout
+		if not is_instance_valid(beam): break
+		beam.visible = true
+		await battle.get_tree().create_timer(0.07).timeout
+		if not is_instance_valid(beam): break
+	if is_instance_valid(beam):
+		beam.visible = false
+		beam.set_deferred("monitoring", false)
+	await battle.get_tree().create_timer(0.45).timeout
+	if is_instance_valid(lbl):
+		lbl.text = "*smack* ...ok it works"
+	if is_instance_valid(beam) and not battle.is_turn_ended():
+		beam.visible = true
+		beam.set_deferred("monitoring", true)
+	await battle.get_tree().create_timer(0.15).timeout
+	if is_instance_valid(lbl):
+		var tw := lbl.create_tween()
+		tw.tween_interval(0.5)
+		tw.tween_callback(lbl.queue_free)
+
+# Janitor's mop wave (undodgeable on purpose: the Hallway Janitor can't be beaten).
+# The mop flings water from the janitor (above the box) down to one side of the box,
+# then a full-height wave of mop water rolls in from that side and shoves the player
+# across the box into the opposite wall.
+static func _run_janitor_wipe(battle: Control, box: Panel) -> void:
+	var w: float = box.size.x
+	var h: float = box.size.y
+	var from_left: bool = randf() < 0.5
+	var dir: float = 1.0 if from_left else -1.0
+	var water := Color(0.3, 0.65, 0.95, 0.85)
+	var mop_pos := Vector2(w * 0.5, -110.0) # roughly where the janitor stands, above the box
+	var entry := Vector2(0.0 if from_left else w, h * 0.5)
+
+	# --- Telegraph: water flung from the mop to the side the wave will come from ---
+	var tele := Node2D.new()
+	battle.bullet_container.add_child(tele)
+	var streak := Line2D.new()
+	streak.width = 8.0
+	streak.default_color = Color(water.r, water.g, water.b, 0.0)
+	streak.points = PackedVector2Array([mop_pos, Vector2(entry.x, 0.0), entry])
+	tele.add_child(streak)
+	var st := streak.create_tween()
+	st.tween_property(streak, "default_color:a", 0.6, 0.15)
+	st.tween_property(streak, "default_color:a", 0.15, 0.55)
+	for i in range(5): # droplets travelling down the streak
+		var drop := ColorRect.new()
+		drop.size = Vector2(8, 8)
+		drop.color = Color(0.6, 0.9, 1.0, 0.95)
+		drop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		drop.position = mop_pos - drop.size * 0.5
+		tele.add_child(drop)
+		var dt := drop.create_tween()
+		dt.tween_interval(i * 0.07)
+		dt.tween_property(drop, "position", Vector2(entry.x, 0.0) - drop.size * 0.5, 0.25)
+		dt.tween_property(drop, "position", Vector2(entry.x, randf_range(h * 0.2, h * 0.8)) - drop.size * 0.5, 0.18)
+	var edge := ColorRect.new()
+	edge.size = Vector2(18.0, h)
+	edge.position = Vector2(0.0 if from_left else w - 18.0, 0.0)
+	edge.color = Color(0.5, 0.92, 1.0, 0.15)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tele.add_child(edge)
+	var et := edge.create_tween().set_loops(3)
+	et.tween_property(edge, "color:a", 0.6, 0.12)
+	et.tween_property(edge, "color:a", 0.15, 0.12)
+	var lbl := Label.new()
+	lbl.text = "*SPLOOSH*"
+	lbl.add_theme_font_size_override("font_size", 18)
+	lbl.modulate = Color(0.6, 0.95, 1.0)
+	lbl.position = mop_pos + Vector2(-40.0, 8.0)
+	tele.add_child(lbl)
+	await battle.get_tree().create_timer(0.8).timeout
+	if is_instance_valid(tele):
+		tele.queue_free()
 	if battle.is_turn_ended(): return
 
-	var arm := Node2D.new()
-	arm.position = pivot_pos
-	arm.rotation = 0.22
-	battle.arena_bullets.add_child(arm)
+	# --- The wave ---
+	var wave_w := 130.0
+	var start_x: float = -wave_w * 0.5 if from_left else w + wave_w * 0.5
+	var end_x: float = w + wave_w * 0.5 + 30.0 if from_left else -wave_w * 0.5 - 30.0
+	var wave := _create_bullet_area(battle, Vector2(start_x, h * 0.5), Vector2(wave_w, h + 30.0), water)
+	var foam := ColorRect.new() # white foam on the leading edge
+	foam.size = Vector2(16.0, h + 30.0)
+	foam.position = Vector2(wave_w * 0.5 - 16.0 if from_left else -wave_w * 0.5, -(h + 30.0) * 0.5)
+	foam.color = Color(0.9, 0.98, 1.0, 0.95)
+	foam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wave.add_child(foam)
+	var ft := foam.create_tween().set_loops(8) # foam wobble
+	ft.tween_property(foam, "size:x", 24.0, 0.08)
+	ft.tween_property(foam, "size:x", 16.0, 0.08)
+	var dur := 1.2
+	var wt := wave.create_tween()
+	wt.tween_property(wave, "position:x", end_x, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	wt.tween_callback(wave.queue_free)
 
-	var blade := _create_bullet_area(battle, Vector2(360.0, 0.0), Vector2(820.0, 180.0), Color(0.45, 0.86, 1.0, 0.88), arm)
-	var head := ColorRect.new()
-	head.size = Vector2(70.0, 210.0)
-	head.position = Vector2(340.0, -105.0)
-	head.color = Color(0.85, 0.96, 1.0, 0.95)
-	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	blade.add_child(head)
-
-	var sweep := arm.create_tween()
-	sweep.tween_property(arm, "rotation", -PI - 0.28, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await sweep.finished
-	await battle.get_tree().create_timer(0.25).timeout
+	# Push: the soul can't get ahead of the wave's front edge, so it gets carried into the far wall.
+	var soul: Node2D = battle.soul_player
+	var r := 17.0
+	var shook := false
+	var t := 0.0
+	while t < dur:
+		await battle.get_tree().physics_frame
+		t += battle.get_physics_process_delta_time()
+		if battle.is_turn_ended() or not is_instance_valid(wave): break
+		var front_x: float = battle.box_to_view(Vector2(wave.position.x + dir * wave_w * 0.5, 0.0)).x
+		var pushed := false
+		if from_left and soul.position.x - r < front_x:
+			soul.position.x = front_x + r
+			pushed = true
+		elif not from_left and soul.position.x + r > front_x:
+			soul.position.x = front_x - r
+			pushed = true
+		if pushed:
+			if battle.has_method("_clamp_soul"):
+				battle._clamp_soul()
+			var wall_x: float = battle.box_to_view(Vector2(w if from_left else 0.0, 0.0)).x
+			if not shook and absf(wall_x - soul.position.x) <= r + 2.0 and battle.has_method("shake_box"):
+				shook = true
+				battle.shake_box(7.0, 0.18) # SPLAT into the wall
+	await battle.get_tree().create_timer(0.3).timeout
 
 static func _set_blame_text(battle: Control, msg: String, shake_bubble: bool, fallback: Label) -> void:
 	if is_instance_valid(fallback):
@@ -1220,6 +1400,27 @@ static func _spawn_rect_bullet_to(battle: Control, start_pos: Vector2, end_pos: 
 	tw.tween_property(area, "position", end_pos, duration)
 	tw.tween_callback(area.queue_free)
 	return area
+
+# Swaps a bullet's placeholder block for the team's baton sprite (assets/Baton 16.png).
+# The sprite is drawn diagonally (bottom-left to top-right), so it is turned 45 degrees
+# to lie flat along the bullet's hitbox and scaled up to the hitbox length.
+static func _skin_bullet_as_baton(area: Area2D, box_size: Vector2, moving_left: bool = false) -> void:
+	for child in area.get_children():
+		if child is ColorRect:
+			child.visible = false
+	var spr := Sprite2D.new()
+	spr.texture = BATON_TEX
+	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST # keep pixel art crisp
+	spr.rotation = PI / 4.0
+	# Baton spans ~15.5px along its diagonal. Whole-number scale keeps every pixel the same size.
+	var s: float = maxf(1.0, roundf(box_size.x / 15.5))
+	spr.scale = Vector2(s, s)
+	# The art's tip points right once turned. Mirror it when flying right-to-left
+	# so the tip always leads and the side handle stays on top.
+	var holder := Node2D.new()
+	holder.scale = Vector2(-1.0 if moving_left else 1.0, 1.0)
+	holder.add_child(spr)
+	area.add_child(holder)
 
 static func _spawn_text_bullet(battle: Control, start_pos: Vector2, end_pos: Vector2, box_size: Vector2, duration: float, text_label: String) -> void:
 	var area := _spawn_rect_bullet_to(battle, start_pos, end_pos, box_size, duration, Color(0.42, 0.27, 0.16))
