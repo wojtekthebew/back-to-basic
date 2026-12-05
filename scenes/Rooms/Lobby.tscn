@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="2_wb17c"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="3_4fywh"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_d31rk"]
-[ext_resource type="PackedScene" path="res://scenes/Prefabs/BitcoinRock.tscn" id="5_rock"]
+[ext_resource type="PackedScene" uid="uid://cii81owm3ehab" path="res://scenes/Prefabs/BitcoinRock.tscn" id="5_rock"]
 [ext_resource type="Texture2D" uid="uid://jk1p7nm8ogte" path="res://assets/pot bush 32.png" id="6_avvv0"]
 [ext_resource type="Texture2D" uid="uid://bn0x47v3tl6d6" path="res://assets/sprites/Boss guede/janitor.png" id="6_jan"]
 [ext_resource type="Texture2D" uid="uid://136e16x2yuks" path="res://assets/Small gate in accountant 32.png" id="7_ia58b"]
@@ -14,7 +14,6 @@
 [ext_resource type="Texture2D" uid="uid://6xf01pmcycbu" path="res://assets/receptionist desk 32.png" id="10_rec_desk"]
 [ext_resource type="Texture2D" uid="uid://0qpeof8d2ggx" path="res://assets/Sofa 32.png" id="11_sofa"]
 [ext_resource type="Texture2D" uid="uid://7j7rwht6n5bv" path="res://assets/aquarium 32.png" id="12_aquarium"]
-[ext_resource type="Texture2D" uid="uid://dqexhpcs6lcbi" path="res://assets/Bitcoin 32.png" id="14_fjet7"]
 [ext_resource type="Texture2D" uid="uid://b6pexg8jio1q0" path="res://assets/carpet hori 32.png" id="15_fjet7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
@@ -349,12 +348,8 @@ position = Vector2(244.31677, 9.536743e-07)
 position = Vector2(240.72383, 44.5555)
 
 [node name="BitcoinRock" parent="." unique_id=1421003001 instance=ExtResource("5_rock")]
-position = Vector2(333, 372)
-
-[node name="BitcoinSprite" type="Sprite2D" parent="BitcoinRock" unique_id=1750050798]
-position = Vector2(-1, -4)
-scale = Vector2(0.375, 0.34375)
-texture = ExtResource("14_fjet7")
+position = Vector2(355, 342)
+scale = Vector2(1.7666184, 1.7985767)
 
 [node name="Lift" type="StaticBody2D" parent="." unique_id=1421003010]
 position = Vector2(499, 20)

@@ -1,34 +1,47 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cii81owm3ehab"]
 
-[ext_resource type="Script" path="res://scripts/BitcoinRock.gd" id="1_rock"]
+[ext_resource type="Script" uid="uid://cabuhnp7hmt7m" path="res://scripts/BitcoinRock.gd" id="1_rock"]
+[ext_resource type="Texture2D" uid="uid://6xf01pmcycbu" path="res://assets/receptionist desk 32.png" id="2_dr0up"]
+[ext_resource type="Texture2D" uid="uid://dqexhpcs6lcbi" path="res://assets/Bitcoin 32.png" id="3_lw8ow"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rock"]
-size = Vector2(44, 36)
+size = Vector2(51, 49)
 
-[node name="BitcoinRock" type="StaticBody2D"]
+[node name="BitcoinRock" type="StaticBody2D" unique_id=1473699769]
 script = ExtResource("1_rock")
 
-[node name="Placeholder" type="ColorRect" parent="."]
-offset_left = -22.0
-offset_top = -18.0
-offset_right = 22.0
-offset_bottom = 18.0
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1298566194]
+position = Vector2(-0.5, 6.5)
+shape = SubResource("RectangleShape2D_rock")
+
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=695703886]
+position = Vector2(-1, 18)
+scale = Vector2(2.03125, 1)
+texture = ExtResource("2_dr0up")
+
+[node name="Placeholder" type="ColorRect" parent="." unique_id=1945499789]
+offset_left = -17.0
+offset_top = -11.0
+offset_right = 16.0
+offset_bottom = 17.0
 mouse_filter = 2
 color = Color(0.38, 0.36, 0.34, 1)
 
-[node name="Shine" type="ColorRect" parent="Placeholder"]
-layout_mode = 0
-offset_left = 14.0
-offset_top = 8.0
-offset_right = 28.0
-offset_bottom = 20.0
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=101492291]
+position = Vector2(0, 4)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("3_lw8ow")
+
+[node name="Shine" type="ColorRect" parent="." unique_id=392580177]
+offset_left = -17.0
+offset_top = -11.0
+offset_right = 16.0
+offset_bottom = 17.0
 mouse_filter = 2
-color = Color(0.95, 0.78, 0.2, 1)
+color = Color(0.41960785, 0.8666667, 1, 0.45490196)
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Label" type="Label" parent="." unique_id=2124451882]
 visible = false
-
-[node name="Label" type="Label" parent="."]
 offset_left = -46.0
 offset_top = -36.0
 offset_right = 46.0
@@ -36,6 +49,3 @@ offset_bottom = -18.0
 theme_override_font_sizes/font_size = 10
 text = "SHINY ROCK"
 horizontal_alignment = 1
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("RectangleShape2D_rock")

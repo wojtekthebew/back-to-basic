@@ -1,18 +1,23 @@
 [gd_scene format=3 uid="uid://dlpe4ymyl4jot"]
 
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="1_pgu24"]
+[ext_resource type="Texture2D" uid="uid://bwst3uh07hfpk" path="res://assets/circular_carpet.png" id="1_w67fl"]
+[ext_resource type="Texture2D" uid="uid://m2xicxt8a375" path="res://assets/beanbag 32.png" id="2_2oae2"]
 [ext_resource type="Script" uid="uid://fm88tjcb0u5t" path="res://scripts/ManagerBoss.gd" id="2_4riff"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="3_a8w4x"]
+[ext_resource type="Texture2D" uid="uid://6xf01pmcycbu" path="res://assets/receptionist desk 32.png" id="3_odvbg"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_47sg7"]
 [ext_resource type="Texture2D" uid="uid://cgawsd1g6pbvg" path="res://assets/sprites/Boss guede/manager.png" id="6_mgr"]
 [ext_resource type="Texture2D" uid="uid://jk1p7nm8ogte" path="res://assets/pot bush 32.png" id="6_qc105"]
 [ext_resource type="Texture2D" uid="uid://dd7fmvkgydhpw" path="res://assets/sprites/Boss guede/manager-hurt.png" id="7_mgr_hurt"]
 [ext_resource type="Texture2D" uid="uid://cesb7koam3v6b" path="res://assets/manager office table.png" id="8_table"]
 [ext_resource type="Texture2D" uid="uid://bckc7m55mk6yc" path="res://assets/chair manager office 32.png" id="9_chair"]
+[ext_resource type="PackedScene" uid="uid://be517c5kgpblc" path="res://scenes/HintNPC.tscn" id="10_2oae2"]
 [ext_resource type="Texture2D" uid="uid://b46ahp6bxkm3p" path="res://assets/carpet vert 32.png" id="10_carpet_v"]
+[ext_resource type="Texture2D" uid="uid://bwulo7p1bb6jp" path="res://assets/sprites/coffee_mug.png" id="11_odvbg"]
 [ext_resource type="Texture2D" uid="uid://btbxiq51ao6yk" path="res://assets/window 32.png" id="11_window"]
 [ext_resource type="Texture2D" uid="uid://d35wy4ip2tkai" path="res://assets/whiteboard company 32.png" id="12_whiteboard"]
-[ext_resource type="Texture2D" uid="uid://0qpeof8d2ggx" path="res://assets/Sofa 32.png" id="13_sofa"]
+[ext_resource type="Texture2D" uid="uid://b6pexg8jio1q0" path="res://assets/carpet hori 32.png" id="14_f0rf0"]
 [ext_resource type="Texture2D" uid="uid://dov0g2h07pejs" path="res://assets/printer 32.png" id="14_printer"]
 [ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="16_hint"]
 
@@ -28,11 +33,14 @@ size = Vector2(20, 420)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2oae2"]
 size = Vector2(20, 420)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_sofa"]
-size = Vector2(54, 48)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
+size = Vector2(87.50003, 22.500006)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_printer"]
-size = Vector2(54, 54)
+size = Vector2(43.01894, 45)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_odvbg"]
+size = Vector2(30, 42)
 
 [node name="ManagerRoom" type="Node2D" unique_id=1972666435]
 
@@ -69,6 +77,39 @@ shape = SubResource("RectangleShape2D_ldst4")
 position = Vector2(650, 200)
 shape = SubResource("RectangleShape2D_2oae2")
 
+[node name="WallLines" type="Node2D" parent="." unique_id=636706865]
+
+[node name="ColorRect" type="ColorRect" parent="WallLines" unique_id=1548996964]
+offset_left = 2.0
+offset_top = -40.0
+offset_right = 645.0
+offset_bottom = 2.0
+
+[node name="ColorRect4" type="ColorRect" parent="WallLines" unique_id=1950608472]
+offset_left = -20.0
+offset_top = 398.0
+offset_right = 661.0
+offset_bottom = 418.0
+
+[node name="ColorRect2" type="ColorRect" parent="WallLines" unique_id=382182543]
+offset_left = -19.0
+offset_top = -40.0
+offset_right = 2.0
+offset_bottom = 406.0
+
+[node name="ColorRect3" type="ColorRect" parent="WallLines" unique_id=2042749322]
+offset_left = 640.0
+offset_top = -40.0
+offset_right = 661.0
+offset_bottom = 406.0
+
+[node name="ColorRect5" type="ColorRect" parent="WallLines" unique_id=764020100]
+offset_left = 2.0
+offset_top = -29.0
+offset_right = 638.0
+offset_bottom = 2.0
+color = Color(0, 0, 0, 0.24313726)
+
 [node name="Desk" type="ColorRect" parent="." unique_id=1321351231]
 visible = false
 offset_left = 250.0
@@ -80,35 +121,30 @@ color = Color(0.45, 0.3, 0.2, 1)
 
 [node name="RoomDecor" type="Node2D" parent="." unique_id=1444001001]
 
-[node name="Carpet0" type="Sprite2D" parent="RoomDecor" unique_id=1444001002]
-position = Vector2(320, 210)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("10_carpet_v")
-
-[node name="Carpet1" type="Sprite2D" parent="RoomDecor" unique_id=1444001003]
-position = Vector2(320, 268)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("10_carpet_v")
-
-[node name="Carpet2" type="Sprite2D" parent="RoomDecor" unique_id=1444001004]
-position = Vector2(320, 326)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("10_carpet_v")
+[node name="CircularCarpet" type="Sprite2D" parent="RoomDecor" unique_id=1485123058]
+position = Vector2(320, 200)
+scale = Vector2(10.906251, 9.890625)
+texture = ExtResource("1_w67fl")
 
 [node name="WindowLeft" type="Sprite2D" parent="RoomDecor" unique_id=1444001005]
-position = Vector2(120, 24)
+position = Vector2(72, -10)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("11_window")
 
 [node name="WindowRight" type="Sprite2D" parent="RoomDecor" unique_id=1444001006]
-position = Vector2(520, 24)
+position = Vector2(583, -10)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("11_window")
 
 [node name="Whiteboard" type="Sprite2D" parent="RoomDecor" unique_id=1444001007]
-position = Vector2(435, 26)
+position = Vector2(320, -10)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("12_whiteboard")
+
+[node name="ReceptionistDesk32" type="Sprite2D" parent="RoomDecor" unique_id=1108701871]
+position = Vector2(317.75, 87)
+scale = Vector2(5.6406255, 1)
+texture = ExtResource("3_odvbg")
 
 [node name="DeskChair" type="Sprite2D" parent="RoomDecor" unique_id=1444001008]
 position = Vector2(320, 48)
@@ -120,31 +156,25 @@ position = Vector2(320, 76)
 scale = Vector2(1.6, 1.6)
 texture = ExtResource("8_table")
 
+[node name="StaticBody2D" type="StaticBody2D" parent="RoomDecor/DeskTable" unique_id=1766176374]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDecor/DeskTable/StaticBody2D" unique_id=1802750198]
+position = Vector2(0, -1.25)
+scale = Vector2(0.99999946, 0.99999946)
+shape = SubResource("RectangleShape2D_6xxx0")
+
 [node name="PlantLeft" type="Sprite2D" parent="RoomDecor" unique_id=1444001010]
-position = Vector2(52, 60)
+position = Vector2(20, 19.000004)
 scale = Vector2(1.173, 1.414)
 texture = ExtResource("6_qc105")
 
 [node name="PlantRight" type="Sprite2D" parent="RoomDecor" unique_id=1444001011]
-position = Vector2(588, 60)
+position = Vector2(619, 22.000004)
 scale = Vector2(1.173, 1.414)
 texture = ExtResource("6_qc105")
 
-[node name="OfficeSofa" type="StaticBody2D" parent="RoomDecor" unique_id=1444001012]
-position = Vector2(72, 215)
-script = ExtResource("16_hint")
-npc_name = ""
-dialogue_lines = Array[String](["A timeout sofa for interns who miss calendar invites."])
-
-[node name="Sprite2D" type="Sprite2D" parent="RoomDecor/OfficeSofa" unique_id=1444001013]
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("13_sofa")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDecor/OfficeSofa" unique_id=1444001014]
-shape = SubResource("RectangleShape2D_sofa")
-
 [node name="OfficePrinter" type="StaticBody2D" parent="RoomDecor" unique_id=1444001015]
-position = Vector2(568, 285)
+position = Vector2(273, 68)
 script = ExtResource("16_hint")
 npc_name = ""
 dialogue_lines = Array[String](["Loaded with 500 sheets of performance review templates."])
@@ -154,13 +184,53 @@ scale = Vector2(1.8, 1.8)
 texture = ExtResource("14_printer")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDecor/OfficePrinter" unique_id=1444001017]
+position = Vector2(-5.4905396, 5.5)
+shape = SubResource("RectangleShape2D_printer")
+
+[node name="CoffeeByTable" parent="RoomDecor" unique_id=7351866 instance=ExtResource("10_2oae2")]
+position = Vector2(375, 69)
+
+[node name="Sprite2D" parent="RoomDecor/CoffeeByTable" index="0" unique_id=1249184647]
+position = Vector2(1.9999914, 2.999998)
+scale = Vector2(2.3671854, 2.7042408)
+texture = ExtResource("11_odvbg")
+
+[node name="CollisionShape2D" parent="RoomDecor/CoffeeByTable" index="1" unique_id=671593013]
+position = Vector2(5, 4)
+shape = SubResource("RectangleShape2D_odvbg")
+
+[node name="WindowLeft2" type="Sprite2D" parent="RoomDecor" unique_id=785877595]
+position = Vector2(243, -10)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("11_window")
+
+[node name="WindowLeft3" type="Sprite2D" parent="RoomDecor" unique_id=829744024]
+position = Vector2(397, -10)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("11_window")
+
+[node name="ComicallyLargeBeanbag" type="StaticBody2D" parent="RoomDecor" unique_id=130814965]
+position = Vector2(156, 42)
+scale = Vector2(3.0937498, 2.25)
+script = ExtResource("16_hint")
+npc_name = ""
+dialogue_lines = Array[String](["A comically large beanbag.", "The manager must be really tired."])
+
+[node name="Beanbag32" type="Sprite2D" parent="RoomDecor/ComicallyLargeBeanbag" unique_id=150469264]
+position = Vector2(0.6161814, -0.44443512)
+scale = Vector2(1, 0.99999994)
+texture = ExtResource("2_2oae2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDecor/ComicallyLargeBeanbag" unique_id=452870046]
+position = Vector2(0.9053049, -0.88887024)
+scale = Vector2(1, 0.99999964)
 shape = SubResource("RectangleShape2D_printer")
 
 [node name="from_cubicles" type="Marker2D" parent="." unique_id=78717366 groups=["spawn_points"]]
-position = Vector2(320, 330)
+position = Vector2(572, 357)
 
 [node name="Manager" parent="." unique_id=1878682137 node_paths=PackedStringArray("intern_prop") instance=ExtResource("1_pgu24")]
-position = Vector2(300, 130)
+position = Vector2(494, 62)
 script = ExtResource("2_4riff")
 intern_prop = NodePath("../Intern1Prop")
 enemy_id = "manager"
@@ -185,7 +255,7 @@ post_defeat_dialogue = Array[String](["I'm rescheduling all my 1-on-1s..."])
 drops = Array[String](["keycard"])
 
 [node name="Intern1Prop" type="Node2D" parent="." unique_id=272760150]
-position = Vector2(350, 140)
+position = Vector2(549, 67)
 
 [node name="Placeholder" type="ColorRect" parent="Intern1Prop" unique_id=964704500]
 offset_left = -12.0
@@ -203,11 +273,39 @@ offset_bottom = -40.0
 theme_override_font_sizes/font_size = 12
 text = "Intern 1"
 
+[node name="CarpetLine" type="Node2D" parent="." unique_id=848683161]
+visible = false
+
+[node name="Carpet0" type="Sprite2D" parent="CarpetLine" unique_id=1444001002]
+position = Vector2(319.8, 125.8)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("10_carpet_v")
+
+[node name="Carpet1" type="Sprite2D" parent="CarpetLine" unique_id=1444001003]
+position = Vector2(319.8, 183.79999)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("10_carpet_v")
+
+[node name="Carpet2" type="Sprite2D" parent="CarpetLine" unique_id=1444001004]
+position = Vector2(319.8, 241.79999)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("10_carpet_v")
+
+[node name="Carpet3" type="Sprite2D" parent="CarpetLine" unique_id=1201603428]
+position = Vector2(320, 300)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("10_carpet_v")
+
+[node name="CarpetHori32" type="Sprite2D" parent="CarpetLine" unique_id=1433353449]
+position = Vector2(571.00006, 370)
+scale = Vector2(1.75, 1.59375)
+texture = ExtResource("14_f0rf0")
+
 [node name="Player" parent="." unique_id=870569959 instance=ExtResource("3_a8w4x")]
-position = Vector2(320, 330)
+position = Vector2(571, 355)
 
 [node name="DoorToCubicles" parent="." unique_id=1001734089 instance=ExtResource("5_47sg7")]
-position = Vector2(320, 408.00003)
+position = Vector2(569, 408)
 scale = Vector2(3.2, 0.72)
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
 target_spawn_id = "marker_manager"
@@ -219,3 +317,5 @@ offset_right = 17.0
 offset_bottom = 17.0
 mouse_filter = 2
 color = Color(0.2, 0.6, 0.3, 1)
+
+[editable path="RoomDecor/CoffeeByTable"]

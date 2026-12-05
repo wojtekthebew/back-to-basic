@@ -60,7 +60,6 @@ offset_top = 5.0
 offset_right = 1549.0
 offset_bottom = 35.0
 scale = Vector2(0.049, 18.079996)
-color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
 [node name="Wall4" type="ColorRect" parent="." unique_id=1995013927]
 offset_left = 1.0
@@ -68,7 +67,6 @@ offset_top = -26.0
 offset_right = 418.00006
 offset_bottom = 47.85965
 scale = Vector2(2.76, 0.57)
-color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
 [node name="Wall5" type="ColorRect" parent="." unique_id=632049079]
 offset_left = 1.0
@@ -76,7 +74,6 @@ offset_top = 533.0
 offset_right = 418.00006
 offset_bottom = 563.0
 scale = Vector2(2.76, 0.57)
-color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
 [node name="Wall6" type="ColorRect" parent="." unique_id=736977533]
 offset_left = 2.0000005
@@ -84,6 +81,13 @@ offset_top = 4.9999995
 offset_right = 419.0
 offset_bottom = 35.0
 scale = Vector2(0.049, 18.279997)
+
+[node name="Wall7" type="ColorRect" parent="." unique_id=2118427347]
+offset_left = 1.0
+offset_top = -15.0
+offset_right = 418.00006
+offset_bottom = 39.56141
+scale = Vector2(2.76, 0.57)
 color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1229871728]
@@ -304,6 +308,7 @@ offset_top = 60.0
 offset_right = 430.0
 offset_bottom = 100.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder2" type="ColorRect" parent="Cubicles Placeholder" unique_id=939466354]
 offset_left = 390.0
@@ -311,6 +316,7 @@ offset_top = 155.0
 offset_right = 430.0
 offset_bottom = 195.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder3" type="ColorRect" parent="Cubicles Placeholder" unique_id=1886329057]
 offset_left = 390.0
@@ -318,6 +324,7 @@ offset_top = 250.0
 offset_right = 430.0
 offset_bottom = 290.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder4" type="ColorRect" parent="Cubicles Placeholder" unique_id=287452678]
 offset_left = 390.0
@@ -325,6 +332,7 @@ offset_top = 345.0
 offset_right = 430.0
 offset_bottom = 385.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder5" type="ColorRect" parent="Cubicles Placeholder" unique_id=558573048]
 offset_left = 530.0
@@ -332,6 +340,7 @@ offset_top = 60.0
 offset_right = 570.0
 offset_bottom = 100.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder6" type="ColorRect" parent="Cubicles Placeholder" unique_id=1494362215]
 offset_left = 530.0
@@ -339,6 +348,7 @@ offset_top = 155.0
 offset_right = 570.0
 offset_bottom = 195.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder7" type="ColorRect" parent="Cubicles Placeholder" unique_id=367029591]
 offset_left = 530.0
@@ -346,6 +356,7 @@ offset_top = 250.0
 offset_right = 570.0
 offset_bottom = 290.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder8" type="ColorRect" parent="Cubicles Placeholder" unique_id=2116462585]
 offset_left = 530.0
@@ -353,6 +364,7 @@ offset_top = 345.0
 offset_right = 570.0
 offset_bottom = 385.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder9" type="ColorRect" parent="Cubicles Placeholder" unique_id=1216750876]
 offset_left = 690.0
@@ -360,6 +372,7 @@ offset_top = 60.0
 offset_right = 730.0
 offset_bottom = 100.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder10" type="ColorRect" parent="Cubicles Placeholder" unique_id=432530613]
 offset_left = 690.0
@@ -367,6 +380,7 @@ offset_top = 155.0
 offset_right = 730.0
 offset_bottom = 195.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder11" type="ColorRect" parent="Cubicles Placeholder" unique_id=627422791]
 offset_left = 690.0
@@ -374,6 +388,7 @@ offset_top = 250.0
 offset_right = 730.0
 offset_bottom = 290.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder12" type="ColorRect" parent="Cubicles Placeholder" unique_id=1225818674]
 offset_left = 690.0
@@ -381,6 +396,7 @@ offset_top = 345.0
 offset_right = 730.0
 offset_bottom = 385.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder13" type="ColorRect" parent="Cubicles Placeholder" unique_id=939091910]
 offset_left = 830.0
@@ -388,6 +404,7 @@ offset_top = 60.0
 offset_right = 870.0
 offset_bottom = 100.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder14" type="ColorRect" parent="Cubicles Placeholder" unique_id=1307738339]
 offset_left = 830.0
@@ -395,6 +412,7 @@ offset_top = 155.0
 offset_right = 870.0
 offset_bottom = 195.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder15" type="ColorRect" parent="Cubicles Placeholder" unique_id=1956469319]
 offset_left = 830.0
@@ -402,6 +420,7 @@ offset_top = 250.0
 offset_right = 870.0
 offset_bottom = 290.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder16" type="ColorRect" parent="Cubicles Placeholder" unique_id=1864840636]
 offset_left = 830.0
@@ -409,6 +428,7 @@ offset_top = 345.0
 offset_right = 870.0
 offset_bottom = 385.0
 scale = Vector2(2.3, 2.3)
+color = Color(1, 1, 1, 0.6862745)
 
 [node name="CubicleWalls" type="StaticBody2D" parent="Cubicles Placeholder" unique_id=163366814]
 
@@ -969,6 +989,7 @@ offset_top = -17.105263
 offset_right = 38.0
 offset_bottom = 22.894737
 scale = Vector2(0.52, 0.85526234)
+color = Color(0.59717613, 0.59717613, 0.5971761, 1)
 
 [node name="FUND office door" parent="." unique_id=193465185 instance=ExtResource("5_ihlaw")]
 position = Vector2(652, 538)
@@ -1113,10 +1134,10 @@ scale = Vector2(1.0000001, 1)
 [node name="SpawnMarkers" type="Node2D" parent="." unique_id=647042628]
 
 [node name="marker_fund" type="Marker2D" parent="SpawnMarkers" unique_id=799650856 groups=["spawn_points"]]
-position = Vector2(652, 502)
+position = Vector2(652, 496)
 
 [node name="marker_ceo" type="Marker2D" parent="SpawnMarkers" unique_id=1686464863 groups=["spawn_points"]]
-position = Vector2(1083, 247)
+position = Vector2(1077, 247)
 
 [node name="marker_manager" type="Marker2D" parent="SpawnMarkers" unique_id=885083939 groups=["spawn_points"]]
 position = Vector2(1069, 53)
