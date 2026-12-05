@@ -62,6 +62,7 @@ var color_bullets: Array[Area2D] = []
 var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
 var no_box_mode: bool = false
 var box_tween: Tween = null
+var running_move_token: int = -1 # run_token of the move whose script is still playing, -1 = none
 
 func _ready() -> void:
 	run_all_btn.pressed.connect(_on_run_all)
@@ -172,7 +173,19 @@ func _on_run_all() -> void:
 		_update_status("Finished all %d moves! Hits taken: %d" % [MOVES.size(), hits_taken])
 
 func _execute_move(move_name: String, my_token: int) -> void:
-	in_dodge_phase = false
+	in_dodge_phase = false # tells the move that's still playing to stop (is_turn_ended() -> true)
+	_clear_bullets()
+	# Wait (briefly) for the previous move's script to notice it should stop, so it
+	# can't keep spawning bullets into the new move. Capped so a stuck move can't block us.
+	var waited := 0.0
+	if running_move_token != -1:
+		_update_status("Stopping current move...")
+	while running_move_token != -1 and waited < 3.0:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if my_token != run_token:
+			return
+	running_move_token = -1
 	_clear_bullets()
 	await reset_dodge_box(0.0)
 	if my_token != run_token:
@@ -183,7 +196,10 @@ func _execute_move(move_name: String, my_token: int) -> void:
 	in_dodge_phase = true
 	_update_status("NOW TESTING: %s%s  |  Hits: %d" % [move_name, " (DEBUFFED)" if debuff_toggle.button_pressed else "", hits_taken])
 
+	running_move_token = my_token
 	await BossAttacks.run_pattern(self, move_name, debuff_toggle.button_pressed)
+	if running_move_token == my_token:
+		running_move_token = -1
 	if my_token != run_token:
 		return
 
