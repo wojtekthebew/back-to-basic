@@ -60,7 +60,10 @@ static func apply_theme(battle: Control) -> void:
 		battle.enemy_top_sprite.add_child(battle.muted_badge)
 	var ctrl_lbl: Label = battle.get_node_or_null("UndertaleView/LeftSidePanel/VBox/ControlsLabel")
 	if ctrl_lbl:
-		ctrl_lbl.text = "WASD: Dodge\nSPACE: Select / Next\nZ / CTRL+Z: Undo (1x)"
+		if battle.enemy_data.get("use_slap_meter", false):
+			ctrl_lbl.text = "WASD: Dodge\nSPACE: Select / Next"
+		else:
+			ctrl_lbl.text = "WASD: Dodge\nSPACE: Select / Next\nZ / CTRL+Z: Undo (1x)"
 
 static func update_side_status(battle: Control) -> void:
 	if not battle.left_side_status:
@@ -72,9 +75,14 @@ static func update_side_status(battle: Control) -> void:
 		tags.append("PHASE 3: FULL SCREEN" if battle.phase_2_box_open else "PHASE 3")
 	elif battle.current_phase == 2:
 		tags.append("PHASE 2: FULL SCREEN" if battle.phase_2_box_open else "PHASE 2")
+	if battle.enemy_data.get("use_slap_meter", false):
+		var meter_val: int = int(battle.get("slap_meter"))
+		tags.append("SLAP: READY!" if meter_val >= 100 else "SLAP METER: %d%%" % meter_val)
+		if float(battle.get("next_turn_speed_mult")) > 1.05:
+			tags.append("EFFECT: FIRED UP (FAST)")
 	if battle.next_turn_debuffed:
 		tags.append("EFFECT: BOSS RATTLED")
-	if not battle.enemy_data.get("undodgeable", false):
+	if not battle.enemy_data.get("undodgeable", false) and not battle.enemy_data.get("use_slap_meter", false):
 		var z_state := "READY [Z]" if battle.ctrl_z_charges > 0 else "USED"
 		tags.append("CTRL+Z: %s" % z_state)
 	battle.left_side_status.text = "\n".join(tags)

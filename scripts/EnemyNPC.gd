@@ -15,6 +15,8 @@ extends StaticBody2D
 @export var requires_talk_to_damage: bool = false # ON = Slap deals 0 until Talk is used
 @export var dodges_first_slap: bool = false # Finance Guy Sans-style first-slap sidestep
 @export var player_acts_first: bool = true # Undertale pacing: open AttackMenu before Turn 1
+@export var use_slap_meter: bool = false # ON = TALK & Clean Dodges fill Slap Meter to unlock SLAP
+@export var is_tutorial_fight: bool = false # ON = Show Idea B sticky-note tutorial on first play
 @export_enum("default", "guard", "intern", "finance", "manager", "ceo") var personality_style: String = "default"
 
 @export_group("Attacks")
@@ -49,6 +51,9 @@ extends StaticBody2D
 # Separate multi-line TALK exchanges with " | " (e.g. "You: Hey! | Guard: What? | : Narration")
 @export_multiline var talk_responses: Array[String] = ["You try to reason with him. He just stares."]
 @export var talk_debuff_step: int = 0 # Which talk index triggers the one-time debuff
+@export var safe_talk_labels: Array[String] = [] # Button captions for Safe Talk (+50%)
+@export var spicy_talk_labels: Array[String] = [] # Button captions for Spicy Talk (+100%)
+@export_multiline var spicy_talk_responses: Array[String] = []
 @export_multiline var defeat_dialogue: Array[String] = ["Ugh... fine, go ahead."]
 @export_multiline var player_loss_dialogue: Array[String] = ["Back to the lobby with you!"]
 @export var stay_after_defeat: bool = false
@@ -138,6 +143,8 @@ func interact(player: CharacterBody2D) -> void:
 		"requires_talk_to_damage": requires_talk_to_damage,
 		"dodges_first_slap": dodges_first_slap,
 		"player_acts_first": player_acts_first,
+		"use_slap_meter": use_slap_meter,
+		"is_tutorial_fight": is_tutorial_fight,
 		"personality_style": personality_style,
 		"attacks": attacks.duplicate(),
 		"attack_banter": attack_banter.duplicate(),
@@ -156,6 +163,9 @@ func interact(player: CharacterBody2D) -> void:
 		"low_hp_dialogue": low_hp_dialogue,
 		"talk_responses": talk_responses,
 		"talk_debuff_step": talk_debuff_step,
+		"safe_talk_labels": safe_talk_labels,
+		"spicy_talk_labels": spicy_talk_labels,
+		"spicy_talk_responses": spicy_talk_responses,
 		"defeat_dialogue": defeat_dialogue,
 		"loss_dialogue": player_loss_dialogue,
 		"loss_counts_as_cleared": loss_counts_as_cleared,

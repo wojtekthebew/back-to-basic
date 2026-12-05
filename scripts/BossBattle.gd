@@ -26,6 +26,13 @@ const BossPresentation = preload("res://scripts/BossPresentation.gd")
 @onready var attack_menu: HBoxContainer = $AttackMenu
 @onready var slap_button: Button = $AttackMenu/SlapButton
 @onready var talk_button: Button = $AttackMenu/TalkButton
+@onready var slap_meter_box: Control = get_node_or_null("SlapMeterBox")
+@onready var slap_meter_label: Label = get_node_or_null("SlapMeterBox/SlapMeterLabel")
+@onready var slap_meter_bar: ProgressBar = get_node_or_null("SlapMeterBox/SlapMeterBar")
+@onready var talk_choice_menu: Control = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu")
+@onready var safe_talk_button: Button = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu/SafeTalkButton")
+@onready var spicy_talk_button: Button = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu/SpicyTalkButton")
+@onready var box_tip_label: RichTextLabel = get_node_or_null("UndertaleView/DodgeBox/BoxTipLabel")
 
 @onready var pokemon_view: Control = $PokemonView
 @onready var enemy_far_sprite: TextureRect = $PokemonView/EnemyFarSprite
@@ -56,6 +63,16 @@ var in_phase_2: bool = false
 var phase_2_box_open: bool = false
 var phase_2_slapped: bool = false
 var maze_cleared: bool = false
+var use_slap_meter: bool = false
+var is_tutorial_fight: bool = false
+var tutorial_active: bool = false
+var tutorial_dodge_shown: bool = false
+var tutorial_slap_shown: bool = false
+var is_first_tutorial_dodge: bool = false
+var slap_meter: int = 0
+var spicy_talk_index: int = 0
+var next_turn_speed_mult: float = -1.0
+var slap_pulse_tween: Tween = null
 
 var ctrl_z_charges: int = 1
 var undo_epoch: int = 0
@@ -91,6 +108,10 @@ func _ready() -> void:
 	enemy_max_hp = enemy_data.get("max_hp", 60)
 	enemy_hp = enemy_max_hp
 	is_muted = enemy_data.get("requires_talk_to_damage", false)
+	use_slap_meter = bool(enemy_data.get("use_slap_meter", false))
+	is_tutorial_fight = bool(enemy_data.get("is_tutorial_fight", false))
+	var eid: String = str(enemy_data.get("id", ""))
+	tutorial_active = is_tutorial_fight and not (eid in GameState.seen_tutorials)
 	base_enemy_top_pos = enemy_top_sprite.position
 
 	var tex: Texture2D = enemy_data.get("fight_texture")
@@ -100,6 +121,16 @@ func _ready() -> void:
 
 	slap_button.pressed.connect(_on_slap_pressed)
 	talk_button.pressed.connect(_on_talk_pressed)
+	if safe_talk_button:
+		safe_talk_button.pressed.connect(_on_safe_talk_pressed)
+	if spicy_talk_button:
+		spicy_talk_button.pressed.connect(_on_spicy_talk_pressed)
+	if slap_meter_box:
+		slap_meter_box.visible = use_slap_meter
+	if talk_choice_menu:
+		talk_choice_menu.visible = false
+	_hide_tutorial_note()
+	_update_slap_meter_ui(false)
 
 	BossPresentation.apply_theme(self)
 	BossPresentation.update_side_status(self)
@@ -146,6 +177,10 @@ func _run_battle_start() -> void:
 	undertale_view.visible = true
 	pokemon_view.visible = false
 	attack_menu.visible = false
+	soul_player.visible = false
+	if talk_choice_menu:
+		talk_choice_menu.visible = false
+	_hide_tutorial_note()
 	banter_bubble.visible = false
 
 	if enemy_data.get("intro_slide_in", false):
@@ -154,8 +189,12 @@ func _run_battle_start() -> void:
 		slide.tween_property(enemy_top_sprite, "position", base_enemy_top_pos, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		await slide.finished
 
-	var lines := _format_lines(enemy_data.get("starter_dialogue", ["Let's fight!"]))
-	await DialogueBox.start_dialogue(lines)
+	var intro_key: String = "intro_" + str(enemy_data.get("id", ""))
+	if not (is_tutorial_fight and (intro_key in GameState.seen_tutorials)):
+		var lines := _format_lines(enemy_data.get("starter_dialogue", ["Let's fight!"]))
+		await DialogueBox.start_dialogue(lines)
+		if is_tutorial_fight:
+			GameState.seen_tutorials.append(intro_key)
 
 	# Intern 2 fake-out: forfeits right after starter dialogue
 	if enemy_data.get("forfeit_immediately", false):
@@ -189,6 +228,12 @@ func _start_enemy_turn() -> void:
 	undertale_view.visible = true
 	pokemon_view.visible = false
 	attack_menu.visible = false
+	attack_menu.modulate = Color.WHITE
+	talk_button.disabled = false
+	soul_player.visible = false
+	if talk_choice_menu:
+		talk_choice_menu.visible = false
+	_hide_tutorial_note()
 	hits_this_turn = 0
 	turn_hit_cap_reached = false
 	phase_2_slapped = false
@@ -211,24 +256,49 @@ func _start_enemy_turn() -> void:
 
 	await reset_dodge_box(0.0)
 	soul_player.position = box_to_view(dodge_box.size * 0.5)
+	soul_player.visible = true
 	in_dodge_phase = true
 	turn_index += 1
 	BossPresentation.update_side_status(self)
+
+	if tutorial_active and not tutorial_dodge_shown:
+		tutorial_dodge_shown = true
+		is_first_tutorial_dodge = true
+		_show_tutorial_note("* Move with [color=#ffd84d]WASD / Arrows[/color] — stay out of the yellow flashes!")
+		var wait_t: float = 0.0
+		var moved_once: bool = false
+		var post_move_t: float = 0.0
+		while wait_t < 2.2 and not battle_over:
+			await get_tree().physics_frame
+			var dt: float = get_physics_process_delta_time()
+			wait_t += dt
+			if Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO:
+				moved_once = true
+			if moved_once:
+				post_move_t += dt
+				if post_move_t >= 0.38:
+					break
+		_hide_tutorial_note()
+		if battle_over:
+			return
 
 	if phase_2_box_open:
 		_enable_phase_2_sprite_target(true)
 
 	var debuffed: bool = next_turn_debuffed
+	var speed_override: float = next_turn_speed_mult
 	next_turn_debuffed = false
+	next_turn_speed_mult = -1.0
 	var sub_patterns: PackedStringArray = current_attack.split("+", false)
 	for p_i in range(sub_patterns.size()):
 		if is_turn_ended():
 			break
-		await BossAttacks.run_pattern(self, sub_patterns[p_i].strip_edges(), debuffed)
+		await BossAttacks.run_pattern(self, sub_patterns[p_i].strip_edges(), debuffed, speed_override)
 		if p_i < sub_patterns.size() - 1 and not is_turn_ended():
 			_clear_bullets(true)
 			await get_tree().create_timer(0.22).timeout
 
+	is_first_tutorial_dodge = false
 	_enable_phase_2_sprite_target(false)
 	in_dodge_phase = false
 	_clear_bullets()
@@ -260,14 +330,90 @@ func _start_enemy_turn() -> void:
 
 	_open_attack_menu()
 
+func _show_tutorial_note(bb_text: String) -> void:
+	if not box_tip_label:
+		return
+	box_tip_label.text = bb_text
+	box_tip_label.visible = true
+
+func _hide_tutorial_note() -> void:
+	if box_tip_label:
+		box_tip_label.visible = false
+
+func _update_slap_meter_ui(animate: bool = true) -> void:
+	if not slap_meter_bar or not slap_meter_label:
+		return
+	var target_val: float = float(clampi(slap_meter, 0, 100))
+	if animate:
+		var tw := create_tween()
+		tw.tween_property(slap_meter_bar, "value", target_val, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		slap_meter_bar.value = target_val
+	if slap_meter >= 100:
+		slap_meter_label.text = "SLAP READY!"
+		slap_meter_label.modulate = Color(1.0, 0.92, 0.35)
+	else:
+		slap_meter_label.text = "SLAP METER: %d%%" % slap_meter
+		slap_meter_label.modulate = Color(0.96, 0.78, 0.28)
+
+func _add_slap_meter(delta_pct: int, toast_text: String, toast_color: Color, target_view: Control = null, toast_pos: Vector2 = Vector2.ZERO) -> void:
+	slap_meter = clampi(slap_meter + delta_pct, 0, 100)
+	_update_slap_meter_ui(true)
+	BossPresentation.update_side_status(self)
+	if toast_text != "":
+		var view_ctrl: Control = target_view if target_view != null else undertale_view
+		var pos: Vector2 = toast_pos if toast_pos != Vector2.ZERO else (slap_meter_box.position + Vector2(slap_meter_box.size.x * 0.5, -18.0) if slap_meter_box else Vector2(576.0, 520.0))
+		_show_floating_toast(toast_text, pos, toast_color, 0.95, view_ctrl, 16)
+
+func _stop_slap_pulse() -> void:
+	if is_instance_valid(slap_pulse_tween):
+		slap_pulse_tween.kill()
+		slap_pulse_tween = null
+	if slap_button:
+		slap_button.modulate = Color.WHITE
+
+func _start_slap_pulse() -> void:
+	_stop_slap_pulse()
+	slap_pulse_tween = create_tween().set_loops()
+	slap_pulse_tween.tween_property(slap_button, "modulate", Color(1.15, 1.0, 0.65), 0.45)
+	slap_pulse_tween.tween_property(slap_button, "modulate", Color.WHITE, 0.45)
+
 func _open_attack_menu() -> void:
 	BossPresentation.update_side_status(self)
+	soul_player.visible = false
+	if talk_choice_menu:
+		talk_choice_menu.visible = false
+	if slap_meter_box:
+		slap_meter_box.visible = use_slap_meter and not phase_2_box_open
+	attack_menu.modulate = Color.WHITE
+	talk_button.disabled = false
 	attack_menu.visible = true
 	if phase_2_box_open:
+		_stop_slap_pulse()
 		slap_button.disabled = true
 		slap_button.text = "WALK TO HIM!"
 		talk_button.grab_focus()
+	elif use_slap_meter:
+		if slap_meter >= 100:
+			slap_button.disabled = false
+			slap_button.text = "SLAP!"
+			_start_slap_pulse()
+			slap_button.grab_focus()
+		else:
+			_stop_slap_pulse()
+			slap_button.disabled = true
+			slap_button.text = "SLAP (%d%%)" % slap_meter
+			talk_button.grab_focus()
+		if tutorial_active:
+			if turn_index == 0:
+				_show_tutorial_note("* [color=#ffd84d]SLAP[/color] unlocks at [color=#ffd84d]100%[/color].\n\n* Choose [color=#ffd84d]TALK[/color] to rattle Carl and fill the meter.")
+			elif slap_meter >= 100 and not tutorial_slap_shown:
+				tutorial_slap_shown = true
+				_show_tutorial_note("* Meter full! Carl's guard is down.\n\n* Hit [color=#ffd84d]SLAP![/color] to deal [color=#ff6b6b]20 DMG[/color].")
+			else:
+				_hide_tutorial_note()
 	else:
+		_stop_slap_pulse()
 		slap_button.disabled = false
 		slap_button.text = "SLAP"
 		slap_button.grab_focus()
@@ -487,7 +633,7 @@ func _clear_bullets(keep_persistent: bool = false) -> void:
 		child.queue_free()
 
 func _trigger_ctrl_z() -> void:
-	if not in_dodge_phase or battle_over or turn_hit_cap_reached:
+	if use_slap_meter or not in_dodge_phase or battle_over or turn_hit_cap_reached:
 		return
 	if enemy_data.get("undodgeable", false):
 		if not janitor_undo_gag_shown:
@@ -550,6 +696,15 @@ func _play_top_hit_flash() -> void:
 # ==============================================================================
 func _on_slap_pressed() -> void:
 	attack_menu.visible = false
+	if talk_choice_menu:
+		talk_choice_menu.visible = false
+	_hide_tutorial_note()
+	_stop_slap_pulse()
+	if tutorial_active and tutorial_slap_shown:
+		tutorial_active = false
+		var eid: String = str(enemy_data.get("id", ""))
+		if eid != "" and not (eid in GameState.seen_tutorials):
+			GameState.seen_tutorials.append(eid)
 	if enemy_data.get("undodgeable", false):
 		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Janitor"), "text": "I just waxed this floor."}])
 		_start_enemy_turn()
@@ -597,6 +752,9 @@ func _on_slap_pressed() -> void:
 
 	enemy_hp -= SLAP_DAMAGE
 	slap_count += 1
+	if use_slap_meter:
+		slap_meter = 0
+		_update_slap_meter_ui(true)
 	_play_sfx(slap_sfx)
 	_update_hud()
 	_show_floating_toast("-%d" % SLAP_DAMAGE, enemy_far_sprite.position + Vector2(20, 8), Color(1.0, 0.3, 0.3), 0.8, pokemon_view, 22)
@@ -650,6 +808,25 @@ func _check_phase_transitions() -> void:
 			set_box_top_open(true)
 
 func _on_talk_pressed() -> void:
+	if use_slap_meter and talk_choice_menu:
+		_hide_tutorial_note()
+		_stop_slap_pulse()
+		slap_button.disabled = true
+		talk_button.disabled = true
+		attack_menu.modulate = Color(1, 1, 1, 0.45)
+		talk_choice_menu.visible = true
+		var safe_labels: Array = enemy_data.get("safe_talk_labels", [])
+		var spicy_labels: Array = enemy_data.get("spicy_talk_labels", [])
+		var safe_quote: String = str(safe_labels[clampi(talk_index, 0, safe_labels.size() - 1)]) if not safe_labels.is_empty() else "Reason with him"
+		var spicy_quote: String = str(spicy_labels[clampi(spicy_talk_index, 0, spicy_labels.size() - 1)]) if not spicy_labels.is_empty() else "Provoke him"
+		if safe_talk_button:
+			safe_talk_button.text = "* \"%s\"\n   SAFE  •  +50%% Meter  •  Calmer attack" % safe_quote
+		if spicy_talk_button:
+			spicy_talk_button.text = "* \"%s\"\n   SPICY  •  +100%% Meter  •  Faster attack" % spicy_quote
+		if safe_talk_button:
+			safe_talk_button.grab_focus()
+		return
+
 	attack_menu.visible = false
 	undertale_view.visible = false
 	pokemon_view.visible = true
@@ -669,6 +846,63 @@ func _on_talk_pressed() -> void:
 				muted_badge.queue_free()
 
 	talk_index = min(talk_index + 1, responses.size() - 1)
+	_start_enemy_turn()
+
+func _on_back_talk_pressed() -> void:
+	if talk_choice_menu:
+		talk_choice_menu.visible = false
+	_open_attack_menu()
+	talk_button.grab_focus()
+
+func _on_safe_talk_pressed() -> void:
+	if talk_choice_menu:
+		talk_choice_menu.visible = false
+	_hide_tutorial_note()
+	undertale_view.visible = false
+	pokemon_view.visible = true
+
+	var responses: Array = enemy_data.get("talk_responses", [])
+	if responses.is_empty():
+		responses = ["They shift awkwardly."]
+	var seq_idx: int = clampi(talk_index, 0, responses.size() - 1)
+	await DialogueBox.start_dialogue(_parse_talk_sequence(str(responses[seq_idx])))
+	talk_index = min(talk_index + 1, responses.size() - 1)
+
+	debuff_applied = true
+	next_turn_debuffed = true
+	next_turn_speed_mult = 0.80
+	if is_muted:
+		is_muted = false
+		if is_instance_valid(muted_badge):
+			muted_badge.queue_free()
+	_add_slap_meter(50, "+50% RATTLED!", Color(0.45, 0.92, 1.0), pokemon_view, Vector2(520.0, 445.0))
+	await get_tree().create_timer(0.38).timeout
+	_start_enemy_turn()
+
+func _on_spicy_talk_pressed() -> void:
+	if talk_choice_menu:
+		talk_choice_menu.visible = false
+	_hide_tutorial_note()
+	undertale_view.visible = false
+	pokemon_view.visible = true
+
+	var responses: Array = enemy_data.get("spicy_talk_responses", [])
+	if responses.is_empty():
+		responses = enemy_data.get("talk_responses", [])
+	if responses.is_empty():
+		responses = ["They glare at you!"]
+	var seq_idx: int = clampi(spicy_talk_index, 0, responses.size() - 1)
+	await DialogueBox.start_dialogue(_parse_talk_sequence(str(responses[seq_idx])))
+	spicy_talk_index = min(spicy_talk_index + 1, responses.size() - 1)
+
+	next_turn_debuffed = false
+	next_turn_speed_mult = 1.28
+	if is_muted:
+		is_muted = false
+		if is_instance_valid(muted_badge):
+			muted_badge.queue_free()
+	_add_slap_meter(100, "+100% FIRED UP!", Color(1.0, 0.55, 0.22), pokemon_view, Vector2(520.0, 445.0))
+	await get_tree().create_timer(0.38).timeout
 	_start_enemy_turn()
 
 func _parse_talk_sequence(raw: String) -> Array[Dictionary]:
@@ -766,6 +1000,10 @@ func _add_admin_hint() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if outcome_played:
+		return
+	if talk_choice_menu and talk_choice_menu.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_back_talk_pressed()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_Z and in_dodge_phase:

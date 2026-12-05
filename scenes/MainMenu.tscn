@@ -1,23 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c7yknrxommw0j"]
 
-[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_yqorp"]
-[ext_resource type="Texture2D" path="res://assets/window 32.png" id="2_window"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 24.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
-bg_color = Color(0.055, 0.063, 0.09, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9, 0.93, 0.98, 0.9)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[ext_resource type="Script" uid="uid://bgyd04xwakk34" path="res://scripts/main_menu.gd" id="1_yqorp"]
+[ext_resource type="Texture2D" uid="uid://btbxiq51ao6yk" path="res://assets/window 32.png" id="2_window"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 bg_color = Color(0.06, 0.07, 0.1, 0.96)
@@ -42,6 +26,22 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.055, 0.063, 0.09, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.93, 0.98, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_controls"]
 content_margin_left = 12.0
@@ -139,32 +139,38 @@ text = "B.A.S.I.C. TOWER"
 horizontal_alignment = 1
 
 [node name="W0" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001010]
+visible = false
 position = Vector2(58, 92)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
 
 [node name="W1" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001011]
+visible = false
 position = Vector2(126, 92)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
 
 [node name="W2" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001012]
+visible = false
 position = Vector2(294, 92)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
 
 [node name="W3" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001013]
+visible = false
 position = Vector2(362, 92)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
 
 [node name="W4" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001014]
+visible = false
 modulate = Color(1, 1, 1, 0.45)
 position = Vector2(58, 152)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
 
 [node name="W5" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001015]
+visible = false
 position = Vector2(362, 152)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")

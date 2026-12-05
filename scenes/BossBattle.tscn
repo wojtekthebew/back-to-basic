@@ -87,6 +87,73 @@ corner_radius_bottom_left = 40
 [sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_nniem"]
 size = Vector2(32, 32)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter_bg"]
+bg_color = Color(0.06, 0.07, 0.1, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.4, 0.5, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter_fill"]
+bg_color = Color(0.96, 0.72, 0.18, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_act_normal"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.075, 0.11, 0.78)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.3, 0.42, 0.75)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_act_safe_focus"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.16, 0.22, 0.96)
+border_width_left = 4
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.84, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_act_spicy_focus"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.2, 0.08, 0.06, 0.96)
+border_width_left = 4
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.46, 0.22, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="BossBattle" type="Control" unique_id=253933176]
 layout_mode = 3
 anchors_preset = 15
@@ -97,7 +164,6 @@ grow_vertical = 2
 script = ExtResource("1_g8hxg")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1548478296]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -108,7 +174,6 @@ mouse_filter = 2
 color = Color(0.043, 0.051, 0.071, 1)
 
 [node name="HUD" type="HBoxContainer" parent="." unique_id=537415819]
-visible = false
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -291,6 +356,79 @@ offset_bottom = -99.0
 grow_horizontal = 2
 grow_vertical = 0
 
+[node name="BoxTipLabel" type="RichTextLabel" parent="UndertaleView/DodgeBox" unique_id=1460001001]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 22.0
+offset_right = -22.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.92, 0.95, 0.99, 1)
+theme_override_font_sizes/normal_font_size = 15
+bbcode_enabled = true
+text = ""
+scroll_active = false
+
+[node name="TalkChoiceMenu" type="VBoxContainer" parent="UndertaleView/DodgeBox" unique_id=1460001006]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 14.0
+offset_right = -18.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="Label" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001010]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.68, 0.82, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "CHOOSE YOUR LINE"
+
+[node name="SafeTalkButton" type="Button" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001007]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.95, 1, 1)
+theme_override_colors/font_focus_color = Color(0.75, 0.97, 1, 1)
+theme_override_colors/font_hover_color = Color(0.75, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_act_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_act_safe_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_act_safe_focus")
+text = ""
+alignment = 0
+
+[node name="SpicyTalkButton" type="Button" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001008]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.8, 1)
+theme_override_colors/font_focus_color = Color(1, 0.94, 0.72, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94, 0.72, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_act_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_act_spicy_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_act_spicy_focus")
+text = ""
+alignment = 0
+
+[node name="BackHint" type="Label" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001009]
+layout_mode = 2
+size_flags_vertical = 10
+theme_override_colors/font_color = Color(0.56, 0.62, 0.74, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "[ESC] Back"
+horizontal_alignment = 2
+
 [node name="BoxBullets" type="Node2D" parent="UndertaleView" unique_id=194340197]
 z_index = 5
 
@@ -317,6 +455,40 @@ stretch_mode = 5
 [node name="CollisionShape2D" type="CollisionShape2D" parent="UndertaleView/SoulPlayer" unique_id=2094595519]
 shape = SubResource("CircleShape2D_byw3s")
 
+[node name="SlapMeterBox" type="HBoxContainer" parent="." unique_id=1460001003]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -205.0
+offset_top = -94.0
+offset_right = 205.0
+offset_bottom = -70.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SlapMeterLabel" type="Label" parent="SlapMeterBox" unique_id=1460001004]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.78, 0.28, 1)
+theme_override_font_sizes/font_size = 13
+text = "SLAP METER: 0%"
+horizontal_alignment = 2
+
+[node name="SlapMeterBar" type="ProgressBar" parent="SlapMeterBox" unique_id=1460001005]
+custom_minimum_size = Vector2(220, 14)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_meter_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_meter_fill")
+value = 0.0
+show_percentage = false
+
 [node name="AttackMenu" type="HBoxContainer" parent="." unique_id=932791958]
 layout_mode = 1
 anchors_preset = 7
@@ -325,9 +497,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -180.0
-offset_top = -74.0
+offset_top = -66.0
 offset_right = 180.0
-offset_bottom = -26.0
+offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/separation = 32

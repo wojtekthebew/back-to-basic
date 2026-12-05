@@ -58,12 +58,12 @@ static func stylize(raw: String, is_narration: bool = false) -> String:
 		if phrase in text:
 			var idx: int = tokens.size()
 			var marker := "__T%d__" % idx
-			tokens.append("[b][color=%s]%s[/color][/b]" % [str(rule[1]), phrase])
+			tokens.append("[color=%s]%s[/color]" % [str(rule[1]), phrase])
 			text = text.replace(phrase, marker)
 	for i in range(tokens.size()):
 		text = text.replace("__T%d__" % i, tokens[i])
 	if is_narration:
-		return "[b][color=#e2e8f0]%s[/color][/b]" % text
+		return "[color=#cbd5e1]%s[/color]" % text
 	return text
 
 static func get_line_base_speed(speaker: String, plain_text: String, line_seed: int) -> float:

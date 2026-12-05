@@ -18,6 +18,7 @@ var has_manager_coffee: bool = false
 var collected_items: Array[String] = []
 var started_quests: Array[String] = []
 var defeated_enemies: Array[String] = []
+var seen_tutorials: Array[String] = []
 var active_enemy: Dictionary = {}
 var just_defeated: String = "" # enemy_id of the fight you just won; its drops play the pop animation once
 var return_position: Vector2 = Vector2.ZERO # Where the player stood when a fight started
@@ -175,6 +176,7 @@ func reset() -> void:
 	collected_items.clear()
 	started_quests.clear()
 	defeated_enemies.clear()
+	seen_tutorials.clear()
 	active_enemy = {}
 	just_defeated = ""
 	has_return_position = false

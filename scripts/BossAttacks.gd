@@ -5,10 +5,10 @@ extends RefCounted
 
 const TextStylizer = preload("res://scripts/TextStylizer.gd")
 
-static func run_pattern(battle: Control, pattern: String, debuffed: bool) -> void:
+static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom_speed_mult: float = -1.0) -> void:
 	var box: Panel = battle.dodge_box
 	var container: Node2D = battle.bullet_container
-	var speed_mult: float = 0.75 if debuffed else 1.0
+	var speed_mult: float = custom_speed_mult if custom_speed_mult > 0.0 else (0.75 if debuffed else 1.0)
 
 	match pattern:
 		"janitor_wipe":
@@ -281,7 +281,9 @@ static func _run_flashlight_sweep(battle: Control, box: Panel, speed_mult: float
 	]
 	for p in passes:
 		if battle.is_turn_ended(): break
-		await _flash_warning_lane(battle, p["warn"] as Vector2, Vector2(72.0, 72.0), 0.38 / speed_mult, Color(1.0, 0.92, 0.3))
+		var first_tut: bool = bool(battle.get("is_first_tutorial_dodge"))
+		var warn_dur: float = (0.76 if first_tut else 0.62) / speed_mult
+		await _flash_warning_lane(battle, p["warn"] as Vector2, Vector2(72.0, 72.0), warn_dur, Color(1.0, 0.92, 0.3))
 		if battle.is_turn_ended(): break
 		var pivot := Node2D.new()
 		pivot.position = p["pivot"] as Vector2
