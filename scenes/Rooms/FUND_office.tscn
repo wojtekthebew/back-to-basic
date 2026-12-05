@@ -7,15 +7,15 @@
 [ext_resource type="Texture2D" uid="uid://2jylaubyvm6u" path="res://assets/sprites/Boss guede/finance.png" id="4_ue6at"]
 [ext_resource type="Texture2D" uid="uid://dsnsvj4mg1l5w" path="res://assets/sprites/Boss guede/finance-hurt.png" id="5_r1s27"]
 [ext_resource type="PackedScene" uid="uid://bwgahfgcav6w8" path="res://scenes/Prefabs/ItemPickup.tscn" id="7_r1s27"]
-[ext_resource type="Texture2D" path="res://assets/Ticker panels 32.png" id="8_ticker"]
-[ext_resource type="Texture2D" path="res://assets/vault 32.png" id="9_vault"]
-[ext_resource type="Texture2D" path="res://assets/printer 32.png" id="10_printer"]
-[ext_resource type="Texture2D" path="res://assets/Small gate in accountant 32.png" id="11_gate"]
-[ext_resource type="Texture2D" path="res://assets/Bitcoin miner 32.png" id="12_miner"]
-[ext_resource type="Texture2D" path="res://assets/Trading PC 32.png" id="13_trading_pc"]
-[ext_resource type="Texture2D" path="res://assets/chair manager office 32.png" id="14_chair"]
-[ext_resource type="Texture2D" path="res://assets/shredder 32.png" id="15_shredder"]
-[ext_resource type="Texture2D" path="res://assets/carpet vert 32.png" id="16_carpet_v"]
+[ext_resource type="Texture2D" uid="uid://chfvhggh6ucsg" path="res://assets/Ticker panels 32.png" id="8_ticker"]
+[ext_resource type="Texture2D" uid="uid://dlyvtjww02s17" path="res://assets/vault 32.png" id="9_vault"]
+[ext_resource type="Texture2D" uid="uid://dov0g2h07pejs" path="res://assets/printer 32.png" id="10_printer"]
+[ext_resource type="Texture2D" uid="uid://136e16x2yuks" path="res://assets/Small gate in accountant 32.png" id="11_gate"]
+[ext_resource type="Texture2D" uid="uid://dr10kkq8pl4wj" path="res://assets/Bitcoin miner 32.png" id="12_miner"]
+[ext_resource type="Texture2D" uid="uid://dcjohwqdp5ha" path="res://assets/Trading PC 32.png" id="13_trading_pc"]
+[ext_resource type="Texture2D" uid="uid://bckc7m55mk6yc" path="res://assets/chair manager office 32.png" id="14_chair"]
+[ext_resource type="Texture2D" uid="uid://cwj1qltd68aa3" path="res://assets/shredder 32.png" id="15_shredder"]
+[ext_resource type="Texture2D" uid="uid://b46ahp6bxkm3p" path="res://assets/carpet vert 32.png" id="16_carpet_v"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_top_left"]
 b = Vector2(458, 0)
@@ -34,6 +34,9 @@ size = Vector2(130, 84)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_printer"]
 size = Vector2(134, 86)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
+size = Vector2(310, 57)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_server"]
 size = Vector2(56, 48)
@@ -218,7 +221,7 @@ texture = ExtResource("8_ticker")
 [node name="Props" type="Node2D" parent="." unique_id=470330291]
 
 [node name="BullStatue" type="StaticBody2D" parent="Props" unique_id=1557519728]
-position = Vector2(202, 236)
+position = Vector2(272, 203)
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/BullStatue" unique_id=1699293006]
 scale = Vector2(2.6, 2.6)
@@ -229,7 +232,7 @@ position = Vector2(0, 10)
 shape = SubResource("RectangleShape2D_bull")
 
 [node name="MoneyPrinter" type="StaticBody2D" parent="Props" unique_id=1899915575]
-position = Vector2(944, 236)
+position = Vector2(879, 196)
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/MoneyPrinter" unique_id=1248702465]
 scale = Vector2(2.6, 2.6)
@@ -281,6 +284,16 @@ texture = ExtResource("11_gate")
 position = Vector2(426, 0)
 scale = Vector2(2.2, 2.2)
 texture = ExtResource("11_gate")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Props/FloorDividerLine" unique_id=867258780]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/FloorDividerLine/StaticBody2D" unique_id=2001733404]
+position = Vector2(-303, 3.5)
+shape = SubResource("RectangleShape2D_6xxx0")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Props/FloorDividerLine/StaticBody2D" unique_id=361236062]
+position = Vector2(299, 4)
+shape = SubResource("RectangleShape2D_6xxx0")
 
 [node name="FloorVent" type="Sprite2D" parent="Props" unique_id=1326942582]
 position = Vector2(1088, 286)

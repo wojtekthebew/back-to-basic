@@ -29,6 +29,9 @@ size = Vector2(401.81348, 28.710865)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8iprt"]
 size = Vector2(5.140886, 40.91198)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lefwt"]
+size = Vector2(24, 22.40001)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_aq"]
 size = Vector2(64, 60)
 
@@ -181,6 +184,13 @@ dialogue_lines = Array[String]([])
 [node name="Sprite2D" type="Sprite2D" parent="Props/ReceptionDesk" unique_id=1441001012]
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("10_rec_desk")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Props/ReceptionDesk/Sprite2D" unique_id=700685752]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ReceptionDesk/Sprite2D/StaticBody2D" unique_id=1969245834]
+position = Vector2(0, 0.7999985)
+scale = Vector2(0.99999976, 0.99999976)
+shape = SubResource("RectangleShape2D_lefwt")
 
 [node name="LobbyAquarium" type="StaticBody2D" parent="Props" unique_id=1441001017]
 position = Vector2(644, 213)
