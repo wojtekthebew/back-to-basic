@@ -1,24 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://brlr1mj5go7lr"]
 
-[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="1_kyq6j"]
-[ext_resource type="PackedScene" path="res://scenes/EnemyNPC.tscn" id="2_rr357"]
-[ext_resource type="Script" path="res://scripts/EnemyNPC.gd" id="3_hqvun"]
-[ext_resource type="Script" path="res://scripts/DialogueTrigger.gd" id="4_aamqq"]
-[ext_resource type="PackedScene" path="res://scenes/RoomDoor.tscn" id="5_ijyoy"]
-[ext_resource type="Script" path="res://scripts/RoomDoor.gd" id="6_i273y"]
-[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="7_qa7lu"]
-[ext_resource type="Script" path="res://scripts/Player.gd" id="8_047o5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/CEO.png" id="9_ceo"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/CEO-hurt.png" id="10_ceo_hurt"]
-[ext_resource type="Texture2D" path="res://assets/sprites/CEO-cardboard.png" id="11_cardboard"]
-[ext_resource type="Texture2D" path="res://assets/carpet hori 32.png" id="12_carpet_h"]
-[ext_resource type="Texture2D" path="res://assets/window 32.png" id="13_window"]
-[ext_resource type="Texture2D" path="res://assets/manager office table.png" id="14_table"]
-[ext_resource type="Texture2D" path="res://assets/chair manager office 32.png" id="15_chair"]
-[ext_resource type="Texture2D" path="res://assets/suspicious painting 32.png" id="16_painting"]
-[ext_resource type="Texture2D" path="res://assets/vault 32.png" id="17_vault"]
-[ext_resource type="Texture2D" path="res://assets/aquarium 32.png" id="18_aquarium"]
-[ext_resource type="Texture2D" path="res://assets/Sofa 32.png" id="19_sofa"]
+[ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="1_kyq6j"]
+[ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="2_rr357"]
+[ext_resource type="Texture2D" uid="uid://edbfqjmk5fbi" path="res://assets/sprites/pixel_golfcourse.png" id="3_7iq77"]
+[ext_resource type="Script" uid="uid://cqf08aknpvdkm" path="res://scripts/DialogueTrigger.gd" id="4_aamqq"]
+[ext_resource type="Texture2D" uid="uid://qsksp7wuqbix" path="res://assets/sprites/desk_large_orange.png" id="5_ag1vm"]
+[ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_ijyoy"]
+[ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="7_qa7lu"]
+[ext_resource type="Texture2D" uid="uid://bajjns8f5xpwa" path="res://assets/sprites/Boss guede/CEO.png" id="9_ceo"]
+[ext_resource type="Texture2D" uid="uid://dld6e6jdx7seg" path="res://assets/sprites/Boss guede/CEO-hurt.png" id="10_ceo_hurt"]
+[ext_resource type="Texture2D" uid="uid://ds7usk7gy63io" path="res://assets/sprites/CEO-cardboard.png" id="11_cardboard"]
+[ext_resource type="Texture2D" uid="uid://b6pexg8jio1q0" path="res://assets/carpet hori 32.png" id="12_carpet_h"]
+[ext_resource type="Texture2D" uid="uid://btbxiq51ao6yk" path="res://assets/window 32.png" id="13_window"]
+[ext_resource type="Texture2D" uid="uid://bckc7m55mk6yc" path="res://assets/chair manager office 32.png" id="15_chair"]
+[ext_resource type="Texture2D" uid="uid://wkc7we5spxdq" path="res://assets/suspicious painting 32.png" id="16_painting"]
+[ext_resource type="Texture2D" uid="uid://dlyvtjww02s17" path="res://assets/vault 32.png" id="17_vault"]
+[ext_resource type="Texture2D" uid="uid://7j7rwht6n5bv" path="res://assets/aquarium 32.png" id="18_aquarium"]
+[ext_resource type="Texture2D" uid="uid://0qpeof8d2ggx" path="res://assets/Sofa 32.png" id="19_sofa"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3dj3j"]
 size = Vector2(1120, 10)
@@ -44,15 +42,6 @@ size = Vector2(460, 32)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dwqeo"]
 size = Vector2(20, 62)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_73mpm"]
-size = Vector2(184, 20)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_2jocs"]
-size = Vector2(34, 64)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wxf4u"]
-size = Vector2(16, 420)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vault"]
 size = Vector2(68, 68)
 
@@ -61,6 +50,15 @@ size = Vector2(68, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sofa"]
 size = Vector2(64, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_73mpm"]
+size = Vector2(184, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2jocs"]
+size = Vector2(34, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wxf4u"]
+size = Vector2(16, 420)
 
 [node name="CEORoom" type="Node2D" unique_id=1520463811]
 
@@ -93,8 +91,8 @@ offset_left = 24.0
 offset_top = 8.0
 offset_right = 24.0
 offset_bottom = 8.0
-theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
 text = "CEO OFFICE - FLOOR 30 (greybox, all art TBD)"
 
 [node name="SkylineWindow" type="Node2D" parent="." unique_id=1810294226]
@@ -113,8 +111,8 @@ offset_left = 400.0
 offset_top = 46.0
 offset_right = 400.0
 offset_bottom = 46.0
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.1, 0.15, 0.25, 1)
+theme_override_font_sizes/font_size = 12
 text = "SKYLINE WINDOW (city view)"
 
 [node name="Win0" type="Sprite2D" parent="SkylineWindow" unique_id=1445001001]
@@ -234,6 +232,7 @@ texture = ExtResource("12_carpet_h")
 [node name="PuttingGreen" type="Node2D" parent="." unique_id=1119747929]
 
 [node name="Placeholder" type="ColorRect" parent="PuttingGreen" unique_id=543126988]
+visible = false
 offset_left = 645.0
 offset_top = 460.0
 offset_right = 945.0
@@ -242,6 +241,7 @@ mouse_filter = 2
 color = Color(0.3, 0.6, 0.32, 1)
 
 [node name="Hole" type="ColorRect" parent="PuttingGreen" unique_id=1770821046]
+visible = false
 offset_left = 880.0
 offset_top = 520.0
 offset_right = 888.0
@@ -250,18 +250,25 @@ mouse_filter = 2
 color = Color(0.05, 0.05, 0.05, 1)
 
 [node name="Label" type="Label" parent="PuttingGreen" unique_id=512383119]
+visible = false
 offset_left = 655.0
 offset_top = 466.0
 offset_right = 655.0
 offset_bottom = 466.0
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 11
 text = "PUTTING GREEN (where the \"meetings\" happen)"
+
+[node name="Sprite2D" type="Sprite2D" parent="PuttingGreen" unique_id=1065480123]
+position = Vector2(784, 504.99997)
+rotation = 1.5707964
+scale = Vector2(11.020661, 12.286154)
+texture = ExtResource("3_7iq77")
 
 [node name="Props" type="Node2D" parent="." unique_id=653678557]
 
 [node name="Desk" type="StaticBody2D" parent="Props" unique_id=1098614041]
-position = Vector2(714, 324)
+position = Vector2(784, 344)
 script = ExtResource("1_kyq6j")
 npc_name = ""
 dialogue_lines = Array[String](["A desk the size of a car. There's one pen on it."])
@@ -281,15 +288,16 @@ offset_left = -180.0
 offset_top = -66.0
 offset_right = 180.0
 offset_bottom = 66.0
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 11
 text = "DESK (the size of a car, one pen on it)"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/Desk" unique_id=1445001020]
-scale = Vector2(3.8, 3.8)
-texture = ExtResource("14_table")
+position = Vector2(1.1920929e-05, 4.5000086)
+scale = Vector2(9.1, 8.312499)
+texture = ExtResource("5_ag1vm")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/Desk" unique_id=1931905146]
 shape = SubResource("RectangleShape2D_rmnqv")
@@ -313,8 +321,8 @@ offset_left = -34.0
 offset_top = -208.0
 offset_right = 43.0
 offset_bottom = 208.0
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.15, 0.1, 0.05, 1)
+theme_override_font_sizes/font_size = 12
 text = "CEO
 SELF-
 PORTRAIT
@@ -346,8 +354,8 @@ offset_left = -226.0
 offset_top = -14.0
 offset_right = 226.0
 offset_bottom = 14.0
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 11
 text = "TROPHY SHELF: WORLD'S BEST BOSS (self-awarded)"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -376,8 +384,8 @@ offset_left = -6.0
 offset_top = -29.0
 offset_right = 6.0
 offset_bottom = 29.0
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -394,8 +402,8 @@ offset_left = 48.0
 offset_top = 492.0
 offset_right = 48.0
 offset_bottom = 492.0
-theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 10
 text = "painting slot (TBD)"
 
 [node name="CEOVault" type="StaticBody2D" parent="Props" unique_id=1445001022]
@@ -456,8 +464,8 @@ offset_left = -88.0
 offset_top = -8.0
 offset_right = 112.0
 offset_bottom = 15.0
-theme_override_font_sizes/font_size = 9
 theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 9
 text = "CEO PRIVATE LIFT (locked)"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -483,8 +491,8 @@ offset_left = 332.0
 offset_top = 296.0
 offset_right = 332.0
 offset_bottom = 296.0
-theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 10
 text = "cardboard CEO"
 
 [node name="ExecutiveChair" type="ColorRect" parent="." unique_id=580578660]
@@ -497,13 +505,12 @@ mouse_filter = 2
 color = Color(0.12, 0.12, 0.14, 1)
 
 [node name="ChairSprite" type="Sprite2D" parent="." unique_id=1445001031]
-position = Vector2(714, 195)
+position = Vector2(784.6, 212.6)
 scale = Vector2(2.6, 2.6)
 texture = ExtResource("15_chair")
 
-[node name="CEO_ZoomLaptop" type="StaticBody2D" parent="." unique_id=1878682137 instance=ExtResource("2_rr357")]
-position = Vector2(714, 200)
-script = ExtResource("3_hqvun")
+[node name="CEO_ZoomLaptop" parent="." unique_id=1878682137 instance=ExtResource("2_rr357")]
+position = Vector2(784.6, 217.6)
 enemy_id = "ceo"
 display_name = "C.E.O."
 fight_texture = ExtResource("9_ceo")
@@ -551,8 +558,8 @@ offset_left = -50.0
 offset_top = -38.0
 offset_right = -50.0
 offset_bottom = -38.0
-theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 11
 text = "CEO (Zoom laptop)"
 
 [node name="CardboardRevealTrigger" type="Area2D" parent="." unique_id=1786665077 node_paths=PackedStringArray("focus_target")]
@@ -566,9 +573,8 @@ shape = SubResource("RectangleShape2D_wxf4u")
 [node name="from_stairs" type="Marker2D" parent="." unique_id=1620046121 groups=["spawn_points"]]
 position = Vector2(110, 358)
 
-[node name="StairsDown" type="Area2D" parent="." unique_id=1001734089 instance=ExtResource("5_ijyoy")]
+[node name="StairsDown" parent="." unique_id=1001734089 instance=ExtResource("5_ijyoy")]
 position = Vector2(36, 358)
-script = ExtResource("6_i273y")
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
 target_spawn_id = "marker_ceo"
 stair_text = "Back down to Floor 15"
@@ -586,11 +592,10 @@ offset_left = 30.0
 offset_top = 290.0
 offset_right = 30.0
 offset_bottom = 290.0
-theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 10
 text = "STAIRS
 (to 15)"
 
-[node name="Player" type="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("7_qa7lu")]
+[node name="Player" parent="." unique_id=870569959 instance=ExtResource("7_qa7lu")]
 position = Vector2(110, 358)
-script = ExtResource("8_047o5")

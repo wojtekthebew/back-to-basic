@@ -59,9 +59,9 @@ color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
 [node name="Wall4" type="ColorRect" parent="." unique_id=1995013927]
 offset_left = 1.0
-offset_top = -1.0
+offset_top = -26.0
 offset_right = 418.00006
-offset_bottom = 29.0
+offset_bottom = 47.85965
 scale = Vector2(2.76, 0.57)
 color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
@@ -154,17 +154,17 @@ scale = Vector2(2, 2)
 texture = ExtResource("16_carpet_h")
 
 [node name="Window1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001005]
-position = Vector2(353, 30)
+position = Vector2(356, 4.000002)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("11_window")
 
 [node name="Window2" type="Sprite2D" parent="OfficeDecor" unique_id=1442001006]
-position = Vector2(655, 30)
+position = Vector2(653.00006, 5.000002)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("11_window")
 
 [node name="Window3" type="Sprite2D" parent="OfficeDecor" unique_id=1442001007]
-position = Vector2(960, 30)
+position = Vector2(960.00006, 4.000002)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("11_window")
 
@@ -260,7 +260,7 @@ texture = ExtResource("14_printer")
 shape = SubResource("RectangleShape2D_printer")
 
 [node name="Window4" type="Sprite2D" parent="OfficeDecor" unique_id=694368141]
-position = Vector2(90, 30.000002)
+position = Vector2(90.00001, 5)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("11_window")
 
@@ -278,7 +278,7 @@ texture = ExtResource("13_8m47x")
 shape = SubResource("RectangleShape2D_printer")
 
 [node name="OfficeShredder2" type="StaticBody2D" parent="OfficeDecor" unique_id=486551918]
-position = Vector2(226, 33)
+position = Vector2(226, 14)
 script = ExtResource("10_hint")
 npc_name = ""
 dialogue_lines = Array[String](["Its a vending machine.", "You try to buy something but you realize you have no moeny..."])
