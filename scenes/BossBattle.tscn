@@ -72,6 +72,18 @@ border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.99, 0.88, 0.28, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pad"]
+bg_color = Color(0.11, 0.17, 0.22, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.48, 0.62, 0.85)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+
 [sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_nniem"]
 size = Vector2(32, 32)
 
@@ -219,7 +231,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.72, 0.84, 0.9)
 theme_override_font_sizes/font_size = 13
-text = "SIDE FEED (PLACEHOLDER)"
+text = "STATUS FEED"
 
 [node name="PropLabel" type="Label" parent="UndertaleView/RightSidePanel/VBox" unique_id=1425001009]
 layout_mode = 2
@@ -254,13 +266,16 @@ offset_right = 290.0
 offset_bottom = 148.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_banter")
 
-[node name="BanterLabel" type="Label" parent="UndertaleView/BanterBubble" unique_id=858830058]
-custom_minimum_size = Vector2(156, 0)
+[node name="BanterLabel" type="RichTextLabel" parent="UndertaleView/BanterBubble" unique_id=858830058]
+custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/default_color = Color(0.96, 0.97, 0.99, 1)
+theme_override_font_sizes/normal_font_size = 13
+theme_override_font_sizes/bold_font_size = 13
+bbcode_enabled = true
 text = "..."
-autowrap_mode = 3
+fit_content = true
+scroll_active = false
 
 [node name="DodgeBox" type="Panel" parent="UndertaleView" unique_id=699671256]
 layout_mode = 1
@@ -351,22 +366,21 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ColorRect" type="ColorRect" parent="PokemonView" unique_id=887151663]
+[node name="PlayerPad" type="Panel" parent="PokemonView" unique_id=887151663]
 layout_mode = 0
 offset_left = 175.0
 offset_top = 381.0
 offset_right = 468.0
 offset_bottom = 437.0
-color = Color(0.17833862, 0.27509248, 0.26814637, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_pad")
 
-[node name="ColorRect2" type="ColorRect" parent="PokemonView" unique_id=572607086]
+[node name="EnemyPad" type="Panel" parent="PokemonView" unique_id=572607086]
 layout_mode = 0
-offset_left = 881.0
-offset_top = 295.0
-offset_right = 987.6233
-offset_bottom = 325.0
-scale = Vector2(1.791354, 1.791354)
-color = Color(0.17833862, 0.27509248, 0.26814637, 1)
+offset_left = 875.0
+offset_top = 290.0
+offset_right = 1075.0
+offset_bottom = 348.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pad")
 
 [node name="EnemyFarSprite" type="TextureRect" parent="PokemonView" unique_id=1514746224]
 texture_filter = 2

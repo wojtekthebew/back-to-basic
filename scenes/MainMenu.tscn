@@ -1,60 +1,271 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_yqorp"]
+[ext_resource type="Texture2D" path="res://assets/window 32.png" id="2_window"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.055, 0.063, 0.09, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.93, 0.98, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(0.06, 0.07, 0.1, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.56, 0.12, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
+bg_color = Color(0.17, 0.12, 0.04, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.88, 0.28, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_controls"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.095, 0.135, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.38, 0.5, 0.8)
 
 [node name="MainMenu" type="Control" unique_id=1231280720]
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_yqorp")
 
 [node name="Background" type="ColorRect" parent="." unique_id=178334013]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.08, 0.08, 0.1, 1)
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043, 0.051, 0.078, 1)
+
+[node name="Horizon" type="ColorRect" parent="." unique_id=1451001001]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -120.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.025, 0.03, 0.045, 1)
+
+[node name="TowerSilhouette" type="Control" parent="." unique_id=1451001002]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -310.0
+offset_right = 210.0
+offset_bottom = 324.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TowerBody" type="ColorRect" parent="TowerSilhouette" unique_id=1451001003]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.075, 0.088, 0.13, 0.82)
+
+[node name="TowerRoof" type="ColorRect" parent="TowerSilhouette" unique_id=1451001004]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = -14.0
+offset_right = 160.0
+offset_bottom = 6.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.11, 0.13, 0.19, 0.95)
+
+[node name="TowerBadge" type="Label" parent="TowerSilhouette" unique_id=1451001005]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 26.0
+offset_right = 120.0
+offset_bottom = 52.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.96, 0.78, 0.25, 0.92)
+theme_override_font_sizes/font_size = 15
+text = "B.A.S.I.C. TOWER"
+horizontal_alignment = 1
+
+[node name="W0" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001010]
+position = Vector2(58, 92)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W1" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001011]
+position = Vector2(126, 92)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W2" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001012]
+position = Vector2(294, 92)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W3" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001013]
+position = Vector2(362, 92)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W4" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001014]
+modulate = Color(1, 1, 1, 0.45)
+position = Vector2(58, 152)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W5" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001015]
+position = Vector2(362, 152)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W6" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001016]
+position = Vector2(58, 520)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W7" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001017]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(362, 520)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
 
 [node name="Center" type="CenterContainer" parent="." unique_id=1491681121]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="MainButtons" type="VBoxContainer" parent="Center" unique_id=1535560224]
 layout_mode = 2
 theme_override_constants/separation = 12
+alignment = 1
 
 [node name="Title" type="Label" parent="Center/MainButtons" unique_id=831166407]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 50
 text = "BACK TO B.A.S.I.C."
 horizontal_alignment = 1
 
-[node name="StartButton" type="Button" parent="Center/MainButtons" unique_id=1849150835]
-custom_minimum_size = Vector2(220, 44)
+[node name="Tagline" type="Label" parent="Center/MainButtons" unique_id=1451001020]
 layout_mode = 2
-text = "Start"
+theme_override_colors/font_color = Color(0.96, 0.82, 0.3, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "\"You built it. Take it back.\""
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Center/MainButtons" unique_id=1451001021]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+
+[node name="StartButton" type="Button" parent="Center/MainButtons" unique_id=1849150835]
+custom_minimum_size = Vector2(240, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "START GAME"
 
 [node name="OptionsButton" type="Button" parent="Center/MainButtons" unique_id=1336960247]
-custom_minimum_size = Vector2(220, 44)
+custom_minimum_size = Vector2(240, 46)
 layout_mode = 2
-text = "Options"
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "OPTIONS"
 
 [node name="QuitButton" type="Button" parent="Center/MainButtons" unique_id=452261433]
-custom_minimum_size = Vector2(220, 44)
+custom_minimum_size = Vector2(240, 46)
 layout_mode = 2
-text = "Quit"
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "QUIT"
 
 [node name="OptionsPanel" type="PanelContainer" parent="Center" unique_id=1306435365]
 visible = false
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="Margin" type="MarginContainer" parent="Center/OptionsPanel" unique_id=670974716]
 layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
 
 [node name="VBox" type="VBoxContainer" parent="Center/OptionsPanel/Margin" unique_id=1729604650]
 layout_mode = 2
@@ -62,8 +273,10 @@ theme_override_constants/separation = 14
 
 [node name="OptionsTitle" type="Label" parent="Center/OptionsPanel/Margin/VBox" unique_id=1753020552]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Options"
+theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
+theme_override_font_sizes/font_size = 24
+text = "OPTIONS"
+horizontal_alignment = 1
 
 [node name="VolumeRow" type="HBoxContainer" parent="Center/OptionsPanel/Margin/VBox" unique_id=1916852684]
 layout_mode = 2
@@ -76,12 +289,50 @@ text = "Volume"
 [node name="VolumeSlider" type="HSlider" parent="Center/OptionsPanel/Margin/VBox/VolumeRow" unique_id=952412855]
 custom_minimum_size = Vector2(220, 24)
 layout_mode = 2
+size_flags_horizontal = 3
 value = 100.0
 
 [node name="FullscreenCheck" type="CheckButton" parent="Center/OptionsPanel/Margin/VBox" unique_id=1259804689]
 layout_mode = 2
 text = "Fullscreen"
 
-[node name="BackButton" type="Button" parent="Center/OptionsPanel/Margin/VBox" unique_id=653394075]
+[node name="ControlsBox" type="PanelContainer" parent="Center/OptionsPanel/Margin/VBox" unique_id=1451001030]
 layout_mode = 2
-text = "Back"
+theme_override_styles/panel = SubResource("StyleBoxFlat_controls")
+
+[node name="ControlsLabel" type="Label" parent="Center/OptionsPanel/Margin/VBox/ControlsBox" unique_id=1451001031]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.96, 0.95)
+theme_override_font_sizes/font_size = 13
+text = "CONTROLS:
+WASD : Move / Dodge
+SPACE : Interact / Select / Advance
+Z / CTRL+Z : Undo Hazards (1x per fight)
+ESC : Pause Menu"
+
+[node name="BackButton" type="Button" parent="Center/OptionsPanel/Margin/VBox" unique_id=653394075]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "BACK"
+
+[node name="ControlsFooter" type="Label" parent="." unique_id=1451001040]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -34.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.75, 0.8, 0.9, 0.85)
+theme_override_font_sizes/font_size = 13
+text = "WASD: Move / Dodge   |   SPACE: Interact / Slap   |   Z / CTRL+Z: Undo (1x)   |   ESC: Pause"
+horizontal_alignment = 1

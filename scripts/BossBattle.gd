@@ -16,7 +16,7 @@ const BossPresentation = preload("res://scripts/BossPresentation.gd")
 @onready var right_side_prop: Label = get_node_or_null("UndertaleView/RightSidePanel/VBox/PropLabel")
 @onready var enemy_top_sprite: TextureRect = $UndertaleView/EnemyTopSprite
 @onready var banter_bubble: PanelContainer = $UndertaleView/BanterBubble
-@onready var banter_label: Label = $UndertaleView/BanterBubble/BanterLabel
+@onready var banter_label: RichTextLabel = $UndertaleView/BanterBubble/BanterLabel
 @onready var dodge_box: Panel = $UndertaleView/DodgeBox
 @onready var soul_player: CharacterBody2D = $UndertaleView/SoulPlayer
 @onready var box_bullets: Node2D = $UndertaleView/BoxBullets
@@ -358,16 +358,19 @@ func shake_box(strength: float = 5.0, duration: float = 0.14) -> void:
 	tw.tween_property(undertale_view, "position", orig + Vector2(strength * 0.5, 0.0), step)
 	tw.tween_property(undertale_view, "position", orig, step)
 
-func _show_floating_toast(text: String, pos: Vector2, color: Color, life: float = 0.75) -> void:
+func _show_floating_toast(text: String, pos: Vector2, color: Color, life: float = 0.75, target_view: Control = null, font_sz: int = 16) -> void:
 	var lbl := Label.new()
 	lbl.text = text
 	lbl.modulate = color
 	lbl.z_index = 20
-	lbl.add_theme_font_size_override("font_size", 14)
-	lbl.position = pos - Vector2(40, 10)
-	undertale_view.add_child(lbl)
+	lbl.add_theme_font_size_override("font_size", font_sz)
+	lbl.add_theme_constant_override("outline_size", 3)
+	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.92))
+	lbl.position = pos - Vector2(36, 10)
+	var parent_ctrl: Control = target_view if target_view != null else undertale_view
+	parent_ctrl.add_child(lbl)
 	var tw := lbl.create_tween().set_parallel(true)
-	tw.tween_property(lbl, "position:y", lbl.position.y - 22.0, life)
+	tw.tween_property(lbl, "position:y", lbl.position.y - 26.0, life)
 	tw.tween_property(lbl, "modulate:a", 0.0, life)
 	tw.chain().tween_callback(lbl.queue_free)
 
@@ -525,6 +528,7 @@ func _enable_phase_2_sprite_target(enabled: bool) -> void:
 			phase_2_slapped = true
 			enemy_hp -= SLAP_DAMAGE
 			_update_hud()
+			_show_floating_toast("-%d" % SLAP_DAMAGE, enemy_top_sprite.position + Vector2(enemy_top_sprite.size.x * 0.5, 24.0), Color(1.0, 0.3, 0.3), 0.85, undertale_view, 22)
 			_play_top_hit_flash()
 	)
 	enemy_top_sprite.add_child(phase_2_touch_area)
@@ -582,7 +586,7 @@ func _on_slap_pressed() -> void:
 		var dodge_tw := create_tween()
 		dodge_tw.tween_property(enemy_far_sprite, "position:x", orig_x + 115.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		await dodge_tw.finished
-		_show_floating_toast("MISS!", enemy_far_sprite.position + Vector2(40, 20), Color(1.0, 0.85, 0.25), 0.7)
+		_show_floating_toast("MISS!", enemy_far_sprite.position + Vector2(20, 8), Color(1.0, 0.85, 0.25), 0.75, pokemon_view, 20)
 		await get_tree().create_timer(0.32).timeout
 		var back_tw := create_tween()
 		back_tw.tween_property(enemy_far_sprite, "position:x", orig_x, 0.14)
@@ -595,6 +599,7 @@ func _on_slap_pressed() -> void:
 	slap_count += 1
 	_play_sfx(slap_sfx)
 	_update_hud()
+	_show_floating_toast("-%d" % SLAP_DAMAGE, enemy_far_sprite.position + Vector2(20, 8), Color(1.0, 0.3, 0.3), 0.8, pokemon_view, 22)
 	await BossPresentation.play_hit_effect(self, enemy_far_sprite)
 	if outcome_played:
 		return

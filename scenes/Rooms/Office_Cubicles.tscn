@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" path="res://assets/printer 32.png" id="14_printer"]
 [ext_resource type="Texture2D" path="res://assets/Bitcoin miner 32.png" id="15_miner"]
 [ext_resource type="Texture2D" path="res://assets/carpet hori 32.png" id="16_carpet_h"]
+[ext_resource type="PackedScene" path="res://scenes/Prefabs/Intern2.tscn" id="17_intern2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_printer"]
 size = Vector2(56, 56)
@@ -558,17 +559,23 @@ position = Vector2(562, 203.00002)
 scale = Vector2(0.6, 0.6)
 dialogue_lines = Array[String](["Man I HATE work.", "I wish I can be home with my cats..."])
 
+[node name="Intern2" parent="." unique_id=1453001001 instance=ExtResource("17_intern2")]
+position = Vector2(205, 360)
+
 [node name="RegularDude2" parent="." unique_id=2096225354 instance=ExtResource("7_s6u8t")]
 position = Vector2(861, 294)
 scale = Vector2(0.6, 0.6)
+dialogue_lines = Array[String](["The Manager locked herself in with Intern 1 until someone brings her an oat latte from the Coffee Machine."])
 
 [node name="RegularDude3" parent="." unique_id=160411345 instance=ExtResource("7_s6u8t")]
 position = Vector2(562, 391)
 scale = Vector2(0.6, 0.6)
+dialogue_lines = Array[String](["Heard the CEO stairs need 3 Cracked Keycards taped together with a Tape Gun from F.U.N.D."])
 
 [node name="RegularDude4" parent="." unique_id=1537277390 instance=ExtResource("7_s6u8t")]
 position = Vector2(751, 107)
 scale = Vector2(0.6, 0.6)
+dialogue_lines = Array[String](["Pro tip: your old founder reflexes still let you hit [Z] to CTRL+Z once per fight."])
 
 [node name="CEO Stairs" parent="." unique_id=1869397606 instance=ExtResource("5_ihlaw")]
 position = Vector2(1132, 271)

@@ -4,15 +4,13 @@
 # Esc skips straight to the first room.
 extends Control
 
-# One entry per comic panel. Drag the art into `panels`; captions line up by index.
-# A panel with no picture yet just shows its caption on black.
 @export var panels: Array[Texture2D] = []
 @export_multiline var captions: Array[String] = [
-	"(Placeholder) The founders start B.A.S.I.C. in a garage.",
-	"(Placeholder) It grows into a huge office company.",
-	"(Placeholder) One day, the other founders fire you.",
-	"(Placeholder) You walk out the front doors with a cardboard box.",
-	"(Placeholder) Sad... then you decide to take back what's yours.",
+	"Three friends start B.A.S.I.C. together in a cramped garage.",
+	"Overnight, the tiny tool explodes into a thirty-story corporate empire.",
+	"Then the boardroom suits decide founders ask too many awkward questions.",
+	"They fire you on a Tuesday and hand you a single cardboard box.",
+	"Out on the sidewalk, you grip your cracked keycard. Time to take it back.",
 ]
 @export var time_skip_text: String = "1 WEEK LATER"
 @export var time_skip_seconds: float = 1.5
@@ -22,12 +20,16 @@ extends Control
 @export_file("*.tscn") var fallback_scene: String = "res://scenes/Rooms/Lobby.tscn" # Used while Outside doesn't exist yet
 
 @onready var panel_rect: TextureRect = $PanelImage
+@onready var panel_frame: Panel = get_node_or_null("PanelFrame")
 @onready var caption_label: Label = $Caption
+@onready var dots_label: Label = get_node_or_null("DotsLabel")
 @onready var big_label: Label = $BigText
 @onready var hint_label: Label = $Hint
 
 var index: int = -1
 var busy: bool = false # True while fading / showing the time-skip card
+var typing_tween: Tween = null
+var is_typing_caption: bool = false
 var showing_final_shot: bool = false
 var finished: bool = false
 
@@ -41,10 +43,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		_finish()
 	elif event.is_action_pressed("interact") and not busy:
 		get_viewport().set_input_as_handled()
-		if showing_final_shot:
+		if is_typing_caption:
+			_finish_caption_typing()
+		elif showing_final_shot:
 			_finish()
 		else:
 			_next()
+
+func _finish_caption_typing() -> void:
+	if is_instance_valid(typing_tween):
+		typing_tween.kill()
+		typing_tween = null
+	caption_label.visible_ratio = 1.0
+	is_typing_caption = false
+
+func _update_dots(active_idx: int) -> void:
+	if not dots_label:
+		return
+	var total: int = _panel_count()
+	var parts: Array[String] = []
+	for i in range(total):
+		parts.append("●" if i == active_idx else "○")
+	dots_label.text = "  ".join(parts)
 
 func _panel_count() -> int:
 	return max(panels.size(), captions.size())
@@ -52,6 +72,7 @@ func _panel_count() -> int:
 func _next() -> void:
 	index += 1
 	if index < _panel_count():
+		_update_dots(index)
 		await _show_panel(panels[index] if index < panels.size() else null, captions[index] if index < captions.size() else "")
 	else:
 		await _time_skip()
@@ -59,20 +80,32 @@ func _next() -> void:
 func _show_panel(tex: Texture2D, caption: String) -> void:
 	busy = true
 	var fade_out := create_tween()
-	fade_out.tween_property(panel_rect, "modulate:a", 0.0, 0.15)
-	fade_out.parallel().tween_property(caption_label, "modulate:a", 0.0, 0.15)
+	fade_out.tween_property(panel_rect, "modulate:a", 0.0, 0.14)
+	fade_out.parallel().tween_property(caption_label, "modulate:a", 0.0, 0.14)
 	await fade_out.finished
 	panel_rect.texture = tex
 	caption_label.text = caption
+	caption_label.visible_ratio = 0.0 if caption != "" else 1.0
 	var fade_in := create_tween()
-	fade_in.tween_property(panel_rect, "modulate:a", 1.0, 0.25)
-	fade_in.parallel().tween_property(caption_label, "modulate:a", 1.0, 0.25)
+	fade_in.tween_property(panel_rect, "modulate:a", 1.0, 0.22)
+	fade_in.parallel().tween_property(caption_label, "modulate:a", 1.0, 0.22)
 	await fade_in.finished
 	busy = false
+	if caption != "":
+		is_typing_caption = true
+		var dur := clampf(float(caption.length()) * 0.022, 0.35, 1.5)
+		typing_tween = create_tween()
+		typing_tween.tween_property(caption_label, "visible_ratio", 1.0, dur)
+		typing_tween.tween_callback(func(): is_typing_caption = false)
 
 func _time_skip() -> void:
 	busy = true
+	_finish_caption_typing()
 	hint_label.visible = false
+	if dots_label:
+		dots_label.visible = false
+	if panel_frame:
+		panel_frame.visible = false
 	panel_rect.visible = false
 	caption_label.visible = false
 	if time_skip_text != "" and time_skip_seconds > 0.0:
@@ -84,9 +117,12 @@ func _time_skip() -> void:
 		big_label.visible = false
 
 	if final_shot:
+		if panel_frame:
+			panel_frame.visible = true
 		panel_rect.texture = final_shot
 		panel_rect.visible = true
 		caption_label.text = final_shot_caption
+		caption_label.visible_ratio = 1.0
 		caption_label.visible = true
 		hint_label.visible = true
 		showing_final_shot = true

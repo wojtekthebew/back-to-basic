@@ -50,6 +50,7 @@ func get_item_icon(item_type: String) -> Texture2D:
 @onready var stair_label: Label = $TransitionLayer/UIRoot/StairLabel
 @onready var overworld_hud: Control = $OverworldLayer/OverworldHUD
 @onready var hud_hp_label: Label = $OverworldLayer/OverworldHUD/VBox/HPLabel
+@onready var hud_hp_bar: ProgressBar = get_node_or_null("OverworldLayer/OverworldHUD/VBox/HPBar")
 @onready var hud_items_label: Label = $OverworldLayer/OverworldHUD/VBox/ItemsLabel
 @onready var hud_icon_row: HBoxContainer = get_node_or_null("OverworldLayer/OverworldHUD/VBox/IconRow")
 @onready var pause_menu: ColorRect = $OverworldLayer/PauseMenu
@@ -90,6 +91,9 @@ func _process(_delta: float) -> void:
 	if not show_hud:
 		return
 	hud_hp_label.text = "HP: %d/%d" % [player_hp, player_max_hp]
+	if hud_hp_bar:
+		hud_hp_bar.max_value = player_max_hp
+		hud_hp_bar.value = player_hp
 	var parts: Array[String] = []
 	parts.append("CEO Keycard: READY" if has_fixed_keycard else "Keycards: %d/3" % cracked_keycards)
 	if has_physical_bitcoin: parts.append("Bitcoin")

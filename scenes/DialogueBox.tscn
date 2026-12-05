@@ -55,6 +55,8 @@ theme_override_constants/separation = 4
 [node name="SpeakerLabel" type="Label" parent="UIRoot/Panel/MarginContainer/VBoxContainer" unique_id=1607168979]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 15
 text = "Speaker"
 
@@ -62,13 +64,17 @@ text = "Speaker"
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/default_color = Color(0.95, 0.96, 0.98, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/normal_font_size = 16
+theme_override_font_sizes/bold_font_size = 16
+bbcode_enabled = true
 fit_content = true
 scroll_active = false
 
 [node name="ContinueHint" type="Label" parent="UIRoot/Panel/MarginContainer/VBoxContainer" unique_id=1424001001]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.76, 0.85, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 11
 text = "[SPACE] ▼"
 horizontal_alignment = 2

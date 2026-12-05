@@ -1,6 +1,8 @@
 # res://scripts/DialogueBox.gd
 extends CanvasLayer
 
+const TextStylizer = preload("res://scripts/TextStylizer.gd")
+
 signal dialogue_finished
 
 @onready var panel: PanelContainer = $UIRoot/Panel
@@ -12,11 +14,15 @@ var queue: Array[Dictionary] = []
 var is_active: bool = false
 var is_typing: bool = false
 var full_text: String = ""
+var plain_text: String = ""
+var current_speaker: String = ""
+var line_counter: int = 0
 var char_timer: float = 0.0
-const CHAR_SPEED: float = 0.025
+var next_char_delay: float = 0.02
 
 func _ready() -> void:
 	panel.visible = false
+	body_label.bbcode_enabled = true
 
 # Pass an array of dicts: [{"speaker": "Intern", "text": "Hey!"}]
 func start_dialogue(lines: Array[Dictionary], player: Node = null) -> void:
@@ -42,14 +48,18 @@ func _show_next_line() -> void:
 		return
 
 	var line: Dictionary = queue.pop_front()
-	var spk: String = line.get("speaker", "")
-	speaker_label.text = spk
-	speaker_label.visible = spk != ""
-	full_text = line.get("text", "")
-	body_label.text = full_text
+	current_speaker = str(line.get("speaker", ""))
+	speaker_label.text = current_speaker
+	speaker_label.visible = current_speaker != ""
+	full_text = str(line.get("text", ""))
+	body_label.bbcode_enabled = true
+	body_label.text = TextStylizer.stylize(full_text, current_speaker == "")
+	plain_text = body_label.get_parsed_text()
 	body_label.visible_characters = 0
+	line_counter += 1
 	is_typing = true
 	char_timer = 0.0
+	next_char_delay = TextStylizer.get_char_delay(current_speaker, plain_text, 0, line_counter)
 	if continue_hint:
 		continue_hint.visible = false
 
@@ -58,13 +68,16 @@ func _process(delta: float) -> void:
 		return
 
 	char_timer += delta
-	while char_timer >= CHAR_SPEED and is_typing:
-		char_timer -= CHAR_SPEED
+	var total_chars := body_label.get_total_character_count()
+	while char_timer >= next_char_delay and is_typing:
+		char_timer -= next_char_delay
 		body_label.visible_characters += 1
-		if body_label.visible_characters >= full_text.length():
+		if body_label.visible_characters >= total_chars:
 			is_typing = false
 			if continue_hint:
 				continue_hint.visible = true
+		else:
+			next_char_delay = TextStylizer.get_char_delay(current_speaker, plain_text, body_label.visible_characters - 1, line_counter)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_active:

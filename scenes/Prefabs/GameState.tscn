@@ -26,6 +26,29 @@ border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.92, 0.94, 0.98, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.12, 0.14, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.62, 0.75, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.96, 0.78, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_controls"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.095, 0.135, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.38, 0.5, 0.8)
+
 [node name="GameState" type="Node" unique_id=1678392764]
 script = ExtResource("1_73xnn")
 
@@ -37,20 +60,34 @@ layer = 10
 visible = false
 offset_left = 14.0
 offset_top = 14.0
-offset_right = 230.0
-offset_bottom = 78.0
+offset_right = 248.0
+offset_bottom = 106.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
 
 [node name="VBox" type="VBoxContainer" parent="OverworldLayer/OverworldHUD" unique_id=1427001003]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 4
+
+[node name="BadgeHeader" type="Label" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001030]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.76, 0.92, 0.95)
+theme_override_font_sizes/font_size = 10
+text = "B.A.S.I.C. // VISITOR PASS"
 
 [node name="HPLabel" type="Label" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001004]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.84, 0.38, 1)
 theme_override_font_sizes/font_size = 13
 text = "HP: 100/100"
+
+[node name="HPBar" type="ProgressBar" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001031]
+custom_minimum_size = Vector2(180, 8)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+value = 100.0
+show_percentage = false
 
 [node name="ItemsLabel" type="Label" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001005]
 layout_mode = 2
@@ -115,6 +152,18 @@ value = 100.0
 [node name="FullscreenCheck" type="CheckButton" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001015]
 layout_mode = 2
 text = "Fullscreen"
+
+[node name="ControlsBox" type="PanelContainer" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001032]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_controls")
+
+[node name="ControlsLabel" type="Label" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/ControlsBox" unique_id=1427001033]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.96, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "WASD: Move / Dodge
+SPACE: Interact / Slap / Next
+Z / CTRL+Z: Undo (1x/Fight)"
 
 [node name="MenuButton" type="Button" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001016]
 layout_mode = 2

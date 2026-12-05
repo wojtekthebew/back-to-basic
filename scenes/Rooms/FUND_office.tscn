@@ -393,7 +393,7 @@ rotation = 1.5707964
 scale = Vector2(1, 7.96)
 target_enemy = NodePath("../TheAccountantBoss")
 speaker_name = "The Accountant"
-ambush_dialogue = Array[String](["hehehe", "Im accountant"])
+ambush_dialogue = Array[String](["Hold it! Nobody touches the Q4 spreadsheets!", "Step up to the trading desk—let's audit that cardboard box!"])
 
 [node name="TripwireShape" parent="FUND boss Ambush" index="0" unique_id=1696043443]
 position = Vector2(-21, -0.12562802)
@@ -435,6 +435,7 @@ target_spawn_id = "marker_fund"
 
 [node name="ItemPickup" parent="." unique_id=1660581097 instance=ExtResource("7_r1s27")]
 position = Vector2(166, 599)
+unique_id = "fund_floor_tape_gun"
 item_type = "tape_gun"
 
 [editable path="CharacterBody2D"]

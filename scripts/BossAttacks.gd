@@ -1,7 +1,9 @@
 
 # res://scripts/BossAttacks.gd
-# Pattern builders for BossBattle.gd. Keeps all 15+ bullet/maze/shrink patterns modular.
+# Pattern builders for BossBattle.gd. Keeps all 28+ bullet/maze/shrink patterns modular.
 extends RefCounted
+
+const TextStylizer = preload("res://scripts/TextStylizer.gd")
 
 static func run_pattern(battle: Control, pattern: String, debuffed: bool) -> void:
 	var box: Panel = battle.dodge_box
@@ -335,17 +337,22 @@ static func _run_janitor_wipe(battle: Control, _box: Panel) -> void:
 static func _set_blame_text(battle: Control, msg: String, shake_bubble: bool, fallback: Label) -> void:
 	if is_instance_valid(fallback):
 		fallback.text = msg
-	var bb: PanelContainer = battle.get("banter_bubble")
-	var bl: Label = battle.get("banter_label")
+	var bb: Control = battle.get("banter_bubble")
+	var bl: Control = battle.get("banter_label")
 	if bb and bl:
-		bl.text = msg
+		bl.set("bbcode_enabled", true)
+		bl.set("text", TextStylizer.stylize(msg, false))
 		bb.visible = true
+		if bl.has_method("get_parsed_text"):
+			bl.set("visible_ratio", 0.0)
+			var tw: Tween = bl.create_tween()
+			tw.tween_property(bl, "visible_ratio", 1.0, 0.25)
 		if shake_bubble:
 			var ox: float = bb.position.x
-			var tw := bb.create_tween().set_loops(10)
-			tw.tween_property(bb, "position:x", ox + 6.0, 0.035)
-			tw.tween_property(bb, "position:x", ox - 6.0, 0.035)
-			tw.tween_callback(func(): bb.position.x = ox)
+			var shake: Tween = bb.create_tween().set_loops(10)
+			shake.tween_property(bb, "position:x", ox + 6.0, 0.035)
+			shake.tween_property(bb, "position:x", ox - 6.0, 0.035)
+			shake.tween_callback(func(): bb.position.x = ox)
 
 static func _run_blame_game(battle: Control, box: Panel, _speed_mult: float, debuffed: bool) -> void:
 	var zones := ["PRINTER", "COFFEE", "SERVERS"]

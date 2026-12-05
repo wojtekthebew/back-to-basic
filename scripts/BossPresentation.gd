@@ -2,6 +2,8 @@
 # Handles BossBattle visual theming, side-panel placeholders, idle motion, and hit/speech VFX.
 extends RefCounted
 
+const TextStylizer = preload("res://scripts/TextStylizer.gd")
+
 static func apply_theme(battle: Control) -> void:
 	var style: String = battle.enemy_data.get("personality_style", "default")
 	var border_color := Color(1, 1, 1, 0.85)
@@ -99,10 +101,29 @@ static func update_idle(battle: Control, idle_time: float) -> void:
 		_:
 			sprite.position = base + Vector2(0.0, sin(idle_time * 3.0 * panic_mult) * 3.0)
 
-static func show_banter_live(battle: Control, text: String, shake_bubble: bool = false) -> void:
-	battle.banter_label.text = text
+static func show_banter_live(battle: Control, text: String, shake_bubble: bool = false, instant: bool = false) -> float:
+	var bl: RichTextLabel = battle.banter_label
 	var bb: Control = battle.banter_bubble
+	bl.bbcode_enabled = true
+	bl.text = TextStylizer.stylize(text, false)
 	bb.visible = true
+
+	if bl.has_meta("type_tw"):
+		var old_tw = bl.get_meta("type_tw")
+		if is_instance_valid(old_tw):
+			old_tw.kill()
+
+	var speaker: String = str(battle.enemy_data.get("name", "Enemy"))
+	var type_dur: float = TextStylizer.estimate_banter_duration(speaker, bl.get_parsed_text(), int(battle.turn_index))
+	if instant or text == "":
+		bl.visible_ratio = 1.0
+		type_dur = 0.0
+	else:
+		bl.visible_ratio = 0.0
+		var tw: Tween = bl.create_tween()
+		bl.set_meta("type_tw", tw)
+		tw.tween_property(bl, "visible_ratio", 1.0, type_dur)
+
 	if not bb.has_meta("orig_x"):
 		bb.set_meta("orig_x", bb.position.x)
 	if bb.has_meta("shake_tw"):
@@ -117,14 +138,15 @@ static func show_banter_live(battle: Control, text: String, shake_bubble: bool =
 		shake.tween_property(bb, "position:x", ox + 5.0, 0.04)
 		shake.tween_property(bb, "position:x", ox - 5.0, 0.04)
 		shake.tween_callback(func(): bb.position.x = ox)
+	return type_dur
 
 static func show_banter_and_wait(battle: Control, text: String) -> void:
-	show_banter_live(battle, text, battle.enemy_data.get("personality_style", "") == "manager" and text == text.to_upper())
+	var type_dur: float = show_banter_live(battle, text, battle.enemy_data.get("personality_style", "") == "manager" and text == text.to_upper())
 	var pop := battle.create_tween()
 	battle.enemy_top_sprite.pivot_offset = battle.enemy_top_sprite.size * 0.5
 	pop.tween_property(battle.enemy_top_sprite, "scale", Vector2(1.08, 0.94), 0.08)
 	pop.tween_property(battle.enemy_top_sprite, "scale", Vector2.ONE, 0.1)
-	await battle.get_tree().create_timer(1.05).timeout
+	await battle.get_tree().create_timer(type_dur + 0.68).timeout
 
 static func play_hit_effect(battle: Control, target: TextureRect) -> void:
 	var orig_pos := target.position

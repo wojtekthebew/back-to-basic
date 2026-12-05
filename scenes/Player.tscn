@@ -59,6 +59,8 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_prompt")
 [node name="Label" type="Label" parent="InteractPrompt" unique_id=1426001002]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 11
 text = "[SPACE]"
 horizontal_alignment = 1
