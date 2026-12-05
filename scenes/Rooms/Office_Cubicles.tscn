@@ -16,7 +16,11 @@
 [ext_resource type="Texture2D" uid="uid://cwj1qltd68aa3" path="res://assets/shredder 32.png" id="13_8m47x"]
 [ext_resource type="Texture2D" uid="uid://m2xicxt8a375" path="res://assets/beanbag 32.png" id="13_beanbag"]
 [ext_resource type="Texture2D" uid="uid://dov0g2h07pejs" path="res://assets/printer 32.png" id="14_printer"]
+[ext_resource type="Texture2D" uid="uid://bgwyh8ql33unt" path="res://assets/sprites/vending_machine_grey.png" id="14_qa7dp"]
+[ext_resource type="Texture2D" uid="uid://qsksp7wuqbix" path="res://assets/sprites/desk_large_orange.png" id="15_v4sg4"]
 [ext_resource type="Texture2D" uid="uid://b6pexg8jio1q0" path="res://assets/carpet hori 32.png" id="16_carpet_h"]
+[ext_resource type="Texture2D" uid="uid://ddtj2e2e2orxy" path="res://assets/sprites/desktop_pc.png" id="16_gbdq6"]
+[ext_resource type="Texture2D" uid="uid://0uc7ydrskvji" path="res://assets/sprites/chair_grey.png" id="17_cm67x"]
 [ext_resource type="PackedScene" path="res://scenes/Prefabs/Intern2.tscn" id="17_intern2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
@@ -29,7 +33,7 @@ size = Vector2(25, 543.5)
 size = Vector2(24.489788, 46.139523)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_printer"]
-size = Vector2(56, 56)
+size = Vector2(56, 69)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s6u8t"]
 size = Vector2(4, 381)
@@ -127,7 +131,7 @@ position = Vector2(0, 71)
 scale = Vector2(2, 4.1200004)
 
 [node name="Point1" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
-position = Vector2(52, -19)
+position = Vector2(46, -6)
 
 [node name="Point2" type="Marker2D" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=863172986]
 position = Vector2(53, 293)
@@ -271,6 +275,20 @@ scale = Vector2(2, 2)
 texture = ExtResource("13_8m47x")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDecor/OfficeShredder" unique_id=1865712430]
+shape = SubResource("RectangleShape2D_printer")
+
+[node name="OfficeShredder2" type="StaticBody2D" parent="OfficeDecor" unique_id=486551918]
+position = Vector2(226, 33)
+script = ExtResource("10_hint")
+npc_name = ""
+dialogue_lines = Array[String](["Its a vending machine.", "You try to buy something but you realize you have no moeny..."])
+
+[node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficeShredder2" unique_id=10317258]
+scale = Vector2(2, 2)
+texture = ExtResource("14_qa7dp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDecor/OfficeShredder2" unique_id=825311083]
+position = Vector2(0, -0.5)
 shape = SubResource("RectangleShape2D_printer")
 
 [node name="Cubicles Placeholder" type="Node2D" parent="." unique_id=1605259507]
@@ -655,6 +673,284 @@ offset_right = 924.0
 offset_bottom = 439.0
 color = Color(0, 0, 0, 1)
 
+[node name="CubicleDesks" type="Sprite2D" parent="Cubicles Placeholder" unique_id=2120286853]
+position = Vector2(410.04865, 107.54012)
+rotation = -1.5707964
+scale = Vector2(2.2367902, 2.4057748)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks" unique_id=514094977]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks2" type="Sprite2D" parent="Cubicles Placeholder" unique_id=893764749]
+position = Vector2(410, 201)
+rotation = -1.5707964
+scale = Vector2(2.2367902, 2.4057748)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks2" unique_id=1728367069]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks3" type="Sprite2D" parent="Cubicles Placeholder" unique_id=331957169]
+position = Vector2(410, 296)
+rotation = -1.5707964
+scale = Vector2(2.2367902, 2.4057748)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks3" unique_id=1636909491]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks4" type="Sprite2D" parent="Cubicles Placeholder" unique_id=2052611771]
+position = Vector2(410.00003, 392)
+rotation = -1.5707964
+scale = Vector2(2.2367902, 2.4057748)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks4" unique_id=1552092511]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks5" type="Sprite2D" parent="Cubicles Placeholder" unique_id=282589372]
+position = Vector2(712.29486, 107.7358)
+rotation = -1.5707964
+scale = Vector2(2.2367902, 2.4057748)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks5" unique_id=2019584353]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks6" type="Sprite2D" parent="Cubicles Placeholder" unique_id=267368234]
+position = Vector2(712.2462, 201.19568)
+rotation = -1.5707964
+scale = Vector2(2.2367902, 2.4057748)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks6" unique_id=1716238337]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks7" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1894715484]
+position = Vector2(712.2462, 296.19568)
+rotation = -1.5707964
+scale = Vector2(2.2367902, 2.4057748)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks7" unique_id=1003585870]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks8" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1826348886]
+position = Vector2(712.2462, 392.19568)
+rotation = -1.5707964
+scale = Vector2(2.2367902, 2.4057748)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks8" unique_id=258911933]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks9" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1586954749]
+position = Vector2(602, 107)
+rotation = -1.5707964
+scale = Vector2(2.2949, -2.3978631)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks9" unique_id=296192216]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks10" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1030617772]
+position = Vector2(602, 201)
+rotation = -1.5707964
+scale = Vector2(2.2949, -2.3978631)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks10" unique_id=2147051007]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks11" type="Sprite2D" parent="Cubicles Placeholder" unique_id=588237583]
+position = Vector2(602, 296)
+rotation = -1.5707964
+scale = Vector2(2.2949, -2.3978631)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks11" unique_id=1685628559]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks12" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1806141541]
+position = Vector2(602, 390)
+rotation = -1.5707964
+scale = Vector2(2.2949, -2.3978631)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks12" unique_id=784807140]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks13" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1618248705]
+position = Vector2(901.1829, 106.897995)
+rotation = -1.5707964
+scale = Vector2(2.2949, -2.3978631)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks13" unique_id=1075660115]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks14" type="Sprite2D" parent="Cubicles Placeholder" unique_id=952173805]
+position = Vector2(901.1829, 200.898)
+rotation = -1.5707964
+scale = Vector2(2.2949, -2.3978631)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks14" unique_id=672154117]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks15" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1602514935]
+position = Vector2(901.1829, 295.898)
+rotation = -1.5707964
+scale = Vector2(2.2949, -2.3978631)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks15" unique_id=761606983]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="CubicleDesks16" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1842948470]
+position = Vector2(901.1829, 389.898)
+rotation = -1.5707964
+scale = Vector2(2.2949, -2.3978631)
+texture = ExtResource("15_v4sg4")
+
+[node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks16" unique_id=1824505676]
+position = Vector2(2.029747, -1.2672272)
+rotation = -1.5980308
+scale = Vector2(0.8110269, -1.0537342)
+skew = 0.0036901236
+texture = ExtResource("16_gbdq6")
+
+[node name="OfficeChair" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1750486578]
+position = Vector2(562, 107.00001)
+scale = Vector2(2.049271, 1.4284512)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair2" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1809249931]
+position = Vector2(562, 294)
+scale = Vector2(2.049271, 1.4284512)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair3" type="Sprite2D" parent="Cubicles Placeholder" unique_id=987121273]
+position = Vector2(861, 107)
+scale = Vector2(2.049271, 1.4284512)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair4" type="Sprite2D" parent="Cubicles Placeholder" unique_id=628631056]
+position = Vector2(861, 202)
+scale = Vector2(2.049271, 1.4284512)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair5" type="Sprite2D" parent="Cubicles Placeholder" unique_id=915317131]
+position = Vector2(861, 391)
+scale = Vector2(2.049271, 1.4284511)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair6" type="Sprite2D" parent="Cubicles Placeholder" unique_id=543377804]
+position = Vector2(751.00006, 391.00003)
+scale = Vector2(-2.106297, 1.4284512)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair7" type="Sprite2D" parent="Cubicles Placeholder" unique_id=69920850]
+position = Vector2(751, 294)
+scale = Vector2(-2.106297, 1.4284513)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair8" type="Sprite2D" parent="Cubicles Placeholder" unique_id=233843861]
+position = Vector2(751, 202)
+scale = Vector2(-2.106297, 1.4284513)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair9" type="Sprite2D" parent="Cubicles Placeholder" unique_id=984507720]
+position = Vector2(454, 202.00002)
+scale = Vector2(-2.106297, 1.4284513)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair10" type="Sprite2D" parent="Cubicles Placeholder" unique_id=483248566]
+position = Vector2(454, 294)
+scale = Vector2(-2.106297, 1.4284513)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair11" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1493238561]
+position = Vector2(454, 391)
+scale = Vector2(-2.106297, 1.4284513)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair12" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1370546440]
+position = Vector2(564.99994, 202.00002)
+scale = Vector2(2.049271, 1.4284512)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair13" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1297066810]
+position = Vector2(561.99994, 396)
+scale = Vector2(2.049271, 1.4284512)
+texture = ExtResource("17_cm67x")
+
+[node name="OfficeChair14" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1088030216]
+position = Vector2(859, 298)
+scale = Vector2(2.049271, 1.4284511)
+texture = ExtResource("17_cm67x")
+
 [node name="Stairs" parent="." unique_id=1001734089 instance=ExtResource("5_ihlaw")]
 position = Vector2(23, 74)
 rotation = 3.1415927
@@ -697,8 +993,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BitCoin Guy" parent="." unique_id=7351866 instance=ExtResource("6_ke0bf")]
-position = Vector2(454, 110)
-scale = Vector2(0.6, 0.6)
+position = Vector2(454, 84)
+scale = Vector2(0.372, 0.372)
 speaker_name = "BitCoin Guy"
 gives_reward_directly = false
 quest_dialogue = Array[String](["Yo, the F.U.N.D. and Manager doors only open for a Physical Bitcoin.", "I spotted a weird shiny rock down in the Lobby. Go smash it open and mine one yourself!"])
@@ -706,26 +1002,26 @@ completed_dialogue = Array[String](["WHOA—you actually pulled a real Physical 
 
 [node name="RegularDude" parent="." unique_id=1108527326 instance=ExtResource("7_s6u8t")]
 position = Vector2(562, 203.00002)
-scale = Vector2(0.6, 0.6)
+scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["Man I HATE work.", "I wish I can be home with my cats..."])
 
-[node name="Intern2" parent="." unique_id=1453001001 instance=ExtResource("17_intern2")]
-position = Vector2(205, 360)
-
 [node name="RegularDude2" parent="." unique_id=2096225354 instance=ExtResource("7_s6u8t")]
-position = Vector2(861, 294)
-scale = Vector2(0.6, 0.6)
+position = Vector2(277.00006, 267)
+scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["The Manager locked herself in with Intern 1 until someone brings her an oat latte from the Coffee Machine."])
 
 [node name="RegularDude3" parent="." unique_id=160411345 instance=ExtResource("7_s6u8t")]
-position = Vector2(562, 391)
-scale = Vector2(0.6, 0.6)
+position = Vector2(546, 416.00003)
+scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["Heard the CEO stairs need 3 Cracked Keycards taped together with a Tape Gun from F.U.N.D."])
 
 [node name="RegularDude4" parent="." unique_id=1537277390 instance=ExtResource("7_s6u8t")]
 position = Vector2(751, 107)
-scale = Vector2(0.6, 0.6)
+scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["Pro tip: your old founder reflexes still let you hit [Z] to CTRL+Z once per fight."])
+
+[node name="Intern2" parent="." unique_id=1453001001 instance=ExtResource("17_intern2")]
+position = Vector2(205, 360)
 
 [node name="CEO Stairs" parent="." unique_id=1869397606 instance=ExtResource("5_ihlaw")]
 position = Vector2(1118, 246)
