@@ -59,19 +59,29 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				for n in range(count):
 					var y_pos: float = (lanes[n] + 0.5) * lane_h
 					var from_left := (i + n) % 2 == 1
-					var start_x: float = -60.0 if from_left else box.size.x + 60.0
-					var end_x: float = box.size.x + 60.0 if from_left else -60.0
-					_spawn_text_bullet(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), Vector2(104, 34), 2.0 / speed_mult, orders[(i + n) % orders.size()])
+					var start_x: float = -80.0 if from_left else box.size.x + 80.0
+					var end_x: float = box.size.x + 80.0 if from_left else -80.0
+					_spawn_coffee_order(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), 2.0 / speed_mult, orders[(i + n) % orders.size()])
 				await battle.get_tree().create_timer(0.8 / speed_mult).timeout
 			await battle.get_tree().create_timer(1.4 / speed_mult).timeout
 
 		"paper_jam":
+			# Sheets of paper (portrait rectangles) bounce around the box AND off each other.
 			var papers: Array[Dictionary] = []
+			var paper_sz := Vector2(20, 28)
+			var paper_r := 14.0 # collision radius between sheets
 			for i in range(5):
-				var p_area := _create_bullet_area(battle, Vector2(randf_range(40, box.size.x - 40), randf_range(30, 80)), Vector2(22, 22), Color(0.94, 0.94, 0.9))
+				var p_area := _create_bullet_area(battle, Vector2(40.0 + i * (box.size.x - 80.0) / 4.0, randf_range(30, 70)), paper_sz, Color(0.96, 0.96, 0.92))
+				for k in range(3): # greybox "text lines" on the sheet
+					var ln := ColorRect.new()
+					ln.size = Vector2(12, 2)
+					ln.position = Vector2(-6, -8 + k * 6)
+					ln.color = Color(0.55, 0.55, 0.6)
+					ln.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					p_area.add_child(ln)
 				var vx := (145.0 if i % 2 == 0 else -145.0) * speed_mult
 				var vy := randf_range(115.0, 165.0) * speed_mult
-				papers.append({"node": p_area, "vel": Vector2(vx, vy)})
+				papers.append({"node": p_area, "vel": Vector2(vx, vy), "spin": randf_range(-3.0, 3.0)})
 			var elapsed := 0.0
 			while elapsed < 4.8 and not battle.is_turn_ended():
 				var dt: float = battle.get_process_delta_time()
@@ -80,13 +90,34 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 					if not is_instance_valid(p["node"]): continue
 					var n: Area2D = p["node"]
 					n.position += p["vel"] * dt
-					n.rotation += 3.5 * dt
-					if n.position.x < 12.0 or n.position.x > box.size.x - 12.0:
+					n.rotation += p["spin"] * dt
+					if n.position.x < paper_r or n.position.x > box.size.x - paper_r:
 						p["vel"].x *= -1.0
-						n.position.x = clampf(n.position.x, 12.0, box.size.x - 12.0)
-					if n.position.y < 12.0 or n.position.y > box.size.y - 12.0:
+						n.position.x = clampf(n.position.x, paper_r, box.size.x - paper_r)
+					if n.position.y < paper_r or n.position.y > box.size.y - paper_r:
 						p["vel"].y *= -1.0
-						n.position.y = clampf(n.position.y, 12.0, box.size.y - 12.0)
+						n.position.y = clampf(n.position.y, paper_r, box.size.y - paper_r)
+				# Paper-on-paper bounces (equal-mass elastic collision)
+				for a_i in range(papers.size()):
+					for b_i in range(a_i + 1, papers.size()):
+						var pa: Dictionary = papers[a_i]
+						var pb: Dictionary = papers[b_i]
+						if not is_instance_valid(pa["node"]) or not is_instance_valid(pb["node"]): continue
+						var na: Area2D = pa["node"]
+						var nb: Area2D = pb["node"]
+						var delta: Vector2 = nb.position - na.position
+						var dist: float = delta.length()
+						if dist < paper_r * 2.0 and dist > 0.01:
+							var nrm: Vector2 = delta / dist
+							var rel: float = (pa["vel"] - pb["vel"]).dot(nrm)
+							if rel > 0.0: # only if moving toward each other
+								pa["vel"] -= nrm * rel
+								pb["vel"] += nrm * rel
+								pa["spin"] = -pa["spin"]
+								pb["spin"] = -pb["spin"]
+							var push: Vector2 = nrm * (paper_r * 2.0 - dist) * 0.5
+							na.position -= push
+							nb.position += push
 				await battle.get_tree().process_frame
 
 		"blame_game":
@@ -128,25 +159,32 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				await battle.get_tree().create_timer(0.22).timeout
 
 		"spreadsheet_rain":
+			# Always dodgeable: the safe column only moves one column per wave,
+			# is highlighted green, and the falling cells are narrower than a column.
 			var cols := 7
 			var col_w: float = box.size.x / float(cols)
+			var cell_w: float = col_w * 0.68
 			var safe_col := randi() % cols
 			for wave in range(4):
 				if battle.is_turn_ended(): break
-				safe_col = clampi(safe_col + randi_range(-2, 2), 0, cols - 1) # Never teleports across the box
+				if wave > 0:
+					safe_col = clampi(safe_col + randi_range(-1, 1), 0, cols - 1)
 				var safe_cols: Array[int] = [safe_col]
 				if debuffed:
-					safe_cols.append((safe_col + 1) % cols)
+					safe_cols.append(safe_col + 1 if safe_col < cols - 1 else safe_col - 1)
+				var tele_t := 1.0
 				for c in range(cols):
-					if not safe_cols.has(c):
-						_flash_warning_lane(battle, Vector2((c + 0.5) * col_w, box.size.y * 0.5), Vector2(col_w * 0.76, box.size.y), 0.8)
-				await battle.get_tree().create_timer(0.85).timeout
+					if safe_cols.has(c):
+						_flash_warning_lane(battle, Vector2((c + 0.5) * col_w, box.size.y * 0.5), Vector2(col_w - 4.0, box.size.y), tele_t, Color(0.3, 1.0, 0.45))
+					else:
+						_flash_warning_lane(battle, Vector2((c + 0.5) * col_w, box.size.y * 0.5), Vector2(cell_w, box.size.y), tele_t)
+				await battle.get_tree().create_timer(tele_t).timeout
 				if battle.is_turn_ended(): break
 				var fall_time: float = (box.size.y + 40.0) / (170.0 * speed_mult)
 				for c in range(cols):
 					if safe_cols.has(c): continue
 					var x_pos: float = (c + 0.5) * col_w
-					_spawn_rect_bullet_to(battle, Vector2(x_pos, -14.0), Vector2(x_pos, box.size.y + 26.0), Vector2(col_w * 0.76, 26), fall_time, Color(0.95, 0.28, 0.28))
+					_spawn_rect_bullet_to(battle, Vector2(x_pos, -14.0), Vector2(x_pos, box.size.y + 26.0), Vector2(cell_w, 26), fall_time, Color(0.95, 0.28, 0.28))
 				await battle.get_tree().create_timer(fall_time + 0.3).timeout
 
 		"micromanage_shrink":
@@ -420,101 +458,115 @@ static func _flashlight_low_battery(battle: Control, beam: Area2D, pivot_pos: Ve
 # The mop flings water from the janitor (above the box) down to one side of the box,
 # then a full-height wave of mop water rolls in from that side and shoves the player
 # across the box into the opposite wall.
+# Janitor's mop flood (undodgeable on purpose: the Hallway Janitor can't be beaten).
+# The mop sits above the middle of the box and pours a ridiculous, never-ending amount
+# of water. It fans out from the mop and rolls down the box as a wave, pushing the
+# player into the bottom wall, then just... keeps pouring.
 static func _run_janitor_wipe(battle: Control, box: Panel) -> void:
 	var w: float = box.size.x
 	var h: float = box.size.y
-	var from_left: bool = randf() < 0.5
-	var dir: float = 1.0 if from_left else -1.0
+	var cx: float = w * 0.5
+	var mop_y := -70.0 # mop head, just above the box (the janitor is up there)
 	var water := Color(0.3, 0.65, 0.95, 0.85)
-	var mop_pos := Vector2(w * 0.5, -110.0) # roughly where the janitor stands, above the box
-	var entry := Vector2(0.0 if from_left else w, h * 0.5)
 
-	# --- Telegraph: water flung from the mop to the side the wave will come from ---
-	var tele := Node2D.new()
-	battle.bullet_container.add_child(tele)
-	var streak := Line2D.new()
-	streak.width = 8.0
-	streak.default_color = Color(water.r, water.g, water.b, 0.0)
-	streak.points = PackedVector2Array([mop_pos, Vector2(entry.x, 0.0), entry])
-	tele.add_child(streak)
-	var st := streak.create_tween()
-	st.tween_property(streak, "default_color:a", 0.6, 0.15)
-	st.tween_property(streak, "default_color:a", 0.15, 0.55)
-	for i in range(5): # droplets travelling down the streak
+	var root := Node2D.new()
+	battle.bullet_container.add_child(root)
+
+	# --- Telegraph: mop shakes above the middle, drips start falling ---
+	var mop := ColorRect.new() # greybox mop head
+	mop.size = Vector2(70.0, 16.0)
+	mop.position = Vector2(cx - 35.0, mop_y - 8.0)
+	mop.color = Color(0.85, 0.85, 0.75)
+	mop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(mop)
+	var mt := mop.create_tween().set_loops(6)
+	mt.tween_property(mop, "position:x", cx - 43.0, 0.06)
+	mt.tween_property(mop, "position:x", cx - 27.0, 0.06)
+	var lbl := Label.new()
+	lbl.text = "*squeak squeak*"
+	lbl.add_theme_font_size_override("font_size", 16)
+	lbl.modulate = Color(0.6, 0.95, 1.0)
+	lbl.position = Vector2(cx + 45.0, mop_y - 14.0)
+	root.add_child(lbl)
+	for i in range(6):
 		var drop := ColorRect.new()
-		drop.size = Vector2(8, 8)
+		drop.size = Vector2(6, 9)
 		drop.color = Color(0.6, 0.9, 1.0, 0.95)
 		drop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		drop.position = mop_pos - drop.size * 0.5
-		tele.add_child(drop)
+		drop.position = Vector2(cx + randf_range(-30.0, 30.0), mop_y + 6.0)
+		root.add_child(drop)
 		var dt := drop.create_tween()
-		dt.tween_interval(i * 0.07)
-		dt.tween_property(drop, "position", Vector2(entry.x, 0.0) - drop.size * 0.5, 0.25)
-		dt.tween_property(drop, "position", Vector2(entry.x, randf_range(h * 0.2, h * 0.8)) - drop.size * 0.5, 0.18)
-	var edge := ColorRect.new()
-	edge.size = Vector2(18.0, h)
-	edge.position = Vector2(0.0 if from_left else w - 18.0, 0.0)
-	edge.color = Color(0.5, 0.92, 1.0, 0.15)
-	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tele.add_child(edge)
-	var et := edge.create_tween().set_loops(3)
-	et.tween_property(edge, "color:a", 0.6, 0.12)
-	et.tween_property(edge, "color:a", 0.15, 0.12)
-	var lbl := Label.new()
-	lbl.text = "*SPLOOSH*"
-	lbl.add_theme_font_size_override("font_size", 18)
-	lbl.modulate = Color(0.6, 0.95, 1.0)
-	lbl.position = mop_pos + Vector2(-40.0, 8.0)
-	tele.add_child(lbl)
-	await battle.get_tree().create_timer(0.8).timeout
-	if is_instance_valid(tele):
-		tele.queue_free()
-	if battle.is_turn_ended(): return
+		dt.tween_interval(i * 0.1)
+		dt.tween_property(drop, "position:y", h * randf_range(0.2, 0.5), 0.3).set_ease(Tween.EASE_IN)
+		dt.tween_property(drop, "modulate:a", 0.0, 0.1)
+	await battle.get_tree().create_timer(0.75).timeout
+	if battle.is_turn_ended() or not is_instance_valid(root): return
+	lbl.text = "*SPLOOOOSH*"
 
-	# --- The wave ---
-	var wave_w := 130.0
-	var start_x: float = -wave_w * 0.5 if from_left else w + wave_w * 0.5
-	var end_x: float = w + wave_w * 0.5 + 30.0 if from_left else -wave_w * 0.5 - 30.0
-	var wave := _create_bullet_area(battle, Vector2(start_x, h * 0.5), Vector2(wave_w, h + 30.0), water)
-	var foam := ColorRect.new() # white foam on the leading edge
-	foam.size = Vector2(16.0, h + 30.0)
-	foam.position = Vector2(wave_w * 0.5 - 16.0 if from_left else -wave_w * 0.5, -(h + 30.0) * 0.5)
-	foam.color = Color(0.9, 0.98, 1.0, 0.95)
-	foam.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wave.add_child(foam)
-	var ft := foam.create_tween().set_loops(8) # foam wobble
-	ft.tween_property(foam, "size:x", 24.0, 0.08)
-	ft.tween_property(foam, "size:x", 16.0, 0.08)
-	var dur := 1.2
-	var wt := wave.create_tween()
-	wt.tween_property(wave, "position:x", end_x, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	wt.tween_callback(wave.queue_free)
+	# --- The flood ---
+	var poly := Polygon2D.new()
+	poly.color = water
+	root.add_child(poly)
+	var foam := Line2D.new() # white foam on the wave's front
+	foam.width = 10.0
+	foam.default_color = Color(0.92, 0.98, 1.0, 0.95)
+	root.add_child(foam)
+	var area := Area2D.new()
+	area.collision_layer = 2
+	area.collision_mask = 1
+	area.set_meta("is_bullet", true)
+	var col := CollisionPolygon2D.new()
+	area.add_child(col)
+	area.body_entered.connect(func(body: Node2D):
+		if body == battle.soul_player:
+			battle.damage_player(battle.enemy_data.get("damage", 15))
+	)
+	root.add_child(area)
 
-	# Push: the soul can't get ahead of the wave's front edge, so it gets carried into the far wall.
 	var soul: Node2D = battle.soul_player
 	var r := 17.0
-	var shook := false
+	var fall_dur := 1.15
+	var pour_dur := 1.3 # the "it just keeps coming" part
+	var spread_y := 45.0 # by this depth the water already covers the full width
 	var t := 0.0
-	while t < dur:
+	var shook := false
+	var said_more := false
+	while t < fall_dur + pour_dur:
 		await battle.get_tree().physics_frame
+		if battle.is_turn_ended() or not is_instance_valid(root): break
 		t += battle.get_physics_process_delta_time()
-		if battle.is_turn_ended() or not is_instance_valid(wave): break
-		var front_x: float = battle.box_to_view(Vector2(wave.position.x + dir * wave_w * 0.5, 0.0)).x
-		var pushed := false
-		if from_left and soul.position.x - r < front_x:
-			soul.position.x = front_x + r
-			pushed = true
-		elif not from_left and soul.position.x + r > front_x:
-			soul.position.x = front_x - r
-			pushed = true
-		if pushed:
+		var f: float = clampf(t / fall_dur, 0.0, 1.0)
+		var front_y: float = lerpf(mop_y + 10.0, h + 30.0, f * f) # accelerates like a real wave
+		var wob: float = sin(t * 25.0) * 6.0
+		var side_y: float = minf(front_y, spread_y)
+		var spread: float = clampf((front_y - mop_y) / (spread_y - mop_y), 0.0, 1.0)
+		var half: float = lerpf(30.0, w * 0.5, spread)
+		var pts := PackedVector2Array([
+			Vector2(cx - 26.0 + wob, mop_y), Vector2(cx + 26.0 + wob, mop_y),
+			Vector2(cx + half, side_y), Vector2(cx + half, front_y),
+			Vector2(cx - half, front_y), Vector2(cx - half, side_y),
+		])
+		poly.polygon = pts
+		col.polygon = pts
+		foam.points = PackedVector2Array([Vector2(cx - half, front_y), Vector2(cx, front_y + wob), Vector2(cx + half, front_y)])
+		# Push the soul down in front of the wave
+		var front_view: float = battle.box_to_view(Vector2(0.0, front_y)).y
+		if soul.position.y - r < front_view:
+			soul.position.y = front_view + r
 			if battle.has_method("_clamp_soul"):
 				battle._clamp_soul()
-			var wall_x: float = battle.box_to_view(Vector2(w if from_left else 0.0, 0.0)).x
-			if not shook and absf(wall_x - soul.position.x) <= r + 2.0 and battle.has_method("shake_box"):
+			var floor_view: float = battle.box_to_view(Vector2(0.0, h)).y
+			if not shook and absf(floor_view - soul.position.y) <= r + 2.0 and battle.has_method("shake_box"):
 				shook = true
-				battle.shake_box(7.0, 0.18) # SPLAT into the wall
-	await battle.get_tree().create_timer(0.3).timeout
+				battle.shake_box(7.0, 0.18) # SPLAT into the floor
+		if t > fall_dur and not said_more:
+			said_more = true
+			lbl.text = "...it just keeps coming"
+	if is_instance_valid(root):
+		var fade := root.create_tween()
+		fade.tween_property(root, "modulate:a", 0.0, 0.3)
+		fade.tween_callback(root.queue_free)
+	await battle.get_tree().create_timer(0.35).timeout
 
 static func _set_blame_text(battle: Control, msg: String, shake_bubble: bool, fallback: Label) -> void:
 	if is_instance_valid(fallback):
@@ -538,6 +590,9 @@ static func _set_blame_text(battle: Control, msg: String, shake_bubble: bool, fa
 
 static func _run_blame_game(battle: Control, box: Panel, _speed_mult: float, debuffed: bool) -> void:
 	var zones := ["PRINTER", "COFFEE", "SERVERS"]
+	# Team art for each zone (missing files just fall back to the text label)
+	var zone_icons := {"PRINTER": "res://assets/printer 32.png", "COFFEE": "res://assets/Coffee machine.png", "SERVERS": "res://assets/sprites/desktop_pc.png"}
+	var zone_tints := {"PRINTER": Color(0.55, 0.6, 0.75), "COFFEE": Color(0.6, 0.42, 0.28), "SERVERS": Color(0.3, 0.7, 0.5)}
 	zones.shuffle()
 	var w: float = box.size.x
 	var h: float = box.size.y
@@ -547,7 +602,16 @@ static func _run_blame_game(battle: Control, box: Panel, _speed_mult: float, deb
 	ui_root.add_to_group("ctrl_z_keep")
 	battle.bullet_container.add_child(ui_root)
 
+	var zone_bgs: Array[ColorRect] = []
 	for c in range(3):
+		var tint: Color = zone_tints[zones[c]]
+		var bg := ColorRect.new() # tinted floor for each zone
+		bg.size = Vector2(col_w - 6.0, h - 6.0)
+		bg.position = Vector2(float(c) * col_w + 3.0, 3.0)
+		bg.color = Color(tint.r, tint.g, tint.b, 0.14)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_root.add_child(bg)
+		zone_bgs.append(bg)
 		if c > 0:
 			var div := ColorRect.new()
 			div.size = Vector2(2, h)
@@ -555,13 +619,24 @@ static func _run_blame_game(battle: Control, box: Panel, _speed_mult: float, deb
 			div.color = Color(1, 1, 1, 0.28)
 			div.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			ui_root.add_child(div)
+		var icon_path: String = zone_icons[zones[c]]
+		if ResourceLoader.exists(icon_path):
+			var icon := Sprite2D.new()
+			icon.texture = load(icon_path)
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var tex_h: float = maxf(icon.texture.get_height(), 1.0)
+			var sc: float = 44.0 / tex_h # about 44px tall whatever the source size
+			icon.scale = Vector2(sc, sc)
+			icon.position = Vector2((c + 0.5) * col_w, h * 0.5)
+			icon.modulate = Color(1, 1, 1, 0.55)
+			ui_root.add_child(icon)
 		var hdr := Label.new()
 		hdr.text = zones[c]
 		hdr.position = Vector2(float(c) * col_w, 6.0)
 		hdr.size = Vector2(col_w, 22.0)
 		hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hdr.modulate = Color(0.95, 0.85, 0.65, 0.9)
-		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.modulate = Color(tint.r + 0.3, tint.g + 0.3, tint.b + 0.3, 0.95)
+		hdr.add_theme_font_size_override("font_size", 14)
 		ui_root.add_child(hdr)
 
 	var clue_lbl := Label.new()
@@ -614,22 +689,55 @@ static func _run_blame_game(battle: Control, box: Panel, _speed_mult: float, deb
 			await battle.get_tree().create_timer(0.5).timeout
 			continue
 
+		# Safe zone glows green for a moment
+		var safe_bg: ColorRect = zone_bgs[safe_idx]
+		var base_col: Color = safe_bg.color
+		var gt := safe_bg.create_tween()
+		gt.tween_property(safe_bg, "color", Color(0.3, 1.0, 0.45, 0.35), 0.08)
+		gt.tween_interval(0.35)
+		gt.tween_property(safe_bg, "color", base_col, 0.2)
+
 		for b_idx in bads:
+			# Red blame block slams down from the top of the zone
 			var blk := _create_bullet_area(battle, Vector2((b_idx + 0.5) * col_w, h * 0.5), Vector2(col_w - 8.0, h - 8.0), Color(0.95, 0.22, 0.22, 0.88))
-			var g_lbl := Label.new()
-			g_lbl.text = "BLAME!"
-			g_lbl.position = Vector2(-28, -10)
-			blk.add_child(g_lbl)
+			blk.scale = Vector2(1.0, 0.05)
+			blk.position.y = 4.0
+			var st := blk.create_tween().set_parallel(true)
+			st.tween_property(blk, "scale:y", 1.0, 0.09).set_ease(Tween.EASE_IN)
+			st.tween_property(blk, "position:y", h * 0.5, 0.09).set_ease(Tween.EASE_IN)
+			var stamp := Label.new() # rubber-stamp style "BLAME!"
+			stamp.text = "BLAME!"
+			stamp.add_theme_font_size_override("font_size", 26)
+			stamp.modulate = Color(1.0, 0.95, 0.85)
+			stamp.position = Vector2((b_idx + 0.5) * col_w - 48.0, h * 0.5 - 18.0)
+			stamp.rotation = -0.18
+			stamp.pivot_offset = Vector2(48, 18)
+			stamp.scale = Vector2(1.8, 1.8)
+			ui_root.add_child(stamp)
+			var pt := stamp.create_tween()
+			pt.tween_property(stamp, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			pt.tween_interval(0.3)
+			pt.tween_callback(stamp.queue_free)
 			_free_after(blk, 0.45)
+		if battle.has_method("shake_box"):
+			battle.shake_box(5.0, 0.14)
 		await battle.get_tree().create_timer(0.55).timeout
 
 static func _run_audit_blasters(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
+	# Fairness: the aim shows the beam's REAL width, locks (turns red) before firing,
+	# the hitbox is a bit thinner than the drawn beam, and shots never come from the
+	# same side twice in a row.
 	var shots := 3 if debuffed else 4
 	var w: float = box.size.x
 	var h: float = box.size.y
+	var beam_w := 26.0
+	var last_side := -1
 	for s in range(shots):
 		if battle.is_turn_ended(): break
 		var side := randi() % 4
+		if side == last_side:
+			side = (side + 1 + randi() % 3) % 4
+		last_side = side
 		var anchor := Vector2.ZERO
 		match side:
 			0: anchor = Vector2(randf_range(30.0, w - 30.0), -26.0)
@@ -641,11 +749,16 @@ static func _run_audit_blasters(battle: Control, box: Panel, speed_mult: float, 
 		var dir: Vector2 = (target - anchor).normalized()
 		var length := 680.0
 
-		var aim := Line2D.new()
+		var aim := Line2D.new() # faint band = exactly where the beam will hit
 		aim.points = PackedVector2Array([anchor, anchor + dir * length])
-		aim.width = 4.0
-		aim.default_color = Color(1.0, 0.92, 0.28, 0.85)
+		aim.width = beam_w
+		aim.default_color = Color(1.0, 0.92, 0.28, 0.18)
 		battle.bullet_container.add_child(aim)
+		var core := Line2D.new() # thin centre line
+		core.points = aim.points
+		core.width = 2.0
+		core.default_color = Color(1.0, 0.92, 0.28, 0.85)
+		battle.bullet_container.add_child(core)
 
 		var head := ColorRect.new()
 		head.size = Vector2(28, 28)
@@ -654,19 +767,28 @@ static func _run_audit_blasters(battle: Control, box: Panel, speed_mult: float, 
 		battle.bullet_container.add_child(head)
 
 		var epoch_before: int = int(battle.get("undo_epoch"))
-		var lock_t := (0.86 if debuffed else 0.68) / speed_mult
-		await battle.get_tree().create_timer(lock_t).timeout
+		var lock_t := (0.95 if debuffed else 0.8) / speed_mult
+		await battle.get_tree().create_timer(lock_t * 0.7).timeout
+		# LOCKED: last moment to step out, band turns red
+		if is_instance_valid(aim): aim.default_color = Color(1.0, 0.3, 0.3, 0.3)
+		if is_instance_valid(core): core.default_color = Color(1.0, 0.3, 0.3, 0.95)
+		await battle.get_tree().create_timer(lock_t * 0.3).timeout
 		if is_instance_valid(aim): aim.queue_free()
+		if is_instance_valid(core): core.queue_free()
 		if is_instance_valid(head): head.queue_free()
 		if battle.is_turn_ended() or int(battle.get("undo_epoch")) != epoch_before:
 			continue
 
-		var beam := _create_bullet_area(battle, anchor + dir * (length * 0.5), Vector2(length, 26.0), Color(0.98, 0.25, 0.3, 0.92))
+		var beam := _create_bullet_area(battle, anchor + dir * (length * 0.5), Vector2(length, beam_w - 6.0), Color(0.98, 0.25, 0.3, 0.92))
+		for child in beam.get_children(): # draw full width, hit a bit thinner (forgiving)
+			if child is ColorRect:
+				child.size = Vector2(length, beam_w)
+				child.position = -child.size * 0.5
 		beam.rotation = dir.angle()
 		_free_after(beam, 0.24)
 		if battle.has_method("shake_box"):
 			battle.shake_box(4.5, 0.14)
-		await battle.get_tree().create_timer(0.36).timeout
+		await battle.get_tree().create_timer(0.45).timeout
 
 static func _run_wall_slam(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
 	var slams := 2 if debuffed else 3
@@ -785,21 +907,23 @@ static func _run_audit_waves(battle: Control, box: Panel, speed_mult: float, deb
 	await battle.get_tree().create_timer(dur * 0.7).timeout
 
 static func _run_candlestick_waves(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
+	# Bigger gaps and a slower base speed than before; still wiggles up and down.
 	var w: float = box.size.x
 	var h: float = box.size.y
-	var gap_h := 112.0 if debuffed else 88.0
-	var count := 8 if debuffed else 10
-	var dur := 2.2 / speed_mult
+	var gap_h := 140.0 if debuffed else 118.0
+	var count := 7 if debuffed else 9
+	var dur := 3.2 / speed_mult
+	var candle_w := 30.0
 	for i in range(count):
 		if battle.is_turn_ended(): break
-		var center_y := h * (0.5 + 0.25 * sin(float(i) * 0.85))
+		var center_y := h * (0.5 + 0.22 * sin(float(i) * 0.8))
 		var top_h := maxf(center_y - gap_h * 0.5, 16.0)
 		var bot_y := minf(center_y + gap_h * 0.5, h - 16.0)
 		var bot_h := maxf(h - bot_y, 16.0)
 
-		_spawn_rect_bullet_to(battle, Vector2(w + 24.0, top_h * 0.5), Vector2(-24.0, top_h * 0.5), Vector2(26.0, top_h), dur, Color(0.22, 0.85, 0.42, 0.92))
-		_spawn_rect_bullet_to(battle, Vector2(w + 24.0, bot_y + bot_h * 0.5), Vector2(-24.0, bot_y + bot_h * 0.5), Vector2(26.0, bot_h), dur, Color(0.95, 0.26, 0.28, 0.92))
-		await battle.get_tree().create_timer(0.36).timeout
+		_spawn_rect_bullet_to(battle, Vector2(w + 24.0, top_h * 0.5), Vector2(-24.0, top_h * 0.5), Vector2(candle_w, top_h), dur, Color(0.22, 0.85, 0.42, 0.92))
+		_spawn_rect_bullet_to(battle, Vector2(w + 24.0, bot_y + bot_h * 0.5), Vector2(-24.0, bot_y + bot_h * 0.5), Vector2(candle_w, bot_h), dur, Color(0.95, 0.26, 0.28, 0.92))
+		await battle.get_tree().create_timer(0.5 / speed_mult).timeout
 	await battle.get_tree().create_timer(dur * 0.75).timeout
 
 static func _run_office_maze(battle: Control, box: Panel, container: Node2D, speed_mult: float, debuffed: bool) -> void:
@@ -1062,37 +1186,61 @@ static func _run_layoffs(battle: Control, _box: Panel, speed_mult: float, debuff
 			await battle.get_tree().create_timer(0.42).timeout
 
 static func _run_hotel_wifi(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
+	# A "buffering" spinner of dots appears around you, fully inside the box.
+	# Two dots are missing: slip out through the gap before the spinner collapses
+	# onto the middle, or touch the WiFi icon to fix the signal and cancel it.
 	var waves := 2 if debuffed else 3
+	var w: float = box.size.x
+	var h: float = box.size.y
+	var ring_r := 92.0
+	var dot := 20.0
+	var count := 10
+	var gap := 3 if debuffed else 2 # missing dots = the way out
 	for wave in range(waves):
 		if battle.is_turn_ended(): break
-		var center: Vector2 = battle.soul_player.position
-		var orbs: Array[Dictionary] = []
-		var count := 5 # Odd ring rotated each wave so sightlines never repeat
-		var base_ang := float(wave) * 0.52
-
+		var margin := ring_r + dot * 0.5 + 4.0
+		var soul_box: Vector2 = battle.view_to_box(battle.soul_player.position)
+		var center := Vector2(clampf(soul_box.x, margin, w - margin), clampf(soul_box.y, minf(margin, h * 0.5), maxf(h - margin, h * 0.5)))
+		var pivot := Node2D.new()
+		pivot.position = center
+		battle.bullet_container.add_child(pivot)
+		var gap_start := randi() % count
+		# If you're near where the ring would be, the gap opens right where you are (no cheap spawn hits)
+		var rel: Vector2 = soul_box - center
+		if absf(rel.length() - ring_r) < dot + 24.0:
+			var idx := int(round(fposmod(rel.angle(), TAU) / TAU * count)) % count
+			gap_start = (idx - gap / 2 + count) % count
+		var dots: Array[Area2D] = []
 		for i in range(count):
-			var ang := base_ang + (float(i) / float(count)) * TAU
-			var dir := Vector2.from_angle(ang)
-			var spawn_pos := center + dir * 210.0
-			var hold_pos := center + dir * 145.0
-			var orb := _create_bullet_area(battle, spawn_pos, Vector2(22, 22), Color(0.38, 0.78, 1.0), battle.arena_bullets)
-			orb.create_tween().tween_property(orb, "position", hold_pos, 0.28)
-			orbs.append({"node": orb, "end": center - dir * 210.0})
+			if (i - gap_start + count) % count < gap: continue
+			var ang := (float(i) / count) * TAU
+			var d := _create_bullet_area(battle, Vector2.from_angle(ang) * ring_r, Vector2(dot, dot), Color(0.38, 0.78, 1.0), pivot)
+			# spinner "tail": dots fade around the ring
+			d.modulate.a = lerpf(1.0, 0.45, float((i - gap_start - gap + count) % count) / count)
+			d.scale = Vector2(0.1, 0.1)
+			d.create_tween().tween_property(d, "scale", Vector2.ONE, 0.25)
+			dots.append(d)
+		var spin_dir := 1.0 if wave % 2 == 0 else -1.0
+		var freeze_t := (2.0 if debuffed else 1.6) / speed_mult
+		var spin := pivot.create_tween() # short pause, then the spinner turns
+		spin.tween_interval(0.45)
+		spin.tween_property(pivot, "rotation", spin_dir * TAU * 0.55, freeze_t + 0.4).as_relative()
 
 		var buf := Label.new()
-		buf.text = "BUFFERING..."
+		buf.text = "BUFFERING... 0%"
 		buf.modulate = Color(0.65, 0.9, 1.0)
-		buf.position = center + Vector2(-42, -58)
-		battle.arena_bullets.add_child(buf)
+		buf.size = Vector2(160, 20)
+		buf.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		buf.position = Vector2(clampf(center.x - 80.0, 0.0, w - 160.0), -26.0)
+		battle.bullet_container.add_child(buf)
 
-		# Risky Wi-Fi cancel icon farther away, clamped safely inside DodgeBox
+		# WiFi icon: inside the box, outside the ring (as far from the ring as fits)
 		var state := {"cancelled": false}
-		var box_min: Vector2 = battle.box_to_view(Vector2(34.0, 34.0))
-		var box_max: Vector2 = battle.box_to_view(box.size - Vector2(34.0, 34.0))
-		var wifi_pos := (center + Vector2.from_angle(base_ang + 0.35) * 110.0).clamp(box_min, box_max)
-		if wifi_pos.distance_to(center) < 75.0:
-			wifi_pos = (center - Vector2.from_angle(base_ang + 0.35) * 110.0).clamp(box_min, box_max)
-
+		var corners := [Vector2(30, 30), Vector2(w - 30, 30), Vector2(30, h - 30), Vector2(w - 30, h - 30)]
+		var wifi_pos: Vector2 = corners[0]
+		for cpos in corners:
+			if (cpos as Vector2).distance_to(center) > wifi_pos.distance_to(center):
+				wifi_pos = cpos
 		var wifi := Area2D.new()
 		wifi.collision_layer = 2
 		wifi.collision_mask = 1
@@ -1106,6 +1254,7 @@ static func _run_hotel_wifi(battle: Control, box: Panel, speed_mult: float, debu
 		wv.size = Vector2(28, 28)
 		wv.position = Vector2(-14, -14)
 		wv.color = Color(0.25, 0.95, 0.72, 0.9)
+		wv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		wifi.add_child(wv)
 		var wl := Label.new()
 		wl.text = "WiFi"
@@ -1113,32 +1262,40 @@ static func _run_hotel_wifi(battle: Control, box: Panel, speed_mult: float, debu
 		wl.add_theme_font_size_override("font_size", 10)
 		wl.modulate = Color(0.05, 0.15, 0.15)
 		wifi.add_child(wl)
-		battle.arena_bullets.add_child(wifi)
+		var pulse := wifi.create_tween().set_loops()
+		pulse.tween_property(wifi, "scale", Vector2(1.15, 1.15), 0.25)
+		pulse.tween_property(wifi, "scale", Vector2.ONE, 0.25)
+		battle.bullet_container.add_child(wifi)
 		wifi.body_entered.connect(func(body: Node2D):
 			if body == battle.soul_player and not state["cancelled"]:
 				state["cancelled"] = true
-				for entry in orbs:
-					if is_instance_valid(entry["node"]): entry["node"].queue_free()
+				if is_instance_valid(pivot): pivot.queue_free()
 				if is_instance_valid(wifi): wifi.queue_free()
 				if is_instance_valid(buf): buf.text = "SIGNAL FIXED!"
 		)
 
-		var freeze_t := 1.38 if debuffed else 1.15
-		await battle.get_tree().create_timer(freeze_t).timeout
-		if is_instance_valid(buf): buf.queue_free()
+		var t := 0.0
+		while t < freeze_t and not battle.is_turn_ended() and not state["cancelled"]:
+			await battle.get_tree().process_frame
+			t += battle.get_process_delta_time()
+			if is_instance_valid(buf):
+				buf.text = "BUFFERING... %d%%" % mini(int(t / freeze_t * 99.0), 99)
 		if is_instance_valid(wifi): wifi.queue_free()
 		if battle.is_turn_ended() or state["cancelled"]:
-			await battle.get_tree().create_timer(0.35).timeout
+			await battle.get_tree().create_timer(0.5).timeout
+			if is_instance_valid(buf): buf.queue_free()
 			continue
 
-		var launch_t := (1.15 if debuffed else 0.95) / speed_mult
-		for entry in orbs:
-			if not is_instance_valid(entry["node"]): continue
-			var o: Area2D = entry["node"]
-			var tw := o.create_tween()
-			tw.tween_property(o, "position", entry["end"] as Vector2, launch_t)
-			tw.tween_callback(o.queue_free)
-		await battle.get_tree().create_timer(launch_t + 0.35).timeout
+		# Collapse: every dot rushes into the middle
+		if is_instance_valid(buf): buf.text = "CONNECTION LOST"
+		var collapse_t := 0.35 / speed_mult
+		for d in dots:
+			if is_instance_valid(d):
+				d.create_tween().tween_property(d, "position", Vector2.ZERO, collapse_t).set_ease(Tween.EASE_IN)
+		await battle.get_tree().create_timer(collapse_t + 0.25).timeout
+		if is_instance_valid(pivot): pivot.queue_free()
+		if is_instance_valid(buf): buf.queue_free()
+		await battle.get_tree().create_timer(0.3).timeout
 
 static func _run_executive_review(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
 	battle.set_no_box_mode(true)
@@ -1192,6 +1349,25 @@ static func _run_stock_line(battle: Control, box: Panel, speed_mult: float, wave
 		var h: float = box.size.y
 		var holder := Node2D.new()
 		battle.bullet_container.add_child(holder)
+		# Chart look: faint grid + a ticker that follows the pen
+		for gx in range(1, 6):
+			var vline := ColorRect.new()
+			vline.size = Vector2(1, h)
+			vline.position = Vector2(box.size.x * gx / 6.0, 0)
+			vline.color = Color(1, 1, 1, 0.07)
+			vline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			holder.add_child(vline)
+		for gy in range(1, 4):
+			var hline := ColorRect.new()
+			hline.size = Vector2(box.size.x, 1)
+			hline.position = Vector2(0, h * gy / 4.0)
+			hline.color = Color(1, 1, 1, 0.07)
+			hline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			holder.add_child(hline)
+		var ticker := Label.new()
+		ticker.add_theme_font_size_override("font_size", 12)
+		ticker.z_index = 3
+		holder.add_child(ticker)
 
 		var cursor := Polygon2D.new() # Mouse-pointer shape, tip at (0, 0)
 		cursor.polygon = PackedVector2Array([Vector2(0, 0), Vector2(-18, -9), Vector2(-13, -2), Vector2(-22, -2), Vector2(-22, 2), Vector2(-13, 2), Vector2(-18, 9)])
@@ -1208,6 +1384,7 @@ static func _run_stock_line(battle: Control, box: Panel, speed_mult: float, wave
 		cursor.position = pts[0]
 		holder.add_child(cursor)
 
+		var price := 420.69
 		for k in range(legs):
 			if battle.is_turn_ended() or not is_instance_valid(holder): break
 			var a := pts[k]
@@ -1253,6 +1430,10 @@ static func _run_stock_line(battle: Control, box: Panel, speed_mult: float, wave
 				var tip := a.lerp(b, minf(t / dur, 1.0))
 				line.set_point_position(1, tip)
 				cursor.position = tip
+				price += (-1.0 if falling else 1.0) * 37.0 * battle.get_physics_process_delta_time() * 10.0
+				ticker.text = "$BASIC %.2f %s" % [price, "v" if falling else "^"]
+				ticker.modulate = Color(1.0, 0.4, 0.4) if falling else Color(0.4, 1.0, 0.55)
+				ticker.position = tip + Vector2(-40.0, -30.0 if tip.y > 40.0 else 12.0)
 				if rect:
 					rect.size.x = maxf(a.distance_to(tip), 1.0)
 					col.position = (a + tip) * 0.5
@@ -1421,6 +1602,42 @@ static func _skin_bullet_as_baton(area: Area2D, box_size: Vector2, moving_left: 
 	holder.scale = Vector2(-1.0 if moving_left else 1.0, 1.0)
 	holder.add_child(spr)
 	area.add_child(holder)
+
+# A coffee order: a little row of the team's coffee cups (assets/Coffee 32.png) with the
+# order shouted above it. Falls back to plain brown blocks if the sprite is missing.
+static func _spawn_coffee_order(battle: Control, start_pos: Vector2, end_pos: Vector2, duration: float, order_text: String) -> void:
+	var holder := Node2D.new()
+	holder.position = start_pos
+	battle.bullet_container.add_child(holder)
+	var tex_path := "res://assets/Coffee 32.png"
+	var tex: Texture2D = load(tex_path) if ResourceLoader.exists(tex_path) else null
+	for k in range(3):
+		var off := Vector2((k - 1) * 34.0, 0.0)
+		var cup := _create_bullet_area(battle, off, Vector2(24, 30), Color(0.42, 0.27, 0.16), holder)
+		if tex:
+			for child in cup.get_children():
+				if child is ColorRect:
+					child.visible = false
+			var spr := Sprite2D.new()
+			spr.texture = tex
+			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			spr.scale = Vector2(1.5, 1.5) # 32px art -> 48px, cup body ~ 24x30
+			spr.position = Vector2(-1.5, -4.0) # cup isn't centred in its 32x32 canvas
+			cup.add_child(spr)
+		var bob := cup.create_tween().set_loops(8) # cups jiggle on the tray
+		bob.tween_property(cup, "rotation", 0.12, 0.12 + k * 0.02)
+		bob.tween_property(cup, "rotation", -0.12, 0.12 + k * 0.02)
+	var lbl := Label.new()
+	lbl.text = order_text
+	lbl.size = Vector2(110, 16)
+	lbl.position = Vector2(-55, -34)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.modulate = Color(1.0, 0.92, 0.75)
+	holder.add_child(lbl)
+	var tw := holder.create_tween()
+	tw.tween_property(holder, "position", end_pos, duration)
+	tw.tween_callback(holder.queue_free)
 
 static func _spawn_text_bullet(battle: Control, start_pos: Vector2, end_pos: Vector2, box_size: Vector2, duration: float, text_label: String) -> void:
 	var area := _spawn_rect_bullet_to(battle, start_pos, end_pos, box_size, duration, Color(0.42, 0.27, 0.16))

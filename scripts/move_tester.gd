@@ -36,6 +36,22 @@ const MOVES: Array[String] = [
 	"falling_objects",
 ]
 
+# Which character uses which attack (copied from the room scenes' EnemyNPC settings).
+# "a+b" = the game plays a, then b, in the same turn. Update this if a boss's attacks change.
+const GROUPS: Array = [
+	{"name": "Security Guard (Outside)", "moves": ["flashlight_sweep", "spinning_baton", "baton_sweep"]},
+	{"name": "Hallway Janitor (Lobby)", "moves": ["janitor_wipe"]},
+	{"name": "Intern (Cubicles)", "moves": ["blame_game", "paper_jam"]},
+	{"name": "Intern 2", "moves": ["paper_jam"]},
+	{"name": "Manager", "moves": ["micromanage_shrink", "scope_creep", "P2: office_maze", "P2: scope_creep+micromanage_shrink"]},
+	{"name": "Accountant (Fund Office)", "moves": ["stock_line+audit_blasters", "bear_and_bull+audit_blasters", "P2: wall_slam+audit_waves", "P2: candlestick_waves+audit_blasters", "P2: spreadsheet_rain+wall_slam"]},
+	{"name": "C.E.O.", "moves": ["round_of_layoffs", "hotel_wifi", "P2: restructuring", "P2: stock_shrink", "P2: infinity_top+infinity_bottom", "P3: executive_review"]},
+]
+
+# Talk modes from the real battle: Safe talk = debuffed next turn, Spicy talk = 1.28x speed.
+enum TalkMode { NORMAL, DEBUFFED, BUFFED }
+const SPICY_SPEED_MULT: float = 1.28
+
 const SOUL_SPEED: float = 180.0
 const SOUL_RADIUS: float = 17.0
 const DEFAULT_BOX_SIZE := Vector2(420.0, 260.0)
@@ -62,17 +78,89 @@ var color_bullets: Array[Area2D] = []
 var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
 var no_box_mode: bool = false
 var box_tween: Tween = null
+var talk_mode: int = TalkMode.NORMAL
+var mode_select: OptionButton = null
 var running_move_token: int = -1 # run_token of the move whose script is still playing, -1 = none
 
 func _ready() -> void:
+	var vbox: VBoxContainer = debuff_toggle.get_parent()
+	# Talk mode picker replaces the old Debuffed checkbox
+	debuff_toggle.visible = false
+	mode_select = OptionButton.new()
+	mode_select.add_item("Normal", TalkMode.NORMAL)
+	mode_select.add_item("Debuffed (Safe Talk)", TalkMode.DEBUFFED)
+	mode_select.add_item("Buffed (Spicy Talk, 1.28x)", TalkMode.BUFFED)
+	mode_select.focus_mode = Control.FOCUS_NONE
+	mode_select.item_selected.connect(func(i: int): talk_mode = mode_select.get_item_id(i))
+	vbox.add_child(mode_select)
+	vbox.move_child(mode_select, debuff_toggle.get_index())
+
+	run_all_btn.focus_mode = Control.FOCUS_NONE
 	run_all_btn.pressed.connect(_on_run_all)
-	for move_name in MOVES:
-		var btn := Button.new()
-		btn.text = move_name
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.pressed.connect(func(): _run_single(move_name))
-		move_list.add_child(btn)
+	var stop_btn := Button.new()
+	stop_btn.text = "STOP"
+	stop_btn.focus_mode = Control.FOCUS_NONE
+	stop_btn.modulate = Color(1.0, 0.55, 0.55)
+	stop_btn.pressed.connect(_on_stop)
+	vbox.add_child(stop_btn)
+	vbox.move_child(stop_btn, run_all_btn.get_index() + 1)
+
+	var scroll: ScrollContainer = move_list.get_parent()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED # keep the per-character Run buttons visible
+	var groups: Array = GROUPS.duplicate(true)
+	groups.append({"name": "Other / not used by a boss", "moves": _unassigned_moves()})
+	for g in groups:
+		var header := HBoxContainer.new()
+		var lbl := Label.new()
+		lbl.text = str(g["name"])
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.clip_text = true
+		lbl.add_theme_color_override("font_color", Color(0.96, 0.84, 0.38))
+		lbl.add_theme_font_size_override("font_size", 13)
+		header.add_child(lbl)
+		var group_moves: Array = g["moves"]
+		var run_group := Button.new()
+		run_group.text = "Run all"
+		run_group.focus_mode = Control.FOCUS_NONE
+		run_group.pressed.connect(func(): _run_list(group_moves, str(g["name"])))
+		header.add_child(run_group)
+		move_list.add_child(header)
+		for entry in group_moves:
+			var btn := Button.new()
+			btn.text = "   " + str(entry)
+			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			btn.focus_mode = Control.FOCUS_NONE
+			btn.clip_text = true
+			btn.add_theme_font_size_override("font_size", 13)
+			btn.tooltip_text = str(entry)
+			var move_name: String = str(entry)
+			btn.pressed.connect(func(): _run_single(move_name))
+			move_list.add_child(btn)
 	_update_status("Pick a move on the left (or Run All)")
+
+# Moves in MOVES that no boss uses on their own
+func _unassigned_moves() -> Array:
+	var used := {}
+	for g in GROUPS:
+		for entry in g["moves"]:
+			for part in _strip_phase(str(entry)).split("+", false):
+				used[part.strip_edges()] = true
+	var out: Array = []
+	for m in MOVES:
+		if not used.has(m):
+			out.append(m)
+	return out
+
+func _strip_phase(entry: String) -> String:
+	var i := entry.find(": ")
+	return entry.substr(i + 2) if i != -1 else entry
+
+func _on_stop() -> void:
+	run_token += 1 # cancels Run All / any running move
+	in_dodge_phase = false
+	_clear_bullets()
+	await reset_dodge_box(0.15)
+	_update_status("Stopped.  |  Hits: %d" % hits_taken)
 
 func _physics_process(delta: float) -> void:
 	box_bullets.position = dodge_box.position
@@ -160,17 +248,24 @@ func _run_single(move_name: String) -> void:
 	await _execute_move(move_name, my_token)
 
 func _on_run_all() -> void:
+	var everything: Array = []
+	for g in GROUPS:
+		everything.append_array(g["moves"])
+	everything.append_array(_unassigned_moves())
+	await _run_list(everything, "everything")
+
+func _run_list(entries: Array, label: String) -> void:
 	run_token += 1
 	var my_token := run_token
-	for move_name in MOVES:
+	for entry in entries:
 		if my_token != run_token:
 			return
-		await _execute_move(move_name, my_token)
+		await _execute_move(str(entry), my_token)
 		if my_token != run_token:
 			return
 		await get_tree().create_timer(0.45).timeout
 	if my_token == run_token:
-		_update_status("Finished all %d moves! Hits taken: %d" % [MOVES.size(), hits_taken])
+		_update_status("Finished %s (%d moves)! Hits taken: %d" % [label, entries.size(), hits_taken])
 
 func _execute_move(move_name: String, my_token: int) -> void:
 	in_dodge_phase = false # tells the move that's still playing to stop (is_turn_ended() -> true)
@@ -194,10 +289,21 @@ func _execute_move(move_name: String, my_token: int) -> void:
 	soul_player.position = box_to_view(dodge_box.size * 0.5)
 	maze_cleared = false
 	in_dodge_phase = true
-	_update_status("NOW TESTING: %s%s  |  Hits: %d" % [move_name, " (DEBUFFED)" if debuff_toggle.button_pressed else "", hits_taken])
+	var mode_tag: String = ["", " (DEBUFFED)", " (BUFFED)"][talk_mode]
+	_update_status("NOW TESTING: %s%s  |  Hits: %d" % [move_name, mode_tag, hits_taken])
 
+	var debuffed: bool = talk_mode == TalkMode.DEBUFFED
+	var speed: float = SPICY_SPEED_MULT if talk_mode == TalkMode.BUFFED else -1.0
 	running_move_token = my_token
-	await BossAttacks.run_pattern(self, move_name, debuff_toggle.button_pressed)
+	# Same as the real battle: "a+b" plays a, clears, then plays b
+	var parts: PackedStringArray = _strip_phase(move_name).split("+", false)
+	for p_i in range(parts.size()):
+		if is_turn_ended() or my_token != run_token:
+			break
+		await BossAttacks.run_pattern(self, parts[p_i].strip_edges(), debuffed, speed)
+		if p_i < parts.size() - 1 and not is_turn_ended():
+			_clear_bullets(true)
+			await get_tree().create_timer(0.22).timeout
 	if running_move_token == my_token:
 		running_move_token = -1
 	if my_token != run_token:
