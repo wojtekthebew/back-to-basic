@@ -1,22 +1,32 @@
 [gd_scene format=3 uid="uid://dri0p3s6o2y0g"]
 
 [ext_resource type="PackedScene" uid="uid://bx6ae5x4splsd" path="res://scenes/Prefabs/CoffeeStation.tscn" id="2_7fqh2"]
+[ext_resource type="Texture2D" uid="uid://6xf01pmcycbu" path="res://assets/receptionist desk 32.png" id="2_i2u12"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="2_xvvl7"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="3_ihlaw"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="4_ke0bf"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_ihlaw"]
 [ext_resource type="PackedScene" uid="uid://tr2nxr12elto" path="res://scenes/QuestNPC.tscn" id="6_ke0bf"]
 [ext_resource type="PackedScene" uid="uid://be517c5kgpblc" path="res://scenes/HintNPC.tscn" id="7_s6u8t"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/intern1.png" id="8_intern"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/intern1-hurt.png" id="9_intern_hurt"]
-[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="10_hint"]
-[ext_resource type="Texture2D" path="res://assets/window 32.png" id="11_window"]
-[ext_resource type="Texture2D" path="res://assets/whiteboard company 32.png" id="12_whiteboard"]
-[ext_resource type="Texture2D" path="res://assets/beanbag 32.png" id="13_beanbag"]
-[ext_resource type="Texture2D" path="res://assets/printer 32.png" id="14_printer"]
-[ext_resource type="Texture2D" path="res://assets/Bitcoin miner 32.png" id="15_miner"]
-[ext_resource type="Texture2D" path="res://assets/carpet hori 32.png" id="16_carpet_h"]
+[ext_resource type="Texture2D" uid="uid://cpxuwnal5yyer" path="res://assets/sprites/Boss guede/intern1.png" id="8_intern"]
+[ext_resource type="Texture2D" uid="uid://6jgho00fr6cl" path="res://assets/sprites/Boss guede/intern1-hurt.png" id="9_intern_hurt"]
+[ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="10_hint"]
+[ext_resource type="Texture2D" uid="uid://btbxiq51ao6yk" path="res://assets/window 32.png" id="11_window"]
+[ext_resource type="Texture2D" uid="uid://d35wy4ip2tkai" path="res://assets/whiteboard company 32.png" id="12_whiteboard"]
+[ext_resource type="Texture2D" uid="uid://cwj1qltd68aa3" path="res://assets/shredder 32.png" id="13_8m47x"]
+[ext_resource type="Texture2D" uid="uid://m2xicxt8a375" path="res://assets/beanbag 32.png" id="13_beanbag"]
+[ext_resource type="Texture2D" uid="uid://dov0g2h07pejs" path="res://assets/printer 32.png" id="14_printer"]
+[ext_resource type="Texture2D" uid="uid://b6pexg8jio1q0" path="res://assets/carpet hori 32.png" id="16_carpet_h"]
 [ext_resource type="PackedScene" path="res://scenes/Prefabs/Intern2.tscn" id="17_intern2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
+size = Vector2(1168, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8qhen"]
+size = Vector2(25, 543.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_agub3"]
+size = Vector2(24.489788, 46.139523)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_printer"]
 size = Vector2(56, 56)
@@ -27,12 +37,6 @@ size = Vector2(4, 381)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p8gv5"]
 size = Vector2(92, 4)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
-size = Vector2(1168, 20)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_8qhen"]
-size = Vector2(25, 543.5)
-
 [node name="OfficeCubicles" type="Node2D" unique_id=980430730]
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1867812846]
@@ -40,6 +44,234 @@ offset_right = 40.0
 offset_bottom = 40.0
 scale = Vector2(28.781786, 13.401809)
 color = Color(0.3180198, 0.31801978, 0.31801975, 1)
+
+[node name="Wall3" type="ColorRect" parent="." unique_id=2022262434]
+offset_left = 1132.0
+offset_top = 5.0
+offset_right = 1549.0
+offset_bottom = 35.0
+scale = Vector2(0.049, 18.079996)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="Wall4" type="ColorRect" parent="." unique_id=1995013927]
+offset_left = 1.0
+offset_top = -1.0
+offset_right = 418.00006
+offset_bottom = 29.0
+scale = Vector2(2.76, 0.57)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="Wall5" type="ColorRect" parent="." unique_id=632049079]
+offset_left = 1.0
+offset_top = 533.0
+offset_right = 418.00006
+offset_bottom = 563.0
+scale = Vector2(2.76, 0.57)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="Wall6" type="ColorRect" parent="." unique_id=736977533]
+offset_left = 2.0000005
+offset_top = 4.9999995
+offset_right = 419.0
+offset_bottom = 35.0
+scale = Vector2(0.049, 18.279997)
+color = Color(0.65012825, 0.6501283, 0.65012825, 1)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1229871728]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1361329231]
+position = Vector2(574, 4)
+shape = SubResource("RectangleShape2D_6xxx0")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=369441783]
+position = Vector2(576, 544)
+shape = SubResource("RectangleShape2D_6xxx0")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=2040414051]
+position = Vector2(9, 276.25)
+shape = SubResource("RectangleShape2D_8qhen")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=1372667384]
+position = Vector2(1145, 269)
+shape = SubResource("RectangleShape2D_8qhen")
+
+[node name="CoffeeStation" parent="." unique_id=60177490 instance=ExtResource("2_7fqh2")]
+position = Vector2(46, 396)
+
+[node name="Sprite2D2" type="Sprite2D" parent="CoffeeStation" unique_id=2121223879]
+position = Vector2(-3, 17)
+scale = Vector2(1.53125, 1.0000004)
+texture = ExtResource("2_i2u12")
+
+[node name="Intern" parent="." unique_id=1878682137 instance=ExtResource("3_ihlaw")]
+position = Vector2(144, 408)
+enemy_id = "intern"
+display_name = "Intern 1"
+fight_texture = ExtResource("8_intern")
+fight_hurt_texture = ExtResource("9_intern_hurt")
+personality_style = "intern"
+attacks = Array[String](["blame_game", "paper_jam"])
+attack_banter = Array[String](["DON'T BLAME ME! PICK A SAFE SPOT!", "THE PRINTER IS JAMMED AGAIN!"])
+starter_dialogue = Array[String](["Hey you!", "You can't be here!"])
+slap_story_dialogue = Array[String](["Intern 1: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern 1: Yeah well, the new execs replaced equity with 'experience'!", "Intern 1: The Manager's been screaming for her oat latte all morning—nobody else will even go near her office! | You: Sounds like she's hoarding one of the CEO keycard pieces."])
+hit_cap_dialogue = Array[String](["Intern 1: Ugh, stop getting hit and let me finish these coffee orders!"])
+talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern 1: Pay?! They said 'founder proximity' counts as compensation! | : Her morale drops. Projectiles move 20% slower next turn.", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern 1: Wait—you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern 1: I can't! If I miss the Manager's oat latte run, I'm dead!"])
+defeat_dialogue = Array[String](["Man, I'm not paid enough for this.", "I still have to rush up to the Manager's office without her coffee..."])
+
+[node name="InternAmbush" parent="Intern" unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("4_ke0bf")]
+position = Vector2(-54, -324)
+target_enemy = NodePath("..")
+
+[node name="TripwireShape" parent="Intern/InternAmbush" index="0" unique_id=1696043443]
+position = Vector2(0, 71)
+scale = Vector2(2, 4.1200004)
+
+[node name="Point1" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
+position = Vector2(52, -19)
+
+[node name="Point2" type="Marker2D" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=863172986]
+position = Vector2(53, 293)
+
+[node name="OfficeDecor" type="Node2D" parent="." unique_id=1442001001]
+
+[node name="Table2" type="Sprite2D" parent="OfficeDecor" unique_id=1414692725]
+position = Vector2(159, 513)
+scale = Vector2(3.0937505, 1.3437504)
+texture = ExtResource("2_i2u12")
+
+[node name="Carpet0" type="Sprite2D" parent="OfficeDecor" unique_id=1442001002]
+position = Vector2(1000, 249)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_h")
+
+[node name="Carpet1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001003]
+position = Vector2(1064, 249)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_h")
+
+[node name="Window1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001005]
+position = Vector2(353, 30)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("11_window")
+
+[node name="Window2" type="Sprite2D" parent="OfficeDecor" unique_id=1442001006]
+position = Vector2(655, 30)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("11_window")
+
+[node name="Window3" type="Sprite2D" parent="OfficeDecor" unique_id=1442001007]
+position = Vector2(960, 30)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("11_window")
+
+[node name="Table" type="Sprite2D" parent="OfficeDecor" unique_id=917666584]
+position = Vector2(275, 180)
+scale = Vector2(3.062501, 1.3437504)
+texture = ExtResource("2_i2u12")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="OfficeDecor/Table" unique_id=946761994]
+position = Vector2(0, -6.697673)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDecor/Table/StaticBody2D" unique_id=723115088]
+position = Vector2(0.4897995, -4.4651184)
+shape = SubResource("RectangleShape2D_agub3")
+
+[node name="CompanyWhiteboard" type="Sprite2D" parent="OfficeDecor" unique_id=1442001008]
+position = Vector2(276, 156)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("12_whiteboard")
+
+[node name="Beanbag1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001009]
+position = Vector2(276.8, 219.8)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("13_beanbag")
+
+[node name="Beanbag2" type="Sprite2D" parent="OfficeDecor" unique_id=1442001010]
+position = Vector2(335, 246)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("13_beanbag")
+
+[node name="Beanbag3" type="Sprite2D" parent="OfficeDecor" unique_id=898492034]
+position = Vector2(220, 248)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("13_beanbag")
+
+[node name="OfficePrinter" type="StaticBody2D" parent="OfficeDecor" unique_id=1442001012]
+position = Vector2(162, 492)
+script = ExtResource("10_hint")
+npc_name = ""
+dialogue_lines = Array[String](["A perpetually jammed printer. Still warmer than the coffee."])
+
+[node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficePrinter" unique_id=1442001013]
+scale = Vector2(2, 2)
+texture = ExtResource("14_printer")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDecor/OfficePrinter" unique_id=1442001014]
+shape = SubResource("RectangleShape2D_printer")
+
+[node name="Carpet2" type="Sprite2D" parent="OfficeDecor" unique_id=393333592]
+position = Vector2(1128, 249)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_h")
+
+[node name="Carpet3" type="Sprite2D" parent="OfficeDecor" unique_id=1147043906]
+position = Vector2(936, 249)
+scale = Vector2(2, 2)
+texture = ExtResource("16_carpet_h")
+
+[node name="Table3" type="Sprite2D" parent="OfficeDecor" unique_id=1371347799]
+position = Vector2(232, 513)
+scale = Vector2(3.0937505, 1.3437504)
+texture = ExtResource("2_i2u12")
+
+[node name="Table4" type="Sprite2D" parent="OfficeDecor" unique_id=1184702462]
+position = Vector2(306, 513)
+scale = Vector2(3.0937505, 1.3437504)
+texture = ExtResource("2_i2u12")
+
+[node name="OfficePrinter2" type="StaticBody2D" parent="OfficeDecor" unique_id=499119525]
+position = Vector2(234, 492)
+script = ExtResource("10_hint")
+npc_name = ""
+dialogue_lines = Array[String](["A perpetually jammed printer. Still warmer than the coffee."])
+
+[node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficePrinter2" unique_id=293388626]
+scale = Vector2(2, 2)
+texture = ExtResource("14_printer")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDecor/OfficePrinter2" unique_id=20063336]
+shape = SubResource("RectangleShape2D_printer")
+
+[node name="OfficePrinter3" type="StaticBody2D" parent="OfficeDecor" unique_id=1314731820]
+position = Vector2(309, 492)
+script = ExtResource("10_hint")
+npc_name = ""
+dialogue_lines = Array[String](["A normal and working printer. Finally one that isn't broken"])
+
+[node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficePrinter3" unique_id=1285698016]
+scale = Vector2(2, 2)
+texture = ExtResource("14_printer")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDecor/OfficePrinter3" unique_id=466672360]
+shape = SubResource("RectangleShape2D_printer")
+
+[node name="Window4" type="Sprite2D" parent="OfficeDecor" unique_id=694368141]
+position = Vector2(90, 30.000002)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("11_window")
+
+[node name="OfficeShredder" type="StaticBody2D" parent="OfficeDecor" unique_id=351934408]
+position = Vector2(90, 502)
+script = ExtResource("10_hint")
+npc_name = ""
+dialogue_lines = Array[String](["Its a shredder. It shreds all documents."])
+
+[node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficeShredder" unique_id=1831323850]
+scale = Vector2(2, 2)
+texture = ExtResource("13_8m47x")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDecor/OfficeShredder" unique_id=1865712430]
+shape = SubResource("RectangleShape2D_printer")
 
 [node name="Cubicles Placeholder" type="Node2D" parent="." unique_id=1605259507]
 
@@ -423,88 +655,6 @@ offset_right = 924.0
 offset_bottom = 439.0
 color = Color(0, 0, 0, 1)
 
-[node name="Wall3" type="ColorRect" parent="." unique_id=2022262434]
-offset_left = 1132.0
-offset_top = 5.0
-offset_right = 1549.0
-offset_bottom = 35.0
-scale = Vector2(0.049, 18.079996)
-color = Color(0.65012825, 0.6501283, 0.65012825, 1)
-
-[node name="Wall4" type="ColorRect" parent="." unique_id=1995013927]
-offset_left = 1.0
-offset_top = -1.0
-offset_right = 418.00006
-offset_bottom = 29.0
-scale = Vector2(2.76, 0.57)
-color = Color(0.65012825, 0.6501283, 0.65012825, 1)
-
-[node name="Wall5" type="ColorRect" parent="." unique_id=632049079]
-offset_left = 1.0
-offset_top = 533.0
-offset_right = 418.00006
-offset_bottom = 563.0
-scale = Vector2(2.76, 0.57)
-color = Color(0.65012825, 0.6501283, 0.65012825, 1)
-
-[node name="Wall6" type="ColorRect" parent="." unique_id=736977533]
-offset_left = 2.0000005
-offset_top = 4.9999995
-offset_right = 419.0
-offset_bottom = 35.0
-scale = Vector2(0.049, 18.279997)
-color = Color(0.65012825, 0.6501283, 0.65012825, 1)
-
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1229871728]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1361329231]
-position = Vector2(574, 4)
-shape = SubResource("RectangleShape2D_6xxx0")
-
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=369441783]
-position = Vector2(576, 544)
-shape = SubResource("RectangleShape2D_6xxx0")
-
-[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=2040414051]
-position = Vector2(9, 276.25)
-shape = SubResource("RectangleShape2D_8qhen")
-
-[node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=1372667384]
-position = Vector2(1145, 269)
-shape = SubResource("RectangleShape2D_8qhen")
-
-[node name="CoffeeStation" parent="." unique_id=60177490 instance=ExtResource("2_7fqh2")]
-position = Vector2(35, 410)
-
-[node name="Intern" parent="." unique_id=1878682137 instance=ExtResource("3_ihlaw")]
-position = Vector2(144, 408)
-enemy_id = "intern"
-display_name = "Intern 1"
-fight_texture = ExtResource("8_intern")
-fight_hurt_texture = ExtResource("9_intern_hurt")
-personality_style = "intern"
-attacks = Array[String](["blame_game", "paper_jam"])
-attack_banter = Array[String](["DON'T BLAME ME! PICK A SAFE SPOT!", "THE PRINTER IS JAMMED AGAIN!"])
-starter_dialogue = Array[String](["Hey you!", "You can't be here!"])
-slap_story_dialogue = Array[String](["Intern 1: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern 1: Yeah well, the new execs replaced equity with 'experience'!", "Intern 1: The Manager's been screaming for her oat latte all morning—nobody else will even go near her office! | You: Sounds like she's hoarding one of the CEO keycard pieces."])
-hit_cap_dialogue = Array[String](["Intern 1: Ugh, stop getting hit and let me finish these coffee orders!"])
-talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern 1: Pay?! They said 'founder proximity' counts as compensation! | : Her morale drops. Projectiles move 20% slower next turn.", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern 1: Wait—you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern 1: I can't! If I miss the Manager's oat latte run, I'm dead!"])
-defeat_dialogue = Array[String](["Man, I'm not paid enough for this.", "I still have to rush up to the Manager's office without her coffee..."])
-
-[node name="InternAmbush" parent="Intern" unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("4_ke0bf")]
-position = Vector2(-54, -324)
-target_enemy = NodePath("..")
-
-[node name="TripwireShape" parent="Intern/InternAmbush" index="0" unique_id=1696043443]
-position = Vector2(0, 71)
-scale = Vector2(2, 4.1200004)
-
-[node name="Point1" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
-position = Vector2(52, -19)
-
-[node name="Point2" type="Marker2D" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=863172986]
-position = Vector2(53, 293)
-
 [node name="Stairs" parent="." unique_id=1001734089 instance=ExtResource("5_ihlaw")]
 position = Vector2(23, 74)
 rotation = 3.1415927
@@ -520,7 +670,7 @@ offset_bottom = 22.894737
 scale = Vector2(0.52, 0.85526234)
 
 [node name="FUND office door" parent="." unique_id=193465185 instance=ExtResource("5_ihlaw")]
-position = Vector2(401.00003, 538)
+position = Vector2(652, 538)
 scale = Vector2(3.36, 0.9200011)
 target_scene = "uid://dv4roy38ucofo"
 target_spawn_id = "marker1"
@@ -578,7 +728,7 @@ scale = Vector2(0.6, 0.6)
 dialogue_lines = Array[String](["Pro tip: your old founder reflexes still let you hit [Z] to CTRL+Z once per fight."])
 
 [node name="CEO Stairs" parent="." unique_id=1869397606 instance=ExtResource("5_ihlaw")]
-position = Vector2(1132, 271)
+position = Vector2(1118, 246)
 scale = Vector2(1, 5.16)
 target_scene = "res://scenes/Rooms/CEORoom.tscn"
 target_spawn_id = "from_stairs"
@@ -605,7 +755,7 @@ text = "Big ass CEO door
 "
 
 [node name="Manager office door" parent="." unique_id=459327796 instance=ExtResource("5_ihlaw")]
-position = Vector2(1030, 14.000002)
+position = Vector2(1068, 13.999999)
 rotation = 3.1415927
 scale = Vector2(3.36, 0.9200011)
 target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
@@ -630,71 +780,6 @@ text = "Managers office"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="OfficeDecor" type="Node2D" parent="." unique_id=1442001001]
-
-[node name="Carpet0" type="Sprite2D" parent="OfficeDecor" unique_id=1442001002]
-position = Vector2(1000, 271)
-scale = Vector2(2, 2)
-texture = ExtResource("16_carpet_h")
-
-[node name="Carpet1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001003]
-position = Vector2(1064, 271)
-scale = Vector2(2, 2)
-texture = ExtResource("16_carpet_h")
-
-[node name="Window0" type="Sprite2D" parent="OfficeDecor" unique_id=1442001004]
-position = Vector2(160, 30)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("11_window")
-
-[node name="Window1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001005]
-position = Vector2(310, 30)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("11_window")
-
-[node name="Window2" type="Sprite2D" parent="OfficeDecor" unique_id=1442001006]
-position = Vector2(655, 30)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("11_window")
-
-[node name="Window3" type="Sprite2D" parent="OfficeDecor" unique_id=1442001007]
-position = Vector2(960, 30)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("11_window")
-
-[node name="CompanyWhiteboard" type="Sprite2D" parent="OfficeDecor" unique_id=1442001008]
-position = Vector2(245, 34)
-scale = Vector2(2.2, 2.2)
-texture = ExtResource("12_whiteboard")
-
-[node name="Beanbag1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001009]
-position = Vector2(255, 220)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("13_beanbag")
-
-[node name="Beanbag2" type="Sprite2D" parent="OfficeDecor" unique_id=1442001010]
-position = Vector2(295, 265)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("13_beanbag")
-
-[node name="MinerRig" type="Sprite2D" parent="OfficeDecor" unique_id=1442001011]
-position = Vector2(495, 95)
-scale = Vector2(1.6, 1.6)
-texture = ExtResource("15_miner")
-
-[node name="OfficePrinter" type="StaticBody2D" parent="OfficeDecor" unique_id=1442001012]
-position = Vector2(240, 495)
-script = ExtResource("10_hint")
-npc_name = ""
-dialogue_lines = Array[String](["A perpetually jammed printer. Still warmer than the coffee."])
-
-[node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficePrinter" unique_id=1442001013]
-scale = Vector2(2, 2)
-texture = ExtResource("14_printer")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="OfficeDecor/OfficePrinter" unique_id=1442001014]
-shape = SubResource("RectangleShape2D_printer")
-
 [node name="CharacterBody2D" parent="." unique_id=870569959 instance=ExtResource("2_xvvl7")]
 position = Vector2(62.99997, 80.00003)
 scale = Vector2(1.0000001, 1)
@@ -702,13 +787,13 @@ scale = Vector2(1.0000001, 1)
 [node name="SpawnMarkers" type="Node2D" parent="." unique_id=647042628]
 
 [node name="marker_fund" type="Marker2D" parent="SpawnMarkers" unique_id=799650856 groups=["spawn_points"]]
-position = Vector2(402, 496)
+position = Vector2(653, 509)
 
 [node name="marker_ceo" type="Marker2D" parent="SpawnMarkers" unique_id=1686464863 groups=["spawn_points"]]
-position = Vector2(1097, 277)
+position = Vector2(1104, 273)
 
 [node name="marker_manager" type="Marker2D" parent="SpawnMarkers" unique_id=885083939 groups=["spawn_points"]]
-position = Vector2(1030, 50)
+position = Vector2(1069, 42)
 
 [node name="marker_stairs" type="Marker2D" parent="SpawnMarkers" unique_id=171495750 groups=["spawn_points"]]
 position = Vector2(56, 76)

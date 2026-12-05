@@ -292,7 +292,7 @@ shape = SubResource("RectangleShape2D_g14qc")
 [node name="Props" type="Node2D" parent="." unique_id=691193787]
 
 [node name="PlanterLeft" type="StaticBody2D" parent="Props" unique_id=1381709728]
-position = Vector2(186.5, 237.4)
+position = Vector2(85, 237)
 script = ExtResource("1_627xb")
 npc_name = ""
 dialogue_lines = Array[String](["Corporate shrubs. Perfectly trimmed. Soulless."])
@@ -336,7 +336,7 @@ texture = ExtResource("12_bush")
 shape = SubResource("RectangleShape2D_e5dtu")
 
 [node name="PlanterRight" type="StaticBody2D" parent="Props" unique_id=1555854750]
-position = Vector2(986, 237.4)
+position = Vector2(1065, 237)
 script = ExtResource("1_627xb")
 npc_name = ""
 dialogue_lines = Array[String](["More corporate shrubs."])
@@ -379,6 +379,94 @@ texture = ExtResource("12_bush")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterRight" unique_id=858672438]
 shape = SubResource("RectangleShape2D_igkey")
 
+[node name="PlanterLeft2" type="StaticBody2D" parent="Props" unique_id=748013192]
+position = Vector2(246, 237)
+script = ExtResource("1_627xb")
+npc_name = ""
+dialogue_lines = Array[String](["Corporate shrubs. Perfectly trimmed. Soulless."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/PlanterLeft2" unique_id=1311997001]
+visible = false
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+mouse_filter = 2
+color = Color(0.35, 0.55, 0.3, 1)
+
+[node name="Label" type="Label" parent="Props/PlanterLeft2" unique_id=841277670]
+visible = false
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 10
+text = "planter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BushLeft" type="Sprite2D" parent="Props/PlanterLeft2" unique_id=35848515]
+position = Vector2(-52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushMid" type="Sprite2D" parent="Props/PlanterLeft2" unique_id=1644826037]
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushRight" type="Sprite2D" parent="Props/PlanterLeft2" unique_id=1456224591]
+position = Vector2(52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterLeft2" unique_id=551228196]
+shape = SubResource("RectangleShape2D_e5dtu")
+
+[node name="PlanterLeft3" type="StaticBody2D" parent="Props" unique_id=192849402]
+position = Vector2(410, 237)
+script = ExtResource("1_627xb")
+npc_name = ""
+dialogue_lines = Array[String](["Corporate shrubs. Perfectly trimmed. Soulless."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/PlanterLeft3" unique_id=2014166856]
+visible = false
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+mouse_filter = 2
+color = Color(0.35, 0.55, 0.3, 1)
+
+[node name="Label" type="Label" parent="Props/PlanterLeft3" unique_id=639908883]
+visible = false
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 10
+text = "planter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BushLeft" type="Sprite2D" parent="Props/PlanterLeft3" unique_id=492109167]
+position = Vector2(-52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushMid" type="Sprite2D" parent="Props/PlanterLeft3" unique_id=1546590824]
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushRight" type="Sprite2D" parent="Props/PlanterLeft3" unique_id=1516680946]
+position = Vector2(52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterLeft3" unique_id=475738475]
+shape = SubResource("RectangleShape2D_e5dtu")
+
 [node name="NoExEmployeesSign" type="StaticBody2D" parent="Props" unique_id=534844616]
 position = Vector2(371, 253.79999)
 script = ExtResource("1_627xb")
@@ -408,6 +496,94 @@ vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/NoExEmployeesSign" unique_id=1366338718]
 shape = SubResource("RectangleShape2D_j4vgv")
+
+[node name="PlanterRight2" type="StaticBody2D" parent="Props" unique_id=593902122]
+position = Vector2(905, 237)
+script = ExtResource("1_627xb")
+npc_name = ""
+dialogue_lines = Array[String](["More corporate shrubs."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/PlanterRight2" unique_id=1736740789]
+visible = false
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+mouse_filter = 2
+color = Color(0.35, 0.55, 0.3, 1)
+
+[node name="Label" type="Label" parent="Props/PlanterRight2" unique_id=1305714053]
+visible = false
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 10
+text = "planter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BushLeft" type="Sprite2D" parent="Props/PlanterRight2" unique_id=1412155570]
+position = Vector2(-52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushMid" type="Sprite2D" parent="Props/PlanterRight2" unique_id=1289285220]
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushRight" type="Sprite2D" parent="Props/PlanterRight2" unique_id=884345830]
+position = Vector2(52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterRight2" unique_id=506094019]
+shape = SubResource("RectangleShape2D_igkey")
+
+[node name="PlanterRight3" type="StaticBody2D" parent="Props" unique_id=1374729280]
+position = Vector2(750, 237)
+script = ExtResource("1_627xb")
+npc_name = ""
+dialogue_lines = Array[String](["More corporate shrubs."])
+
+[node name="Placeholder" type="ColorRect" parent="Props/PlanterRight3" unique_id=2021430815]
+visible = false
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+mouse_filter = 2
+color = Color(0.35, 0.55, 0.3, 1)
+
+[node name="Label" type="Label" parent="Props/PlanterRight3" unique_id=597539965]
+visible = false
+offset_left = -82.0
+offset_top = -24.6
+offset_right = 82.0
+offset_bottom = 24.6
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 10
+text = "planter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BushLeft" type="Sprite2D" parent="Props/PlanterRight3" unique_id=857649717]
+position = Vector2(-52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushMid" type="Sprite2D" parent="Props/PlanterRight3" unique_id=521305651]
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushRight" type="Sprite2D" parent="Props/PlanterRight3" unique_id=1717280144]
+position = Vector2(52, 0)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterRight3" unique_id=78158066]
+shape = SubResource("RectangleShape2D_igkey")
 
 [node name="SecurityBooth" type="StaticBody2D" parent="Props" unique_id=943893227]
 position = Vector2(817.9, 274.3)
@@ -474,9 +650,9 @@ position = Vector2(576, 233.3)
 fight_texture = ExtResource("10_sec")
 fight_hurt_texture = ExtResource("11_sec_hurt")
 attack_damage = 10
-personality_style = "guard"
 use_slap_meter = true
 is_tutorial_fight = true
+personality_style = "guard"
 attacks = Array[String](["flashlight_sweep", "spinning_baton", "baton_sweep"])
 attack_banter = Array[String](["Hold still! Checking the perimeter!", "Standard-issue baton spin!", "Watch the lane—SWEEP INCOMING!"])
 pre_fight_dialogue = Array[String](["Hold it! Building's closed to ex-employees!"])
@@ -533,6 +709,7 @@ shape = SubResource("RectangleShape2D_lehja")
 position = Vector2(125.80002, -24.299988)
 
 [node name="TripwireDash0" type="ColorRect" parent="." unique_id=1593924806]
+visible = false
 offset_left = 419.19998
 offset_top = 204.6
 offset_right = 421.19998
@@ -541,6 +718,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash1" type="ColorRect" parent="." unique_id=1293316916]
+visible = false
 offset_left = 419.19998
 offset_top = 225.1
 offset_right = 421.19998
@@ -549,6 +727,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash2" type="ColorRect" parent="." unique_id=1760200923]
+visible = false
 offset_left = 419.19998
 offset_top = 245.6
 offset_right = 421.19998
@@ -557,6 +736,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash3" type="ColorRect" parent="." unique_id=1232786791]
+visible = false
 offset_left = 419.19998
 offset_top = 266.1
 offset_right = 421.19998
@@ -565,6 +745,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash4" type="ColorRect" parent="." unique_id=240628674]
+visible = false
 offset_left = 419.19998
 offset_top = 286.6
 offset_right = 421.19998
@@ -573,6 +754,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash5" type="ColorRect" parent="." unique_id=142124586]
+visible = false
 offset_left = 419.19998
 offset_top = 307.1
 offset_right = 421.19998
@@ -581,6 +763,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash6" type="ColorRect" parent="." unique_id=534440962]
+visible = false
 offset_left = 419.19998
 offset_top = 327.6
 offset_right = 421.19998
@@ -589,6 +772,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash7" type="ColorRect" parent="." unique_id=347036437]
+visible = false
 offset_left = 419.19998
 offset_top = 348.1
 offset_right = 421.19998
@@ -597,6 +781,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash8" type="ColorRect" parent="." unique_id=1356322585]
+visible = false
 offset_left = 419.19998
 offset_top = 368.6
 offset_right = 421.19998
@@ -605,6 +790,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash9" type="ColorRect" parent="." unique_id=1547753128]
+visible = false
 offset_left = 419.19998
 offset_top = 389.1
 offset_right = 421.19998
@@ -613,6 +799,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash10" type="ColorRect" parent="." unique_id=509786357]
+visible = false
 offset_left = 419.19998
 offset_top = 409.6
 offset_right = 421.19998
@@ -621,6 +808,7 @@ mouse_filter = 2
 color = Color(0.8, 0.2, 0.2, 0.6)
 
 [node name="TripwireDash11" type="ColorRect" parent="." unique_id=1116094466]
+visible = false
 offset_left = 419.19998
 offset_top = 430.1
 offset_right = 421.19998
