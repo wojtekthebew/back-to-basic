@@ -1113,13 +1113,13 @@ scale = Vector2(1.0000001, 1)
 [node name="SpawnMarkers" type="Node2D" parent="." unique_id=647042628]
 
 [node name="marker_fund" type="Marker2D" parent="SpawnMarkers" unique_id=799650856 groups=["spawn_points"]]
-position = Vector2(653, 509)
+position = Vector2(652, 502)
 
 [node name="marker_ceo" type="Marker2D" parent="SpawnMarkers" unique_id=1686464863 groups=["spawn_points"]]
-position = Vector2(1104, 273)
+position = Vector2(1083, 247)
 
 [node name="marker_manager" type="Marker2D" parent="SpawnMarkers" unique_id=885083939 groups=["spawn_points"]]
-position = Vector2(1069, 42)
+position = Vector2(1069, 53)
 
 [node name="marker_stairs" type="Marker2D" parent="SpawnMarkers" unique_id=171495750 groups=["spawn_points"]]
 position = Vector2(56, 76)
