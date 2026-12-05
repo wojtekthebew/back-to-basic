@@ -22,6 +22,11 @@
 [ext_resource type="Texture2D" uid="uid://ddtj2e2e2orxy" path="res://assets/sprites/desktop_pc.png" id="16_gbdq6"]
 [ext_resource type="Texture2D" uid="uid://0uc7ydrskvji" path="res://assets/sprites/chair_grey.png" id="17_cm67x"]
 [ext_resource type="PackedScene" path="res://scenes/Prefabs/Intern2.tscn" id="17_intern2"]
+[ext_resource type="Texture2D" uid="uid://tmd2qxgeca21" path="res://assets/sprites/character_boy_2.png" id="20_teigh"]
+[ext_resource type="Texture2D" uid="uid://qxxwu7q4wjut" path="res://assets/sprites/character_boy_3.png" id="22_ooc8j"]
+[ext_resource type="Texture2D" uid="uid://byod4dpt2rb0y" path="res://assets/sprites/character_girl_1.png" id="23_cp6aj"]
+[ext_resource type="Texture2D" uid="uid://b0w6psmxjf0mm" path="res://assets/sprites/character_boy_1.png" id="24_ahv0p"]
+[ext_resource type="Texture2D" uid="uid://c8b5oxnpwgwvc" path="res://assets/sprites/character_girl_2.png" id="25_30eko"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(1168, 20)
@@ -993,32 +998,57 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BitCoin Guy" parent="." unique_id=7351866 instance=ExtResource("6_ke0bf")]
-position = Vector2(454, 84)
+position = Vector2(448.00003, 107.00001)
 scale = Vector2(0.372, 0.372)
 speaker_name = "BitCoin Guy"
 gives_reward_directly = false
 quest_dialogue = Array[String](["Yo, the F.U.N.D. and Manager doors only open for a Physical Bitcoin.", "I spotted a weird shiny rock down in the Lobby. Go smash it open and mine one yourself!"])
 completed_dialogue = Array[String](["WHOA—you actually pulled a real Physical Bitcoin out of that rock?!", "You're a literal prodigy at bitcoin mining!!", "Go unlock those doors with it, legend."])
 
+[node name="Sprite2D" parent="BitCoin Guy" index="0" unique_id=1249184647]
+position = Vector2(0, -1.9073486e-06)
+scale = Vector2(-4, 3.5)
+texture = ExtResource("20_teigh")
+
 [node name="RegularDude" parent="." unique_id=1108527326 instance=ExtResource("7_s6u8t")]
-position = Vector2(562, 203.00002)
+position = Vector2(569.00006, 192.00002)
 scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["Man I HATE work.", "I wish I can be home with my cats..."])
 
+[node name="Sprite2D" parent="RegularDude" index="0" unique_id=1249184647]
+position = Vector2(-2.4795532e-05, -2.670288e-05)
+scale = Vector2(4, 3.5)
+texture = ExtResource("22_ooc8j")
+
 [node name="RegularDude2" parent="." unique_id=2096225354 instance=ExtResource("7_s6u8t")]
-position = Vector2(277.00006, 267)
+position = Vector2(335, 249)
 scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["The Manager locked herself in with Intern 1 until someone brings her an oat latte from the Coffee Machine."])
 
+[node name="Sprite2D" parent="RegularDude2" index="0" unique_id=1249184647]
+position = Vector2(-0.000164073, -2.193451e-05)
+scale = Vector2(4, 3.5)
+texture = ExtResource("23_cp6aj")
+
 [node name="RegularDude3" parent="." unique_id=160411345 instance=ExtResource("7_s6u8t")]
-position = Vector2(546, 416.00003)
+position = Vector2(540, 416)
 scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["Heard the CEO stairs need 3 Cracked Keycards taped together with a Tape Gun from F.U.N.D."])
 
+[node name="Sprite2D" parent="RegularDude3" index="0" unique_id=1249184647]
+position = Vector2(0, -0.0001039505)
+scale = Vector2(-4, 3.5)
+texture = ExtResource("24_ahv0p")
+
 [node name="RegularDude4" parent="." unique_id=1537277390 instance=ExtResource("7_s6u8t")]
-position = Vector2(751, 107)
+position = Vector2(751.00006, 107.00001)
 scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["Pro tip: your old founder reflexes still let you hit [Z] to CTRL+Z once per fight."])
+
+[node name="Sprite2D" parent="RegularDude4" index="0" unique_id=1249184647]
+position = Vector2(0, -1.9073486e-06)
+scale = Vector2(-4, 3.5)
+texture = ExtResource("25_30eko")
 
 [node name="Intern2" parent="." unique_id=1453001001 instance=ExtResource("17_intern2")]
 position = Vector2(205, 360)
@@ -1097,3 +1127,8 @@ position = Vector2(56, 76)
 [editable path="CoffeeStation"]
 [editable path="Intern"]
 [editable path="Intern/InternAmbush"]
+[editable path="BitCoin Guy"]
+[editable path="RegularDude"]
+[editable path="RegularDude2"]
+[editable path="RegularDude3"]
+[editable path="RegularDude4"]
