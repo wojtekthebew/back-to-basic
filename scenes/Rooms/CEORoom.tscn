@@ -594,7 +594,7 @@ defeat_dialogue = Array[String](["...the call has ended. Wait—MY MOUSE— *CLI
 defeat_dialogue_spicy = Array[String](["NO—NOT MY TRACKPAD!! *CRACK* ...host has left the meeting."])
 coffee_reaction = "Are you seriously drinking breakroom coffee on an executive Zoom call?!"
 player_loss_dialogue = Array[String](["Let's take this offline."])
-victory_scene = "res://scenes/EndingCutscene.tscn"
+victory_scene = "res://scenes/MainMenu.tscn"
 
 [node name="LaptopPlaceholder" type="ColorRect" parent="CEO_ZoomLaptop" unique_id=1021777796]
 visible = false
