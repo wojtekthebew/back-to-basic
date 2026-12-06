@@ -1085,7 +1085,8 @@ func damage_player(amount: int) -> void:
 	if GameState.player_hp <= 0:
 		battle_over = true
 		in_dodge_phase = false
-		_clear_bullets()
+		if not enemy_data.get("undodgeable", false):
+			_clear_bullets() # keep the Janitor's flood on screen so it flows into the Lobby wave
 		_on_player_defeated()
 		return
 
@@ -1350,9 +1351,9 @@ func _on_talk_pressed() -> void:
 		var safe_quote: String = str(safe_labels[clampi(talk_index, 0, safe_labels.size() - 1)]) if not safe_labels.is_empty() else "Reason with him"
 		var spicy_quote: String = str(spicy_labels[clampi(spicy_talk_index, 0, spicy_labels.size() - 1)]) if not spicy_labels.is_empty() else "Provoke him"
 		if safe_talk_button:
-			safe_talk_button.text = "[SAFE  •  +50%]\n\"%s\"\nCalmer enemy attack" % safe_quote
+			safe_talk_button.text = "[SAFE  •  +50%%]\n\"%s\"\nCalmer enemy attack" % safe_quote
 		if spicy_talk_button:
-			spicy_talk_button.text = "[SPICY  •  +100%]\n\"%s\"\n1.28x faster attack!" % spicy_quote
+			spicy_talk_button.text = "[SPICY  •  +100%%]\n\"%s\"\n1.28x faster attack!" % spicy_quote
 		if safe_talk_button:
 			safe_talk_button.grab_focus()
 		return
@@ -1600,7 +1601,7 @@ func _on_player_defeated() -> void:
 				enemy_data.get("loss_stair_text", ""), enemy_data.get("loss_start_floor", 0), enemy_data.get("loss_end_floor", 0))
 			return
 		if GameState.return_scene_path != "":
-			get_tree().change_scene_to_file(GameState.return_scene_path)
+			GameState.change_room(GameState.return_scene_path, GameState.next_spawn_id) # fade, then the Lobby wave cutscene
 		return
 
 	if enemy_id == "intern":

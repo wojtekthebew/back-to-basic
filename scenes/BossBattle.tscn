@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bi0xt5y0dqak5"]
 
 [ext_resource type="Script" uid="uid://b4uhxsubfehm7" path="res://scripts/BossBattle.gd" id="1_g8hxg"]
-[ext_resource type="Texture2D" uid="uid://ba1x1dltqjod8" path="res://icon.svg" id="2_ds5rg"]
+[ext_resource type="Texture2D" uid="uid://gjyl7cpoywgy" path="res://assets/Sprite-0003.png" id="2_ds5rg"]
 [ext_resource type="SpriteFrames" path="res://assets/player_frames.tres" id="3_player_frames"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
@@ -583,6 +583,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="PlayerBackSprite" type="TextureRect" parent="PokemonView" unique_id=1768361155]
+texture_filter = 1
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0

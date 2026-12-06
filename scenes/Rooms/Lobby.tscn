@@ -337,6 +337,9 @@ use_slap_meter = false
 starter_dialogue = Array[String](["You cant be here man"])
 talk_responses = Array[String](["You: Look, I co-founded this place—can I just take the elevator? | Janitor: Floor's wet, boss. Stairs are around back."])
 player_loss_dialogue = Array[String](["Take the stairs dude."])
+stay_after_defeat = true
+post_defeat_dialogue = Array[String](["Floor's still wet, boss. Stairs are around back."])
+loss_counts_as_cleared = true
 
 [node name="Sprite2D" parent="Janitor" index="0" unique_id=1610261413]
 scale = Vector2(1, 1)
