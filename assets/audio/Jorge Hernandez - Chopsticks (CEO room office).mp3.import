@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://12o5kfd4avfj"
+path="res://.godot/imported/Jorge Hernandez - Chopsticks (CEO room office).mp3-ec7a784090811114090a7722245d7061.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/Jorge Hernandez - Chopsticks (CEO room office).mp3"
+dest_files=["res://.godot/imported/Jorge Hernandez - Chopsticks (CEO room office).mp3-ec7a784090811114090a7722245d7061.mp3str"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

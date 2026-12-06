@@ -192,9 +192,9 @@ color = Color(0.043, 0.051, 0.071, 1)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 16.0
+offset_left = 200.0
 offset_top = 8.0
-offset_right = -16.0
+offset_right = -200.0
 offset_bottom = 54.0
 grow_horizontal = 2
 
@@ -377,47 +377,55 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = 14.0
-offset_right = -18.0
-offset_bottom = -12.0
+offset_left = 14.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Header" type="Label" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001010]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.68, 0.82, 0.9)
+theme_override_colors/font_color = Color(0.68, 0.76, 0.9, 0.95)
 theme_override_font_sizes/font_size = 12
-text = "CHOOSE YOUR LINE"
+text = "CHOOSE YOUR APPROACH"
+horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="SafeTalkButton" type="Button" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001007]
-custom_minimum_size = Vector2(0, 74)
+[node name="CardsRow" type="HBoxContainer" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001026]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.95, 1, 1)
-theme_override_colors/font_focus_color = Color(0.75, 0.97, 1, 1)
-theme_override_colors/font_hover_color = Color(0.75, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 14
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="SafeTalkButton" type="Button" parent="UndertaleView/DodgeBox/TalkChoiceMenu/CardsRow" unique_id=1460001007]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.84, 0.96, 1, 1)
+theme_override_colors/font_focus_color = Color(0.75, 0.98, 1, 1)
+theme_override_colors/font_hover_color = Color(0.75, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_act_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_act_safe_focus")
 theme_override_styles/focus = SubResource("StyleBoxFlat_act_safe_focus")
-alignment = 0
+autowrap_mode = 3
 
-[node name="SpicyTalkButton" type="Button" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001008]
-custom_minimum_size = Vector2(0, 74)
+[node name="SpicyTalkButton" type="Button" parent="UndertaleView/DodgeBox/TalkChoiceMenu/CardsRow" unique_id=1460001008]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.8, 1)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.78, 1)
 theme_override_colors/font_focus_color = Color(1, 0.94, 0.72, 1)
 theme_override_colors/font_hover_color = Color(1, 0.94, 0.72, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_act_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_act_spicy_focus")
 theme_override_styles/focus = SubResource("StyleBoxFlat_act_spicy_focus")
-alignment = 0
+autowrap_mode = 3
 
 [node name="BackHint" type="Label" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001009]
 layout_mode = 2
-size_flags_vertical = 10
 theme_override_colors/font_color = Color(0.56, 0.62, 0.74, 0.85)
 theme_override_font_sizes/font_size = 12
 text = "[ESC] Back"
@@ -467,13 +475,13 @@ theme_override_constants/separation = 8
 alignment = 0
 
 [node name="SlapMeterLabel" type="Label" parent="SlapMeterBox" unique_id=1460001004]
-custom_minimum_size = Vector2(106, 0)
+custom_minimum_size = Vector2(114, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 13
-text = "SLAP: 0%"
+text = "S.L.A.P.: 0%"
 horizontal_alignment = 2
 
 [node name="SlapMeterBar" type="ProgressBar" parent="SlapMeterBox" unique_id=1460001005]
@@ -510,7 +518,7 @@ theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
 theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
-text = "SLAP"
+text = "S.L.A.P."
 
 [node name="TalkButton" type="Button" parent="AttackMenu" unique_id=1140713953]
 custom_minimum_size = Vector2(156, 48)

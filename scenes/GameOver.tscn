@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game_over.gd" id="1_go"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 30.0
+content_margin_top = 26.0
+content_margin_right = 30.0
+content_margin_bottom = 26.0
+bg_color = Color(0.055, 0.06, 0.09, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.94, 0.28, 0.28, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(0.07, 0.08, 0.12, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.58, 0.14, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
+bg_color = Color(0.18, 0.12, 0.04, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.88, 0.28, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="GameOver" type="Control" unique_id=1490001001]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_go")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1490001002]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.035, 0.055, 1)
+
+[node name="Card" type="PanelContainer" parent="." unique_id=1490001003]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -175.0
+offset_right = 280.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Card" unique_id=1490001004]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="StampLabel" type="Label" parent="Card/VBox" unique_id=1490001005]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.42, 0.42, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "B.A.S.I.C.  •  PERFORMANCE REVIEW FAILED"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Card/VBox" unique_id=1490001006]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 36
+text = "TERMINATED"
+horizontal_alignment = 1
+
+[node name="BossLabel" type="Label" parent="Card/VBox" unique_id=1490001007]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.84, 0.38, 1)
+theme_override_font_sizes/font_size = 15
+text = "Reviewed by: Boss"
+horizontal_alignment = 1
+
+[node name="TauntLabel" type="Label" parent="Card/VBox" unique_id=1490001008]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.93, 0.98, 1)
+theme_override_font_sizes/font_size = 16
+text = "\"Get out of here!\""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TipLabel" type="Label" parent="Card/VBox" unique_id=1490001009]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.72, 0.84, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "Retry immediately or regroup on the floor."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Card/VBox" unique_id=1490001010]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="RetryButton" type="Button" parent="Card/VBox/Buttons" unique_id=1490001011]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.32, 1)
+theme_override_colors/font_focus_color = Color(1, 0.96, 0.65, 1)
+theme_override_colors/font_hover_color = Color(1, 0.96, 0.65, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "RETRY FIGHT"
+
+[node name="ReturnButton" type="Button" parent="Card/VBox/Buttons" unique_id=1490001012]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.92, 0.98, 1)
+theme_override_colors/font_focus_color = Color(1, 0.96, 0.65, 1)
+theme_override_colors/font_hover_color = Color(1, 0.96, 0.65, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "BACK TO FLOOR"

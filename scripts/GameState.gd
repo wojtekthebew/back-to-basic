@@ -65,6 +65,11 @@ func get_item_icon(item_type: String) -> Texture2D:
 @onready var bgm_player: AudioStreamPlayer = get_node_or_null("BGMPlayer")
 @onready var sfx_player: AudioStreamPlayer = get_node_or_null("SFXPlayer")
 
+const BGM_MENU := "res://assets/audio/Eric Skiff - Underclocked (Main Menu).mp3"
+const BGM_LOBBY := "res://assets/audio/A Lonely Cherry Tree (Lobby room music).mp3"
+const BGM_CUBICLES := "res://assets/audio/Monplaisir - Soundtrack (Cubicle room).mp3"
+const BGM_CEO := "res://assets/audio/Jorge Hernandez - Chopsticks (CEO room office).mp3"
+
 @export_group("Audio Placeholders")
 @export var overworld_bgm: AudioStream
 @export var battle_flash_sfx: AudioStream
@@ -72,6 +77,8 @@ func get_item_icon(item_type: String) -> Texture2D:
 
 var is_transitioning: bool = false
 var _last_hud_icons: Array[String] = []
+var _current_bgm_path: String = ""
+var _last_bgm_scene: String = ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -80,6 +87,56 @@ func _ready() -> void:
 	pause_volume.value_changed.connect(_on_volume_changed)
 	pause_fullscreen.toggled.connect(func(on: bool): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED))
 	pause_menu_btn.pressed.connect(_on_quit_to_menu)
+	_sync_scene_bgm()
+
+func stop_bgm() -> void:
+	_current_bgm_path = ""
+	if bgm_player:
+		bgm_player.stop()
+
+func _bgm_path_for_scene(scene_path: String) -> String:
+	if "MainMenu.tscn" in scene_path or "IntroCutscene.tscn" in scene_path or "EndingCutscene.tscn" in scene_path:
+		return BGM_MENU
+	if "Outside.tscn" in scene_path or "Lobby.tscn" in scene_path:
+		return BGM_LOBBY
+	if "Office_Cubicles.tscn" in scene_path or "FUND_office.tscn" in scene_path or "ManagerRoom.tscn" in scene_path or "TestRoom.tscn" in scene_path:
+		return BGM_CUBICLES
+	if "CEORoom.tscn" in scene_path:
+		return BGM_CEO
+	return ""
+
+func _sync_scene_bgm() -> void:
+	if is_transitioning:
+		return
+	var scene := get_tree().current_scene
+	var scene_path: String = scene.scene_file_path if scene else ""
+	if scene_path == "" or scene_path == _last_bgm_scene:
+		return
+	_last_bgm_scene = scene_path
+	var target_path: String = _bgm_path_for_scene(scene_path)
+	if target_path == "":
+		stop_bgm()
+		return
+	if target_path == _current_bgm_path and bgm_player and bgm_player.playing:
+		return
+	_play_bgm_path(target_path)
+
+func _play_bgm_path(path: String) -> void:
+	if not bgm_player:
+		return
+	var stream: AudioStream = null
+	if path != "" and ResourceLoader.exists(path):
+		stream = load(path) as AudioStream
+	if stream == null:
+		stream = overworld_bgm
+	if stream == null:
+		return
+	if stream is AudioStreamMP3:
+		stream.loop = true
+	_current_bgm_path = path
+	bgm_player.volume_db = -8.0 if pause_menu.visible else 0.0
+	bgm_player.stream = stream
+	bgm_player.play()
 
 func play_sfx(stream: AudioStream) -> void:
 	if sfx_player and stream:
@@ -91,6 +148,7 @@ func _is_in_overworld_room() -> bool:
 	return scene != null and "/Rooms/" in scene.scene_file_path
 
 func _process(_delta: float) -> void:
+	_sync_scene_bgm()
 	var show_hud: bool = _is_in_overworld_room() and not is_transitioning and not pause_menu.visible
 	overworld_hud.visible = show_hud
 	if quest_hud:
@@ -193,6 +251,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _set_paused(paused: bool) -> void:
 	pause_menu.visible = paused
 	get_tree().paused = paused
+	if bgm_player:
+		bgm_player.volume_db = -8.0 if paused else 0.0
 	if paused:
 		pause_volume.value = db_to_linear(AudioServer.get_bus_volume_db(0)) * 100.0
 		pause_fullscreen.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
@@ -311,8 +371,8 @@ func start_battle_transition(battle_scene_path: String) -> void:
 		return
 	is_transitioning = true
 	get_tree().paused = true
-	if bgm_player:
-		bgm_player.stop()
+	stop_bgm()
+	_last_bgm_scene = ""
 	play_sfx(battle_flash_sfx)
 
 	# 1. Classic Pokémon-style white strobe flashes

@@ -74,7 +74,9 @@ static func update_side_status(battle: Control) -> void:
 		tags.append("PHASE 2: FULL SCREEN" if battle.phase_2_box_open else "PHASE 2")
 	if battle.use_slap_meter:
 		var meter_val: int = int(battle.get("slap_meter"))
-		tags.append("SLAP: READY!" if meter_val >= 100 else "SLAP METER: %d%%" % meter_val)
+		tags.append("S.L.A.P.: READY!" if meter_val >= 100 else "S.L.A.P. METER: %d%%" % meter_val)
+		if GameState.has_baton:
+			tags.append("WEAPON: SECURITY BATON")
 		if float(battle.get("next_turn_speed_mult")) > 1.05:
 			tags.append("EFFECT: FIRED UP (FAST)")
 	if battle.next_turn_debuffed:

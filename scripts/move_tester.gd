@@ -53,10 +53,10 @@ const MOVES: Array[String] = [
 # Which character uses which attack (copied from the room scenes' EnemyNPC settings).
 # "a+b" = the game plays a, then b, in the same turn. Update this if a boss's attacks change.
 const GROUPS: Array = [
-	{"name": "Security Guard (Outside)", "boss": "security", "style": "guard", "moves": ["tutorial_cone", "flashlight_sweep", "spinning_baton", "baton_sweep"]},
+	{"name": "Security Guard (Outside)", "boss": "security", "style": "guard", "moves": ["tutorial_cone", "flashlight_sweep", "spinning_baton", "baton_sweep", "spinning_baton+baton_sweep"]},
 	{"name": "Hallway Janitor (Lobby)", "boss": "janitor", "style": "default", "moves": ["janitor_wipe"]},
-	{"name": "Intern (Cubicles)", "boss": "intern1", "style": "intern", "moves": ["blame_game", "paper_jam"]},
-	{"name": "Intern 2", "boss": "intern2", "style": "intern", "moves": ["paper_pile"]},
+	{"name": "Intern Sara (Cubicles)", "boss": "intern1", "style": "intern", "moves": ["blame_game", "paper_jam", "coffee_orders", "blame_game+paper_pile"]},
+	{"name": "Intern Sam", "boss": "intern2", "style": "intern", "moves": ["paper_pile"]},
 	{"name": "Manager", "boss": "manager", "style": "manager", "moves": ["calendar_blocks", "rush_orders", "scope_creep", "P2: office_maze", "P2: double_booked", "P2: calendar_blocks+rush_orders"]},
 	{"name": "Accountant (Fund Office)", "boss": "finance", "style": "finance", "moves": ["market_crash", "bear_and_bull+insider_trading", "P2: margin_call", "P2: candlestick_waves+insider_trading", "P2: spreadsheet_rain+audit_waves"]},
 	{"name": "C.E.O.", "boss": "CEO", "style": "ceo", "moves": ["hotel_wifi", "mute_all", "round_of_layoffs", "P2: screen_share_crop", "P2: cursor_drag", "P2: ceo_synergy", "P2: double_infinity", "P3: executive_review"]},

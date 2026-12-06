@@ -748,70 +748,67 @@ static func _flashlight_low_battery(battle: Control, beam: Area2D, pivot_pos: Ve
 # The mop flings water from the janitor (above the box) down to one side of the box,
 # then a full-height wave of mop water rolls in from that side and shoves the player
 # across the box into the opposite wall.
-# Janitor's mop flood (undodgeable on purpose: the Hallway Janitor can't be beaten).
-# The mop sits above the middle of the box and pours a ridiculous, never-ending amount
-# of water. It fans out from the mop and rolls down the box as a wave, pushing the
-# player into the bottom wall, then just... keeps pouring.
+# A full-height wall of mop water surges sideways from the left edge and shoves the
+# player all the way across the box into the opposite wall, then keeps pouring.
 static func _run_janitor_wipe(battle: Control, box: Panel) -> void:
 	var w: float = box.size.x
 	var h: float = box.size.y
-	var cx: float = w * 0.5
-	var mop_y := -70.0 # mop head, just above the box (the janitor is up there)
+	var cy: float = h * 0.5
+	var mop_x := -56.0
 	var water := Color(0.3, 0.65, 0.95, 0.85)
 
 	var root := Node2D.new()
 	battle.bullet_container.add_child(root)
 	boss_act(battle, "slam")
 
-	# --- Telegraph: mop shakes above the middle, drips start falling ---
-	var mop := ColorRect.new() # greybox mop head
-	mop.size = Vector2(70.0, 16.0)
-	mop.position = Vector2(cx - 35.0, mop_y - 8.0)
+	# --- Telegraph: mop shakes on the left side, splashes begin ---
+	var mop := ColorRect.new()
+	mop.size = Vector2(18.0, 74.0)
+	mop.position = Vector2(mop_x - 9.0, cy - 37.0)
 	mop.color = Color(0.85, 0.85, 0.75)
 	mop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(mop)
 	var mt := mop.create_tween().set_loops(6)
-	mt.tween_property(mop, "position:x", cx - 43.0, 0.06)
-	mt.tween_property(mop, "position:x", cx - 27.0, 0.06)
+	mt.tween_property(mop, "position:y", cy - 45.0, 0.06)
+	mt.tween_property(mop, "position:y", cy - 29.0, 0.06)
 	var lbl := Label.new()
 	lbl.text = "*squeak squeak*"
 	lbl.add_theme_font_size_override("font_size", 16)
 	lbl.modulate = Color(0.6, 0.95, 1.0)
-	lbl.position = Vector2(cx + 45.0, mop_y - 14.0)
+	lbl.position = Vector2(12.0, cy - 58.0)
 	root.add_child(lbl)
 	for i in range(6):
 		var drop := ColorRect.new()
-		drop.size = Vector2(6, 9)
+		drop.size = Vector2(9, 6)
 		drop.color = Color(0.6, 0.9, 1.0, 0.95)
 		drop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		drop.position = Vector2(cx + randf_range(-30.0, 30.0), mop_y + 6.0)
+		drop.position = Vector2(mop_x + 8.0, cy + randf_range(-30.0, 30.0))
 		root.add_child(drop)
 		var dt := drop.create_tween()
 		dt.tween_interval(i * 0.1)
-		dt.tween_property(drop, "position:y", h * randf_range(0.2, 0.5), 0.3).set_ease(Tween.EASE_IN)
+		dt.tween_property(drop, "position:x", w * randf_range(0.2, 0.5), 0.3).set_ease(Tween.EASE_IN)
 		dt.tween_property(drop, "modulate:a", 0.0, 0.1)
 	await battle.get_tree().create_timer(0.75).timeout
 	if battle.is_turn_ended() or not is_instance_valid(root): return
 	lbl.hide()
 
-	# --- The flood ---
+	# --- The horizontal flood ---
 	var poly := Polygon2D.new()
 	poly.color = water
 	root.add_child(poly)
-	var foam := Line2D.new() # white foam on the wave's front
+	var foam := Line2D.new() # white foam on the wave's leading edge
 	foam.width = 10.0
 	foam.default_color = Color(0.92, 0.98, 1.0, 0.95)
 	root.add_child(foam)
-	# Spray flying off the front of the wave
 	var spray := CPUParticles2D.new()
 	spray.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	spray.amount = 70
 	spray.lifetime = 0.45
-	spray.direction = Vector2.DOWN
+	spray.direction = Vector2.RIGHT
 	spray.spread = 55.0
 	spray.initial_velocity_min = 60.0
 	spray.initial_velocity_max = 170.0
-	spray.gravity = Vector2(0, 260)
+	spray.gravity = Vector2(0, 220)
 	spray.scale_amount_min = 2.0
 	spray.scale_amount_max = 5.0
 	spray.color = Color(0.85, 0.96, 1.0, 0.95)
@@ -819,7 +816,6 @@ static func _run_janitor_wipe(battle: Control, box: Panel) -> void:
 	spray.z_index = 3
 	root.add_child(spray)
 	spray.emitting = true
-	# Bubbles rising inside the water
 	var bubbles := CPUParticles2D.new()
 	bubbles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	bubbles.amount = 40
@@ -835,80 +831,79 @@ static func _run_janitor_wipe(battle: Control, box: Panel) -> void:
 	bubbles.color_ramp = FX._fade_ramp()
 	root.add_child(bubbles)
 	bubbles.emitting = true
-	# Endless stream gushing out of the mop
 	var gush := CPUParticles2D.new()
-	gush.position = Vector2(cx, mop_y + 6.0)
+	gush.position = Vector2(mop_x + 8.0, cy)
 	gush.amount = 40
 	gush.lifetime = 0.35
-	gush.direction = Vector2.DOWN
+	gush.direction = Vector2.RIGHT
 	gush.spread = 35.0
 	gush.initial_velocity_min = 120.0
 	gush.initial_velocity_max = 240.0
-	gush.gravity = Vector2(0, 300)
+	gush.gravity = Vector2(0, 260)
 	gush.scale_amount_min = 3.0
 	gush.scale_amount_max = 6.0
 	gush.color = Color(0.55, 0.85, 1.0, 0.95)
 	gush.color_ramp = FX._fade_ramp()
 	root.add_child(gush)
 	gush.emitting = true
-	# No hitbox: the wave first shoves the soul down and pins it to the bottom of the
-	# box, THEN the hit lands (one hit is lethal, so touching = instant loss hid the push).
+	# No hitbox: the wave first shoves the soul across and pins it to the right wall,
+	# THEN the lethal hit lands (touch = instant loss would hide the push).
 	var pinned_t := 0.0
 	var hit_done := false
 
 	var soul: Node2D = battle.soul_player
 	var r := 17.0
-	var fall_dur := 1.15
-	var pour_dur := 1.3 # the "it just keeps coming" part
-	var spread_y := 45.0 # by this depth the water already covers the full width
+	var sweep_dur := 1.15
+	var pour_dur := 1.3
+	var spread_x := 48.0
 	var t := 0.0
 	var shook := false
 	var said_more := false
-	while t < fall_dur + pour_dur:
+	while t < sweep_dur + pour_dur:
 		await battle.get_tree().physics_frame
 		if battle.is_turn_ended() or not is_instance_valid(root): return
 		t += battle.get_physics_process_delta_time()
-		var f: float = clampf(t / fall_dur, 0.0, 1.0)
-		var front_y: float = lerpf(mop_y + 10.0, h + 30.0, f * f) # accelerates like a real wave
+		var f: float = clampf(t / sweep_dur, 0.0, 1.0)
+		var front_x: float = lerpf(mop_x + 12.0, w + 30.0, f * f)
 		var wob: float = sin(t * 25.0) * 6.0
-		var side_y: float = minf(front_y, spread_y)
-		var spread: float = clampf((front_y - mop_y) / (spread_y - mop_y), 0.0, 1.0)
-		var half: float = lerpf(30.0, w * 0.5, spread)
+		var side_x: float = minf(front_x, spread_x)
+		var spread: float = clampf((front_x - mop_x) / (spread_x - mop_x), 0.0, 1.0)
+		var half_h: float = lerpf(34.0, h * 0.5, spread)
 		var pts := PackedVector2Array([
-			Vector2(cx - 26.0 + wob, mop_y), Vector2(cx + 26.0 + wob, mop_y),
-			Vector2(cx + half, side_y), Vector2(cx + half, front_y),
-			Vector2(cx - half, front_y), Vector2(cx - half, side_y),
+			Vector2(mop_x, cy - 28.0 + wob), Vector2(side_x, cy - half_h),
+			Vector2(front_x, cy - half_h), Vector2(front_x, cy + half_h),
+			Vector2(side_x, cy + half_h), Vector2(mop_x, cy + 28.0 + wob),
 		])
 		poly.polygon = pts
-		foam.points = PackedVector2Array([Vector2(cx - half, front_y), Vector2(cx, front_y + wob), Vector2(cx + half, front_y)])
-		spray.position = Vector2(cx, front_y)
-		spray.emission_rect_extents = Vector2(half, 3.0)
-		spray.emitting = front_y < h + 10.0
-		var water_top: float = maxf(side_y, 0.0)
-		bubbles.position = Vector2(cx, (water_top + minf(front_y, h)) * 0.5)
-		bubbles.emission_rect_extents = Vector2(half * 0.9, maxf((minf(front_y, h) - water_top) * 0.5, 1.0))
-		# Push the soul down in front of the wave
-		var front_view: float = battle.box_to_view(Vector2(0.0, front_y)).y
-		if soul.position.y - r < front_view:
-			soul.position.y = front_view + r
+		foam.points = PackedVector2Array([Vector2(front_x, cy - half_h), Vector2(front_x + wob, cy), Vector2(front_x, cy + half_h)])
+		spray.position = Vector2(front_x, cy)
+		spray.emission_rect_extents = Vector2(3.0, half_h)
+		spray.emitting = front_x < w + 10.0
+		var water_left: float = maxf(side_x, 0.0)
+		bubbles.position = Vector2((water_left + minf(front_x, w)) * 0.5, cy)
+		bubbles.emission_rect_extents = Vector2(maxf((minf(front_x, w) - water_left) * 0.5, 1.0), half_h * 0.9)
+		# Shove the soul sideways into the opposite right wall
+		var front_view: float = battle.box_to_view(Vector2(front_x, 0.0)).x
+		if soul.position.x - r < front_view:
+			soul.position.x = front_view + r
 			if battle.has_method("_clamp_soul"):
 				battle._clamp_soul()
-			var floor_view: float = battle.box_to_view(Vector2(0.0, h)).y
-			if absf(floor_view - soul.position.y) <= r + 2.0:
+			var right_wall_view: float = battle.box_to_view(Vector2(w, 0.0)).x
+			if absf(right_wall_view - soul.position.x) <= r + 2.0:
 				pinned_t += battle.get_physics_process_delta_time()
 				if not shook and battle.has_method("shake_box"):
 					shook = true
 					battle.shake_box(11.0, 0.22)
-					FX.pop_text(root, Vector2(cx, h - 32.0), "*SPLOOOSH*", Color(0.8, 0.97, 1.0), 32, 24.0, 0.55)
-				if pinned_t >= 0.35 and not hit_done: # pinned against the floor: now it hurts
+					FX.pop_text(root, Vector2(w - 52.0, cy), "*SPLOOOSH*", Color(0.8, 0.97, 1.0), 32, 24.0, 0.55)
+				if pinned_t >= 0.35 and not hit_done:
 					hit_done = true
 					battle.damage_player(battle.enemy_data.get("damage", 15))
 					if battle.is_turn_ended(): return
-		if t > fall_dur and not said_more:
+		if t > sweep_dur and not said_more:
 			said_more = true
 			lbl.show()
 			lbl.text = "...it just keeps coming"
-	if not hit_done and not battle.is_turn_ended(): # still undodgeable, no matter what
+	if not hit_done and not battle.is_turn_ended():
 		battle.damage_player(battle.enemy_data.get("damage", 15))
 	if is_instance_valid(root):
 		var fade := root.create_tween()
