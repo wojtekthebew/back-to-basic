@@ -119,7 +119,7 @@ texture = ExtResource("1_awbdb")
 [node name="Sky" type="ColorRect" parent="Background" unique_id=972077482]
 offset_top = -102.0
 offset_right = 1152.0
-offset_bottom = 264.0
+offset_bottom = 206.0
 mouse_filter = 2
 color = Color(0.31764707, 0.36078432, 0.4509804, 1)
 
