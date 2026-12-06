@@ -1226,10 +1226,7 @@ func _on_slap_pressed() -> void:
 	if use_slap_meter:
 		slap_meter = 0
 		_update_slap_meter_ui(true)
-	if used_baton_crit:
-		FX.sfx("res://assets/audio/sfx/Hit_Critical.wav", -1.0)
-	else:
-		_play_sfx(slap_sfx)
+	_play_sfx(slap_sfx)
 	_update_hud()
 	var toast_txt: String = "BATON CRIT! -%d" % dealt_damage if used_baton_crit else "-%d" % dealt_damage
 	var toast_col: Color = Color(1.0, 0.9, 0.3) if used_baton_crit else Color(1.0, 0.3, 0.3)

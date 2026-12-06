@@ -106,7 +106,7 @@ func stop_bgm() -> void:
 		bgm_player.stop()
 
 func _bgm_path_for_scene(scene_path: String) -> String:
-	if "MainMenu.tscn" in scene_path or "IntroCutscene.tscn" in scene_path:
+	if "MainMenu.tscn" in scene_path or "IntroCutscene.tscn" in scene_path or "Credits.tscn" in scene_path:
 		return BGM_MENU
 	if "Outside.tscn" in scene_path or "Lobby.tscn" in scene_path:
 		return BGM_LOBBY
