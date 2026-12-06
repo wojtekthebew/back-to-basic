@@ -23,6 +23,9 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 			await _run_janitor_wipe(battle, box)
 			if battle.is_turn_ended(): return
 
+		"tutorial_cone":
+			await _run_tutorial_cone(battle, box, speed_mult, debuffed)
+
 		"flashlight_sweep":
 			await _run_flashlight_sweep(battle, box, speed_mult, debuffed)
 
@@ -504,6 +507,71 @@ static func _run_flashlight_sweep(battle: Control, box: Panel, speed_mult: float
 			pivot.queue_free()
 		await battle.get_tree().create_timer(0.25).timeout
 
+# Security Guard tutorial: one huge, slow flashlight cone that teaches the colour rule
+# the rest of the game reuses. BLUE (cyan) = FREEZE (safe if you stand still in it),
+# ORANGE = MOVE (safe if you keep moving in it). Pass 1 blue, pass 2 orange, pass 3 flips mid-sweep.
+static func _run_tutorial_cone(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
+	var w: float = box.size.x
+	var h: float = box.size.y
+	var pivot_pos := Vector2(w * 0.5, -18.0) # the guard holds the flashlight just above the box
+	var beam_len: float = h + 90.0
+	var tip_width: float = w * 0.62
+	var left_a: float = PI * 0.5 + 0.62
+	var right_a: float = PI * 0.5 - 0.62
+	var label_pos := Vector2(w * 0.5, h * 0.5 - 40.0)
+	var slow: float = 1.25 if debuffed else 1.0
+	var steps := [
+		{"mode": "cyan", "text": "BLUE = FREEZE", "from": left_a, "to": right_a, "time": 2.6},
+		{"mode": "orange", "text": "ORANGE = MOVE", "from": right_a, "to": left_a, "time": 2.6},
+		{"mode": "cyan", "text": "", "from": left_a, "to": right_a, "time": 2.0, "flip": true},
+	]
+	boss_act(battle, "windup", 0.4)
+	for step: Dictionary in steps:
+		if battle.is_turn_ended(): return
+		var mode: String = step["mode"]
+		var col := Color(0.5, 0.92, 1.0) if mode == "cyan" else Color(1.0, 0.6, 0.2)
+		if step["text"] != "":
+			# Big rule card first, then the beam
+			FX.pop_text(battle.bullet_container, label_pos, step["text"], col, 30, 22.0, 1.5)
+			var sub := "stand still in the light" if mode == "cyan" else "keep moving in the light"
+			FX.pop_text(battle.bullet_container, label_pos + Vector2(0, 34), sub, col.lightened(0.4), 15, 10.0, 1.5)
+			boss_act(battle, "point")
+			await battle.get_tree().create_timer(1.0).timeout
+			if battle.is_turn_ended(): return
+		await _flashlight_telegraph(battle, pivot_pos, step["from"], step["to"], beam_len, tip_width, 0.8 / speed_mult, mode)
+		if battle.is_turn_ended(): return
+		var pivot := Node2D.new()
+		pivot.position = pivot_pos
+		pivot.rotation = step["from"]
+		battle.bullet_container.add_child(pivot)
+		var beam := _create_cone_bullet(battle, pivot, beam_len, 16.0, tip_width, Color(col.r, col.g, col.b, 0.75))
+		_set_cone_mode(battle, beam, mode)
+		var sweep: float = float(step["time"]) * slow / speed_mult
+		var tw := pivot.create_tween()
+		tw.tween_property(pivot, "rotation", float(step["to"]), sweep).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		var state := {"puzzled": false}
+		if step.get("flip", false):
+			# Final exam: the light changes colour halfway. The sweep pauses so you can read it.
+			await _watch_still_player(battle, beam, sweep * 0.45, state)
+			if is_instance_valid(beam) and not battle.is_turn_ended():
+				tw.pause()
+				_set_cone_mode(battle, beam, "orange")
+				FX.pop_text(battle.bullet_container, label_pos, "ORANGE! MOVE!", Color(1.0, 0.6, 0.2), 26, 20.0, 0.9)
+				boss_act(battle, "taunt")
+				await battle.get_tree().create_timer(0.6 / speed_mult).timeout
+				if is_instance_valid(pivot):
+					tw.play()
+			await battle.get_tree().create_timer(sweep * 0.55).timeout
+		else:
+			await _watch_still_player(battle, beam, sweep, state)
+		if is_instance_valid(pivot):
+			var fade := pivot.create_tween()
+			fade.tween_property(pivot, "modulate:a", 0.0, 0.2)
+			fade.tween_callback(pivot.queue_free)
+		await battle.get_tree().create_timer(0.45).timeout
+	if not battle.is_turn_ended():
+		FX.pop_text(battle.bullet_container, label_pos, "...you're a quick learner.", Color(1.0, 0.9, 0.5), 18, 14.0, 1.0)
+
 # Flashlight "FREEZE!" rule: cyan = only hurts while you move, orange = only hurts while you stand still.
 static func _set_cone_mode(battle: Control, beam: Area2D, mode: String) -> void:
 	if not is_instance_valid(beam):
@@ -605,7 +673,8 @@ static func _create_cone_bullet(battle: Control, parent_node: Node2D, length: fl
 	parent_node.add_child(area)
 	return area
 
-static func _flashlight_telegraph(battle: Control, pivot_pos: Vector2, start_a: float, end_a: float, length: float, tip_width: float, duration: float) -> void:
+static func _flashlight_telegraph(battle: Control, pivot_pos: Vector2, start_a: float, end_a: float, length: float, tip_width: float, duration: float, mode: String = "cyan") -> void:
+	var is_orange := mode == "orange"
 	var holder := Node2D.new()
 	holder.position = pivot_pos
 	battle.bullet_container.add_child(holder)
@@ -617,10 +686,10 @@ static func _flashlight_telegraph(battle: Control, pivot_pos: Vector2, start_a: 
 		var a: float = lerpf(start_a, end_a, float(i) / steps)
 		pts.append(Vector2.from_angle(a) * length)
 	wedge.polygon = pts
-	wedge.color = Color(0.45, 0.9, 1.0, 0.1)
+	wedge.color = Color(1.0, 0.6, 0.2, 0.1) if is_orange else Color(0.45, 0.9, 1.0, 0.1)
 	holder.add_child(wedge)
 	var mid_a: float = (start_a + end_a) * 0.5
-	var tag := FX.outlined_label("FREEZE!", 16, Color(0.5, 0.95, 1.0))
+	var tag := FX.outlined_label("MOVE!" if is_orange else "FREEZE!", 16, Color(1.0, 0.65, 0.3) if is_orange else Color(0.5, 0.95, 1.0))
 	tag.size = Vector2(100, 22)
 	tag.position = Vector2.from_angle(mid_a) * length * 0.6 - tag.size * 0.5
 	holder.add_child(tag)

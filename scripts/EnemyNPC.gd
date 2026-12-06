@@ -22,7 +22,7 @@ extends StaticBody2D
 @export_group("Attacks")
 # Supports single patterns or "+"-separated back-to-back combos (e.g. "stock_line+audit_blasters").
 # Available: horizontal_wave, falling_objects, coffee_orders, rush_orders, paper_jam, paper_pile, blame_game,
-# flashlight_sweep, spinning_baton, baton_sweep, stock_line, market_crash, bear_and_bull, spreadsheet_rain,
+# tutorial_cone, flashlight_sweep, spinning_baton, baton_sweep, stock_line, market_crash, bear_and_bull, spreadsheet_rain,
 # audit_blasters, insider_trading, wall_slam, margin_call, audit_waves, candlestick_waves,
 # micromanage_shrink, calendar_blocks, scope_creep, corner_push, double_booked, office_maze,
 # round_of_layoffs, mute_all, hotel_wifi, restructuring, screen_share_crop, cursor_drag, ceo_synergy,

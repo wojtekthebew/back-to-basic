@@ -69,7 +69,6 @@ var phase_2_box_open: bool = false
 var phase_2_slapped: bool = false
 var maze_cleared: bool = false
 var use_slap_meter: bool = true
-const GRAZE_SLAP_PCT: int = 0 # Visual graze sparks/FX only (no passive meter gain)
 var is_tutorial_fight: bool = false
 var tutorial_active: bool = false
 var tutorial_dodge_shown: bool = false
@@ -103,8 +102,9 @@ var idle_time: float = 0.0
 var muted_badge: Label = null
 var phase_2_touch_area: Area2D = null
 
-# --- Bottom Player HP Bar (side-by-side with Slap Meter) + Low-HP Vignette ---
-const BOX_HP_W: float = 156.0
+# --- Player HP Bar (right above Slap/Talk, Slap Meter above it) + Low-HP Vignette ---
+const BOX_HP_W: float = 320.0
+const HP_RED := Color(0.94, 0.27, 0.27)
 var box_hp_root: Control = null
 var box_hp_fill: ColorRect = null
 var box_hp_ghost: ColorRect = null
@@ -164,7 +164,6 @@ func _ready() -> void:
 	_update_slap_meter_ui(false)
 
 	resized.connect(_center_undertale_layout)
-	FX.setup_graze(self, soul_player) # Deltarune-style graze sparks
 	_build_box_hp()
 	_center_undertale_layout()
 	BossPresentation.apply_theme(self)
@@ -248,7 +247,7 @@ func should_play_demo(demo_id: String) -> bool:
 func _center_undertale_layout() -> void:
 	var vp: Vector2 = size if (size.x > 0.0 and size.y > 0.0) else get_viewport_rect().size
 	var usable_top: float = 52.0
-	var usable_bottom: float = vp.y - 102.0
+	var usable_bottom: float = vp.y - 128.0 # room for slap meter + HP bar + buttons
 	var usable_h: float = maxf(usable_bottom - usable_top, 420.0)
 
 	var center_x: float = vp.x * 0.5
@@ -308,15 +307,15 @@ func reset_enemy_sprite_pose() -> void:
 	enemy_top_sprite.pivot_offset = Vector2(enemy_top_sprite.size.x * 0.5, enemy_top_sprite.size.y)
 	enemy_top_sprite.position = base_enemy_top_pos
 
-# Small HP bar that sits right under the dodge box, where the player is looking.
+# Player HP bar: sits right above the Slap/Talk buttons so the MC's health is always obvious.
 func _build_box_hp() -> void:
 	box_hp_root = Control.new()
 	box_hp_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box_hp_root.z_index = 8
-	box_hp_root.pivot_offset = Vector2(34.0, 7.0)
+	box_hp_root.pivot_offset = Vector2(BOX_HP_W * 0.5, 7.0)
 	undertale_view.add_child(box_hp_root)
 	box_hp_label = Label.new()
-	box_hp_label.add_theme_font_size_override("font_size", 13)
+	box_hp_label.add_theme_font_size_override("font_size", 14)
 	box_hp_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	box_hp_label.add_theme_constant_override("outline_size", 3)
 	box_hp_label.position = Vector2(-88, -3)
@@ -335,7 +334,7 @@ func _build_box_hp() -> void:
 	box_hp_root.add_child(box_hp_ghost)
 	box_hp_fill = ColorRect.new()
 	box_hp_fill.size = Vector2(BOX_HP_W, 14)
-	box_hp_fill.color = Color(1.0, 0.84, 0.2)
+	box_hp_fill.color = HP_RED
 	box_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box_hp_root.add_child(box_hp_fill)
 	var frame := ReferenceRect.new()
@@ -366,8 +365,8 @@ func _update_box_hp() -> void:
 	var max_hp: int = maxi(GameState.player_max_hp, 1)
 	var frac: float = clampf(float(hp) / max_hp, 0.0, 1.0)
 	box_hp_label.text = "HP %d/%d" % [hp, max_hp]
-	var low: bool = frac <= 0.3
-	box_hp_fill.color = Color(1.0, 0.25, 0.25) if low else Color(1.0, 0.84, 0.2)
+	var low: bool = frac <= 0.25
+	box_hp_fill.color = HP_RED
 	box_hp_label.modulate = Color(1.0, 0.4, 0.4) if low else Color(1, 1, 1)
 	box_hp_fill.size.x = BOX_HP_W * frac
 	if box_hp_shown == -1 or hp > box_hp_shown:
@@ -392,23 +391,35 @@ func _set_low_hp_warning(on: bool) -> void:
 		low_hp_tween = null
 		for e in low_hp_fx:
 			e.color.a = 0.0
+		if box_hp_fill:
+			box_hp_fill.modulate = Color.WHITE
+	if on and box_hp_fill and not box_hp_fill.has_meta("pulse"):
+		# Low HP: the bar itself throbs too, not just the screen edges
+		var pt := box_hp_fill.create_tween().set_loops()
+		pt.tween_property(box_hp_fill, "modulate", Color(1.6, 1.3, 1.3), 0.3)
+		pt.tween_property(box_hp_fill, "modulate", Color.WHITE, 0.3)
+		box_hp_fill.set_meta("pulse", pt)
+	elif not on and box_hp_fill and box_hp_fill.has_meta("pulse"):
+		var old_pt = box_hp_fill.get_meta("pulse")
+		if old_pt is Tween and (old_pt as Tween).is_valid():
+			(old_pt as Tween).kill()
+		box_hp_fill.remove_meta("pulse")
+		box_hp_fill.modulate = Color.WHITE
 
 func _place_box_hp() -> void:
 	if box_hp_root == null:
 		return
-	var slap_bar_showing: bool = slap_meter_box != null and slap_meter_box.visible
 	box_hp_root.visible = true
 	var vp: Vector2 = size if (size.x > 0.0 and size.y > 0.0) else get_viewport_rect().size
 	var cx: float = vp.x * 0.5
-	if no_box_mode or not dodge_box.visible:
-		box_hp_root.position = Vector2(cx - 34.0, vp.y - 44.0)
-	else:
-		var row_y: float = vp.y - 91.0
-		if slap_bar_showing:
-			box_hp_root.position = Vector2(cx - 14.0 - BOX_HP_W, row_y)
-			slap_meter_box.position = Vector2(cx + 14.0, row_y - 3.0)
-		else:
-			box_hp_root.position = Vector2(cx - 34.0, row_y)
+	# Stack, bottom to top: Slap/Talk buttons -> player HP bar -> slap meter
+	var hp_y: float = vp.y - 90.0
+	box_hp_root.position = Vector2(cx - BOX_HP_W * 0.5, hp_y)
+	box_hp_root.set_meta("home", box_hp_root.position)
+	if slap_meter_box != null:
+		if slap_meter_bar:
+			slap_meter_bar.custom_minimum_size.x = BOX_HP_W
+		slap_meter_box.position = Vector2(cx - BOX_HP_W * 0.5 - 114.0, hp_y - 26.0)
 
 func _process(delta: float) -> void:
 	if not undertale_view.visible or battle_over or intro_animating:
@@ -526,7 +537,7 @@ func _start_enemy_turn() -> void:
 	if tutorial_active and not tutorial_dodge_shown:
 		tutorial_dodge_shown = true
 		is_first_tutorial_dodge = true
-		_show_tutorial_note("* Move with [color=#ffd84d]WASD / Arrows[/color] — [color=#38bdf8]CYAN = FREEZE![/color]   [color=#fb923c]ORANGE = MOVE![/color]\n  (Getting hit twice ends a turn early.)")
+		_show_tutorial_note("* Move with [color=#ffd84d]WASD / Arrows[/color] — [color=#7dd3fc]BLUE = FREEZE![/color]   [color=#fb923c]ORANGE = MOVE![/color]\n  (Getting hit twice ends a turn early.)")
 		var wait_t: float = 0.0
 		var moved_once: bool = false
 		var post_move_t: float = 0.0
@@ -617,15 +628,10 @@ func _update_slap_meter_ui(animate: bool = true) -> void:
 		slap_meter_bar.value = target_val
 	if slap_meter >= 100:
 		slap_meter_label.text = "SLAP READY!"
-		slap_meter_label.modulate = Color(1.0, 0.92, 0.35)
+		slap_meter_label.modulate = Color(1.0, 0.9, 0.5)
 	else:
 		slap_meter_label.text = "SLAP: %d%%" % slap_meter
-		slap_meter_label.modulate = Color(0.96, 0.78, 0.28)
-
-# Called by BossFX graze: brushing past a bullet without getting hit.
-func on_graze() -> void:
-	if use_slap_meter and in_dodge_phase and not battle_over and GRAZE_SLAP_PCT > 0:
-		_add_slap_meter(GRAZE_SLAP_PCT, "", Color.WHITE)
+		slap_meter_label.modulate = Color(1.0, 0.714, 0.153) # gold/amber = power, not health
 
 func _add_slap_meter(delta_pct: int, toast_text: String, toast_color: Color, target_view: Control = null, toast_pos: Vector2 = Vector2.ZERO) -> void:
 	slap_meter = clampi(slap_meter + delta_pct, 0, 100)
@@ -921,8 +927,16 @@ func damage_player(amount: int) -> void:
 	FX.player_hit(self, undertale_view, soul_player, amount)
 	shake_box(8.0, 0.2)
 	if box_hp_root:
-		box_hp_root.scale = Vector2(1.15, 1.15)
-		box_hp_root.create_tween().tween_property(box_hp_root, "scale", Vector2.ONE, 0.2)
+		# HP bar reacts: white flash, pop and a sideways shake (the lost chunk drains after)
+		box_hp_root.scale = Vector2(1.12, 1.35)
+		box_hp_root.create_tween().tween_property(box_hp_root, "scale", Vector2.ONE, 0.25)
+		box_hp_fill.color = Color(1, 1, 1)
+		box_hp_fill.create_tween().tween_property(box_hp_fill, "color", HP_RED, 0.25)
+		var home: Vector2 = box_hp_root.get_meta("home", box_hp_root.position)
+		var st := box_hp_root.create_tween()
+		for i in range(4):
+			st.tween_property(box_hp_root, "position", home + Vector2(7.0 if i % 2 == 0 else -7.0, 0), 0.04)
+		st.tween_property(box_hp_root, "position", home, 0.04)
 
 	if GameState.player_hp <= 0:
 		battle_over = true

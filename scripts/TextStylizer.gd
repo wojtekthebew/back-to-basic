@@ -8,12 +8,17 @@ const RULES: Array = [
 	["Heavy-Duty Tape Gun", "#ffd84d"],
 	["Repaired CEO Keycard", "#ffd84d"],
 	["Manager's Coffee", "#ffd84d"],
-	["Physical Bitcoin", "#ffd84d"],
+	["BitCoins", "#ffd84d"],
+	["BitCoin", "#ffd84d"],
 	["Cracked Keycard", "#ffd84d"],
 	["Security Baton", "#ffd84d"],
 	["Manager's office", "#ffd84d"],
 	["Breakroom Thermos", "#ffd84d"],
+	["the Accountant", "#ffd84d", true],
+	["the Manager", "#ffd84d", true],
 	["KEEP MOVING!", "#fb923c"],
+	["BLUE = FREEZE", "#7dd3fc"],
+	["ORANGE = MOVE", "#fb923c"],
 	["SIGNAL FIXED!", "#4ade80"],
 	["GREEN = SAFE", "#4ade80"],
 	["Green = SAFE", "#4ade80"],
@@ -61,7 +66,10 @@ static func stylize(raw: String, is_narration: bool = false) -> String:
 		if phrase in text:
 			var idx: int = tokens.size()
 			var marker := "__T%d__" % idx
-			tokens.append("[color=%s]%s[/color]" % [str(rule[1]), phrase])
+			var tag := "[color=%s]%s[/color]" % [str(rule[1]), phrase]
+			if rule.size() > 2 and rule[2] == true: # third value true = bold too
+				tag = "[b]%s[/b]" % tag
+			tokens.append(tag)
 			text = text.replace(phrase, marker)
 	for i in range(tokens.size()):
 		text = text.replace("__T%d__" % i, tokens[i])

@@ -128,14 +128,14 @@ personality_style = "intern"
 attacks = Array[String](["blame_game", "paper_jam"])
 attack_banter = Array[String](["DON'T BLAME ME! PICK A SAFE SPOT!", "THE PRINTER IS JAMMED AGAIN!"])
 starter_dialogue = Array[String](["Hey you!", "You can't be here!"])
-slap_story_dialogue = Array[String](["Intern 1: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern 1: Yeah well, the new execs replaced equity with 'experience'!", "Intern 1: The Manager's been screaming for her oat latte all morning—nobody else will even go near her office! | You: Sounds like she's hoarding one of the CEO keycard pieces."])
+slap_story_dialogue = Array[String](["Intern 1: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern 1: Yeah well, the new execs replaced equity with 'experience'!", "Intern 1: The Manager's been screaming for her oat latte all morning—nobody else will even go near her office! | You: What could she be guarding in there that's worth all that yelling?"])
 hit_cap_dialogue = Array[String](["Intern 1: Ugh, stop getting hit and let me finish these coffee orders!"])
 talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern 1: Pay?! They said 'founder proximity' counts as compensation!", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern 1: Wait—you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern 1: I can't! If I miss the Manager's oat latte run, I'm dead!"])
 safe_talk_labels = Array[String](["Are they even paying you?", "They erased me from About Us.", "Take a breather, Sarah."])
 spicy_talk_labels = Array[String](["'Founder proximity' is a scam.", "Doing exec coffee runs?", "That printer is winning."])
 spicy_talk_responses = Array[String](["You: 'Founder proximity' isn't legal tender, Sarah! They're exploiting you! | Intern 1: I NEED THE LINKEDIN ENDORSEMENT, OKAY?!", "You: Four years of college just to fetch oat lattes for middle management? | Intern 1: IT BUILDS CHARACTER!! DON'T LOOK AT ME!!", "You: Even the jammed printer has better boundaries than you right now! | Intern 1: SHUT UP!! PC LOAD LETTER!!"])
 defeat_dialogue = Array[String](["Man, I'm not paid enough for this.", "I still have to rush up to the Manager's office without her coffee..."])
-defeat_dialogue_spicy = Array[String](["Fine!! Fetch the oat latte yourself—I'm updating my resume!!"])
+defeat_dialogue_spicy = Array[String](["Fine!! YOU deal with her coffee order—I'm updating my resume!!"])
 coffee_reaction = "Wait—is that the breakroom pot?! Don't let the Manager see you with that!"
 
 [node name="InternAmbush" parent="Intern" unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("4_ke0bf")]
@@ -1004,7 +1004,7 @@ scale = Vector2(3.36, 0.9200011)
 target_scene = "uid://dv4roy38ucofo"
 target_spawn_id = "marker1"
 required_item = "physical_bitcoin"
-locked_message = "It's locked. (Requires Physical Bitcoin)"
+locked_message = "F... U... N... D... Financial Unit of Nonstop Dividends. The door has a suspiciously coin-slot-shaped lock."
 
 [node name="FundDoor" type="ColorRect" parent="FUND office door" unique_id=694597706]
 offset_left = -16.964302
@@ -1030,8 +1030,8 @@ position = Vector2(448.00003, 107.00001)
 scale = Vector2(0.372, 0.372)
 speaker_name = "BitCoin Guy"
 gives_reward_directly = false
-quest_dialogue = Array[String](["Yo, the F.U.N.D. and Manager doors only open for a Physical Bitcoin.", "I spotted a weird shiny rock down in the Lobby. Go smash it open and mine one yourself!"])
-completed_dialogue = Array[String](["WHOA—you actually pulled a real Physical Bitcoin out of that rock?!", "You're a literal prodigy at bitcoin mining!!", "Go unlock those doors with it, legend."])
+quest_dialogue = Array[String](["Bro. BRO. I'm getting into bitcoin mining. Like, ACTUAL mining.", "Watched three tutorials, bought a pickaxe, bought a backup pickaxe. Grindset.", "Here, I have a spare pickaxe. Go try it out on a rock!"])
+completed_dialogue = Array[String](["WAIT. You actually mined a real BitCoin?! First try?!", "I've been swinging at my desk plant for six hours, bro.", "Keep the pickaxe. You've got the gift."])
 
 [node name="Sprite2D" parent="BitCoin Guy" index="0" unique_id=1249184647]
 position = Vector2(0, -1.9073486e-06)
@@ -1061,7 +1061,7 @@ texture = ExtResource("23_cp6aj")
 [node name="RegularDude3" parent="." unique_id=160411345 instance=ExtResource("7_s6u8t")]
 position = Vector2(540, 416)
 scale = Vector2(0.372, 0.372)
-dialogue_lines = Array[String](["Heard the CEO stairs need 3 Cracked Keycards taped together with a Tape Gun from F.U.N.D."])
+dialogue_lines = Array[String](["Psst... the CEO stairs need a keycard nobody has anymore.", "I heard the Manager and the Accountant each have a piece of it..."])
 
 [node name="Sprite2D" parent="RegularDude3" index="0" unique_id=1249184647]
 position = Vector2(0, -0.0001039505)
