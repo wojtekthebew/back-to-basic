@@ -16,6 +16,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 	var box: Panel = battle.dodge_box
 	var container: Node2D = battle.bullet_container
 	var speed_mult: float = custom_speed_mult if custom_speed_mult > 0.0 else (0.75 if debuffed else 1.0)
+	boss_act(battle, "taunt")
 
 	match pattern:
 		"janitor_wipe":
@@ -31,6 +32,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				var start_x := -60.0 if from_left else box.size.x + 60.0
 				var end_x := box.size.x + 60.0 if from_left else -60.0
 				var y_pos := box.size.y * (0.38 if pass_idx == 0 else 0.65)
+				_boss_cue(battle, Vector2(start_x, y_pos), "throw")
 				var baton := _spawn_rect_bullet_to(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), Vector2(120, 20), 2.2 / speed_mult, Color(0.75, 0.8, 0.88))
 				_skin_bullet_as_baton(baton, Vector2(120, 20), not from_left)
 				FX.trail(baton, Color(0.75, 0.82, 0.95, 0.55), 26, 5.0, 0.3, 30.0) # spin blur
@@ -91,6 +93,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				fade.tween_interval(5.0)
 				fade.tween_property(printer, "modulate:a", 0.0, 0.3)
 				fade.tween_callback(printer.queue_free)
+			_boss_cue(battle, printer_pos, "throw")
 			FX.pop_text(battle.bullet_container, printer_pos + Vector2(70, 0), "*BRRRT*", Color(0.9, 0.9, 1.0), 14, 10.0, 0.8)
 			for i in range(5):
 				var p_area := _create_bullet_area(battle, printer_pos + Vector2(0, 18), paper_sz, Color(0.96, 0.96, 0.92))
@@ -331,6 +334,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 			for i in range(10):
 				if battle.is_turn_ended(): break
 				var x_pos := randf_range(20.0, box.size.x - 20.0)
+				_boss_cue(battle, Vector2(x_pos, -10), "throw")
 				var item := _spawn_rect_bullet(battle, Vector2(x_pos, -10), Vector2(0, 190 * speed_mult), Vector2(18, 18), 2.0, Color(1.0, 0.35, 0.35))
 				_office_item_skin(item)
 				await battle.get_tree().create_timer(0.55).timeout
@@ -342,6 +346,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				var from_left := i % 2 == 0
 				var start_x := -10.0 if from_left else box.size.x + 10.0
 				var vel_x := (180.0 if from_left else -180.0) * speed_mult
+				_boss_cue(battle, Vector2(start_x, y_pos), "throw")
 				var note := _spawn_rect_bullet(battle, Vector2(start_x, y_pos), Vector2(vel_x, 0), Vector2(24, 14), 2.2, Color(1.0, 0.35, 0.35))
 				FX.skin(note, ["res://assets/sprites/sticky_note_yellow.png", "res://assets/sprites/sticky_note_red.png", "res://assets/sprites/sticky_note_green.png"][i % 3], Vector2(28, 18), "stretch")
 				await battle.get_tree().create_timer(0.65).timeout
@@ -355,6 +360,7 @@ static func _run_flashlight_sweep(battle: Control, box: Panel, speed_mult: float
 	var beam_len := 200.0 if debuffed else 215.0
 	var tip_width := 70.0 if debuffed else 80.0 # cone width at the far end of the beam
 	var beam_color := Color(1.0, 0.92, 0.3, 0.8)
+	boss_act(battle, "windup", 0.4)
 	var passes := [
 		{"pivot": Vector2(0.0, 0.0), "start": 0.12, "end": 1.65},
 		{"pivot": Vector2(w, h), "start": PI + 0.12, "end": PI + 1.65},
@@ -544,6 +550,7 @@ static func _run_janitor_wipe(battle: Control, box: Panel) -> void:
 
 	var root := Node2D.new()
 	battle.bullet_container.add_child(root)
+	boss_act(battle, "slam")
 
 	# --- Telegraph: mop shakes above the middle, drips start falling ---
 	var mop := ColorRect.new() # greybox mop head
@@ -920,6 +927,7 @@ static func _run_audit_blasters(battle: Control, box: Panel, speed_mult: float, 
 		var gun_rest: Vector2 = anchor - dir * 28.0 # nozzle tip is ~9.5px right of centre at 1x
 		gun.position = gun_rest - dir * 34.0
 		battle.bullet_container.add_child(gun)
+		_boss_cue(battle, anchor, "point")
 		gun.create_tween().tween_property(gun, "position", gun_rest, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 		var epoch_before: int = int(battle.get("undo_epoch"))
@@ -940,6 +948,7 @@ static func _run_audit_blasters(battle: Control, box: Panel, speed_mult: float, 
 			continue
 
 		_fire_red_tape(battle, anchor, dir, length, tape_w)
+		boss_act(battle, "lunge")
 		if is_instance_valid(gun): # recoil, then the gun ducks back out
 			var rc := gun.create_tween()
 			rc.tween_property(gun, "position", gun_rest - dir * 12.0, 0.06)
@@ -1120,6 +1129,7 @@ static func _run_audit_waves(battle: Control, box: Panel, speed_mult: float, deb
 		var start_x := -24.0 if from_left else w + 24.0
 		var end_x := w + 24.0 if from_left else -24.0
 
+		_boss_cue(battle, Vector2(start_x, h * 0.5), "point", col)
 		var beam := _spawn_rect_bullet_to(battle, Vector2(start_x, h * 0.5), Vector2(end_x, h * 0.5), Vector2(36.0, h), dur, col)
 		beam.set_meta("color_mode", "cyan" if is_cyan else "orange")
 		if battle.has_method("register_color_bullet"):
@@ -1189,6 +1199,8 @@ static func _run_candlestick_waves(battle: Control, box: Panel, speed_mult: floa
 		var body_bot: float = bot_y - full * randf_range(0.14, 0.3)
 		var green: bool = rising if randf() < 0.75 else not rising
 		var col := Color(0.18, 0.84, 0.44) if green else Color(0.95, 0.26, 0.3)
+		if i % 3 == 0:
+			_boss_cue(battle, Vector2(w + 10.0, (top_y + bot_y) * 0.5), "slam", col)
 		var candle := _spawn_candle(battle, holder, w + 30.0, top_y, bot_y, body_top, body_bot, body_w, col)
 		var tw := candle.create_tween()
 		tw.tween_property(candle, "position:x", -30.0, (w + 60.0) / scroll)
@@ -1543,6 +1555,7 @@ static func _run_hotel_wifi(battle: Control, box: Panel, speed_mult: float, debu
 		var pivot := Node2D.new()
 		pivot.position = center
 		battle.bullet_container.add_child(pivot)
+		_boss_cue(battle, center, "windup")
 		# Gap: right where you are if you're near the ring (no cheap spawn hits),
 		# otherwise on a side that has room for the WiFi inside the box
 		var rel: Vector2 = soul_box - center
@@ -1725,6 +1738,8 @@ static func _run_executive_review(battle: Control, box: Panel, speed_mult: float
 			next_drop += drop_gap
 			var sx := clampf(boss_center.x + randf_range(-210.0, 210.0), 300.0, 850.0)
 			# Falling presentation slides (the team's whiteboard chart sprite)
+			if randf() < 0.5:
+				boss_act(battle, "point")
 			var slide := _spawn_rect_bullet_to(battle, Vector2(sx, 80.0), Vector2(sx, 540.0), Vector2(54.0, 34.0), 2.5 / speed_mult, Color(0.95, 0.95, 0.9, 0.95), battle.arena_bullets)
 			var board := FX.skin(slide, "res://assets/whiteboard company 32.png", Vector2(64, 64))
 			if board:
@@ -1750,6 +1765,7 @@ static func _run_stock_line(battle: Control, box: Panel, speed_mult: float, wave
 		var h: float = box.size.y
 		var holder := Node2D.new()
 		battle.bullet_container.add_child(holder)
+		_boss_cue(battle, Vector2(0.0, h * 0.5), "point")
 		# Chart look: faint grid + a ticker that follows the pen
 		for gx in range(1, 6):
 			var vline := ColorRect.new()
@@ -2037,6 +2053,129 @@ static func _run_infinity(battle: Control, box: Panel, y_frac: float) -> void:
 	await battle.get_tree().create_timer(0.75).timeout
 
 # ==============================================================================
+# BOSS ACTING (Deltarune-style): the boss sprite reacts to its own attacks and a
+# little glowing "cast" flies from the boss to where the attack lands.
+# Works in BossBattle and MoveTester (both have enemy_top_sprite + base_enemy_top_pos).
+# ==============================================================================
+static func _boss_sprite(battle: Control) -> TextureRect:
+	var s = battle.get("enemy_top_sprite")
+	if s is TextureRect and (s as TextureRect).visible and (s as TextureRect).texture != null:
+		return s
+	return null
+
+static func _boss_color(battle: Control) -> Color:
+	var data = battle.get("enemy_data")
+	var style: String = str(data.get("personality_style", "default")) if data is Dictionary else "default"
+	match style:
+		"guard": return Color(1.0, 0.85, 0.3)
+		"intern": return Color(1.0, 0.75, 0.5)
+		"finance": return Color(0.35, 1.0, 0.55)
+		"manager": return Color(1.0, 0.35, 0.4)
+		"ceo": return Color(0.4, 0.75, 1.0)
+	return Color(0.6, 0.9, 1.0)
+
+# kind: "windup" (crouch + glow), "throw", "lunge", "slam", "point", "taunt" (little hops)
+static func boss_act(battle: Control, kind: String, dur: float = 0.3) -> void:
+	var spr := _boss_sprite(battle)
+	if spr == null or not (battle.get("base_enemy_top_pos") is Vector2):
+		return
+	var old = spr.get_meta("act_tw", null)
+	if old is Tween and (old as Tween).is_valid():
+		(old as Tween).kill()
+		battle.set("base_enemy_top_pos", spr.get_meta("act_home"))
+	var home: Vector2 = battle.get("base_enemy_top_pos")
+	spr.set_meta("act_home", home)
+	spr.pivot_offset = Vector2(spr.size.x * 0.5, spr.size.y) # squash from the feet
+	spr.scale = Vector2.ONE
+	spr.rotation = 0.0
+	var move := func(v: Vector2):
+		battle.set("base_enemy_top_pos", home + v)
+	var tw := spr.create_tween()
+	spr.set_meta("act_tw", tw)
+	match kind:
+		"windup":
+			tw.tween_property(spr, "scale", Vector2(1.1, 0.88), dur * 0.5).set_trans(Tween.TRANS_SINE)
+			tw.parallel().tween_property(spr, "modulate", Color(1.5, 1.25, 1.25), dur * 0.5)
+			tw.tween_property(spr, "scale", Vector2(0.93, 1.12), 0.07)
+			tw.tween_property(spr, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_property(spr, "modulate", Color.WHITE, 0.14)
+		"throw":
+			tw.tween_property(spr, "rotation", -0.12, 0.1).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(spr, "rotation", 0.16, 0.07)
+			tw.parallel().tween_property(spr, "scale", Vector2(1.06, 0.94), 0.07)
+			tw.tween_property(spr, "rotation", 0.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_property(spr, "scale", Vector2.ONE, 0.2)
+		"lunge":
+			tw.tween_method(move, Vector2.ZERO, Vector2(0, -8), 0.08)
+			tw.tween_method(move, Vector2(0, -8), Vector2(0, 28), 0.08).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(spr, "scale", Vector2(0.92, 1.12), 0.08)
+			tw.tween_method(move, Vector2(0, 28), Vector2.ZERO, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_property(spr, "scale", Vector2.ONE, 0.25)
+		"slam":
+			tw.tween_method(move, Vector2.ZERO, Vector2(0, -24), 0.12).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+			tw.parallel().tween_property(spr, "scale", Vector2(0.94, 1.08), 0.12)
+			tw.tween_method(move, Vector2(0, -24), Vector2(0, 6), 0.07).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(spr, "scale", Vector2(1.16, 0.84), 0.07)
+			tw.tween_callback(func():
+				if battle.has_method("shake_box"):
+					battle.shake_box(3.0, 0.1)
+			)
+			tw.tween_method(move, Vector2(0, 6), Vector2.ZERO, 0.18)
+			tw.parallel().tween_property(spr, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		"point":
+			tw.tween_property(spr, "rotation", 0.07, 0.08)
+			tw.parallel().tween_method(move, Vector2.ZERO, Vector2(0, 10), 0.08)
+			tw.parallel().tween_property(spr, "modulate", Color(1.3, 1.3, 1.3), 0.08)
+			tw.tween_interval(dur * 0.5)
+			tw.tween_property(spr, "rotation", 0.0, 0.16)
+			tw.parallel().tween_method(move, Vector2(0, 10), Vector2.ZERO, 0.16)
+			tw.parallel().tween_property(spr, "modulate", Color.WHITE, 0.16)
+		_: # "taunt"
+			tw.tween_method(move, Vector2.ZERO, Vector2(0, -14), 0.09).set_ease(Tween.EASE_OUT)
+			tw.tween_method(move, Vector2(0, -14), Vector2.ZERO, 0.09).set_ease(Tween.EASE_IN)
+			tw.tween_method(move, Vector2.ZERO, Vector2(0, -8), 0.07).set_ease(Tween.EASE_OUT)
+			tw.tween_method(move, Vector2(0, -8), Vector2.ZERO, 0.07).set_ease(Tween.EASE_IN)
+
+# The boss gestures and a glowing cast flies from the boss to `target` (box coords).
+# Gestures are throttled so several warnings at once only make one gesture.
+static func _boss_cue(battle: Control, target: Vector2, kind: String = "point", tint: Color = Color(-1, 0, 0)) -> void:
+	var spr := _boss_sprite(battle)
+	if spr == null:
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(battle.get_meta("boss_act_ms", -100000)) > 260:
+		battle.set_meta("boss_act_ms", now)
+		boss_act(battle, kind)
+	var from: Vector2 = battle.view_to_box(spr.position + Vector2(spr.size.x * 0.5, spr.size.y * 0.42))
+	var col: Color = _boss_color(battle) if tint.r < 0.0 else _boss_color(battle).lerp(tint, 0.5)
+	_comet(battle.bullet_container, from, target, col)
+
+static func _comet(parent: Node2D, from: Vector2, to: Vector2, color: Color) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var c := Node2D.new()
+	c.position = from
+	c.z_index = 5
+	var glow := FX.circle(13.0, Color(color.r, color.g, color.b, 0.35))
+	glow.material = FX.additive()
+	c.add_child(glow)
+	var head := FX.circle(5.0, Color(1, 1, 1, 0.95), 12)
+	head.material = FX.additive()
+	c.add_child(head)
+	FX.trail(c, Color(color.r, color.g, color.b, 0.85), 28, 4.5, 0.28, 10.0)
+	parent.add_child(c)
+	var mid: Vector2 = (from + to) * 0.5 + Vector2(randf_range(-70.0, 70.0), -30.0)
+	var tw := c.create_tween()
+	tw.tween_method(func(t: float):
+		c.position = from.lerp(mid, t).lerp(mid.lerp(to, t), t)
+	, 0.0, 1.0, 0.22).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(func():
+		FX.burst(parent, to, color, 8, 120.0, 3.0, 0.25)
+		FX.ping(parent, to, color, 22.0, 0.3, 2.0)
+	)
+	tw.tween_callback(c.queue_free)
+
+# ==============================================================================
 # VISUAL SKINS (team sprites + code effects, see BossFX.gd)
 # ==============================================================================
 static func _circle(radius: float, color: Color) -> Polygon2D:
@@ -2254,6 +2393,8 @@ static func _spawn_text_bullet(battle: Control, start_pos: Vector2, end_pos: Vec
 	area.add_child(lbl)
 
 static func _flash_warning_lane(battle: Control, pos: Vector2, box_size: Vector2, duration: float, tint: Color = Color(1.0, 0.85, 0.2)) -> void:
+	if not (tint.g > tint.r + 0.3): # green = safe zone, no cast
+		_boss_cue(battle, pos, "point", tint)
 	# Warning zone: soft fill + bright border, pulses, then blinks fast just before the hit.
 	var warn := ColorRect.new()
 	warn.size = box_size
