@@ -393,7 +393,7 @@ func _execute_move(move_name: String, my_token: int) -> void:
 			break
 		await BossAttacks.run_pattern(self, parts[p_i].strip_edges(), debuffed, speed)
 		if p_i < parts.size() - 1 and not is_turn_ended():
-			_clear_bullets(true)
+			_clear_bullets()
 			await get_tree().create_timer(0.22).timeout
 	if running_move_token == my_token:
 		running_move_token = -1
