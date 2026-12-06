@@ -32,7 +32,7 @@ const ITEM_INFO: Dictionary = {
 	"fixed_keycard": {"name": "Repaired CEO Keycard", "icon": "res://assets/taped keycard 32.png"},
 	"tape_gun": {"name": "Heavy-Duty Tape Gun", "icon": "res://assets/tape gun 32.png"},
 	"baton": {"name": "Security Baton", "icon": "res://assets/Baton 16.png"},
-	"physical_bitcoin": {"name": "Physical Bitcoin", "icon": "res://assets/Bitcoin 32.png"},
+	"physical_bitcoin": {"name": "BitCoin", "icon": "res://assets/Bitcoin 32.png"},
 	"manager_coffee": {"name": "Manager's Coffee", "icon": "res://assets/Coffee 32.png"},
 	"security_keycard": {"name": "Security Keycard", "icon": ""},
 	"manager_access": {"name": "Manager's Office Clearance", "icon": ""},
@@ -75,6 +75,7 @@ var _last_hud_icons: Array[String] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_bind_wasd_and_arrows()
 	pause_resume.pressed.connect(func(): _set_paused(false))
 	pause_volume.value_changed.connect(_on_volume_changed)
 	pause_fullscreen.toggled.connect(func(on: bool): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED))
@@ -120,7 +121,7 @@ func _compute_current_objective() -> String:
 			return "Get past the Security Guard to enter B.A.S.I.C. Tower."
 		return "Enter the revolving door into the Lobby."
 	if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
-		return "Lobby: Find and smash the shiny rock to mine a Physical Bitcoin!"
+		return "Try out that spare pickaxe on a rock."
 	if "Lobby.tscn" in scene_path:
 		if not ("Janitor" in defeated_enemies) and not ("janitor_ambush" in defeated_enemies):
 			return "Head to the elevator to reach Floor 15."
@@ -247,7 +248,7 @@ func collect_item(unique_id: String, item_type: String) -> String:
 			pickup_msg = "Obtained the Security Keycard!"
 		"physical_bitcoin":
 			has_physical_bitcoin = true
-			pickup_msg = "Obtained a Physical Bitcoin!"
+			pickup_msg = "Obtained a BitCoin!"
 		"manager_access":
 			pickup_msg = "Obtained Manager's Office Clearance!"
 		"manager_coffee":
@@ -367,3 +368,25 @@ func start_battle_transition(battle_scene_path: String) -> void:
 	await fade_in.finished
 	get_tree().paused = false
 	is_transitioning = false
+
+# WASD and the arrow keys do the same thing everywhere: walking, dodging and menus.
+func _bind_wasd_and_arrows() -> void:
+	var pairs := {
+		"left": [KEY_A, KEY_LEFT],
+		"right": [KEY_D, KEY_RIGHT],
+		"up": [KEY_W, KEY_UP],
+		"down": [KEY_S, KEY_DOWN],
+	}
+	for dir: String in pairs:
+		for action: String in ["move_" + dir, "ui_" + dir]:
+			if not InputMap.has_action(action):
+				continue
+			for key: Key in pairs[dir]:
+				var already := false
+				for ev in InputMap.action_get_events(action):
+					if ev is InputEventKey and (ev.physical_keycode == key or ev.keycode == key):
+						already = true
+				if not already:
+					var k := InputEventKey.new()
+					k.physical_keycode = key
+					InputMap.action_add_event(action, k)

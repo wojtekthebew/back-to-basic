@@ -191,7 +191,6 @@ static func _fade_ramp() -> Gradient:
 # ------------------------------------------------------------------------------
 # screen = full-screen Control to flash over, view = Control the soul lives in.
 static func player_hit(screen: Control, view: Control, soul: Node2D, amount: int) -> void:
-	soul.set_meta("hit_serial", int(soul.get_meta("hit_serial", 0)) + 1) # lets graze know you got hit
 	# 1. Red screen flash
 	var flash := ColorRect.new()
 	flash.color = Color(1.0, 0.1, 0.12, 0.33)
@@ -346,54 +345,3 @@ static func ping(parent: Node, pos: Vector2, color: Color, radius: float = 30.0,
 	tw.tween_property(r, "scale", Vector2.ONE, life).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(r, "modulate:a", 0.0, life)
 	tw.chain().tween_callback(r.queue_free)
-
-# ------------------------------------------------------------------------------
-# GRAZE (Deltarune-style): brushing past a bullet without getting hit sparkles the
-# soul and calls battle.on_graze(). A bullet counts once, when it leaves the graze ring.
-# ------------------------------------------------------------------------------
-static func setup_graze(battle: Node, soul: CharacterBody2D, radius: float = 32.0) -> Area2D:
-	var g := Area2D.new()
-	g.name = "GrazeZone"
-	g.collision_layer = 0
-	g.collision_mask = 2
-	g.monitorable = false
-	var cs := CollisionShape2D.new()
-	var c := CircleShape2D.new()
-	c.radius = radius
-	cs.shape = c
-	g.add_child(cs)
-	soul.add_child(g)
-	g.area_entered.connect(func(a: Area2D):
-		if a.has_meta("is_bullet"):
-			a.set_meta("graze_serial", int(soul.get_meta("hit_serial", 0)))
-	)
-	g.area_exited.connect(func(a: Area2D):
-		if not is_instance_valid(a) or not a.has_meta("graze_serial") or a.is_queued_for_deletion():
-			return
-		var clean: bool = int(a.get_meta("graze_serial")) == int(soul.get_meta("hit_serial", 0))
-		a.remove_meta("graze_serial")
-		if not clean or a.get_meta("grazed", false):
-			return
-		if battle.has_method("is_turn_ended") and battle.is_turn_ended():
-			return
-		a.set_meta("grazed", true)
-		graze_fx(soul, a.global_position)
-		if battle.has_method("on_graze"):
-			battle.on_graze()
-	)
-	return g
-
-static func graze_fx(soul: Node2D, bullet_global: Vector2) -> void:
-	var parent: Node = soul.get_parent()
-	if parent == null:
-		return
-	var toward: Vector2 = (bullet_global - soul.global_position).normalized()
-	var spark_pos: Vector2 = soul.position + toward * 20.0
-	burst(parent, spark_pos, Color(1.0, 1.0, 0.75), 8, 160.0, 3.0, 0.25, toward, 70.0)
-	ping(parent, soul.position, Color(1.0, 1.0, 0.8, 0.9), 30.0, 0.25, 2.0)
-	var now := Time.get_ticks_msec()
-	if now - int(soul.get_meta("graze_txt_ms", -100000)) > 450:
-		soul.set_meta("graze_txt_ms", now)
-		pop_text(parent, soul.position + Vector2(0, 28), "GRAZE", Color(1.0, 1.0, 0.7), 12, 14.0, 0.45)
-	soul.modulate = Color(1.8, 1.8, 1.8, soul.modulate.a) # quick white flash
-	soul.create_tween().tween_property(soul, "modulate", Color(1, 1, 1, soul.modulate.a), 0.15)

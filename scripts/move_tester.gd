@@ -7,6 +7,7 @@ const FX = preload("res://scripts/BossFX.gd")
 const BossPresentation = preload("res://scripts/BossPresentation.gd")
 
 const MOVES: Array[String] = [
+	"tutorial_cone",
 	"flashlight_sweep",
 	"spinning_baton",
 	"baton_sweep",
@@ -52,7 +53,7 @@ const MOVES: Array[String] = [
 # Which character uses which attack (copied from the room scenes' EnemyNPC settings).
 # "a+b" = the game plays a, then b, in the same turn. Update this if a boss's attacks change.
 const GROUPS: Array = [
-	{"name": "Security Guard (Outside)", "boss": "security", "style": "guard", "moves": ["flashlight_sweep", "spinning_baton", "baton_sweep"]},
+	{"name": "Security Guard (Outside)", "boss": "security", "style": "guard", "moves": ["tutorial_cone", "flashlight_sweep", "spinning_baton", "baton_sweep"]},
 	{"name": "Hallway Janitor (Lobby)", "boss": "janitor", "style": "default", "moves": ["janitor_wipe"]},
 	{"name": "Intern (Cubicles)", "boss": "intern1", "style": "intern", "moves": ["blame_game", "paper_jam"]},
 	{"name": "Intern 2", "boss": "intern2", "style": "intern", "moves": ["paper_pile"]},
@@ -131,7 +132,6 @@ func _ready() -> void:
 	vbox.add_child(stop_btn)
 	vbox.move_child(stop_btn, run_all_btn.get_index() + 1)
 
-	FX.setup_graze(self, soul_player)
 	enemy_top_sprite = TextureRect.new()
 	enemy_top_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	enemy_top_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -469,8 +469,3 @@ func _clear_bullets() -> void:
 
 func _update_status(text: String) -> void:
 	status_label.text = text
-
-var grazes: int = 0
-func on_graze() -> void:
-	grazes += 1
-	status_label.text = status_label.text.split("  |  Grazes")[0] + "  |  Grazes: %d" % grazes
