@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://dv4roy38ucofo"]
 
+[ext_resource type="Texture2D" uid="uid://dgl67y1hwgy2o" path="res://assets/Tiles/tile1188.png" id="1_3y15o"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="1_gecr4"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="2_3vu3q"]
 [ext_resource type="Texture2D" uid="uid://clsvbiukej1gs" path="res://assets/door2.png" id="2_cxv5a"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="3_2y5pj"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_3vu3q"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/finance.png" id="4_ue6at"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/finance-hurt.png" id="5_r1s27"]
-[ext_resource type="PackedScene" uid="uid://bwgahfgcav6w8" path="res://scenes/Prefabs/ItemPickup.tscn" id="7_r1s27"]
+[ext_resource type="Texture2D" uid="uid://2jylaubyvm6u" path="res://assets/sprites/Boss guede/finance.png" id="4_ue6at"]
+[ext_resource type="Texture2D" uid="uid://dsnsvj4mg1l5w" path="res://assets/sprites/Boss guede/finance-hurt.png" id="5_r1s27"]
 [ext_resource type="Texture2D" uid="uid://chfvhggh6ucsg" path="res://assets/Ticker panels 32.png" id="8_ticker"]
 [ext_resource type="Texture2D" uid="uid://dlyvtjww02s17" path="res://assets/vault 32.png" id="9_vault"]
 [ext_resource type="Texture2D" uid="uid://dov0g2h07pejs" path="res://assets/printer 32.png" id="10_printer"]
@@ -71,6 +71,12 @@ offset_top = 86.0
 offset_right = 1128.0
 offset_bottom = 628.0
 color = Color(0.137255, 0.282353, 0.211765, 1)
+
+[node name="Tile1188" type="Sprite2D" parent="Background" unique_id=780723702]
+modulate = Color(1, 1, 1, 0.1764706)
+position = Vector2(580, 358)
+scale = Vector2(34.6875, 17.0625)
+texture = ExtResource("1_3y15o")
 
 [node name="FloorPatternSprite" type="Sprite2D" parent="Background" unique_id=1914395853]
 position = Vector2(576, 357)
@@ -400,8 +406,8 @@ position = Vector2(578, 129)
 position = Vector2(577, 182)
 rotation = 1.5707964
 scale = Vector2(1, 7.96)
-target_enemy = NodePath("../TheAccountantBoss")
 ambush_id = "fund_ambush"
+target_enemy = NodePath("../TheAccountantBoss")
 speaker_name = "The Accountant"
 ambush_dialogue = Array[String](["Hold it! Nobody touches the Q4 spreadsheets!", "Step up to the trading desk—let's audit that cardboard box!"])
 
@@ -418,7 +424,6 @@ display_name = "Finance Guy"
 fight_texture = ExtResource("4_ue6at")
 fight_hurt_texture = ExtResource("5_r1s27")
 max_hp = 100
-use_slap_meter = true
 intro_slide_in = true
 dodges_first_slap = true
 personality_style = "finance"

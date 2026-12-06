@@ -924,7 +924,6 @@ fight_texture = ExtResource("10_sec")
 fight_hurt_texture = ExtResource("11_sec_hurt")
 max_hp = 80
 attack_damage = 10
-use_slap_meter = true
 is_tutorial_fight = true
 personality_style = "guard"
 attacks = Array[String](["tutorial_cone", "flashlight_sweep", "spinning_baton", "baton_sweep", "spinning_baton+baton_sweep"])
