@@ -9,10 +9,11 @@ extends Area2D
 
 @export_group("Dialogue")
 # One speaker per line, matched by position. Leave a speaker blank for narration.
-@export var speakers: Array[String] = ["", "You"]
+@export var speakers: Array[String] = ["", "You", "You"]
 @export_multiline var lines: Array[String] = [
 	"There he is... the C.E.O.",
 	"...wait. It's a cardboard stand.",
+	"C.E.O.... Cardboard Executive Officer. Figures.",
 ]
 
 var triggered: bool = false

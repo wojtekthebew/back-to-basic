@@ -39,7 +39,10 @@ func _physics_process(_delta: float) -> void:
 	move_and_slide()
 	update_movement_visuals(input_dir)
 	if interact_prompt:
-		interact_prompt.visible = _get_closest_interactable() != null
+		var near := _get_closest_interactable()
+		interact_prompt.visible = near != null
+		if near:
+			_update_prompt_text(near)
 
 func update_movement_visuals(dir: Vector2) -> void:
 	if dir != Vector2.ZERO:
@@ -139,3 +142,25 @@ func _get_closest_interactable() -> Node2D:
 			closest = target
 
 	return closest
+
+
+# "[SPACE] Intern Sara" instead of just "[SPACE]", so you always know who you're about to talk to.
+var _prompt_target: Node = null
+func _update_prompt_text(target: Node) -> void:
+	if target == _prompt_target:
+		return
+	_prompt_target = target
+	var label := interact_prompt.get_node_or_null("Label") as Label
+	if label == null:
+		return
+	var who: String = ""
+	for prop in ["display_name", "npc_name", "speaker_name"]:
+		if prop in target and str(target.get(prop)) != "":
+			who = str(target.get(prop))
+			break
+	if who == "" and "item_type" in target:
+		who = GameState.get_item_name(str(target.item_type))
+	label.text = "[SPACE] " + who if who != "" else "[SPACE]"
+	# Keep the prompt centred over the player as its width changes
+	interact_prompt.reset_size()
+	interact_prompt.position.x = -interact_prompt.size.x * 0.5

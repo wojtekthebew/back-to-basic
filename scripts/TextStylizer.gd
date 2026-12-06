@@ -34,6 +34,7 @@ const RULES: Array = [
 	["Tape Gun", "#ffd84d"],
 	["tape gun", "#ffd84d"],
 	["F.U.N.D.", "#ffd84d"],
+	["M.G.M.T.", "#ffd84d"],
 	["OVERTIME", "#ff6b6b"],
 	["[SPACE]", "#ffd84d"],
 	["TALKING", "#ffd84d"],

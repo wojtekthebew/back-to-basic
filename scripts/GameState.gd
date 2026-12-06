@@ -211,7 +211,7 @@ func _compute_current_objective() -> String:
 			return "Get back into B.A.S.I.C. Tower. Somehow."
 		return "The way in is clear."
 	if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
-		return "You've got a pickaxe now. BitCoin Guy said to try it on a rock..."
+		return "You've got a pickaxe now. Something around here is begging to be cracked open..."
 	if "Lobby.tscn" in scene_path:
 		if not ("Janitor" in defeated_enemies) and not ("janitor_ambush" in defeated_enemies):
 			return "Find a way up to Floor 15."
@@ -228,7 +228,9 @@ func _compute_current_objective() -> String:
 		if has_manager_coffee:
 			goals.append("- Someone is waiting on that latte...")
 		elif "manager_latte_hint" in collected_items:
-			goals.append("- The Manager's latte order never arrived.")
+			goals.append("- The Manager's oat latte never arrived. The breakroom machine might help.")
+		elif "manager_yelled" in collected_items:
+			goals.append("- The Manager is chewing out Intern Sara. Maybe Sara knows why.")
 	if "accountant" in defeated_enemies and not has_tape_gun:
 		goals.append("- Finance Guy dropped something useful.")
 	if cracked_keycards > 0 and cracked_keycards < 3:

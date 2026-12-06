@@ -13,7 +13,7 @@ const BEAST_ART := {
 }
 
 # Attack coroutines can resume after the battle scene is gone (Game Over / win scene change).
-static func _dead(battle: Control) -> bool:
+static func _dead(battle) -> bool:
 	return not is_instance_valid(battle) or battle.is_turn_ended()
 
 static func _tree() -> SceneTree:
@@ -1252,12 +1252,8 @@ static func _run_audit_blasters(battle: Control, box: Panel, speed_mult: float, 
 
 		if is_cyan:
 			FX.sfx("res://assets/audio/sfx/Finance_Gun-Freeze.wav", -4.0)
-			var c_beam := _create_bullet_area(battle, anchor + dir * (length * 0.5), Vector2(length, tape_w - 6.0), Color(0.18, 0.90, 1.0, 0.90))
-			c_beam.set_meta("color_mode", "cyan")
-			if battle.has_method("register_color_bullet"):
-				battle.register_color_bullet(c_beam)
-			c_beam.rotation = dir.angle()
-			_free_after(c_beam, 0.28)
+			# Same unrolling tape as the red shots, just cyan (only hurts if you're moving)
+			_fire_red_tape(battle, anchor, dir, length, tape_w, true)
 		else:
 			FX.sfx("res://assets/audio/sfx/Finance_Gun-Move.wav", -4.0)
 			_fire_red_tape(battle, anchor, dir, length, tape_w)
@@ -1270,18 +1266,22 @@ static func _run_audit_blasters(battle: Control, box: Panel, speed_mult: float, 
 			rc.tween_property(gun, "position", gun_rest - dir * 40.0, 0.15)
 			rc.parallel().tween_property(gun, "modulate:a", 0.0, 0.15)
 			rc.tween_callback(gun.queue_free)
-		FX.burst(battle.bullet_container, anchor, Color(1.0, 0.35, 0.35), 10, 180.0, 4.0, 0.3, dir, 35.0)
+		FX.burst(battle.bullet_container, anchor, (Color(0.35, 0.95, 1.0) if is_cyan else Color(1.0, 0.35, 0.35)), 10, 180.0, 4.0, 0.3, dir, 35.0)
 		if battle.has_method("shake_box"):
 			battle.shake_box(3.5, 0.12)
 		await _tree().create_timer(0.62).timeout
 
 # A strip of red tape that shoots out of the gun (unrolls in ~0.15s), sticks for a
 # moment, then gets ripped off. "RED TAPE" is printed along it.
-static func _fire_red_tape(battle: Control, from: Vector2, dir: Vector2, length: float, tape_w: float) -> void:
+static func _fire_red_tape(battle: Control, from: Vector2, dir: Vector2, length: float, tape_w: float, cyan: bool = false) -> void:
 	var tape := Area2D.new()
 	tape.collision_layer = 2
 	tape.collision_mask = 1
 	tape.set_meta("is_bullet", true)
+	if cyan:
+		tape.set_meta("color_mode", "cyan")
+		if battle.has_method("register_color_bullet"):
+			battle.register_color_bullet(tape)
 	tape.position = from
 	tape.rotation = dir.angle()
 	var tc := CollisionShape2D.new()
@@ -1290,20 +1290,20 @@ static func _fire_red_tape(battle: Control, from: Vector2, dir: Vector2, length:
 	tc.shape = tr
 	tape.add_child(tc)
 	var strip := ColorRect.new()
-	strip.color = Color(0.85, 0.09, 0.13, 0.96)
+	strip.color = Color(0.10, 0.62, 0.80, 0.96) if cyan else Color(0.85, 0.09, 0.13, 0.96)
 	strip.size = Vector2(0.0, tape_w)
 	strip.position = Vector2(0.0, -tape_w * 0.5)
 	strip.clip_contents = true
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tape.add_child(strip)
 	var shine := ColorRect.new() # glossy top edge
-	shine.color = Color(1.0, 0.6, 0.6, 0.7)
+	shine.color = Color(0.7, 1.0, 1.0, 0.7) if cyan else Color(1.0, 0.6, 0.6, 0.7)
 	shine.size = Vector2(length, 2.0)
 	shine.position = Vector2(0.0, 3.0)
 	shine.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strip.add_child(shine)
 	var shade := ColorRect.new() # darker bottom edge
-	shade.color = Color(0.4, 0.0, 0.04, 0.7)
+	shade.color = Color(0.0, 0.22, 0.34, 0.7) if cyan else Color(0.4, 0.0, 0.04, 0.7)
 	shade.size = Vector2(length, 3.0)
 	shade.position = Vector2(0.0, tape_w - 3.0)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1311,7 +1311,7 @@ static func _fire_red_tape(battle: Control, from: Vector2, dir: Vector2, length:
 	var upside_down: bool = cos(tape.rotation) < -0.01
 	var x := 12.0
 	while x < length:
-		var t := FX.outlined_label("RED TAPE", 12, Color(1.0, 0.95, 0.88))
+		var t := FX.outlined_label("FREEZE" if cyan else "RED TAPE", 12, Color(1.0, 0.95, 0.88))
 		t.size = Vector2(84.0, tape_w)
 		t.position = Vector2(x, 0.0)
 		if upside_down: # keep the words readable
@@ -1321,6 +1321,8 @@ static func _fire_red_tape(battle: Control, from: Vector2, dir: Vector2, length:
 		x += 100.0
 	tape.body_entered.connect(func(body: Node2D):
 		if body == battle.soul_player:
+			if battle.has_method("is_bullet_hit_valid") and not battle.is_bullet_hit_valid(tape):
+				return
 			battle.damage_player(battle.enemy_data.get("damage", 15))
 	)
 	battle.bullet_container.add_child(tape)

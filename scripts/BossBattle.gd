@@ -1180,6 +1180,15 @@ func _on_slap_pressed() -> void:
 	var dealt_damage: int = SLAP_DAMAGE
 	var used_baton_crit: bool = false
 	if GameState.has_baton and not (enemy_data.get("dodges_first_slap", false) and not dodged_first_slap):
+		if not ("tut_baton" in GameState.seen_tutorials):
+			# First S.L.A.P. with the Security Baton: explain the timing bar once
+			GameState.seen_tutorials.append("tut_baton")
+			await DialogueBox.start_dialogue([
+				{"speaker": "", "text": "You grip Carl's Security Baton. Time to make this S.L.A.P. count."},
+				{"speaker": "", "text": "A timing bar will slide across. Press SPACE while the cursor is inside the [color=#ffd84d]GOLD[/color] zone for a [color=#ffd84d]BATON CRIT[/color] (extra damage)."},
+				{"speaker": "", "text": "The [color=#60a5fa]BLUE[/color] zone is a solid hit. Too early, too late or no press at all is a weaker glancing blow. It's quick, so watch closely!"},
+			])
+			await get_tree().create_timer(0.3).timeout
 		var bat_res := await _run_baton_timing_bar()
 		dealt_damage = int(bat_res["damage"])
 		used_baton_crit = bool(bat_res["crit"])
