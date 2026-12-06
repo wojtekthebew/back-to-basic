@@ -65,6 +65,7 @@ var phase_2_box_open: bool = false
 var phase_2_slapped: bool = false
 var maze_cleared: bool = false
 var use_slap_meter: bool = false
+const GRAZE_SLAP_PCT: int = 3 # slap meter gained per graze (close dodge)
 var is_tutorial_fight: bool = false
 var tutorial_active: bool = false
 var tutorial_dodge_shown: bool = false
@@ -145,6 +146,7 @@ func _ready() -> void:
 
 	BossPresentation.apply_theme(self)
 	BossPresentation.update_side_status(self)
+	FX.setup_graze(self, soul_player) # Deltarune-style graze sparks
 	_build_box_hp()
 	_update_hud()
 	_add_admin_hint()
@@ -461,6 +463,11 @@ func _update_slap_meter_ui(animate: bool = true) -> void:
 	else:
 		slap_meter_label.text = "SLAP METER: %d%%" % slap_meter
 		slap_meter_label.modulate = Color(0.96, 0.78, 0.28)
+
+# Called by BossFX graze: brushing past a bullet without getting hit.
+func on_graze() -> void:
+	if use_slap_meter and in_dodge_phase and not battle_over:
+		_add_slap_meter(GRAZE_SLAP_PCT, "", Color.WHITE)
 
 func _add_slap_meter(delta_pct: int, toast_text: String, toast_color: Color, target_view: Control = null, toast_pos: Vector2 = Vector2.ZERO) -> void:
 	slap_meter = clampi(slap_meter + delta_pct, 0, 100)

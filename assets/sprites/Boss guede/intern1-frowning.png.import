@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2jylaubyvm6u"
-path="res://.godot/imported/finance.png-994b30504a8d622dff3bfe43b37ce291.ctex"
+uid="uid://bm6i2iuno1hel"
+path="res://.godot/imported/intern1-frowning.png-eac9729a8c49694bf9038519e57c9360.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Boss guede/finance.png"
-dest_files=["res://.godot/imported/finance.png-994b30504a8d622dff3bfe43b37ce291.ctex"]
+source_file="res://assets/sprites/Boss guede/intern1-frowning.png"
+dest_files=["res://.godot/imported/intern1-frowning.png-eac9729a8c49694bf9038519e57c9360.ctex"]
 
 [params]
 

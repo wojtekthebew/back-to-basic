@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsnsvj4mg1l5w"
-path="res://.godot/imported/finance-hurt.png-b643d1cbdc710a1f3fa6eb1016927a3d.ctex"
+uid="uid://bx1jyrwub2rp7"
+path="res://.godot/imported/Janitor-atacking.png-282a9f7a7033ff697b0a7f94d111126c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Boss guede/finance-hurt.png"
-dest_files=["res://.godot/imported/finance-hurt.png-b643d1cbdc710a1f3fa6eb1016927a3d.ctex"]
+source_file="res://assets/sprites/Boss guede/Janitor-atacking.png"
+dest_files=["res://.godot/imported/Janitor-atacking.png-282a9f7a7033ff697b0a7f94d111126c.ctex"]
 
 [params]
 

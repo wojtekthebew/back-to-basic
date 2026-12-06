@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://difkttqsqoofk"
-path="res://.godot/imported/janitor-hurt.png-4781560fe3bec0130dc15346aa05600e.ctex"
+uid="uid://dce3ufuq1qf03"
+path="res://.godot/imported/CEO-cardboard.png-2d9864bb567e60d3852193a9d1b1245c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Boss guede/janitor-hurt.png"
-dest_files=["res://.godot/imported/janitor-hurt.png-4781560fe3bec0130dc15346aa05600e.ctex"]
+source_file="res://assets/sprites/Boss guede/CEO-cardboard.png"
+dest_files=["res://.godot/imported/CEO-cardboard.png-2d9864bb567e60d3852193a9d1b1245c.ctex"]
 
 [params]
 

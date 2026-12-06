@@ -4,6 +4,7 @@ extends Control
 
 const BossAttacks = preload("res://scripts/BossAttacks.gd")
 const FX = preload("res://scripts/BossFX.gd")
+const BossPresentation = preload("res://scripts/BossPresentation.gd")
 
 const MOVES: Array[String] = [
 	"flashlight_sweep",
@@ -13,6 +14,7 @@ const MOVES: Array[String] = [
 	"blame_game",
 	"coffee_orders",
 	"paper_jam",
+	"paper_pile",
 	"stock_line",
 	"bear_and_bull",
 	"spreadsheet_rain",
@@ -40,13 +42,13 @@ const MOVES: Array[String] = [
 # Which character uses which attack (copied from the room scenes' EnemyNPC settings).
 # "a+b" = the game plays a, then b, in the same turn. Update this if a boss's attacks change.
 const GROUPS: Array = [
-	{"name": "Security Guard (Outside)", "moves": ["flashlight_sweep", "spinning_baton", "baton_sweep"]},
-	{"name": "Hallway Janitor (Lobby)", "moves": ["janitor_wipe"]},
-	{"name": "Intern (Cubicles)", "moves": ["blame_game", "paper_jam"]},
-	{"name": "Intern 2", "moves": ["paper_jam"]},
-	{"name": "Manager", "moves": ["micromanage_shrink", "scope_creep", "P2: office_maze", "P2: scope_creep+micromanage_shrink"]},
-	{"name": "Accountant (Fund Office)", "moves": ["stock_line+audit_blasters", "bear_and_bull+audit_blasters", "P2: wall_slam+audit_waves", "P2: candlestick_waves+audit_blasters", "P2: spreadsheet_rain+wall_slam"]},
-	{"name": "C.E.O.", "moves": ["round_of_layoffs", "hotel_wifi", "P2: restructuring", "P2: stock_shrink", "P2: infinity_top+infinity_bottom", "P3: executive_review"]},
+	{"name": "Security Guard (Outside)", "boss": "security", "style": "guard", "moves": ["flashlight_sweep", "spinning_baton", "baton_sweep"]},
+	{"name": "Hallway Janitor (Lobby)", "boss": "janitor", "style": "default", "moves": ["janitor_wipe"]},
+	{"name": "Intern (Cubicles)", "boss": "intern1", "style": "intern", "moves": ["blame_game", "paper_jam"]},
+	{"name": "Intern 2", "boss": "intern2", "style": "intern", "moves": ["paper_pile"]},
+	{"name": "Manager", "boss": "manager", "style": "manager", "moves": ["micromanage_shrink", "scope_creep", "P2: office_maze", "P2: scope_creep+micromanage_shrink"]},
+	{"name": "Accountant (Fund Office)", "boss": "finance", "style": "finance", "moves": ["stock_line+audit_blasters", "bear_and_bull+audit_blasters", "P2: wall_slam+audit_waves", "P2: candlestick_waves+audit_blasters", "P2: spreadsheet_rain+wall_slam"]},
+	{"name": "C.E.O.", "boss": "CEO", "style": "ceo", "moves": ["round_of_layoffs", "hotel_wifi", "P2: restructuring", "P2: stock_shrink", "P2: infinity_top+infinity_bottom", "P3: executive_review"]},
 ]
 
 # Talk modes from the real battle: Safe talk = debuffed next turn, Spicy talk = 1.28x speed.
@@ -83,6 +85,19 @@ var talk_mode: int = TalkMode.NORMAL
 var mode_select: OptionButton = null
 var running_move_token: int = -1 # run_token of the move whose script is still playing, -1 = none
 
+# Boss shown above the box, like the real fight (same sprite, idle motion and box colour).
+# BossAttacks/BossPresentation read these names, so they match BossBattle.gd.
+var enemy_top_sprite: TextureRect = null
+var base_enemy_top_pos: Vector2 = Vector2.ZERO
+var enemy_hp: int = 100
+var enemy_max_hp: int = 100
+var phase_2_box_open: bool = false
+var boss_name_label: Label = null
+var current_boss: String = "?"
+var idle_time: float = 0.0
+const BOSS_SIZE := Vector2(210, 210)
+const BOX_BORDER := {"guard": Color(0.95, 0.82, 0.25), "intern": Color(0.85, 0.68, 0.48), "finance": Color(0.25, 0.9, 0.45), "manager": Color(0.95, 0.28, 0.28), "ceo": Color(0.32, 0.68, 1.0)}
+
 func _ready() -> void:
 	var vbox: VBoxContainer = debuff_toggle.get_parent()
 	# Talk mode picker replaces the old Debuffed checkbox
@@ -106,6 +121,21 @@ func _ready() -> void:
 	vbox.add_child(stop_btn)
 	vbox.move_child(stop_btn, run_all_btn.get_index() + 1)
 
+	FX.setup_graze(self, soul_player)
+	enemy_top_sprite = TextureRect.new()
+	enemy_top_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	enemy_top_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	enemy_top_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	enemy_top_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	enemy_top_sprite.size = BOSS_SIZE
+	enemy_top_sprite.visible = false
+	add_child(enemy_top_sprite)
+	move_child(enemy_top_sprite, dodge_box.get_index()) # behind the box and the bullets
+	boss_name_label = FX.outlined_label("", 15, Color(1.0, 0.9, 0.6))
+	boss_name_label.size = Vector2(300, 20)
+	boss_name_label.visible = false
+	add_child(boss_name_label)
+
 	var scroll: ScrollContainer = move_list.get_parent()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED # keep the per-character Run buttons visible
 	var groups: Array = GROUPS.duplicate(true)
@@ -123,7 +153,8 @@ func _ready() -> void:
 		var run_group := Button.new()
 		run_group.text = "Run all"
 		run_group.focus_mode = Control.FOCUS_NONE
-		run_group.pressed.connect(func(): _run_list(group_moves, str(g["name"])))
+		var group_ref: Dictionary = g
+		run_group.pressed.connect(func(): _run_list(_with_boss(group_moves, group_ref), str(g["name"])))
 		header.add_child(run_group)
 		move_list.add_child(header)
 		for entry in group_moves:
@@ -135,7 +166,7 @@ func _ready() -> void:
 			btn.add_theme_font_size_override("font_size", 13)
 			btn.tooltip_text = str(entry)
 			var move_name: String = str(entry)
-			btn.pressed.connect(func(): _run_single(move_name))
+			btn.pressed.connect(func(): _run_single(move_name, group_ref))
 			move_list.add_child(btn)
 	_update_status("Pick a move on the left (or Run All)")
 
@@ -243,17 +274,71 @@ func set_no_box_mode(enabled: bool) -> void:
 	dodge_box.visible = not enabled
 	box_sides = {"left": not enabled, "right": not enabled, "top": not enabled, "bottom": not enabled}
 
-func _run_single(move_name: String) -> void:
+func _run_single(move_name: String, group: Dictionary = {}) -> void:
 	run_token += 1
 	var my_token := run_token
+	_show_boss(group)
 	await _execute_move(move_name, my_token)
 
 func _on_run_all() -> void:
 	var everything: Array = []
 	for g in GROUPS:
-		everything.append_array(g["moves"])
-	everything.append_array(_unassigned_moves())
+		everything.append_array(_with_boss(g["moves"], g))
+	everything.append_array(_with_boss(_unassigned_moves(), {}))
 	await _run_list(everything, "everything")
+
+# Pairs each move with its character so Run All shows the right boss for every move.
+func _with_boss(moves: Array, group: Dictionary) -> Array:
+	var out: Array = []
+	for m in moves:
+		out.append([str(m), group])
+	return out
+
+# Shows the character who uses this move above the box (hidden for unused moves).
+func _show_boss(group: Dictionary) -> void:
+	var key: String = str(group.get("boss", ""))
+	if key == current_boss:
+		return
+	current_boss = key
+	var style: String = str(group.get("style", "default"))
+	enemy_data["personality_style"] = style
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.03, 0.035, 0.05, 0.96)
+	sb.border_color = BOX_BORDER.get(style, Color(1, 1, 1, 0.85))
+	sb.set_border_width_all(3)
+	dodge_box.add_theme_stylebox_override("panel", sb)
+	var tex: Texture2D = null
+	var path := "res://assets/sprites/Boss guede/%s.png" % key
+	if key != "" and ResourceLoader.exists(path):
+		tex = load(path)
+	enemy_top_sprite.visible = tex != null
+	boss_name_label.visible = tex != null
+	if tex == null:
+		return
+	enemy_top_sprite.texture = tex
+	enemy_top_sprite.size = BOSS_SIZE
+	var target := Vector2(_box_center_x() - BOSS_SIZE.x * 0.5, _box_top() - BOSS_SIZE.y - 6.0)
+	boss_name_label.text = str(group.get("name", ""))
+	boss_name_label.position = Vector2(_box_center_x() - 150.0, target.y - 16.0)
+	# Slide in from below, like the battle intro
+	base_enemy_top_pos = target + Vector2(0, 60)
+	enemy_top_sprite.modulate.a = 0.0
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(self, "base_enemy_top_pos", target, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(enemy_top_sprite, "modulate:a", 1.0, 0.25)
+
+func _box_center_x() -> float:
+	return size.x * 0.5 if size.x > 0.0 else 576.0
+
+func _box_top() -> float:
+	var h: float = size.y if size.y > 0.0 else 648.0
+	return h + BOX_CENTER_Y - DEFAULT_BOX_SIZE.y * 0.5
+
+func _process(delta: float) -> void:
+	idle_time += delta
+	phase_2_box_open = no_box_mode
+	if enemy_top_sprite and enemy_top_sprite.visible:
+		BossPresentation.update_idle(self, idle_time)
 
 func _run_list(entries: Array, label: String) -> void:
 	run_token += 1
@@ -261,7 +346,11 @@ func _run_list(entries: Array, label: String) -> void:
 	for entry in entries:
 		if my_token != run_token:
 			return
-		await _execute_move(str(entry), my_token)
+		var move_name: String = str(entry)
+		if entry is Array:
+			move_name = str(entry[0])
+			_show_boss(entry[1])
+		await _execute_move(move_name, my_token)
 		if my_token != run_token:
 			return
 		await get_tree().create_timer(0.45).timeout
@@ -383,3 +472,8 @@ func _clear_bullets(keep_persistent: bool = false) -> void:
 
 func _update_status(text: String) -> void:
 	status_label.text = text
+
+var grazes: int = 0
+func on_graze() -> void:
+	grazes += 1
+	status_label.text = status_label.text.split("  |  Grazes")[0] + "  |  Grazes: %d" % grazes
