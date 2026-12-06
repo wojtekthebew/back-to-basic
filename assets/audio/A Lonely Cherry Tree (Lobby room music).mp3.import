@@ -3,10 +3,12 @@
 importer="mp3"
 type="AudioStreamMP3"
 uid="uid://cy7s3fs3hhalr"
+path="res://.godot/imported/A Lonely Cherry Tree (Lobby room music).mp3-c694ff181fdc570212ea0f06cd531178.mp3str"
 
 [deps]
 
 source_file="res://assets/audio/A Lonely Cherry Tree (Lobby room music).mp3"
+dest_files=["res://.godot/imported/A Lonely Cherry Tree (Lobby room music).mp3-c694ff181fdc570212ea0f06cd531178.mp3str"]
 
 [params]
 

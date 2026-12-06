@@ -57,8 +57,8 @@ const GROUPS: Array = [
 	{"name": "Hallway Janitor (Lobby)", "boss": "janitor", "style": "default", "moves": ["janitor_wipe"]},
 	{"name": "Intern Sara (Cubicles)", "boss": "intern1", "style": "intern", "moves": ["blame_game", "paper_jam", "coffee_orders", "blame_game+paper_pile"]},
 	{"name": "Intern Sam", "boss": "intern2", "style": "intern", "moves": ["paper_pile"]},
-	{"name": "Manager", "boss": "manager", "style": "manager", "moves": ["calendar_blocks", "rush_orders", "scope_creep", "P2: office_maze", "P2: double_booked", "P2: calendar_blocks+rush_orders"]},
-	{"name": "Accountant (Fund Office)", "boss": "finance", "style": "finance", "moves": ["market_crash", "bear_and_bull+insider_trading", "P2: margin_call", "P2: candlestick_waves+insider_trading", "P2: spreadsheet_rain+audit_waves"]},
+	{"name": "Manager", "boss": "manager", "style": "manager", "moves": ["calendar_blocks", "coffee_orders", "scope_creep", "rush_orders", "double_booked", "P2: calendar_blocks+rush_orders", "P2: scope_creep", "P2: double_booked+coffee_orders", "P2: micromanage_shrink", "P2: office_maze"]},
+	{"name": "Accountant (Fund Office)", "boss": "finance", "style": "finance", "moves": ["stock_line", "bear_and_bull", "market_crash", "bear_and_bull+spreadsheet_rain", "P2: margin_call", "P2: insider_trading", "P2: audit_waves", "P2: spreadsheet_rain+audit_waves", "P2: candlestick_waves+insider_trading"]},
 	{"name": "C.E.O.", "boss": "CEO", "style": "ceo", "moves": ["hotel_wifi", "mute_all", "round_of_layoffs", "P2: screen_share_crop", "P2: cursor_drag", "P2: ceo_synergy", "P2: double_infinity", "P3: executive_review"]},
 ]
 

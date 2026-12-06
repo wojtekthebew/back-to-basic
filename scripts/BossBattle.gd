@@ -123,6 +123,11 @@ const ADMIN_KEYS_ENABLED: bool = true
 const SOUL_SPEED: float = 180.0
 const SOUL_RADIUS: float = 17.0
 const SLAP_DAMAGE: int = 20
+# Per-boss, per-phase speed ramp: each turn inside a phase gets a bit faster ("slow progress").
+const INTENSITY_RAMP: Dictionary = {
+	"finance": {1: [0.88, 0.92, 0.96, 1.0], 2: [0.98, 1.02, 1.06, 1.1, 1.12]},
+	"manager": {1: [0.8, 0.85, 0.9, 0.95, 1.0], 2: [0.95, 1.0, 1.05, 1.1, 1.15]},
+}
 const COFFEE_HEAL: int = 30
 const DEFAULT_BOX_SIZE := Vector2(420.0, 260.0)
 
@@ -580,6 +585,18 @@ func _get_active_attacks() -> Array:
 		return enemy_data.get("phase_2_attacks", [])
 	return enemy_data.get("attacks", ["horizontal_wave", "falling_objects"])
 
+func _intensity_ramp(turn_in_phase: int) -> float:
+	var style: String = str(enemy_data.get("personality_style", ""))
+	if not INTENSITY_RAMP.has(style):
+		return 1.0
+	var by_phase: Dictionary = INTENSITY_RAMP[style]
+	if not by_phase.has(current_phase):
+		return 1.0
+	var steps: Array = by_phase[current_phase]
+	if steps.is_empty():
+		return 1.0
+	return float(steps[mini(turn_in_phase, steps.size() - 1)])
+
 func _start_enemy_turn() -> void:
 	if battle_over:
 		return
@@ -599,6 +616,7 @@ func _start_enemy_turn() -> void:
 
 	var active_attacks: Array = _get_active_attacks()
 	var idx: int = phase_turn_index % active_attacks.size()
+	var turn_in_phase: int = phase_turn_index
 	var current_attack: String = "janitor_wipe" if enemy_data.get("undodgeable", false) else str(active_attacks[idx])
 	var is_maze_turn: bool = "office_maze" in current_attack
 
@@ -660,6 +678,12 @@ func _start_enemy_turn() -> void:
 	var speed_override: float = next_turn_speed_mult
 	next_turn_debuffed = false
 	next_turn_speed_mult = -1.0
+	var ramp: float = _intensity_ramp(turn_in_phase)
+	if is_maze_turn:
+		ramp = minf(ramp, 1.0) # the maze's overtime wall stays fair
+	if not is_equal_approx(ramp, 1.0):
+		var base_speed: float = speed_override if speed_override > 0.0 else (0.75 if debuffed else 1.0)
+		speed_override = clampf(base_speed * ramp, 0.6, 1.35)
 	var sub_patterns: PackedStringArray = current_attack.split("+", false)
 	for p_i in range(sub_patterns.size()):
 		if is_turn_ended():
@@ -811,10 +835,20 @@ func _pick_turn_callout(attack_idx: int, attack_name: String) -> String:
 		return str(attack_banter[attack_idx])
 	var first_move := attack_name.split("+")[0].strip_edges()
 	match first_move:
+		"stock_line":
+			return "GREEN IS SAFE—RED HURTS! WATCH THE PEN!"
+		"bear_and_bull":
+			return "BULLS CHARGE SIDEWAYS, BEARS SLAM DOWN!"
+		"spreadsheet_rain":
+			return "SPREADSHEET RAIN! STAND IN THE GREEN SAFE COLUMN!"
+		"candlestick_waves":
+			return "CANDLESTICKS INCOMING! FOLLOW THE SAFE LANE!"
+		"micromanage_shrink":
+			return "MICROMANAGEMENT! I'M WATCHING EVERY PIXEL!"
 		"market_crash":
 			return "WATCH THE LINE! GREEN IS SAFE—AND MOVE ON THE BULL RUN!"
 		"insider_trading":
-			return "INSIDER AUDITS! FREEZE ON CYAN LASERS!"
+			return "INSIDER TRADING! STEP OUT OF THE TAPE LINE—FREEZE ON CYAN!"
 		"margin_call":
 			return "MARGIN CALL! WATCH THE WALLS AND COLOR SWEEPS!"
 		"calendar_blocks":
@@ -1206,7 +1240,7 @@ func _check_phase_transitions() -> void:
 				sub_p2 = "AFTER-HOURS TRADING"
 				acc_p2 = Color(0.25, 0.95, 0.45)
 			"manager":
-				sub_p2 = "MANDATORY ALL-HANDS"
+				sub_p2 = "BACK-TO-BACK MEETINGS"
 				acc_p2 = Color(1.0, 0.30, 0.30)
 			"ceo":
 				sub_p2 = "Q3 RESTRUCTURING"
