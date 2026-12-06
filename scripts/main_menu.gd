@@ -30,6 +30,9 @@ func _ready() -> void:
 	quit_button.visible = not OS.has_feature("web")
 
 	options_panel.visible = false
+	start_button.disabled = true
+	await get_tree().create_timer(0.4).timeout
+	start_button.disabled = false
 	start_button.grab_focus()
 
 func _on_start() -> void:

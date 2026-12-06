@@ -8,7 +8,7 @@ static func apply_theme(battle: Control) -> void:
 	var style: String = battle.enemy_data.get("personality_style", "default")
 	var border_color := Color(1, 1, 1, 0.85)
 	var right_title := "OFFICE LOG"
-	var right_text := "(Placeholder side prop area)"
+	var right_text := "[WET FLOOR]\n- Mop: SOAKED\n- Elevator: LOCKED\n- Stairs: AROUND BACK"
 
 	match style:
 		"guard":

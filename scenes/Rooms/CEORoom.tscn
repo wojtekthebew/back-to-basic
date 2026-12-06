@@ -539,6 +539,7 @@ texture = ExtResource("11_cardboard")
 shape = SubResource("RectangleShape2D_2jocs")
 
 [node name="CardboardCEOLabel" type="Label" parent="Props" unique_id=1956577151]
+visible = false
 offset_left = 332.0
 offset_top = 296.0
 offset_right = 332.0
@@ -655,6 +656,7 @@ mouse_filter = 2
 color = Color(0.2, 0.6, 0.3, 1)
 
 [node name="StairsLabel" type="Label" parent="." unique_id=69288928]
+visible = false
 offset_left = 30.0
 offset_top = 290.0
 offset_right = 30.0
