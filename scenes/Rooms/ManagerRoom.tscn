@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dlpe4ymyl4jot"]
 
+[ext_resource type="Texture2D" uid="uid://4rwo41mjk4il" path="res://assets/sprites/carpet.png" id="1_n20fp"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="1_pgu24"]
-[ext_resource type="Texture2D" uid="uid://bwst3uh07hfpk" path="res://assets/circular_carpet.png" id="1_w67fl"]
 [ext_resource type="Texture2D" uid="uid://m2xicxt8a375" path="res://assets/beanbag 32.png" id="2_2oae2"]
 [ext_resource type="Script" uid="uid://fm88tjcb0u5t" path="res://scripts/ManagerBoss.gd" id="2_4riff"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="3_a8w4x"]
@@ -21,7 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://dov0g2h07pejs" path="res://assets/printer 32.png" id="14_printer"]
 [ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="16_hint"]
 [ext_resource type="Texture2D" uid="uid://eonaxfjxmear" path="res://assets/sprites/CharacterSprite/Manager.png" id="17_n20fp"]
-[ext_resource type="Texture2D" uid="uid://bj1ms4aktix84" path="res://assets/sprites/CharacterSprite/Intern Sara.png" id="18_axmvt"]
+[ext_resource type="Texture2D" uid="uid://bj1ms4aktix84" path="res://assets/sprites/CharacterSprite/Intern 1.png" id="18_axmvt"]
 [ext_resource type="Texture2D" uid="uid://clsvbiukej1gs" path="res://assets/door2.png" id="21_ll7mc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w67fl"]
@@ -129,9 +129,9 @@ color = Color(0.45, 0.3, 0.2, 1)
 [node name="RoomDecor" type="Node2D" parent="." unique_id=1444001001]
 
 [node name="CircularCarpet" type="Sprite2D" parent="RoomDecor" unique_id=1485123058]
-position = Vector2(320, 200)
-scale = Vector2(10.906251, 9.890625)
-texture = ExtResource("1_w67fl")
+position = Vector2(318, 209)
+scale = Vector2(3.2226563, 2.9687498)
+texture = ExtResource("1_n20fp")
 
 [node name="WindowLeft" type="Sprite2D" parent="RoomDecor" unique_id=1444001005]
 position = Vector2(72, -10)
@@ -245,7 +245,6 @@ display_name = "Manager"
 fight_texture = ExtResource("6_mgr")
 fight_hurt_texture = ExtResource("7_mgr_hurt")
 max_hp = 120
-use_slap_meter = true
 personality_style = "manager"
 attacks = Array[String](["calendar_blocks", "coffee_orders", "scope_creep", "rush_orders", "double_booked"])
 attack_banter = Array[String](["KEEP IT TIGHT! I'M MOVING THIS MEETING!", "COFFEE RUN! OAT MILK, NO FOAM, EXTRA HOT—DODGE!", "SCOPE CREEP! ADJUST TO THE NEW BANDWIDTH!", "RUSH ORDERS! CYAN IS ON HOLD, ORANGE IS STAND-UP!", "DOUBLE-BOOKED! FIND THE FREE SLOT!"])

@@ -187,6 +187,186 @@ position = Vector2(362, 520)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
 
+[node name="W6" type="Sprite2D" parent="." unique_id=785892804]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(425, 468)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W7" type="Sprite2D" parent="." unique_id=121974011]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(729, 468)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W8" type="Sprite2D" parent="." unique_id=1670096196]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(425, 397)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W9" type="Sprite2D" parent="." unique_id=509607887]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(729, 397)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W10" type="Sprite2D" parent="." unique_id=94079725]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(496, 537)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W11" type="Sprite2D" parent="." unique_id=2040905085]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(658.00006, 536)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W12" type="Sprite2D" parent="." unique_id=119271045]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(576, 536)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W13" type="Sprite2D" parent="." unique_id=1614689867]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(425, 328)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W14" type="Sprite2D" parent="." unique_id=680941668]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(729, 328)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W15" type="Sprite2D" parent="." unique_id=1228178809]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(425, 257)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W16" type="Sprite2D" parent="." unique_id=1168765296]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(729, 257)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W17" type="Sprite2D" parent="." unique_id=1013271743]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(496, 260)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W18" type="Sprite2D" parent="." unique_id=1570445409]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(658.00006, 259)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W19" type="Sprite2D" parent="." unique_id=750386929]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(576, 259)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W20" type="Sprite2D" parent="." unique_id=826654754]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(496, 260)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W21" type="Sprite2D" parent="." unique_id=181525874]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(658.00006, 259)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W22" type="Sprite2D" parent="." unique_id=1314974129]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(576, 259)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W23" type="Sprite2D" parent="." unique_id=310922053]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(425, 188)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W24" type="Sprite2D" parent="." unique_id=1517521393]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(729, 188)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W25" type="Sprite2D" parent="." unique_id=1632719355]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(658.00006, 190)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W26" type="Sprite2D" parent="." unique_id=353770305]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(496, 191)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W27" type="Sprite2D" parent="." unique_id=333157085]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(576, 190)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W28" type="Sprite2D" parent="." unique_id=1542475884]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(425, 116)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W29" type="Sprite2D" parent="." unique_id=2009821771]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(729, 116)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W30" type="Sprite2D" parent="." unique_id=647089792]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(658.00006, 118)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W31" type="Sprite2D" parent="." unique_id=1946919156]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(496, 119)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W32" type="Sprite2D" parent="." unique_id=311426542]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(576, 118)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W33" type="Sprite2D" parent="." unique_id=1858262805]
+modulate = Color(1, 1, 1, 0.5019608)
+position = Vector2(496, 469)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W34" type="Sprite2D" parent="." unique_id=57370321]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(658.00006, 468)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
+[node name="W35" type="Sprite2D" parent="." unique_id=1090748366]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(576, 468)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_window")
+
 [node name="Center" type="CenterContainer" parent="." unique_id=1491681121]
 layout_mode = 1
 anchors_preset = 15
@@ -210,6 +390,7 @@ text = "BACK TO B.A.S.I.C."
 horizontal_alignment = 1
 
 [node name="Tagline" type="Label" parent="Center/MainButtons" unique_id=1451001020]
+visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.82, 0.3, 0.95)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
