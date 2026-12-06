@@ -6,14 +6,16 @@
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_d31rk"]
 [ext_resource type="PackedScene" uid="uid://cii81owm3ehab" path="res://scenes/Prefabs/BitcoinRock.tscn" id="5_rock"]
 [ext_resource type="Texture2D" uid="uid://jk1p7nm8ogte" path="res://assets/pot bush 32.png" id="6_avvv0"]
-[ext_resource type="Texture2D" uid="uid://bn0x47v3tl6d6" path="res://assets/sprites/Boss guede/janitor.png" id="6_jan"]
+[ext_resource type="Texture2D" uid="uid://dxux8quk6kign" path="res://assets/sprites/Boss guede/janitor.png" id="6_jan"]
 [ext_resource type="Texture2D" uid="uid://136e16x2yuks" path="res://assets/Small gate in accountant 32.png" id="7_ia58b"]
-[ext_resource type="Texture2D" uid="uid://difkttqsqoofk" path="res://assets/sprites/Boss guede/janitor-hurt.png" id="7_jan_hurt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/janitor-hurt.png" id="7_jan_hurt"]
 [ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="8_hint"]
 [ext_resource type="Texture2D" uid="uid://b46ahp6bxkm3p" path="res://assets/carpet vert 32.png" id="9_carpet_v"]
 [ext_resource type="Texture2D" uid="uid://6xf01pmcycbu" path="res://assets/receptionist desk 32.png" id="10_rec_desk"]
 [ext_resource type="Texture2D" uid="uid://0qpeof8d2ggx" path="res://assets/Sofa 32.png" id="11_sofa"]
 [ext_resource type="Texture2D" uid="uid://7j7rwht6n5bv" path="res://assets/aquarium 32.png" id="12_aquarium"]
+[ext_resource type="Texture2D" uid="uid://ccyi1rlcafuy2" path="res://assets/sprites/CharacterSprite/Janitor.png" id="12_g8iik"]
+[ext_resource type="Texture2D" uid="uid://coxfsji10y42r" path="res://assets/door.png" id="14_fjet7"]
 [ext_resource type="Texture2D" uid="uid://b6pexg8jio1q0" path="res://assets/carpet hori 32.png" id="15_fjet7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
@@ -84,9 +86,9 @@ shape = SubResource("RectangleShape2D_6xxx0")
 
 [node name="Wall" type="ColorRect" parent="." unique_id=1862989327]
 offset_left = 288.0
-offset_top = 2.0
+offset_top = -27.999998
 offset_right = 705.0
-offset_bottom = 32.0
+offset_bottom = 60.5027
 scale = Vector2(1, 0.5127968)
 color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
@@ -332,6 +334,10 @@ undodgeable_wipe = true
 starter_dialogue = Array[String](["You cant be here man"])
 player_loss_dialogue = Array[String](["Take the stairs dude."])
 
+[node name="Sprite2D" parent="Janitor" index="0" unique_id=1610261413]
+scale = Vector2(1, 1)
+texture = ExtResource("12_g8iik")
+
 [node name="JanitorAmbush" parent="." unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("3_4fywh")]
 position = Vector2(499, 182)
 rotation = 1.5707964
@@ -358,6 +364,7 @@ npc_name = ""
 dialogue_lines = Array[String](["The elevator is locked down by the Janitor. Better take the stairs."])
 
 [node name="DoorVisual" type="ColorRect" parent="Lift" unique_id=1421003011]
+visible = false
 offset_left = -48.0
 offset_top = -18.0
 offset_right = 48.0
@@ -366,6 +373,7 @@ mouse_filter = 2
 color = Color(0.45, 0.48, 0.55, 1)
 
 [node name="Seam" type="ColorRect" parent="Lift/DoorVisual" unique_id=1421003012]
+visible = false
 layout_mode = 0
 offset_left = 47.0
 offset_right = 49.0
@@ -374,6 +382,7 @@ mouse_filter = 2
 color = Color(0.15, 0.16, 0.2, 1)
 
 [node name="Label" type="Label" parent="Lift/DoorVisual" unique_id=1421003013]
+visible = false
 layout_mode = 0
 offset_right = 96.0
 offset_bottom = 36.0
@@ -385,6 +394,11 @@ vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Lift" unique_id=1421003014]
 shape = SubResource("RectangleShape2D_lift")
+
+[node name="Door" type="Sprite2D" parent="Lift" unique_id=2013775753]
+position = Vector2(3.0000134, -7)
+scale = Vector2(4.390624, 4.0781255)
+texture = ExtResource("14_fjet7")
 
 [node name="from_outside" type="Marker2D" parent="." unique_id=1421001001 groups=["spawn_points"]]
 position = Vector2(498, 632)
@@ -414,4 +428,5 @@ offset_right = 38.0
 offset_bottom = 22.894737
 scale = Vector2(0.52, 0.85526234)
 
+[editable path="Janitor"]
 [editable path="JanitorAmbush"]

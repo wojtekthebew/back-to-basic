@@ -7,8 +7,9 @@
 [ext_resource type="Texture2D" uid="uid://b5gt2wotrofwu" path="res://assets/sprites/double_door_plain.png" id="6_7b6eg"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="7_qay8k"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="9_xp3ge"]
-[ext_resource type="Texture2D" uid="uid://4uwx2hflsoaf" path="res://assets/sprites/Boss guede/security.png" id="10_sec"]
-[ext_resource type="Texture2D" uid="uid://cuahtaokm1qxa" path="res://assets/sprites/Boss guede/security-hurt.png" id="11_sec_hurt"]
+[ext_resource type="Texture2D" uid="uid://dolwkqgg5dip" path="res://assets/sprites/CharacterSprite/security guard.png" id="10_3xntk"]
+[ext_resource type="Texture2D" uid="uid://uqyobia4t4j3" path="res://assets/sprites/Boss guede/security.png" id="10_sec"]
+[ext_resource type="Texture2D" uid="uid://xawjwg2is21s" path="res://assets/sprites/Boss guede/security-hurt.png" id="11_sec_hurt"]
 [ext_resource type="Texture2D" uid="uid://136e16x2yuks" path="res://assets/Small gate in accountant 32.png" id="12_3xntk"]
 [ext_resource type="Texture2D" uid="uid://vx52u1m46r48" path="res://assets/Bush 16.png" id="12_bush"]
 [ext_resource type="Texture2D" uid="uid://1hxw5tyo0bl" path="res://assets/Security post 32.png" id="13_sec_post"]
@@ -32,7 +33,7 @@ size = Vector2(10, 451)
 size = Vector2(10, 451)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e5dtu"]
-size = Vector2(164, 49.2)
+size = Vector2(164, 39.3)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_igkey"]
 size = Vector2(164, 49.2)
@@ -41,7 +42,7 @@ size = Vector2(164, 49.2)
 size = Vector2(82, 82)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sbimm"]
-size = Vector2(106.6, 106.6)
+size = Vector2(92.20005, 103.59999)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_f7sod"]
 size = Vector2(123, 24)
@@ -86,9 +87,9 @@ shape = SubResource("RectangleShape2D_g14qc")
 [node name="Background" type="Node2D" parent="." unique_id=332305767]
 
 [node name="Sidewalk2" type="ColorRect" parent="Background" unique_id=263507002]
-offset_left = -237.0
+offset_left = -558.0
 offset_top = -40.0
-offset_right = 1366.0
+offset_right = 1715.0
 offset_bottom = 206.0
 mouse_filter = 2
 color = Color(0.6, 0.58, 0.54, 1)
@@ -149,17 +150,17 @@ scale = Vector2(2, 2)
 texture = ExtResource("1_3hn4u")
 
 [node name="Sidewalk" type="ColorRect" parent="Background" unique_id=1756278317]
-offset_left = -238.0
+offset_left = -558.0
 offset_top = 204.6
-offset_right = 1365.0
-offset_bottom = 450.6
+offset_right = 1716.0
+offset_bottom = 973.0
 mouse_filter = 2
 color = Color(0.6, 0.58, 0.54, 1)
 
 [node name="Road" type="ColorRect" parent="Background" unique_id=243352570]
-offset_left = -238.0
+offset_left = -559.0
 offset_top = 450.6
-offset_right = 1365.0
+offset_right = 1716.0
 offset_bottom = 549.0
 mouse_filter = 2
 color = Color(0.18, 0.18, 0.2, 1)
@@ -277,162 +278,234 @@ texture = ExtResource("1_3hn4u")
 [node name="Road2" type="Node2D" parent="Background" unique_id=1872251791]
 
 [node name="RoadLine0" type="ColorRect" parent="Background/Road2" unique_id=173521395]
-offset_left = -236.0
-offset_top = 496.0
-offset_right = -195.0
-offset_bottom = 500.0
+offset_left = -558.0
+offset_top = 500.0
+offset_right = -517.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine1" type="ColorRect" parent="Background/Road2" unique_id=1862048498]
-offset_left = -154.0
-offset_top = 496.0
-offset_right = -113.0
-offset_bottom = 500.0
+offset_left = -476.0
+offset_top = 500.0
+offset_right = -435.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine2" type="ColorRect" parent="Background/Road2" unique_id=1368931903]
-offset_left = -72.0
-offset_top = 496.0
-offset_right = -31.0
-offset_bottom = 500.0
+offset_left = -394.0
+offset_top = 500.0
+offset_right = -353.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine3" type="ColorRect" parent="Background/Road2" unique_id=701704219]
-offset_left = 10.0
-offset_top = 496.0
-offset_right = 51.0
-offset_bottom = 500.0
+offset_left = -312.0
+offset_top = 500.0
+offset_right = -271.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine4" type="ColorRect" parent="Background/Road2" unique_id=2021671957]
-offset_left = 92.0
-offset_top = 496.0
-offset_right = 133.0
-offset_bottom = 500.0
+offset_left = -230.0
+offset_top = 500.0
+offset_right = -189.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine5" type="ColorRect" parent="Background/Road2" unique_id=405710187]
-offset_left = 174.0
-offset_top = 496.0
-offset_right = 215.0
-offset_bottom = 500.0
+offset_left = -148.0
+offset_top = 500.0
+offset_right = -107.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine6" type="ColorRect" parent="Background/Road2" unique_id=2064314471]
-offset_left = 256.0
-offset_top = 496.0
-offset_right = 297.0
-offset_bottom = 500.0
+offset_left = -66.0
+offset_top = 500.0
+offset_right = -25.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine7" type="ColorRect" parent="Background/Road2" unique_id=950608551]
-offset_left = 338.0
-offset_top = 496.0
-offset_right = 379.0
-offset_bottom = 500.0
+offset_left = 16.0
+offset_top = 500.0
+offset_right = 57.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine8" type="ColorRect" parent="Background/Road2" unique_id=705746683]
-offset_left = 420.0
-offset_top = 496.0
-offset_right = 461.0
-offset_bottom = 500.0
+offset_left = 98.0
+offset_top = 500.0
+offset_right = 139.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine9" type="ColorRect" parent="Background/Road2" unique_id=620973974]
-offset_left = 502.0
-offset_top = 496.0
-offset_right = 543.0
-offset_bottom = 500.0
+offset_left = 180.0
+offset_top = 500.0
+offset_right = 221.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine10" type="ColorRect" parent="Background/Road2" unique_id=433388850]
-offset_left = 584.0
-offset_top = 496.0
-offset_right = 625.0
-offset_bottom = 500.0
+offset_left = 262.0
+offset_top = 500.0
+offset_right = 303.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine11" type="ColorRect" parent="Background/Road2" unique_id=166042557]
-offset_left = 666.0
-offset_top = 496.0
-offset_right = 707.0
-offset_bottom = 500.0
+offset_left = 344.0
+offset_top = 500.0
+offset_right = 385.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine12" type="ColorRect" parent="Background/Road2" unique_id=1952371239]
-offset_left = 748.0
-offset_top = 496.0
-offset_right = 789.0
-offset_bottom = 500.0
+offset_left = 426.0
+offset_top = 500.0
+offset_right = 467.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine13" type="ColorRect" parent="Background/Road2" unique_id=184429729]
-offset_left = 830.0
-offset_top = 496.0
-offset_right = 871.0
-offset_bottom = 500.0
+offset_left = 508.0
+offset_top = 500.0
+offset_right = 549.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine14" type="ColorRect" parent="Background/Road2" unique_id=1559565971]
-offset_left = 905.0
-offset_top = 496.0
-offset_right = 946.0
-offset_bottom = 500.0
+offset_left = 583.0
+offset_top = 500.0
+offset_right = 624.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine15" type="ColorRect" parent="Background/Road2" unique_id=1756138720]
-offset_left = 987.0
-offset_top = 496.0
-offset_right = 1028.0
-offset_bottom = 500.0
+offset_left = 665.0
+offset_top = 500.0
+offset_right = 706.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine16" type="ColorRect" parent="Background/Road2" unique_id=1376986146]
-offset_left = 1069.0
-offset_top = 496.0
-offset_right = 1110.0
-offset_bottom = 500.0
+offset_left = 747.0
+offset_top = 500.0
+offset_right = 788.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine17" type="ColorRect" parent="Background/Road2" unique_id=177754680]
-offset_left = 1152.0
-offset_top = 496.0
-offset_right = 1193.0
-offset_bottom = 500.0
+offset_left = 830.0
+offset_top = 500.0
+offset_right = 871.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine18" type="ColorRect" parent="Background/Road2" unique_id=2032357607]
-offset_left = 1234.0
-offset_top = 496.0
-offset_right = 1275.0
-offset_bottom = 500.0
+offset_left = 912.0
+offset_top = 500.0
+offset_right = 953.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="RoadLine19" type="ColorRect" parent="Background/Road2" unique_id=1726649333]
-offset_left = 1316.0
-offset_top = 496.0
-offset_right = 1357.0
-offset_bottom = 500.0
+offset_left = 994.0
+offset_top = 500.0
+offset_right = 1035.0
+offset_bottom = 504.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine20" type="ColorRect" parent="Background/Road2" unique_id=1911912653]
+offset_left = 1063.0
+offset_top = 500.0
+offset_right = 1104.0
+offset_bottom = 504.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine21" type="ColorRect" parent="Background/Road2" unique_id=220115305]
+offset_left = 1145.0
+offset_top = 500.0
+offset_right = 1186.0
+offset_bottom = 504.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine22" type="ColorRect" parent="Background/Road2" unique_id=70154169]
+offset_left = 1227.0
+offset_top = 500.0
+offset_right = 1268.0
+offset_bottom = 504.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine23" type="ColorRect" parent="Background/Road2" unique_id=288655471]
+offset_left = 1302.0
+offset_top = 500.0
+offset_right = 1343.0
+offset_bottom = 504.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine24" type="ColorRect" parent="Background/Road2" unique_id=615194302]
+offset_left = 1384.0
+offset_top = 500.0
+offset_right = 1425.0
+offset_bottom = 504.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine25" type="ColorRect" parent="Background/Road2" unique_id=1160342945]
+offset_left = 1466.0
+offset_top = 500.0
+offset_right = 1507.0
+offset_bottom = 504.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine26" type="ColorRect" parent="Background/Road2" unique_id=2138502574]
+offset_left = 1549.0
+offset_top = 500.0
+offset_right = 1590.0
+offset_bottom = 504.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine27" type="ColorRect" parent="Background/Road2" unique_id=1505882579]
+offset_left = 1631.0
+offset_top = 500.0
+offset_right = 1672.0
+offset_bottom = 504.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine28" type="ColorRect" parent="Background/Road2" unique_id=773607306]
+offset_left = 1713.0
+offset_top = 500.0
+offset_right = 1754.0
+offset_bottom = 504.0
 mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
@@ -480,6 +553,7 @@ scale = Vector2(3, 3)
 texture = ExtResource("12_bush")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterLeft" unique_id=1247949609]
+position = Vector2(0, -1.6499939)
 shape = SubResource("RectangleShape2D_e5dtu")
 
 [node name="PlanterRight" type="StaticBody2D" parent="Props" unique_id=1555854750]
@@ -568,6 +642,7 @@ scale = Vector2(3, 3)
 texture = ExtResource("12_bush")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterLeft2" unique_id=551228196]
+position = Vector2(0, -3.300003)
 shape = SubResource("RectangleShape2D_e5dtu")
 
 [node name="PlanterLeft3" type="StaticBody2D" parent="Props" unique_id=192849402]
@@ -618,6 +693,7 @@ npc_name = ""
 dialogue_lines = Array[String](["A sign: a guy carrying a box, crossed out. Rude."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/NoExEmployeesSign" unique_id=357921096]
+visible = false
 offset_left = -41.0
 offset_top = -41.0
 offset_right = 41.0
@@ -626,6 +702,7 @@ mouse_filter = 2
 color = Color(0.9, 0.9, 0.85, 1)
 
 [node name="Label" type="Label" parent="Props/NoExEmployeesSign" unique_id=1550029560]
+visible = false
 offset_left = -41.0
 offset_top = -41.0
 offset_right = 50.0
@@ -639,6 +716,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/NoExEmployeesSign" unique_id=1366338718]
+visible = false
 shape = SubResource("RectangleShape2D_j4vgv")
 
 [node name="PlanterRight2" type="StaticBody2D" parent="Props" unique_id=593902122]
@@ -758,6 +836,7 @@ scale = Vector2(3.3, 3.3)
 texture = ExtResource("13_sec_post")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/SecurityBooth" unique_id=1018286480]
+position = Vector2(7.200012, 1.5)
 shape = SubResource("RectangleShape2D_sbimm")
 
 [node name="BushLeft" type="Sprite2D" parent="Props" unique_id=940744278]
@@ -868,12 +947,14 @@ loss_spawn_id = "street_start"
 loss_stair_text = "Try again."
 
 [node name="Sprite2D" parent="SecurityGuard" index="0" unique_id=1610261413]
-visible = false
+scale = Vector2(1, 1)
+texture = ExtResource("10_3xntk")
 
 [node name="CollisionShape2D" parent="SecurityGuard" index="1" unique_id=1012177008]
 shape = SubResource("RectangleShape2D_yoa72")
 
 [node name="Placeholder" type="ColorRect" parent="SecurityGuard" unique_id=24999496]
+visible = false
 offset_left = -14.0
 offset_top = -24.0
 offset_right = 14.0
@@ -882,6 +963,7 @@ mouse_filter = 2
 color = Color(0.16, 0.2, 0.4, 1)
 
 [node name="NameTag" type="Label" parent="SecurityGuard" unique_id=1023915384]
+visible = false
 offset_left = -44.0
 offset_top = 26.0
 offset_right = -44.0

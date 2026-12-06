@@ -7,9 +7,9 @@
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="3_a8w4x"]
 [ext_resource type="Texture2D" uid="uid://6xf01pmcycbu" path="res://assets/receptionist desk 32.png" id="3_odvbg"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_47sg7"]
-[ext_resource type="Texture2D" uid="uid://cgawsd1g6pbvg" path="res://assets/sprites/Boss guede/manager.png" id="6_mgr"]
+[ext_resource type="Texture2D" uid="uid://dbiifkdhrvpbm" path="res://assets/sprites/Boss guede/manager.png" id="6_mgr"]
 [ext_resource type="Texture2D" uid="uid://jk1p7nm8ogte" path="res://assets/pot bush 32.png" id="6_qc105"]
-[ext_resource type="Texture2D" uid="uid://dd7fmvkgydhpw" path="res://assets/sprites/Boss guede/manager-hurt.png" id="7_mgr_hurt"]
+[ext_resource type="Texture2D" uid="uid://dp8tf1524g2bi" path="res://assets/sprites/Boss guede/manager-hurt.png" id="7_mgr_hurt"]
 [ext_resource type="Texture2D" uid="uid://cesb7koam3v6b" path="res://assets/manager office table.png" id="8_table"]
 [ext_resource type="Texture2D" uid="uid://bckc7m55mk6yc" path="res://assets/chair manager office 32.png" id="9_chair"]
 [ext_resource type="PackedScene" uid="uid://be517c5kgpblc" path="res://scenes/HintNPC.tscn" id="10_2oae2"]
@@ -20,6 +20,9 @@
 [ext_resource type="Texture2D" uid="uid://b6pexg8jio1q0" path="res://assets/carpet hori 32.png" id="14_f0rf0"]
 [ext_resource type="Texture2D" uid="uid://dov0g2h07pejs" path="res://assets/printer 32.png" id="14_printer"]
 [ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="16_hint"]
+[ext_resource type="Texture2D" uid="uid://eonaxfjxmear" path="res://assets/sprites/CharacterSprite/Manager.png" id="17_n20fp"]
+[ext_resource type="Texture2D" uid="uid://bj1ms4aktix84" path="res://assets/sprites/CharacterSprite/Intern 1.png" id="18_axmvt"]
+[ext_resource type="Texture2D" uid="uid://clsvbiukej1gs" path="res://assets/door2.png" id="21_ll7mc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w67fl"]
 size = Vector2(660, 20)
@@ -37,7 +40,7 @@ size = Vector2(20, 420)
 size = Vector2(87.50003, 22.500006)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_printer"]
-size = Vector2(43.01894, 45)
+size = Vector2(32.969704, 30.222233)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_odvbg"]
 size = Vector2(30, 42)
@@ -84,24 +87,28 @@ offset_left = 2.0
 offset_top = -40.0
 offset_right = 645.0
 offset_bottom = 2.0
+color = Color(0.60784316, 0.654902, 0.654902, 1)
 
 [node name="ColorRect4" type="ColorRect" parent="WallLines" unique_id=1950608472]
 offset_left = -20.0
 offset_top = 398.0
 offset_right = 661.0
 offset_bottom = 418.0
+color = Color(0.60784316, 0.654902, 0.654902, 1)
 
 [node name="ColorRect2" type="ColorRect" parent="WallLines" unique_id=382182543]
 offset_left = -19.0
 offset_top = -40.0
 offset_right = 2.0
 offset_bottom = 406.0
+color = Color(0.60784316, 0.654902, 0.654902, 1)
 
 [node name="ColorRect3" type="ColorRect" parent="WallLines" unique_id=2042749322]
 offset_left = 640.0
 offset_top = -40.0
 offset_right = 661.0
 offset_bottom = 406.0
+color = Color(0.60784316, 0.654902, 0.654902, 1)
 
 [node name="ColorRect5" type="ColorRect" parent="WallLines" unique_id=764020100]
 offset_left = 2.0
@@ -184,7 +191,7 @@ scale = Vector2(1.8, 1.8)
 texture = ExtResource("14_printer")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDecor/OfficePrinter" unique_id=1444001017]
-position = Vector2(-5.4905396, 5.5)
+position = Vector2(-1, -4)
 shape = SubResource("RectangleShape2D_printer")
 
 [node name="CoffeeByTable" parent="RoomDecor" unique_id=7351866 instance=ExtResource("10_2oae2")]
@@ -222,7 +229,7 @@ scale = Vector2(1, 0.99999994)
 texture = ExtResource("2_2oae2")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDecor/ComicallyLargeBeanbag" unique_id=452870046]
-position = Vector2(0.9053049, -0.88887024)
+position = Vector2(0.96969604, -0.44444466)
 scale = Vector2(1, 0.99999964)
 shape = SubResource("RectangleShape2D_printer")
 
@@ -254,10 +261,15 @@ stay_after_defeat = true
 post_defeat_dialogue = Array[String](["I'm rescheduling all my 1-on-1s..."])
 drops = Array[String](["keycard"])
 
+[node name="Sprite2D" parent="Manager" index="0" unique_id=1610261413]
+scale = Vector2(1, 1)
+texture = ExtResource("17_n20fp")
+
 [node name="Intern1Prop" type="Node2D" parent="." unique_id=272760150]
-position = Vector2(549, 67)
+position = Vector2(525, 62)
 
 [node name="Placeholder" type="ColorRect" parent="Intern1Prop" unique_id=964704500]
+visible = false
 offset_left = -12.0
 offset_top = -20.0
 offset_right = 12.0
@@ -266,12 +278,17 @@ mouse_filter = 2
 color = Color(0.95, 0.75, 0.8, 1)
 
 [node name="NameTag" type="Label" parent="Intern1Prop" unique_id=1539852696]
+visible = false
 offset_left = -26.0
 offset_top = -40.0
 offset_right = -26.0
 offset_bottom = -40.0
 theme_override_font_sizes/font_size = 12
 text = "Intern 1"
+
+[node name="Intern1" type="Sprite2D" parent="Intern1Prop" unique_id=553183211]
+position = Vector2(-1, 1)
+texture = ExtResource("18_axmvt")
 
 [node name="CarpetLine" type="Node2D" parent="." unique_id=848683161]
 visible = false
@@ -310,12 +327,15 @@ scale = Vector2(3.2, 0.72)
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
 target_spawn_id = "marker_manager"
 
-[node name="DoorVisual" type="ColorRect" parent="DoorToCubicles" unique_id=1224462940]
-offset_left = -17.0
-offset_top = -16.0
-offset_right = 17.0
-offset_bottom = 17.0
-mouse_filter = 2
-color = Color(0.2, 0.6, 0.3, 1)
+[node name="CollisionShape2D" parent="DoorToCubicles" index="0" unique_id=667905612]
+position = Vector2(2.5, -9.722221)
+scale = Vector2(0.7153557, 0.80528355)
+
+[node name="Door2" type="Sprite2D" parent="DoorToCubicles" unique_id=1257816785]
+position = Vector2(3.1249995, 16.666683)
+scale = Vector2(1.044922, 6.5972204)
+texture = ExtResource("21_ll7mc")
 
 [editable path="RoomDecor/CoffeeByTable"]
+[editable path="Manager"]
+[editable path="DoorToCubicles"]

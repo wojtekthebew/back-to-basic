@@ -2,10 +2,11 @@
 
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="1_gecr4"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="2_3vu3q"]
+[ext_resource type="Texture2D" uid="uid://clsvbiukej1gs" path="res://assets/door2.png" id="2_cxv5a"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="3_2y5pj"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_3vu3q"]
-[ext_resource type="Texture2D" uid="uid://2jylaubyvm6u" path="res://assets/sprites/Boss guede/finance.png" id="4_ue6at"]
-[ext_resource type="Texture2D" uid="uid://dsnsvj4mg1l5w" path="res://assets/sprites/Boss guede/finance-hurt.png" id="5_r1s27"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/finance.png" id="4_ue6at"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/finance-hurt.png" id="5_r1s27"]
 [ext_resource type="PackedScene" uid="uid://bwgahfgcav6w8" path="res://scenes/Prefabs/ItemPickup.tscn" id="7_r1s27"]
 [ext_resource type="Texture2D" uid="uid://chfvhggh6ucsg" path="res://assets/Ticker panels 32.png" id="8_ticker"]
 [ext_resource type="Texture2D" uid="uid://dlyvtjww02s17" path="res://assets/vault 32.png" id="9_vault"]
@@ -15,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://dcjohwqdp5ha" path="res://assets/Trading PC 32.png" id="13_trading_pc"]
 [ext_resource type="Texture2D" uid="uid://bckc7m55mk6yc" path="res://assets/chair manager office 32.png" id="14_chair"]
 [ext_resource type="Texture2D" uid="uid://cwj1qltd68aa3" path="res://assets/shredder 32.png" id="15_shredder"]
+[ext_resource type="Texture2D" uid="uid://c1qovjd1odrpm" path="res://assets/sprites/CharacterSprite/Finance.png" id="16_3y15o"]
 [ext_resource type="Texture2D" uid="uid://b46ahp6bxkm3p" path="res://assets/carpet vert 32.png" id="16_carpet_v"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_top_left"]
@@ -102,13 +104,6 @@ texture = ExtResource("16_carpet_v")
 
 [node name="Entrance" type="Node2D" parent="." unique_id=1797934509]
 
-[node name="DoorwayLanding" type="ColorRect" parent="Entrance" unique_id=2095701174]
-offset_left = 474.0
-offset_top = 18.0
-offset_right = 678.0
-offset_bottom = 86.0
-color = Color(0.847059, 0.862745, 0.890196, 1)
-
 [node name="DoorwayThresholdLine" type="ColorRect" parent="Entrance" unique_id=1499952563]
 visible = false
 offset_left = 474.0
@@ -118,8 +113,9 @@ offset_bottom = 82.0
 color = Color(0.145098, 0.388235, 0.921569, 1)
 
 [node name="DoorwaySprite" type="Sprite2D" parent="Entrance" unique_id=1112512777]
-visible = false
-position = Vector2(576, 52)
+position = Vector2(578, 54)
+scale = Vector2(10.34375, -6.54875)
+texture = ExtResource("2_cxv5a")
 
 [node name="FloorLabel" type="Label" parent="Entrance" unique_id=226825662]
 visible = false
@@ -409,7 +405,7 @@ speaker_name = "The Accountant"
 ambush_dialogue = Array[String](["Hold it! Nobody touches the Q4 spreadsheets!", "Step up to the trading desk—let's audit that cardboard box!"])
 
 [node name="TripwireShape" parent="FUND boss Ambush" index="0" unique_id=1696043443]
-position = Vector2(-21, -0.12562802)
+position = Vector2(14, -0.25125635)
 
 [node name="Point1" parent="FUND boss Ambush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
 position = Vector2(267, -3.851821e-06)
@@ -437,6 +433,10 @@ stay_after_defeat = true
 post_defeat_dialogue = Array[String](["Take the tape gun and keycard... my portfolio is ruined anyway."])
 drops = Array[String](["tape_gun", "keycard"])
 
+[node name="Sprite2D" parent="TheAccountantBoss" index="0" unique_id=1610261413]
+scale = Vector2(1, 1)
+texture = ExtResource("16_3y15o")
+
 [node name="marker1" type="Marker2D" parent="." unique_id=1421002001 groups=["spawn_points"]]
 position = Vector2(578, 129)
 
@@ -453,3 +453,4 @@ item_type = "tape_gun"
 
 [editable path="CharacterBody2D"]
 [editable path="FUND boss Ambush"]
+[editable path="TheAccountantBoss"]

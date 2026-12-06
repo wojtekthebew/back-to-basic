@@ -8,11 +8,12 @@
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_ijyoy"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="7_qa7lu"]
 [ext_resource type="Texture2D" uid="uid://dr6css3nby3bv" path="res://assets/sprites/couch_blue.png" id="9_04p40"]
-[ext_resource type="Texture2D" uid="uid://bajjns8f5xpwa" path="res://assets/sprites/Boss guede/CEO.png" id="9_ceo"]
-[ext_resource type="Texture2D" uid="uid://dld6e6jdx7seg" path="res://assets/sprites/Boss guede/CEO-hurt.png" id="10_ceo_hurt"]
+[ext_resource type="Texture2D" uid="uid://b33pe5uic85dl" path="res://assets/sprites/Boss guede/CEO.png" id="9_ceo"]
+[ext_resource type="Texture2D" uid="uid://cmxafr7gponkc" path="res://assets/sprites/Boss guede/CEO-hurt.png" id="10_ceo_hurt"]
 [ext_resource type="Texture2D" uid="uid://ds7usk7gy63io" path="res://assets/sprites/CEO-cardboard.png" id="11_cardboard"]
 [ext_resource type="Texture2D" uid="uid://b6pexg8jio1q0" path="res://assets/carpet hori 32.png" id="12_carpet_h"]
 [ext_resource type="Texture2D" uid="uid://btbxiq51ao6yk" path="res://assets/window 32.png" id="13_window"]
+[ext_resource type="Texture2D" uid="uid://cwt0yfls07ggs" path="res://assets/sprites/CharacterSprite/CEO.png" id="15_2uypc"]
 [ext_resource type="Texture2D" uid="uid://bckc7m55mk6yc" path="res://assets/chair manager office 32.png" id="15_chair"]
 [ext_resource type="Texture2D" uid="uid://wkc7we5spxdq" path="res://assets/suspicious painting 32.png" id="16_painting"]
 [ext_resource type="Texture2D" uid="uid://dlyvtjww02s17" path="res://assets/vault 32.png" id="17_vault"]
@@ -589,6 +590,7 @@ player_loss_dialogue = Array[String](["Let's take this offline."])
 victory_scene = "res://scenes/EndingCutscene.tscn"
 
 [node name="LaptopPlaceholder" type="ColorRect" parent="CEO_ZoomLaptop" unique_id=1021777796]
+visible = false
 offset_left = -22.0
 offset_top = -15.0
 offset_right = 22.0
@@ -597,6 +599,7 @@ mouse_filter = 2
 color = Color(0.75, 0.78, 0.82, 1)
 
 [node name="ScreenPlaceholder" type="ColorRect" parent="CEO_ZoomLaptop" unique_id=602285436]
+visible = false
 offset_left = -18.0
 offset_top = -12.0
 offset_right = 18.0
@@ -605,6 +608,7 @@ mouse_filter = 2
 color = Color(0.3, 0.6, 0.85, 1)
 
 [node name="NameTag" type="Label" parent="CEO_ZoomLaptop" unique_id=207461971]
+visible = false
 offset_left = -50.0
 offset_top = -38.0
 offset_right = -50.0
@@ -612,6 +616,11 @@ offset_bottom = -38.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 11
 text = "CEO (Zoom laptop)"
+
+[node name="Ceo" type="Sprite2D" parent="CEO_ZoomLaptop" unique_id=1580672379]
+position = Vector2(0.4000244, 0.40000916)
+scale = Vector2(1.59375, 1.59375)
+texture = ExtResource("15_2uypc")
 
 [node name="CardboardRevealTrigger" type="Area2D" parent="." unique_id=1786665077 node_paths=PackedStringArray("focus_target")]
 position = Vector2(300, 362)
