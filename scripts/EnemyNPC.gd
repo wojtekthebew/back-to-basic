@@ -11,7 +11,7 @@ extends StaticBody2D
 @export var attack_damage: int = 15
 @export var undodgeable_wipe: bool = false # Check ON for the Hallway Janitor!
 @export var intro_slide_in: bool = false # Slide sprite up from below at battle start
-@export var forfeit_immediately: bool = false # Intern 2 fake-out fight
+@export var forfeit_immediately: bool = false # Intern Sam fake-out fight
 @export var requires_talk_to_damage: bool = false # ON = Slap deals 0 until Talk is used
 @export var dodges_first_slap: bool = false # Finance Guy Sans-style first-slap sidestep
 @export var player_acts_first: bool = true # Undertale pacing: open AttackMenu before Turn 1

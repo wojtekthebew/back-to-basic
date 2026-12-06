@@ -416,14 +416,14 @@ enemy_id = "accountant"
 display_name = "Finance Guy"
 fight_texture = ExtResource("4_ue6at")
 fight_hurt_texture = ExtResource("5_r1s27")
-max_hp = 80
+max_hp = 100
 use_slap_meter = true
 intro_slide_in = true
 dodges_first_slap = true
 personality_style = "finance"
 attacks = Array[String](["market_crash", "bear_and_bull+insider_trading"])
 attack_banter = Array[String](["Green means growth—watch for the BULL RUN!", "BULL MARKET MEETS INSIDER TRADING!"])
-phase_2_hp_threshold = 40
+phase_2_hp_threshold = 60
 phase_2_attacks = Array[String](["margin_call", "candlestick_waves+insider_trading", "spreadsheet_rain+audit_waves"])
 phase_2_dialogue = Array[String](["AFTER-HOURS TRADING! LET'S LIQUIDATE YOUR PORTFOLIO!"])
 phase_2_dialogue_spicy = Array[String](["OH, YOU THINK IT'S A BUBBLE?! WELCOME TO AFTER-HOURS TRADING!!"])
@@ -453,11 +453,6 @@ position = Vector2(575.00006, 79)
 scale = Vector2(6.360001, 1)
 target_scene = "uid://dri0p3s6o2y0g"
 target_spawn_id = "marker_fund"
-
-[node name="ItemPickup" parent="." unique_id=1660581097 instance=ExtResource("7_r1s27")]
-position = Vector2(166, 599)
-unique_id = "fund_floor_tape_gun"
-item_type = "tape_gun"
 
 [editable path="CharacterBody2D"]
 [editable path="FUND boss Ambush"]

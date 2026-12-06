@@ -92,7 +92,7 @@ static func get_line_base_speed(speaker: String, plain_text: String, line_seed: 
 			base = 0.018
 		"Manager":
 			base = 0.017
-		"Intern 1", "Intern 2":
+		"Intern Sara", "Intern Sam":
 			base = 0.015
 		_:
 			base = 0.020
@@ -117,7 +117,7 @@ static func get_char_delay(speaker: String, plain_text: String, char_idx: int, l
 		return delay
 
 	var ch: String = plain_text.substr(char_idx, 1)
-	if speaker == "Intern 1" or speaker == "Intern 2":
+	if speaker == "Intern Sara" or speaker == "Intern Sam":
 		delay *= randf_range(0.75, 1.32)
 	elif speaker == "C.E.O." and ch == " " and ((char_idx + line_seed) % 3 == 0):
 		delay += 0.075

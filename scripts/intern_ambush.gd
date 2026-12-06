@@ -8,7 +8,7 @@ extends Area2D
 @export var speaker_name: String = "" # Leave blank to auto-use target_enemy's display_name
 @export_multiline var ambush_dialogue: Array[String] = [
 	"Hey! You're not cleared for this floor!",
-	"Walk over here right now."
+	"Get over here right now!"
 ]
 
 @onready var path_points: Node2D = $PathPoints

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://clocrvd6rc7ht"]
 
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="1_62v84"]
+[ext_resource type="Script" path="res://scripts/LobbyWaterCutscene.gd" id="20_water"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="2_wb17c"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="3_4fywh"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_d31rk"]
@@ -8,7 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://jk1p7nm8ogte" path="res://assets/pot bush 32.png" id="6_avvv0"]
 [ext_resource type="Texture2D" uid="uid://dxux8quk6kign" path="res://assets/sprites/Boss guede/janitor.png" id="6_jan"]
 [ext_resource type="Texture2D" uid="uid://136e16x2yuks" path="res://assets/Small gate in accountant 32.png" id="7_ia58b"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/janitor-hurt.png" id="7_jan_hurt"]
 [ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="8_hint"]
 [ext_resource type="Texture2D" uid="uid://b46ahp6bxkm3p" path="res://assets/carpet vert 32.png" id="9_carpet_v"]
 [ext_resource type="Texture2D" uid="uid://6xf01pmcycbu" path="res://assets/receptionist desk 32.png" id="10_rec_desk"]
@@ -176,6 +176,9 @@ texture = ExtResource("9_carpet_v")
 position = Vector2(498, 623)
 scale = Vector2(2, 2)
 texture = ExtResource("9_carpet_v")
+
+[node name="LobbyWaterCutscene" type="Node2D" parent="." unique_id=1441009001]
+script = ExtResource("20_water")
 
 [node name="Props" type="Node2D" parent="." unique_id=1441001010]
 
@@ -346,7 +349,7 @@ scale = Vector2(-0.2783272, 2.9401534)
 ambush_id = "janitor_ambush"
 target_enemy = NodePath("../Janitor")
 speaker_name = "Janitor"
-ambush_dialogue = Array[String](["Hey you!", "Walk over here right now!"])
+ambush_dialogue = Array[String](["Hey you!", "Get over here right now!"])
 
 [node name="Point1" parent="JanitorAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
 position = Vector2(244.31677, 9.536743e-07)

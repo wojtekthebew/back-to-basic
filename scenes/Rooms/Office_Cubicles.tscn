@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="3_ihlaw"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="4_ke0bf"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="5_ihlaw"]
-[ext_resource type="Texture2D" uid="uid://bj1ms4aktix84" path="res://assets/sprites/CharacterSprite/Intern 1.png" id="6_30eko"]
+[ext_resource type="Texture2D" uid="uid://bj1ms4aktix84" path="res://assets/sprites/CharacterSprite/Intern Sara.png" id="6_30eko"]
 [ext_resource type="PackedScene" uid="uid://tr2nxr12elto" path="res://scenes/QuestNPC.tscn" id="6_ke0bf"]
 [ext_resource type="PackedScene" uid="uid://be517c5kgpblc" path="res://scenes/HintNPC.tscn" id="7_s6u8t"]
 [ext_resource type="Texture2D" uid="uid://b1qac0qum6yrj" path="res://assets/sprites/Boss guede/intern1.png" id="8_intern"]
@@ -127,21 +127,21 @@ texture = ExtResource("2_i2u12")
 [node name="Intern" parent="." unique_id=1878682137 instance=ExtResource("3_ihlaw")]
 position = Vector2(144, 408)
 enemy_id = "intern"
-display_name = "Intern 1"
+display_name = "Intern Sara"
 fight_texture = ExtResource("8_intern")
 fight_hurt_texture = ExtResource("9_intern_hurt")
-max_hp = 40
+max_hp = 80
 use_slap_meter = true
 personality_style = "intern"
-attacks = Array[String](["blame_game", "paper_jam"])
-attack_banter = Array[String](["DON'T BLAME ME! PICK A SAFE SPOT!", "THE PRINTER IS JAMMED AGAIN!"])
+attacks = Array[String](["blame_game", "paper_jam", "coffee_orders", "blame_game+paper_pile"])
+attack_banter = Array[String](["DON'T BLAME ME! PICK A SAFE SPOT!", "THE PRINTER IS JAMMED AGAIN!", "ORDER UP! WHO WANTED OAT MILK?!", "IT'S NOT MY FAULT AND IT'S NOT MY PAPER!"])
 starter_dialogue = Array[String](["Hey you!", "You can't be here!"])
-slap_story_dialogue = Array[String](["Intern 1: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern 1: Yeah well, the new execs replaced equity with 'experience'!", "Intern 1: The Manager's been screaming for her oat latte all morning—nobody else will even go near her office! | You: What could she be guarding in there that's worth all that yelling?"])
-hit_cap_dialogue = Array[String](["Intern 1: Ugh, stop getting hit and let me finish these coffee orders!"])
-talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern 1: Pay?! They said 'founder proximity' counts as compensation!", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern 1: Wait—you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern 1: I can't! If I miss the Manager's oat latte run, I'm dead!"])
-safe_talk_labels = Array[String](["Are they even paying you?", "They erased me from About Us.", "Take a breather, Sarah."])
+slap_story_dialogue = Array[String](["Intern Sara: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern Sara: Yeah well, the new execs replaced equity with 'experience'!", "Intern Sara: The Manager's been screaming for her oat latte all morning—nobody else will even go near her office! | You: What could she be guarding in there that's worth all that yelling?"])
+hit_cap_dialogue = Array[String](["Intern Sara: Ugh, stop getting hit and let me finish these coffee orders!"])
+talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern Sara: Pay?! They said 'founder proximity' counts as compensation!", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern Sara: Wait—you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern Sara: I can't! If I miss the Manager's oat latte run, I'm dead!"])
+safe_talk_labels = Array[String](["Are they even paying you?", "They erased me from About Us.", "Take a breather, Sara."])
 spicy_talk_labels = Array[String](["'Founder proximity' is a scam.", "Doing exec coffee runs?", "That printer is winning."])
-spicy_talk_responses = Array[String](["You: 'Founder proximity' isn't legal tender, Sarah! They're exploiting you! | Intern 1: I NEED THE LINKEDIN ENDORSEMENT, OKAY?!", "You: Four years of college just to fetch oat lattes for middle management? | Intern 1: IT BUILDS CHARACTER!! DON'T LOOK AT ME!!", "You: Even the jammed printer has better boundaries than you right now! | Intern 1: SHUT UP!! PC LOAD LETTER!!"])
+spicy_talk_responses = Array[String](["You: 'Founder proximity' isn't legal tender, Sara! They're exploiting you! | Intern Sara: I NEED THE LINKEDIN ENDORSEMENT, OKAY?!", "You: Four years of college just to fetch oat lattes for middle management? | Intern Sara: IT BUILDS CHARACTER!! DON'T LOOK AT ME!!", "You: Even the jammed printer has better boundaries than you right now! | Intern Sara: SHUT UP!! PC LOAD LETTER!!"])
 defeat_dialogue = Array[String](["Man, I'm not paid enough for this.", "I still have to rush up to the Manager's office without her coffee..."])
 defeat_dialogue_spicy = Array[String](["Fine!! YOU deal with her coffee order—I'm updating my resume!!"])
 coffee_reaction = "Wait—is that the breakroom pot?! Don't let the Manager see you with that!"
@@ -160,9 +160,6 @@ position = Vector2(0, 71)
 scale = Vector2(2, 4.1200004)
 
 [node name="Point1" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
-position = Vector2(46, -6)
-
-[node name="Point2" type="Marker2D" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=863172986]
 position = Vector2(53, 293)
 
 [node name="OfficeDecor" type="Node2D" parent="." unique_id=1442001001]
@@ -1082,7 +1079,7 @@ texture = ExtResource("22_ooc8j")
 [node name="RegularDude2" parent="." unique_id=2096225354 instance=ExtResource("7_s6u8t")]
 position = Vector2(335, 249)
 scale = Vector2(0.372, 0.372)
-dialogue_lines = Array[String](["The Manager locked herself in with Intern 1 until someone brings her an oat latte from the Coffee Machine."])
+dialogue_lines = Array[String](["The Manager locked herself in with Intern Sara until someone brings her an oat latte from the Coffee Machine."])
 
 [node name="Sprite2D" parent="RegularDude2" index="0" unique_id=1249184647]
 position = Vector2(-0.000164073, -2.193451e-05)

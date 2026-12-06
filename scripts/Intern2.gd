@@ -1,13 +1,13 @@
 # res://scripts/Intern2.gd
-# Intern 2: hidden until Intern 1 is beaten. When you come back from that fight he shows up,
+# Intern Sam: hidden until Intern Sara is beaten. When you come back from that fight he shows up,
 # boots the full battle transition, then forfeits immediately ("not paid enough").
 extends StaticBody2D
 
-@export var display_name: String = "Intern 2"
+@export var display_name: String = "Intern Sam"
 @export var after_enemy_id: String = "intern"
 @export var done_id: String = "intern_2_done"
 @export var fight_texture: Texture2D
-@export_multiline var lines: Array[String] = ["Wait—you beat Sarah?!"]
+@export_multiline var lines: Array[String] = ["Wait—you beat Sara?!"]
 @export_multiline var starter_lines: Array[String] = ["Hold it right there! Nobody gets past—"]
 
 func _ready() -> void:

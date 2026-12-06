@@ -922,13 +922,13 @@ texture = ExtResource("6_7b6eg")
 position = Vector2(576, 233.3)
 fight_texture = ExtResource("10_sec")
 fight_hurt_texture = ExtResource("11_sec_hurt")
-max_hp = 40
+max_hp = 80
 attack_damage = 10
 use_slap_meter = true
 is_tutorial_fight = true
 personality_style = "guard"
-attacks = Array[String](["tutorial_cone", "flashlight_sweep", "spinning_baton", "baton_sweep"])
-attack_banter = Array[String](["BLUE = FREEZE. ORANGE = MOVE. Learn it, rookie!", "Hold still! Checking the perimeter!", "Standard-issue baton spin!", "Watch the lane—SWEEP INCOMING!"])
+attacks = Array[String](["tutorial_cone", "flashlight_sweep", "spinning_baton", "baton_sweep", "spinning_baton+baton_sweep"])
+attack_banter = Array[String](["BLUE = FREEZE. ORANGE = MOVE. Learn it, rookie!", "Hold still! Checking the perimeter!", "Standard-issue baton spin!", "Watch the lane—SWEEP INCOMING!", "Double shift! Spin AND sweep!"])
 pre_fight_dialogue = Array[String](["Hold it! Building's closed to ex-employees!"])
 starter_dialogue = Array[String](["Whoa, whoa, whoa. You don't work here anymore, pal.", "Badge, please. ...That's a cardboard box."])
 slap_story_dialogue = Array[String](["Security Guard: Ow! Look, I'm just following the memo! | You: Memo? I co-founded B.A.S.I.C. in a garage! | Security Guard: Tell that to the new board—they scrubbed your keycard this morning!", "Security Guard: Ever since they kicked you out, they've been locking every floor behind weird corporate hoops! | You: Good. Then you won't mind me taking the stairs."])

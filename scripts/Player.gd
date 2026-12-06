@@ -11,7 +11,7 @@ var facing_dir: Vector2 = Vector2.DOWN
 @onready var interact_prompt: Control = get_node_or_null("InteractPrompt")
 
 func _ready() -> void:
-	add_to_group("player") # Lets cutscene scripts (e.g. Intern 2) find the player
+	add_to_group("player") # Lets cutscene scripts (e.g. Intern Sam) find the player
 	interact_pivot.rotation = facing_dir.angle()
 
 	# Coming back from a fight in this same room: stand exactly where you were

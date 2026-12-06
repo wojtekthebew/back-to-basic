@@ -851,17 +851,10 @@ static func _run_janitor_wipe(battle: Control, box: Panel) -> void:
 	gush.color_ramp = FX._fade_ramp()
 	root.add_child(gush)
 	gush.emitting = true
-	var area := Area2D.new()
-	area.collision_layer = 2
-	area.collision_mask = 1
-	area.set_meta("is_bullet", true)
-	var col := CollisionPolygon2D.new()
-	area.add_child(col)
-	area.body_entered.connect(func(body: Node2D):
-		if body == battle.soul_player:
-			battle.damage_player(battle.enemy_data.get("damage", 15))
-	)
-	root.add_child(area)
+	# No hitbox: the wave first shoves the soul down and pins it to the bottom of the
+	# box, THEN the hit lands (one hit is lethal, so touching = instant loss hid the push).
+	var pinned_t := 0.0
+	var hit_done := false
 
 	var soul: Node2D = battle.soul_player
 	var r := 17.0
@@ -887,7 +880,6 @@ static func _run_janitor_wipe(battle: Control, box: Panel) -> void:
 			Vector2(cx - half, front_y), Vector2(cx - half, side_y),
 		])
 		poly.polygon = pts
-		col.polygon = pts
 		foam.points = PackedVector2Array([Vector2(cx - half, front_y), Vector2(cx, front_y + wob), Vector2(cx + half, front_y)])
 		spray.position = Vector2(cx, front_y)
 		spray.emission_rect_extents = Vector2(half, 3.0)
@@ -902,14 +894,22 @@ static func _run_janitor_wipe(battle: Control, box: Panel) -> void:
 			if battle.has_method("_clamp_soul"):
 				battle._clamp_soul()
 			var floor_view: float = battle.box_to_view(Vector2(0.0, h)).y
-			if not shook and absf(floor_view - soul.position.y) <= r + 2.0 and battle.has_method("shake_box"):
-				shook = true
-				battle.shake_box(11.0, 0.22)
-				FX.pop_text(root, Vector2(cx, h - 32.0), "*SPLOOOSH*", Color(0.8, 0.97, 1.0), 32, 24.0, 0.55)
+			if absf(floor_view - soul.position.y) <= r + 2.0:
+				pinned_t += battle.get_physics_process_delta_time()
+				if not shook and battle.has_method("shake_box"):
+					shook = true
+					battle.shake_box(11.0, 0.22)
+					FX.pop_text(root, Vector2(cx, h - 32.0), "*SPLOOOSH*", Color(0.8, 0.97, 1.0), 32, 24.0, 0.55)
+				if pinned_t >= 0.35 and not hit_done: # pinned against the floor: now it hurts
+					hit_done = true
+					battle.damage_player(battle.enemy_data.get("damage", 15))
+					if battle.is_turn_ended(): return
 		if t > fall_dur and not said_more:
 			said_more = true
 			lbl.show()
 			lbl.text = "...it just keeps coming"
+	if not hit_done and not battle.is_turn_ended(): # still undodgeable, no matter what
+		battle.damage_player(battle.enemy_data.get("damage", 15))
 	if is_instance_valid(root):
 		var fade := root.create_tween()
 		fade.tween_property(root, "modulate:a", 0.0, 0.3)

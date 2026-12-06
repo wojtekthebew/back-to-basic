@@ -24,7 +24,7 @@ offset_top = -40.0
 offset_right = -26.0
 offset_bottom = -40.0
 theme_override_font_sizes/font_size = 12
-text = "Intern 2"
+text = "Intern Sam"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=500224572]
 shape = SubResource("RectangleShape2D_3fby6")
