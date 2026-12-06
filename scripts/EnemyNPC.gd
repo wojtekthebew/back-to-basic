@@ -15,17 +15,18 @@ extends StaticBody2D
 @export var requires_talk_to_damage: bool = false # ON = Slap deals 0 until Talk is used
 @export var dodges_first_slap: bool = false # Finance Guy Sans-style first-slap sidestep
 @export var player_acts_first: bool = true # Undertale pacing: open AttackMenu before Turn 1
-@export var use_slap_meter: bool = false # ON = TALK & Clean Dodges fill Slap Meter to unlock SLAP
-@export var is_tutorial_fight: bool = false # ON = Show Idea B sticky-note tutorial on first play
+@export var use_slap_meter: bool = true # ON = TALK fills Slap Meter to unlock SLAP
+@export var is_tutorial_fight: bool = false # ON = Show in-box tutorial cues on first play
 @export_enum("default", "guard", "intern", "finance", "manager", "ceo") var personality_style: String = "default"
 
 @export_group("Attacks")
 # Supports single patterns or "+"-separated back-to-back combos (e.g. "stock_line+audit_blasters").
-# Available: horizontal_wave, falling_objects, coffee_orders, paper_jam, blame_game,
-# flashlight_sweep, spinning_baton, baton_sweep, stock_line, bear_and_bull, spreadsheet_rain,
-# audit_blasters, wall_slam, audit_waves, candlestick_waves, micromanage_shrink, scope_creep, corner_push,
-# office_maze, round_of_layoffs, hotel_wifi, restructuring, ceo_synergy, stock_shrink,
-# infinity, infinity_top, infinity_bottom, executive_review, janitor_wipe
+# Available: horizontal_wave, falling_objects, coffee_orders, rush_orders, paper_jam, paper_pile, blame_game,
+# flashlight_sweep, spinning_baton, baton_sweep, stock_line, market_crash, bear_and_bull, spreadsheet_rain,
+# audit_blasters, insider_trading, wall_slam, margin_call, audit_waves, candlestick_waves,
+# micromanage_shrink, calendar_blocks, scope_creep, corner_push, double_booked, office_maze,
+# round_of_layoffs, mute_all, hotel_wifi, restructuring, screen_share_crop, cursor_drag, ceo_synergy,
+# stock_shrink, infinity, infinity_top, infinity_bottom, double_infinity, executive_review, janitor_wipe
 @export var attacks: Array[String] = ["horizontal_wave", "falling_objects"]
 @export_multiline var attack_banter: Array[String] = [] # Shown in BanterBubble BEFORE each attack
 
@@ -33,6 +34,7 @@ extends StaticBody2D
 @export var phase_2_hp_threshold: int = 0 # > 0 triggers Phase 2 when HP <= threshold
 @export var phase_2_attacks: Array[String] = []
 @export_multiline var phase_2_dialogue: Array[String] = []
+@export_multiline var phase_2_dialogue_spicy: Array[String] = []
 @export var break_box_in_phase_2: bool = false
 
 @export_group("Phase 3 (Optional)")
@@ -55,6 +57,8 @@ extends StaticBody2D
 @export var spicy_talk_labels: Array[String] = [] # Button captions for Spicy Talk (+100%)
 @export_multiline var spicy_talk_responses: Array[String] = []
 @export_multiline var defeat_dialogue: Array[String] = ["Ugh... fine, go ahead."]
+@export_multiline var defeat_dialogue_spicy: Array[String] = []
+@export var coffee_reaction: String = ""
 @export_multiline var player_loss_dialogue: Array[String] = ["Back to the lobby with you!"]
 @export var stay_after_defeat: bool = false
 @export_multiline var post_defeat_dialogue: Array[String] = ["..."]
@@ -151,6 +155,7 @@ func interact(player: CharacterBody2D) -> void:
 		"phase_2_hp_threshold": phase_2_hp_threshold,
 		"phase_2_attacks": phase_2_attacks.duplicate(),
 		"phase_2_dialogue": phase_2_dialogue.duplicate(),
+		"phase_2_dialogue_spicy": phase_2_dialogue_spicy.duplicate(),
 		"break_box_in_phase_2": break_box_in_phase_2,
 		"phase_3_hp_threshold": phase_3_hp_threshold,
 		"phase_3_attacks": phase_3_attacks.duplicate(),
@@ -167,6 +172,8 @@ func interact(player: CharacterBody2D) -> void:
 		"spicy_talk_labels": spicy_talk_labels,
 		"spicy_talk_responses": spicy_talk_responses,
 		"defeat_dialogue": defeat_dialogue,
+		"defeat_dialogue_spicy": defeat_dialogue_spicy,
+		"coffee_reaction": coffee_reaction,
 		"loss_dialogue": player_loss_dialogue,
 		"loss_counts_as_cleared": loss_counts_as_cleared,
 		"loss_scene": loss_scene,

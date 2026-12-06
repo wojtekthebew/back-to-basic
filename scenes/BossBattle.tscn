@@ -43,69 +43,6 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.92, 0.94, 0.98, 1)
 
-[sub_resource type="Gradient" id="Gradient_ds5rg"]
-colors = PackedColorArray(0.4877879, 0.0030940373, 0.97009796, 1, 0.007843138, 0.9098039, 0.7764706, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_byw3s"]
-gradient = SubResource("Gradient_ds5rg")
-width = 32
-height = 32
-fill_from = Vector2(0.85, 0.8207317)
-fill_to = Vector2(0.069512196, 0.13780488)
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_byw3s"]
-radius = 18.027756
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-bg_color = Color(0.06, 0.07, 0.095, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.96, 0.62, 0.08, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
-bg_color = Color(0.16, 0.12, 0.04, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.99, 0.88, 0.28, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pad"]
-bg_color = Color(0.11, 0.17, 0.22, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.32, 0.48, 0.62, 0.85)
-corner_radius_top_left = 40
-corner_radius_top_right = 40
-corner_radius_bottom_right = 40
-corner_radius_bottom_left = 40
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_nniem"]
-size = Vector2(32, 32)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter_bg"]
-bg_color = Color(0.06, 0.07, 0.1, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.4, 0.5, 0.8)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter_fill"]
-bg_color = Color(0.96, 0.72, 0.18, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_act_normal"]
 content_margin_left = 14.0
 content_margin_top = 8.0
@@ -154,6 +91,79 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="Gradient" id="Gradient_ds5rg"]
+colors = PackedColorArray(0.4877879, 0.0030940373, 0.97009796, 1, 0.007843138, 0.9098039, 0.7764706, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_byw3s"]
+gradient = SubResource("Gradient_ds5rg")
+width = 32
+height = 32
+fill_from = Vector2(0.85, 0.8207317)
+fill_to = Vector2(0.069512196, 0.13780488)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_byw3s"]
+radius = 18.027756
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter_bg"]
+bg_color = Color(0.06, 0.07, 0.1, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.4, 0.5, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter_fill"]
+bg_color = Color(0.96, 0.72, 0.18, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(0.06, 0.07, 0.095, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.62, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
+bg_color = Color(0.16, 0.12, 0.04, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.99, 0.88, 0.28, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pad"]
+bg_color = Color(0.11, 0.17, 0.22, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.48, 0.62, 0.85)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_nniem"]
+size = Vector2(32, 32)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phase_banner"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.04, 0.045, 0.075, 0.94)
+border_width_top = 3
+border_width_bottom = 3
+border_color = Color(1, 0.78, 0.25, 1)
+
 [node name="BossBattle" type="Control" unique_id=253933176]
 layout_mode = 3
 anchors_preset = 15
@@ -177,46 +187,26 @@ color = Color(0.043, 0.051, 0.071, 1)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 32.0
-offset_top = 14.0
-offset_right = -32.0
-offset_bottom = 56.0
+offset_left = 240.0
+offset_top = 10.0
+offset_right = -240.0
+offset_bottom = 50.0
 grow_horizontal = 2
-theme_override_constants/separation = 48
-
-[node name="PlayerBox" type="VBoxContainer" parent="HUD" unique_id=1422001001]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 4
-
-[node name="PlayerHPLabel" type="Label" parent="HUD/PlayerBox" unique_id=289979024]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.84, 0.38, 1)
-theme_override_font_sizes/font_size = 15
-text = "YOU HP: 100/100"
-
-[node name="PlayerHPBar" type="ProgressBar" parent="HUD/PlayerBox" unique_id=1422001002]
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_player_fill")
-value = 100.0
-show_percentage = false
 
 [node name="EnemyBox" type="VBoxContainer" parent="HUD" unique_id=1422001003]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="EnemyHPLabel" type="Label" parent="HUD/EnemyBox" unique_id=424447177]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.96, 0.98, 1)
+theme_override_colors/font_color = Color(0.96, 0.96, 0.98, 1)
 theme_override_font_sizes/font_size = 15
 text = "ENEMY HP: 60/60"
-horizontal_alignment = 2
+horizontal_alignment = 1
 
 [node name="EnemyHPBar" type="ProgressBar" parent="HUD/EnemyBox" unique_id=1422001004]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_enemy_fill")
@@ -225,7 +215,6 @@ value = 60.0
 show_percentage = false
 
 [node name="UndertaleView" type="Control" parent="." unique_id=2079353107]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -311,10 +300,10 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -100.0
-offset_top = 66.0
-offset_right = 100.0
-offset_bottom = 266.0
+offset_left = -150.0
+offset_top = 54.0
+offset_right = 150.0
+offset_bottom = 290.0
 grow_horizontal = 2
 texture = SubResource("PlaceholderTexture2D_byw3s")
 expand_mode = 1
@@ -325,10 +314,11 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = 110.0
+offset_left = 124.0
 offset_top = 82.0
-offset_right = 290.0
+offset_right = 304.0
 offset_bottom = 148.0
+grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_banter")
 
 [node name="BanterLabel" type="RichTextLabel" parent="UndertaleView/BanterBubble" unique_id=858830058]
@@ -372,7 +362,6 @@ mouse_filter = 2
 theme_override_colors/default_color = Color(0.92, 0.95, 0.99, 1)
 theme_override_font_sizes/normal_font_size = 15
 bbcode_enabled = true
-text = ""
 scroll_active = false
 
 [node name="TalkChoiceMenu" type="VBoxContainer" parent="UndertaleView/DodgeBox" unique_id=1460001006]
@@ -405,7 +394,6 @@ theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_act_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_act_safe_focus")
 theme_override_styles/focus = SubResource("StyleBoxFlat_act_safe_focus")
-text = ""
 alignment = 0
 
 [node name="SpicyTalkButton" type="Button" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001008]
@@ -418,7 +406,6 @@ theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_act_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_act_spicy_focus")
 theme_override_styles/focus = SubResource("StyleBoxFlat_act_spicy_focus")
-text = ""
 alignment = 0
 
 [node name="BackHint" type="Label" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001009]
@@ -463,30 +450,29 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -205.0
+offset_left = 14.0
 offset_top = -94.0
-offset_right = 205.0
+offset_right = 278.0
 offset_bottom = -70.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 10
-alignment = 1
+theme_override_constants/separation = 8
+alignment = 0
 
 [node name="SlapMeterLabel" type="Label" parent="SlapMeterBox" unique_id=1460001004]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(106, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.78, 0.28, 1)
 theme_override_font_sizes/font_size = 13
-text = "SLAP METER: 0%"
+text = "SLAP: 0%"
 horizontal_alignment = 2
 
 [node name="SlapMeterBar" type="ProgressBar" parent="SlapMeterBox" unique_id=1460001005]
-custom_minimum_size = Vector2(220, 14)
+custom_minimum_size = Vector2(150, 14)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/background = SubResource("StyleBoxFlat_meter_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_meter_fill")
-value = 0.0
 show_percentage = false
 
 [node name="AttackMenu" type="HBoxContainer" parent="." unique_id=932791958]
@@ -496,17 +482,17 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -180.0
+offset_left = -268.0
 offset_top = -66.0
-offset_right = 180.0
+offset_right = 268.0
 offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 32
+theme_override_constants/separation = 20
 alignment = 1
 
 [node name="SlapButton" type="Button" parent="AttackMenu" unique_id=874924015]
-custom_minimum_size = Vector2(164, 48)
+custom_minimum_size = Vector2(156, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.68, 0.18, 1)
 theme_override_colors/font_focus_color = Color(1, 0.94, 0.45, 1)
@@ -518,7 +504,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
 text = "SLAP"
 
 [node name="TalkButton" type="Button" parent="AttackMenu" unique_id=1140713953]
-custom_minimum_size = Vector2(164, 48)
+custom_minimum_size = Vector2(156, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.68, 0.18, 1)
 theme_override_colors/font_focus_color = Color(1, 0.94, 0.45, 1)
@@ -529,7 +515,21 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
 theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
 text = "TALK"
 
+[node name="CoffeeButton" type="Button" parent="AttackMenu" unique_id=1460001020]
+visible = false
+custom_minimum_size = Vector2(156, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.92, 0.72, 1)
+theme_override_colors/font_focus_color = Color(0.85, 1, 0.88, 1)
+theme_override_colors/font_hover_color = Color(0.85, 1, 0.88, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "COFFEE (2)"
+
 [node name="PokemonView" type="Control" parent="." unique_id=157629483]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -560,10 +560,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -440.00006
-offset_top = 44.0
-offset_right = -271.97058
-offset_bottom = 212.02933
+offset_left = -325.0
+offset_top = 38.999996
+offset_right = -156.97052
+offset_bottom = 207.02933
 grow_horizontal = 0
 scale = Vector2(1.791354, 1.791354)
 texture = SubResource("PlaceholderTexture2D_nniem")
@@ -586,6 +586,51 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="SlapAnimSprite" type="AnimatedSprite2D" parent="PokemonView" unique_id=620904785]
+
+[node name="ScreenFlash" type="ColorRect" parent="." unique_id=1460001021]
+visible = false
+z_index = 39
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="PhaseBanner" type="PanelContainer" parent="." unique_id=1460001022]
+visible = false
+z_index = 40
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -54.0
+offset_bottom = 54.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_phase_banner")
+
+[node name="VBox" type="VBoxContainer" parent="PhaseBanner" unique_id=1460001023]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="PhaseTitleLabel" type="Label" parent="PhaseBanner/VBox" unique_id=1460001024]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "PHASE 2"
+horizontal_alignment = 1
+
+[node name="PhaseSubLabel" type="Label" parent="PhaseBanner/VBox" unique_id=1460001025]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.99, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+horizontal_alignment = 1
 
 [node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=1428001001]
 

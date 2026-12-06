@@ -13,27 +13,37 @@ const MOVES: Array[String] = [
 	"janitor_wipe",
 	"blame_game",
 	"coffee_orders",
+	"rush_orders",
 	"paper_jam",
 	"paper_pile",
 	"stock_line",
+	"market_crash",
 	"bear_and_bull",
 	"spreadsheet_rain",
 	"audit_blasters",
+	"insider_trading",
 	"wall_slam",
+	"margin_call",
 	"audit_waves",
 	"candlestick_waves",
 	"micromanage_shrink",
+	"calendar_blocks",
 	"scope_creep",
 	"corner_push",
+	"double_booked",
 	"office_maze",
 	"round_of_layoffs",
+	"mute_all",
 	"hotel_wifi",
 	"restructuring",
+	"screen_share_crop",
+	"cursor_drag",
 	"ceo_synergy",
 	"stock_shrink",
 	"infinity",
 	"infinity_top",
 	"infinity_bottom",
+	"double_infinity",
 	"executive_review",
 	"horizontal_wave",
 	"falling_objects",
@@ -46,9 +56,9 @@ const GROUPS: Array = [
 	{"name": "Hallway Janitor (Lobby)", "boss": "janitor", "style": "default", "moves": ["janitor_wipe"]},
 	{"name": "Intern (Cubicles)", "boss": "intern1", "style": "intern", "moves": ["blame_game", "paper_jam"]},
 	{"name": "Intern 2", "boss": "intern2", "style": "intern", "moves": ["paper_pile"]},
-	{"name": "Manager", "boss": "manager", "style": "manager", "moves": ["micromanage_shrink", "scope_creep", "P2: office_maze", "P2: scope_creep+micromanage_shrink"]},
-	{"name": "Accountant (Fund Office)", "boss": "finance", "style": "finance", "moves": ["stock_line+audit_blasters", "bear_and_bull+audit_blasters", "P2: wall_slam+audit_waves", "P2: candlestick_waves+audit_blasters", "P2: spreadsheet_rain+wall_slam"]},
-	{"name": "C.E.O.", "boss": "CEO", "style": "ceo", "moves": ["round_of_layoffs", "hotel_wifi", "P2: restructuring", "P2: stock_shrink", "P2: infinity_top+infinity_bottom", "P3: executive_review"]},
+	{"name": "Manager", "boss": "manager", "style": "manager", "moves": ["calendar_blocks", "rush_orders", "scope_creep", "P2: office_maze", "P2: double_booked", "P2: calendar_blocks+rush_orders"]},
+	{"name": "Accountant (Fund Office)", "boss": "finance", "style": "finance", "moves": ["market_crash", "bear_and_bull+insider_trading", "P2: margin_call", "P2: candlestick_waves+insider_trading", "P2: spreadsheet_rain+audit_waves"]},
+	{"name": "C.E.O.", "boss": "CEO", "style": "ceo", "moves": ["hotel_wifi", "mute_all", "round_of_layoffs", "P2: screen_share_crop", "P2: cursor_drag", "P2: ceo_synergy", "P2: double_infinity", "P3: executive_review"]},
 ]
 
 # Talk modes from the real battle: Safe talk = debuffed next turn, Spicy talk = 1.28x speed.
@@ -76,7 +86,6 @@ var in_dodge_phase: bool = false
 var invuln_timer: float = 0.0
 var hits_taken: int = 0
 var run_token: int = 0
-var undo_epoch: int = 0
 var color_bullets: Array[Area2D] = []
 var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
 var no_box_mode: bool = false
@@ -89,6 +98,7 @@ var running_move_token: int = -1 # run_token of the move whose script is still p
 # BossAttacks/BossPresentation read these names, so they match BossBattle.gd.
 var enemy_top_sprite: TextureRect = null
 var base_enemy_top_pos: Vector2 = Vector2.ZERO
+var enemy_act_offset: Vector2 = Vector2.ZERO
 var enemy_hp: int = 100
 var enemy_max_hp: int = 100
 var phase_2_box_open: bool = false
@@ -235,15 +245,6 @@ func shake_box(strength: float = 5.0, duration: float = 0.14) -> void:
 	tw.tween_property(self, "position", orig + Vector2(-strength, strength * 0.5), step)
 	tw.tween_property(self, "position", orig + Vector2(strength * 0.5, 0.0), step)
 	tw.tween_property(self, "position", orig, step)
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Z and in_dodge_phase:
-		undo_epoch += 1
-		invuln_timer = maxf(invuln_timer, 0.75)
-		_clear_bullets(true)
-		if not no_box_mode:
-			reset_dodge_box(0.18)
-		_update_status("CTRL+Z UNDO triggered!  |  Hits: %d" % hits_taken)
 
 func box_to_view(local_pos: Vector2) -> Vector2:
 	return dodge_box.position + local_pos
@@ -392,7 +393,7 @@ func _execute_move(move_name: String, my_token: int) -> void:
 			break
 		await BossAttacks.run_pattern(self, parts[p_i].strip_edges(), debuffed, speed)
 		if p_i < parts.size() - 1 and not is_turn_ended():
-			_clear_bullets(true)
+			_clear_bullets()
 			await get_tree().create_timer(0.22).timeout
 	if running_move_token == my_token:
 		running_move_token = -1
@@ -459,15 +460,11 @@ func damage_player(_amount: int) -> void:
 	shake_box(8.0, 0.2)
 	_update_status("HIT!  |  Total Hits: %d" % hits_taken)
 
-func _clear_bullets(keep_persistent: bool = false) -> void:
+func _clear_bullets() -> void:
 	color_bullets.clear()
 	for child in box_bullets.get_children():
-		if keep_persistent and child.is_in_group("ctrl_z_keep"):
-			continue
 		child.queue_free()
 	for child in arena_bullets.get_children():
-		if keep_persistent and child.is_in_group("ctrl_z_keep"):
-			continue
 		child.queue_free()
 
 func _update_status(text: String) -> void:

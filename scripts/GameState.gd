@@ -14,6 +14,7 @@ var has_baton: bool = false
 var has_fixed_keycard: bool = false
 var has_physical_bitcoin: bool = false
 var has_manager_coffee: bool = false
+var has_coffee_thermos: bool = false
 
 var collected_items: Array[String] = []
 var started_quests: Array[String] = []
@@ -54,6 +55,8 @@ func get_item_icon(item_type: String) -> Texture2D:
 @onready var hud_hp_bar: ProgressBar = get_node_or_null("OverworldLayer/OverworldHUD/VBox/HPBar")
 @onready var hud_items_label: Label = $OverworldLayer/OverworldHUD/VBox/ItemsLabel
 @onready var hud_icon_row: HBoxContainer = get_node_or_null("OverworldLayer/OverworldHUD/VBox/IconRow")
+@onready var quest_hud: Control = get_node_or_null("OverworldLayer/QuestHUD")
+@onready var quest_label: Label = get_node_or_null("OverworldLayer/QuestHUD/VBox/QuestLabel")
 @onready var pause_menu: ColorRect = $OverworldLayer/PauseMenu
 @onready var pause_resume: Button = $OverworldLayer/PauseMenu/Center/Panel/VBox/ResumeButton
 @onready var pause_volume: HSlider = $OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow/VolumeSlider
@@ -89,6 +92,8 @@ func _is_in_overworld_room() -> bool:
 func _process(_delta: float) -> void:
 	var show_hud: bool = _is_in_overworld_room() and not is_transitioning and not pause_menu.visible
 	overworld_hud.visible = show_hud
+	if quest_hud:
+		quest_hud.visible = show_hud
 	if not show_hud:
 		return
 	hud_hp_label.text = "HP: %d/%d" % [player_hp, player_max_hp]
@@ -100,9 +105,48 @@ func _process(_delta: float) -> void:
 	if has_physical_bitcoin: parts.append("Bitcoin")
 	if has_tape_gun: parts.append("Tape Gun")
 	if has_manager_coffee: parts.append("Coffee")
+	if has_coffee_thermos: parts.append("Thermos")
 	if has_baton: parts.append("Baton")
 	hud_items_label.text = " | ".join(parts)
 	_sync_hud_icons()
+	if quest_label:
+		quest_label.text = _compute_current_objective()
+
+func _compute_current_objective() -> String:
+	var scene := get_tree().current_scene
+	var scene_path: String = scene.scene_file_path if scene else ""
+	if "Outside.tscn" in scene_path:
+		if not ("security_guard" in defeated_enemies):
+			return "Get past the Security Guard to enter B.A.S.I.C. Tower."
+		return "Enter the revolving door into the Lobby."
+	if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
+		return "Lobby: Find and smash the shiny rock to mine a Physical Bitcoin!"
+	if "Lobby.tscn" in scene_path:
+		if not ("Janitor" in defeated_enemies) and not ("janitor_ambush" in defeated_enemies):
+			return "Head to the elevator to reach Floor 15."
+		return "Take the stairs up to Floor 15."
+	if has_fixed_keycard and not ("ceo" in defeated_enemies):
+		if "CEORoom.tscn" in scene_path:
+			return "Confront the C.E.O. at the executive desk."
+		return "Unlock the CEO Stairs on Floor 15 and head to Floor 30!"
+	if not ("intern" in defeated_enemies):
+		return "Explore Floor 15 (Cubicles)."
+	var goals: Array[String] = []
+	if not ("accountant" in defeated_enemies):
+		if not has_physical_bitcoin:
+			goals.append("- Talk to BitCoin Guy to unlock F.U.N.D.")
+		else:
+			goals.append("- Enter F.U.N.D. Office & beat Finance Guy")
+	if not ("manager" in defeated_enemies):
+		if not has_manager_coffee:
+			goals.append("- Use Coffee Station (oat latte + Thermos)")
+		else:
+			goals.append("- Deliver oat latte to Manager's Office")
+	if "accountant" in defeated_enemies and not has_tape_gun:
+		goals.append("- Grab the Tape Gun in F.U.N.D. Office")
+	if goals.is_empty() and cracked_keycards < 3:
+		goals.append("- Collect remaining Cracked Keycards (%d/3)" % cracked_keycards)
+	return "\n".join(goals) if not goals.is_empty() else "Head up the CEO Stairs to Floor 30!"
 
 func _sync_hud_icons() -> void:
 	if not hud_icon_row:
@@ -173,6 +217,7 @@ func reset() -> void:
 	has_fixed_keycard = false
 	has_physical_bitcoin = false
 	has_manager_coffee = false
+	has_coffee_thermos = false
 	collected_items.clear()
 	started_quests.clear()
 	defeated_enemies.clear()

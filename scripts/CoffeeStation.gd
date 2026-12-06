@@ -38,7 +38,12 @@ func interact(player: CharacterBody2D) -> void:
 			used = true
 		lines.append({"speaker": "", "text": heal_message})
 
-	# 2. Dispense the Manager's coffee once per run
+	# 2. Unlock the Breakroom Thermos battle heal once per run
+	if not GameState.has_coffee_thermos:
+		GameState.has_coffee_thermos = true
+		lines.append({"speaker": "", "text": "You also filled a Breakroom Thermos! (Unlocks COFFEE in battle: +30 HP, 2 sips per fight!)"})
+
+	# 3. Dispense the Manager's coffee once per run
 	var should_drop_coffee: bool = gives_manager_coffee and not _was_dispensed()
 	if should_drop_coffee:
 		GameState.collected_items.append(_dispensed_flag())

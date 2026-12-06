@@ -100,6 +100,36 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 6
 
+[node name="QuestHUD" type="PanelContainer" parent="OverworldLayer" unique_id=1427001040]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -296.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 96.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="OverworldLayer/QuestHUD" unique_id=1427001041]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="QuestHeader" type="Label" parent="OverworldLayer/QuestHUD/VBox" unique_id=1427001042]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.84, 0.38, 0.95)
+theme_override_font_sizes/font_size = 10
+text = "CURRENT OBJECTIVE"
+
+[node name="QuestLabel" type="Label" parent="OverworldLayer/QuestHUD/VBox" unique_id=1427001043]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.99, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+autowrap_mode = 3
+
 [node name="PauseMenu" type="ColorRect" parent="OverworldLayer" unique_id=1427001006]
 visible = false
 anchors_preset = 15
@@ -162,8 +192,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.89, 0.96, 0.95)
 theme_override_font_sizes/font_size = 12
 text = "WASD: Move / Dodge
-SPACE: Interact / Slap / Next
-Z / CTRL+Z: Undo (1x/Fight)"
+SPACE: Interact / Slap / Next"
 
 [node name="MenuButton" type="Button" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001016]
 layout_mode = 2

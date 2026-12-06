@@ -1,13 +1,10 @@
 # res://scripts/BossBattle.gd
 extends Control
-
 const BossAttacks = preload("res://scripts/BossAttacks.gd")
 const BossPresentation = preload("res://scripts/BossPresentation.gd")
 const FX = preload("res://scripts/BossFX.gd")
 
 # --- UI & View References ---
-@onready var player_hp_label: Label = $HUD/PlayerBox/PlayerHPLabel
-@onready var player_hp_bar: ProgressBar = $HUD/PlayerBox/PlayerHPBar
 @onready var enemy_hp_label: Label = $HUD/EnemyBox/EnemyHPLabel
 @onready var enemy_hp_bar: ProgressBar = $HUD/EnemyBox/EnemyHPBar
 
@@ -27,13 +24,19 @@ const FX = preload("res://scripts/BossFX.gd")
 @onready var attack_menu: HBoxContainer = $AttackMenu
 @onready var slap_button: Button = $AttackMenu/SlapButton
 @onready var talk_button: Button = $AttackMenu/TalkButton
+@onready var coffee_button: Button = get_node_or_null("AttackMenu/CoffeeButton")
 @onready var slap_meter_box: Control = get_node_or_null("SlapMeterBox")
 @onready var slap_meter_label: Label = get_node_or_null("SlapMeterBox/SlapMeterLabel")
 @onready var slap_meter_bar: ProgressBar = get_node_or_null("SlapMeterBox/SlapMeterBar")
 @onready var talk_choice_menu: Control = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu")
+@onready var talk_choice_header: Label = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu/Header")
 @onready var safe_talk_button: Button = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu/SafeTalkButton")
 @onready var spicy_talk_button: Button = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu/SpicyTalkButton")
 @onready var box_tip_label: RichTextLabel = get_node_or_null("UndertaleView/DodgeBox/BoxTipLabel")
+@onready var screen_flash: ColorRect = get_node_or_null("ScreenFlash")
+@onready var phase_banner: PanelContainer = get_node_or_null("PhaseBanner")
+@onready var phase_title_label: Label = get_node_or_null("PhaseBanner/VBox/PhaseTitleLabel")
+@onready var phase_sub_label: Label = get_node_or_null("PhaseBanner/VBox/PhaseSubLabel")
 
 @onready var pokemon_view: Control = $PokemonView
 @onready var enemy_far_sprite: TextureRect = $PokemonView/EnemyFarSprite
@@ -52,6 +55,7 @@ var enemy_data: Dictionary
 var enemy_hp: int = 60
 var enemy_max_hp: int = 60
 var turn_index: int = 0
+var phase_turn_index: int = 0
 var talk_index: int = 0
 var debuff_applied: bool = false
 var next_turn_debuffed: bool = false
@@ -64,8 +68,8 @@ var in_phase_2: bool = false
 var phase_2_box_open: bool = false
 var phase_2_slapped: bool = false
 var maze_cleared: bool = false
-var use_slap_meter: bool = false
-const GRAZE_SLAP_PCT: int = 3 # slap meter gained per graze (close dodge)
+var use_slap_meter: bool = true
+const GRAZE_SLAP_PCT: int = 0 # Visual graze sparks/FX only (no passive meter gain)
 var is_tutorial_fight: bool = false
 var tutorial_active: bool = false
 var tutorial_dodge_shown: bool = false
@@ -73,12 +77,13 @@ var tutorial_slap_shown: bool = false
 var is_first_tutorial_dodge: bool = false
 var slap_meter: int = 0
 var spicy_talk_index: int = 0
+var safe_talks_used: int = 0
+var spicy_talks_used: int = 0
+var thermos_available: bool = false
+var coffee_sips_left: int = 0
 var next_turn_speed_mult: float = -1.0
 var slap_pulse_tween: Tween = null
 
-var ctrl_z_charges: int = 1
-var undo_epoch: int = 0
-var janitor_undo_gag_shown: bool = false
 var color_bullets: Array[Area2D] = []
 
 var in_dodge_phase: bool = false
@@ -90,12 +95,16 @@ var battle_over: bool = false
 var outcome_played: bool = false
 
 var base_enemy_top_pos: Vector2
+var box_home_center: Vector2 = Vector2(576.0, 419.0)
+var enemy_act_offset: Vector2 = Vector2.ZERO
+var intro_animating: bool = false
+var shake_tween: Tween = null
 var idle_time: float = 0.0
 var muted_badge: Label = null
 var phase_2_touch_area: Area2D = null
 
-# --- Mini HP bar under the dodge box + low-HP warning (so damage is obvious) ---
-const BOX_HP_W: float = 180.0
+# --- Bottom Player HP Bar (side-by-side with Slap Meter) + Low-HP Vignette ---
+const BOX_HP_W: float = 156.0
 var box_hp_root: Control = null
 var box_hp_fill: ColorRect = null
 var box_hp_ghost: ColorRect = null
@@ -103,13 +112,16 @@ var box_hp_label: Label = null
 var box_hp_shown: int = -1
 var low_hp_fx: Array[ColorRect] = []
 var low_hp_tween: Tween = null
+var _bust_cache: Dictionary = {}
+var _top_bust_tex: Texture2D = null
+var _top_bust_hurt_tex: Texture2D = null
 
 const ADMIN_KEYS_ENABLED: bool = true
 const SOUL_SPEED: float = 180.0
 const SOUL_RADIUS: float = 17.0
 const SLAP_DAMAGE: int = 20
+const COFFEE_HEAL: int = 30
 const DEFAULT_BOX_SIZE := Vector2(420.0, 260.0)
-const BOX_CENTER_Y := -229.0 # Midpoint of offset_top (-359) and offset_bottom (-99)
 
 var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
 var no_box_mode: bool = false
@@ -120,19 +132,26 @@ func _ready() -> void:
 	enemy_max_hp = enemy_data.get("max_hp", 60)
 	enemy_hp = enemy_max_hp
 	is_muted = enemy_data.get("requires_talk_to_damage", false)
-	use_slap_meter = bool(enemy_data.get("use_slap_meter", false))
+	use_slap_meter = bool(enemy_data.get("use_slap_meter", true)) and not bool(enemy_data.get("undodgeable", false)) and not bool(enemy_data.get("forfeit_immediately", false))
 	is_tutorial_fight = bool(enemy_data.get("is_tutorial_fight", false))
 	var eid: String = str(enemy_data.get("id", ""))
 	tutorial_active = is_tutorial_fight and not (eid in GameState.seen_tutorials)
-	base_enemy_top_pos = enemy_top_sprite.position
+	thermos_available = GameState.has_coffee_thermos and not bool(enemy_data.get("undodgeable", false)) and not bool(enemy_data.get("forfeit_immediately", false))
+	coffee_sips_left = 2 if thermos_available else 0
 
 	var tex: Texture2D = enemy_data.get("fight_texture")
+	var hurt_tex: Texture2D = enemy_data.get("fight_hurt_texture")
 	if tex:
-		enemy_top_sprite.texture = tex
+		_top_bust_tex = _to_bust_texture(tex)
+		enemy_top_sprite.texture = _top_bust_tex
 		enemy_far_sprite.texture = tex
+	if hurt_tex:
+		_top_bust_hurt_tex = _to_bust_texture(hurt_tex)
 
 	slap_button.pressed.connect(_on_slap_pressed)
 	talk_button.pressed.connect(_on_talk_pressed)
+	if coffee_button:
+		coffee_button.pressed.connect(_on_coffee_pressed)
 	if safe_talk_button:
 		safe_talk_button.pressed.connect(_on_safe_talk_pressed)
 	if spicy_talk_button:
@@ -144,10 +163,12 @@ func _ready() -> void:
 	_hide_tutorial_note()
 	_update_slap_meter_ui(false)
 
-	BossPresentation.apply_theme(self)
-	BossPresentation.update_side_status(self)
+	resized.connect(_center_undertale_layout)
 	FX.setup_graze(self, soul_player) # Deltarune-style graze sparks
 	_build_box_hp()
+	_center_undertale_layout()
+	BossPresentation.apply_theme(self)
+	BossPresentation.update_side_status(self)
 	_update_hud()
 	_add_admin_hint()
 	_start_boss_music()
@@ -169,23 +190,137 @@ func _play_sfx(stream: AudioStream) -> void:
 		sfx_player.play()
 
 func _update_hud() -> void:
-	player_hp_label.text = "YOU HP: %d/%d" % [GameState.player_hp, GameState.player_max_hp]
-	player_hp_bar.max_value = GameState.player_max_hp
-	player_hp_bar.value = GameState.player_hp
 	_update_box_hp()
+
+	var clamped_hp: int = max(enemy_hp, 0)
+	var phase_tag: String = "[P%d] " % current_phase if current_phase >= 2 else ""
+	enemy_hp_label.text = "%s%s HP: %d/%d" % [phase_tag, str(enemy_data.get("name", "Enemy")), clamped_hp, enemy_max_hp]
+	enemy_hp_bar.max_value = enemy_max_hp
+	enemy_hp_bar.value = clamped_hp
+
+func _to_bust_texture(tex: Texture2D) -> Texture2D:
+	if tex == null:
+		return null
+	var tid := tex.get_instance_id()
+	if _bust_cache.has(tid):
+		return _bust_cache[tid] as Texture2D
+	var img: Image = tex.get_image()
+	if img == null or img.is_empty():
+		_bust_cache[tid] = tex
+		return tex
+	var used: Rect2i = img.get_used_rect()
+	if used.size.x <= 0 or used.size.y <= 0:
+		_bust_cache[tid] = tex
+		return tex
+	var bust_h: int = maxi(int(round(float(used.size.y) * 0.54)), 1)
+	var band := Rect2i(used.position.x, used.position.y, used.size.x, bust_h)
+	var inner: Rect2i = img.get_region(band).get_used_rect()
+	if inner.size.x <= 0 or inner.size.y <= 0:
+		inner = Rect2i(0, 0, used.size.x, bust_h)
+	var rx: int = maxi(used.position.x + inner.position.x - 4, 0)
+	var ry: int = maxi(used.position.y + inner.position.y - 4, 0)
+	var rw: int = mini(inner.size.x + 8, tex.get_width() - rx)
+	var rh: int = mini(inner.size.y + 8, tex.get_height() - ry)
+	var at := AtlasTexture.new()
+	at.atlas = tex
+	at.region = Rect2(float(rx), float(ry), float(maxi(rw, 1)), float(maxi(rh, 1)))
+	_bust_cache[tid] = at
+	return at
+
+func get_top_texture(hurt: bool = false) -> Texture2D:
+	if hurt:
+		if _top_bust_hurt_tex != null:
+			return _top_bust_hurt_tex
+		var raw_hurt: Texture2D = enemy_data.get("fight_hurt_texture")
+		if raw_hurt:
+			_top_bust_hurt_tex = _to_bust_texture(raw_hurt)
+			return _top_bust_hurt_tex
+	if _top_bust_tex != null:
+		return _top_bust_tex
+	return enemy_data.get("fight_texture")
+
+func should_play_demo(demo_id: String) -> bool:
+	if demo_id in GameState.seen_tutorials:
+		return false
+	GameState.seen_tutorials.append(demo_id)
+	return true
+
+func _center_undertale_layout() -> void:
+	var vp: Vector2 = size if (size.x > 0.0 and size.y > 0.0) else get_viewport_rect().size
+	var usable_top: float = 52.0
+	var usable_bottom: float = vp.y - 102.0
+	var usable_h: float = maxf(usable_bottom - usable_top, 420.0)
+
+	var center_x: float = vp.x * 0.5
+	var stack_gap: float = 10.0
+	var enemy_h: float = clampf(usable_h - DEFAULT_BOX_SIZE.y - stack_gap, 185.0, 236.0)
+	var enemy_sz := Vector2(300.0, enemy_h)
+	var stack_h: float = enemy_sz.y + stack_gap + DEFAULT_BOX_SIZE.y
+	var stack_top: float = usable_top + (usable_h - stack_h) * 0.5
+
+	box_home_center = Vector2(center_x, stack_top + enemy_sz.y + stack_gap + DEFAULT_BOX_SIZE.y * 0.5)
+	base_enemy_top_pos = Vector2(center_x - enemy_sz.x * 0.5, stack_top)
+
+	enemy_top_sprite.anchor_left = 0.0
+	enemy_top_sprite.anchor_right = 0.0
+	enemy_top_sprite.anchor_top = 0.0
+	enemy_top_sprite.anchor_bottom = 0.0
+	enemy_top_sprite.size = enemy_sz
+	enemy_top_sprite.pivot_offset = Vector2(enemy_sz.x * 0.5, enemy_sz.y)
+	if not intro_animating:
+		enemy_top_sprite.position = base_enemy_top_pos + enemy_act_offset
+
+	if is_instance_valid(muted_badge):
+		muted_badge.position = Vector2(enemy_top_sprite.size.x * 0.5 - 32.0, -24.0)
+
+	banter_bubble.anchor_left = 0.0
+	banter_bubble.anchor_right = 0.0
+	banter_bubble.anchor_top = 0.0
+	banter_bubble.anchor_bottom = 0.0
+	banter_bubble.position = Vector2(minf(center_x + 118.0, vp.x - 282.0 - 180.0), stack_top + 20.0)
+	banter_bubble.set_meta("orig_x", banter_bubble.position.x)
+
+	dodge_box.anchor_left = 0.0
+	dodge_box.anchor_right = 0.0
+	dodge_box.anchor_top = 0.0
+	dodge_box.anchor_bottom = 0.0
+	if not in_dodge_phase and not is_instance_valid(box_tween):
+		var half_sz: Vector2 = DEFAULT_BOX_SIZE * 0.5
+		dodge_box.offset_left = box_home_center.x - half_sz.x
+		dodge_box.offset_right = box_home_center.x + half_sz.x
+		dodge_box.offset_top = box_home_center.y - half_sz.y
+		dodge_box.offset_bottom = box_home_center.y + half_sz.y
+		box_bullets.position = dodge_box.position
+		if not soul_player.visible:
+			soul_player.position = box_home_center
+
+	_place_box_hp()
+
+func reset_enemy_sprite_pose() -> void:
+	if enemy_top_sprite.has_meta("act_tw"):
+		var old_tw = enemy_top_sprite.get_meta("act_tw")
+		if old_tw is Tween and (old_tw as Tween).is_valid():
+			(old_tw as Tween).kill()
+	enemy_act_offset = Vector2.ZERO
+	enemy_top_sprite.scale = Vector2.ONE
+	enemy_top_sprite.rotation = 0.0
+	enemy_top_sprite.modulate = Color.WHITE
+	enemy_top_sprite.pivot_offset = Vector2(enemy_top_sprite.size.x * 0.5, enemy_top_sprite.size.y)
+	enemy_top_sprite.position = base_enemy_top_pos
 
 # Small HP bar that sits right under the dodge box, where the player is looking.
 func _build_box_hp() -> void:
 	box_hp_root = Control.new()
 	box_hp_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box_hp_root.z_index = 8
+	box_hp_root.pivot_offset = Vector2(34.0, 7.0)
 	undertale_view.add_child(box_hp_root)
 	box_hp_label = Label.new()
-	box_hp_label.add_theme_font_size_override("font_size", 14)
+	box_hp_label.add_theme_font_size_override("font_size", 13)
 	box_hp_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	box_hp_label.add_theme_constant_override("outline_size", 3)
-	box_hp_label.position = Vector2(-74, -3)
-	box_hp_label.size = Vector2(70, 20)
+	box_hp_label.position = Vector2(-88, -3)
+	box_hp_label.size = Vector2(82, 20)
 	box_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box_hp_root.add_child(box_hp_label)
 	var bg := ColorRect.new()
@@ -230,7 +365,7 @@ func _update_box_hp() -> void:
 	var hp: int = GameState.player_hp
 	var max_hp: int = maxi(GameState.player_max_hp, 1)
 	var frac: float = clampf(float(hp) / max_hp, 0.0, 1.0)
-	box_hp_label.text = "HP %d" % hp
+	box_hp_label.text = "HP %d/%d" % [hp, max_hp]
 	var low: bool = frac <= 0.3
 	box_hp_fill.color = Color(1.0, 0.25, 0.25) if low else Color(1.0, 0.84, 0.2)
 	box_hp_label.modulate = Color(1.0, 0.4, 0.4) if low else Color(1, 1, 1)
@@ -261,19 +396,22 @@ func _set_low_hp_warning(on: bool) -> void:
 func _place_box_hp() -> void:
 	if box_hp_root == null:
 		return
+	var slap_bar_showing: bool = slap_meter_box != null and slap_meter_box.visible
+	box_hp_root.visible = true
+	var vp: Vector2 = size if (size.x > 0.0 and size.y > 0.0) else get_viewport_rect().size
+	var cx: float = vp.x * 0.5
 	if no_box_mode or not dodge_box.visible:
-		var vp := get_viewport_rect().size
-		box_hp_root.position = Vector2((vp.x - BOX_HP_W) * 0.5, vp.y - 40.0)
+		box_hp_root.position = Vector2(cx - 34.0, vp.y - 44.0)
 	else:
-		box_hp_root.position = dodge_box.position + Vector2((dodge_box.size.x - BOX_HP_W) * 0.5 + 30.0, dodge_box.size.y + 10.0)
-
-	var clamped_hp: int = max(enemy_hp, 0)
-	enemy_hp_label.text = "%s HP: %d/%d" % [enemy_data.get("name", "Enemy"), clamped_hp, enemy_max_hp]
-	enemy_hp_bar.max_value = enemy_max_hp
-	enemy_hp_bar.value = clamped_hp
+		var row_y: float = vp.y - 91.0
+		if slap_bar_showing:
+			box_hp_root.position = Vector2(cx - 14.0 - BOX_HP_W, row_y)
+			slap_meter_box.position = Vector2(cx + 14.0, row_y - 3.0)
+		else:
+			box_hp_root.position = Vector2(cx - 34.0, row_y)
 
 func _process(delta: float) -> void:
-	if not undertale_view.visible or battle_over:
+	if not undertale_view.visible or battle_over or intro_animating:
 		return
 	idle_time += delta
 	BossPresentation.update_idle(self, idle_time)
@@ -292,16 +430,18 @@ func _run_battle_start() -> void:
 	banter_bubble.visible = false
 
 	if enemy_data.get("intro_slide_in", false):
+		intro_animating = true
 		enemy_top_sprite.position = base_enemy_top_pos + Vector2(0, 220)
 		var slide := create_tween()
 		slide.tween_property(enemy_top_sprite, "position", base_enemy_top_pos, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		await slide.finished
+		intro_animating = false
 
 	var intro_key: String = "intro_" + str(enemy_data.get("id", ""))
-	if not (is_tutorial_fight and (intro_key in GameState.seen_tutorials)):
+	if not (intro_key in GameState.seen_tutorials):
 		var lines := _format_lines(enemy_data.get("starter_dialogue", ["Let's fight!"]))
 		await DialogueBox.start_dialogue(lines)
-		if is_tutorial_fight:
+		if intro_key != "intro_":
 			GameState.seen_tutorials.append(intro_key)
 
 	# Intern 2 fake-out: forfeits right after starter dialogue
@@ -310,10 +450,12 @@ func _run_battle_start() -> void:
 		await DialogueBox.start_dialogue([
 			{"speaker": enemy_data.get("name", "Intern 2"), "text": "Actually, I saw what you just did to Sarah. I'm going on lunch."}
 		])
+		intro_animating = true
 		var leave := create_tween()
 		leave.tween_property(enemy_top_sprite, "position:x", base_enemy_top_pos.x + 520.0, 0.55)
 		leave.parallel().tween_property(enemy_top_sprite, "modulate:a", 0.0, 0.5)
 		await leave.finished
+		intro_animating = false
 		_finish_win_cleanup()
 		return
 
@@ -345,11 +487,11 @@ func _start_enemy_turn() -> void:
 	hits_this_turn = 0
 	turn_hit_cap_reached = false
 	phase_2_slapped = false
-	janitor_undo_gag_shown = false
 
 	var active_attacks: Array = _get_active_attacks()
-	var idx: int = turn_index % active_attacks.size()
+	var idx: int = phase_turn_index % active_attacks.size()
 	var current_attack: String = "janitor_wipe" if enemy_data.get("undodgeable", false) else str(active_attacks[idx])
+	var is_maze_turn: bool = "office_maze" in current_attack
 
 	# Talk-First-Then-Attack: show attack callout before bullets spawn
 	BossPresentation.update_side_status(self)
@@ -362,17 +504,29 @@ func _start_enemy_turn() -> void:
 	if battle_over:
 		return
 
-	await reset_dodge_box(0.0)
+	if not phase_2_box_open:
+		await reset_dodge_box(0.0)
+	else:
+		set_no_box_mode(true)
 	soul_player.position = box_to_view(dodge_box.size * 0.5)
 	soul_player.visible = true
 	in_dodge_phase = true
+
+	var style: String = str(enemy_data.get("personality_style", ""))
+	if current_phase == 1 and phase_turn_index == 0:
+		if style == "finance":
+			await BossPresentation.play_gimmick_demo(self, "demo_finance_p1")
+		elif style == "manager":
+			await BossPresentation.play_gimmick_demo(self, "demo_manager_p1")
+
 	turn_index += 1
+	phase_turn_index += 1
 	BossPresentation.update_side_status(self)
 
 	if tutorial_active and not tutorial_dodge_shown:
 		tutorial_dodge_shown = true
 		is_first_tutorial_dodge = true
-		_show_tutorial_note("* Move with [color=#ffd84d]WASD / Arrows[/color] — stay out of the yellow flashes!")
+		_show_tutorial_note("* Move with [color=#ffd84d]WASD / Arrows[/color] — [color=#38bdf8]CYAN = FREEZE![/color]   [color=#fb923c]ORANGE = MOVE![/color]\n  (Getting hit twice ends a turn early.)")
 		var wait_t: float = 0.0
 		var moved_once: bool = false
 		var post_move_t: float = 0.0
@@ -403,12 +557,13 @@ func _start_enemy_turn() -> void:
 			break
 		await BossAttacks.run_pattern(self, sub_patterns[p_i].strip_edges(), debuffed, speed_override)
 		if p_i < sub_patterns.size() - 1 and not is_turn_ended():
-			_clear_bullets(true)
+			_clear_bullets()
 			await get_tree().create_timer(0.22).timeout
 
 	is_first_tutorial_dodge = false
 	_enable_phase_2_sprite_target(false)
 	in_dodge_phase = false
+	reset_enemy_sprite_pose()
 	_clear_bullets()
 	var was_no_box := no_box_mode
 	await reset_dodge_box(0.22)
@@ -422,7 +577,10 @@ func _start_enemy_turn() -> void:
 		_on_player_defeated()
 		return
 
-	if turn_hit_cap_reached:
+	if is_maze_turn and not maze_cleared and not phase_2_slapped:
+		phase_turn_index = max(phase_turn_index - 1, 0)
+		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Manager"), "text": "You didn't finish the Mandatory All-Hands! Back into the maze!"}])
+	elif turn_hit_cap_reached:
 		var cap_lines: Array = enemy_data.get("hit_cap_dialogue", [])
 		var cap_text: String = str(cap_lines[turn_index % cap_lines.size()]) if not cap_lines.is_empty() else "That's enough for one turn—pay attention!"
 		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Enemy"), "text": cap_text}])
@@ -461,12 +619,12 @@ func _update_slap_meter_ui(animate: bool = true) -> void:
 		slap_meter_label.text = "SLAP READY!"
 		slap_meter_label.modulate = Color(1.0, 0.92, 0.35)
 	else:
-		slap_meter_label.text = "SLAP METER: %d%%" % slap_meter
+		slap_meter_label.text = "SLAP: %d%%" % slap_meter
 		slap_meter_label.modulate = Color(0.96, 0.78, 0.28)
 
 # Called by BossFX graze: brushing past a bullet without getting hit.
 func on_graze() -> void:
-	if use_slap_meter and in_dodge_phase and not battle_over:
+	if use_slap_meter and in_dodge_phase and not battle_over and GRAZE_SLAP_PCT > 0:
 		_add_slap_meter(GRAZE_SLAP_PCT, "", Color.WHITE)
 
 func _add_slap_meter(delta_pct: int, toast_text: String, toast_color: Color, target_view: Control = null, toast_pos: Vector2 = Vector2.ZERO) -> void:
@@ -474,9 +632,12 @@ func _add_slap_meter(delta_pct: int, toast_text: String, toast_color: Color, tar
 	_update_slap_meter_ui(true)
 	BossPresentation.update_side_status(self)
 	if toast_text != "":
+		var final_toast: String = toast_text
+		if phase_2_box_open:
+			final_toast = "CALMED (0.80x)" if delta_pct <= 50 else "PROVOKED (1.28x)"
 		var view_ctrl: Control = target_view if target_view != null else undertale_view
 		var pos: Vector2 = toast_pos if toast_pos != Vector2.ZERO else (slap_meter_box.position + Vector2(slap_meter_box.size.x * 0.5, -18.0) if slap_meter_box else Vector2(576.0, 520.0))
-		_show_floating_toast(toast_text, pos, toast_color, 0.95, view_ctrl, 16)
+		_show_floating_toast(final_toast, pos, toast_color, 0.95, view_ctrl, 16)
 
 func _stop_slap_pulse() -> void:
 	if is_instance_valid(slap_pulse_tween):
@@ -500,12 +661,17 @@ func _open_attack_menu() -> void:
 		slap_meter_box.visible = use_slap_meter and not phase_2_box_open
 	attack_menu.modulate = Color.WHITE
 	talk_button.disabled = false
+	if coffee_button:
+		coffee_button.visible = thermos_available and not phase_2_box_open
+		coffee_button.text = "COFFEE (%d)" % coffee_sips_left
+		coffee_button.disabled = coffee_sips_left <= 0 or GameState.player_hp >= GameState.player_max_hp
 	attack_menu.visible = true
 	if phase_2_box_open:
 		_stop_slap_pulse()
 		slap_button.disabled = true
 		slap_button.text = "WALK TO HIM!"
 		talk_button.grab_focus()
+		_show_tutorial_note("* [color=#60a5fa]FULL SCREEN BREAKOUT![/color]\n* Hit [color=#ffd84d]TALK[/color], then steer into C.E.O.'s bust to land the final SLAP!")
 	elif use_slap_meter:
 		if slap_meter >= 100:
 			slap_button.disabled = false
@@ -525,6 +691,11 @@ func _open_attack_menu() -> void:
 				_show_tutorial_note("* Meter full! Carl's guard is down.\n\n* Hit [color=#ffd84d]SLAP![/color] to deal [color=#ff6b6b]20 DMG[/color].")
 			else:
 				_hide_tutorial_note()
+		elif thermos_available and not ("tut_thermos_battle" in GameState.seen_tutorials):
+			GameState.seen_tutorials.append("tut_thermos_battle")
+			_show_tutorial_note("* [color=#4ade80]Breakroom Thermos[/color] equipped!\n\n* Use [color=#ffd84d]COFFEE[/color] anytime to heal +30 HP (auto-refills 2 sips every fight).")
+		else:
+			_hide_tutorial_note()
 	else:
 		_stop_slap_pulse()
 		slap_button.disabled = false
@@ -537,20 +708,40 @@ func _pick_turn_callout(attack_idx: int, attack_name: String) -> String:
 		return str(attack_banter[attack_idx])
 	var first_move := attack_name.split("+")[0].strip_edges()
 	match first_move:
-		"infinity", "infinity_top", "infinity_bottom":
+		"market_crash":
+			return "WATCH THE LINE! GREEN IS SAFE—AND MOVE ON THE BULL RUN!"
+		"insider_trading":
+			return "INSIDER AUDITS! FREEZE ON CYAN LASERS!"
+		"margin_call":
+			return "MARGIN CALL! WATCH THE WALLS AND COLOR SWEEPS!"
+		"calendar_blocks":
+			return "KEEP IT TIGHT! BLOCKING OFF YOUR CALENDAR!"
+		"rush_orders":
+			return "RUSH ORDERS! CYAN IS ON HOLD, ORANGE IS STAND-UP!"
+		"double_booked":
+			return "DOUBLE-BOOKED! FIND THE FREE SLOT!"
+		"mute_all":
+			return "MUTING ALL PARTICIPANTS! FREEZE ON CYAN!"
+		"screen_share_crop":
+			return "Q3 RESTRUCTURING! CROPPING YOUR SCREEN!"
+		"cursor_drag":
+			return "DRAGGING YOU INTO A QUICK ALIGNMENT CALL!"
+		"double_infinity", "infinity", "infinity_top", "infinity_bottom":
 			return "CAN YOU DODGE INFINITE SYNERGY?!"
+		"ceo_synergy":
+			return "STEP INTO THE SYNERGY EYE!"
 		"restructuring":
 			return "Q3 RESTRUCTURING! TIME TO TRIM THE FAT!"
 		"executive_review":
-			return "COME SAY THAT TO MY FACE!"
+			return "NO MORE SCREEN-SHARING! COME SAY THAT TO MY FACE!"
 		"wall_slam":
 			return "MARGIN CALL! WATCH EVERY WALL!"
 		"audit_waves":
 			return "CYAN MEANS FREEZE! ORANGE MEANS KEEP MOVING!"
 		"office_maze":
-			return "GRAB THE KEYCARD AND BEAT THE CLOCK!"
+			return "MANDATORY ALL-HANDS! GRAB THE KEY AND ESCAPE OVERTIME!"
 		"blame_game":
-			return "WAIT—READ MY EXCUSE CAREFULLY!"
+			return "READ MY EXCUSE—OR CHECK IF I'M SHAKING!"
 		"scope_creep":
 			return "SCOPE CREEP! ADJUST YOUR BANDWIDTH!"
 	var banter_list: Array = enemy_data.get("banter", [])
@@ -610,13 +801,15 @@ func is_bullet_hit_valid(bullet: Area2D) -> bool:
 	return true
 
 func shake_box(strength: float = 5.0, duration: float = 0.14) -> void:
-	var orig := undertale_view.position
-	var tw := create_tween()
+	if is_instance_valid(shake_tween):
+		shake_tween.kill()
+	undertale_view.position = Vector2.ZERO
+	shake_tween = create_tween()
 	var step := duration / 4.0
-	tw.tween_property(undertale_view, "position", orig + Vector2(strength, -strength * 0.5), step)
-	tw.tween_property(undertale_view, "position", orig + Vector2(-strength, strength * 0.5), step)
-	tw.tween_property(undertale_view, "position", orig + Vector2(strength * 0.5, 0.0), step)
-	tw.tween_property(undertale_view, "position", orig, step)
+	shake_tween.tween_property(undertale_view, "position", Vector2(strength, -strength * 0.5), step)
+	shake_tween.tween_property(undertale_view, "position", Vector2(-strength, strength * 0.5), step)
+	shake_tween.tween_property(undertale_view, "position", Vector2(strength * 0.5, 0.0), step)
+	shake_tween.tween_property(undertale_view, "position", Vector2.ZERO, step)
 
 func _show_floating_toast(text: String, pos: Vector2, color: Color, life: float = 0.75, target_view: Control = null, font_sz: int = 16) -> void:
 	var lbl := Label.new()
@@ -678,10 +871,10 @@ func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float
 		box_tween = null
 	var half_w := target_size.x * 0.5
 	var half_h := target_size.y * 0.5
-	var target_l := center_offset.x - half_w
-	var target_r := center_offset.x + half_w
-	var target_t := BOX_CENTER_Y + center_offset.y - half_h
-	var target_b := BOX_CENTER_Y + center_offset.y + half_h
+	var target_l := box_home_center.x + center_offset.x - half_w
+	var target_r := box_home_center.x + center_offset.x + half_w
+	var target_t := box_home_center.y + center_offset.y - half_h
+	var target_b := box_home_center.y + center_offset.y + half_h
 	if duration <= 0.0:
 		dodge_box.offset_left = target_l
 		dodge_box.offset_right = target_r
@@ -727,11 +920,6 @@ func damage_player(amount: int) -> void:
 	# Make the hit impossible to miss: flash, shake, number, HUD pulse
 	FX.player_hit(self, undertale_view, soul_player, amount)
 	shake_box(8.0, 0.2)
-	player_hp_bar.modulate = Color(1.0, 0.3, 0.3)
-	player_hp_bar.create_tween().tween_property(player_hp_bar, "modulate", Color.WHITE, 0.5)
-	player_hp_label.pivot_offset = player_hp_label.size * 0.5
-	player_hp_label.scale = Vector2(1.3, 1.3)
-	player_hp_label.create_tween().tween_property(player_hp_label, "scale", Vector2.ONE, 0.25)
 	if box_hp_root:
 		box_hp_root.scale = Vector2(1.15, 1.15)
 		box_hp_root.create_tween().tween_property(box_hp_root, "scale", Vector2.ONE, 0.2)
@@ -743,40 +931,16 @@ func damage_player(amount: int) -> void:
 		_on_player_defeated()
 		return
 
-	if hits_this_turn >= 2:
+	if hits_this_turn >= 2 and not phase_2_box_open:
 		turn_hit_cap_reached = true
 		FX.pop_text(undertale_view, dodge_box.position + dodge_box.size * 0.5, "2 HITS - TURN OVER!", Color(1.0, 0.85, 0.3), 22, 20.0, 1.1)
 
-func _clear_bullets(keep_persistent: bool = false) -> void:
+func _clear_bullets() -> void:
 	color_bullets.clear()
 	for child in box_bullets.get_children():
-		if keep_persistent and child.is_in_group("ctrl_z_keep"):
-			continue
 		child.queue_free()
 	for child in arena_bullets.get_children():
-		if keep_persistent and child.is_in_group("ctrl_z_keep"):
-			continue
 		child.queue_free()
-
-func _trigger_ctrl_z() -> void:
-	if use_slap_meter or not in_dodge_phase or battle_over or turn_hit_cap_reached:
-		return
-	if enemy_data.get("undodgeable", false):
-		if not janitor_undo_gag_shown:
-			janitor_undo_gag_shown = true
-			BossPresentation.show_banter_live(self, "Nice try. Can't Ctrl+Z a wet floor.")
-		return
-	if ctrl_z_charges <= 0:
-		_show_floating_toast("CTRL+Z ALREADY USED", soul_player.position + Vector2(0, -24), Color(0.7, 0.7, 0.75), 0.55)
-		return
-	ctrl_z_charges -= 1
-	undo_epoch += 1
-	invuln_timer = maxf(invuln_timer, 0.75)
-	_clear_bullets(true)
-	if not no_box_mode:
-		reset_dodge_box(0.18)
-	_show_floating_toast("CTRL+Z UNDO!", soul_player.position + Vector2(0, -28), Color(0.3, 0.95, 1.0), 0.8)
-	BossPresentation.update_side_status(self)
 
 func _enable_phase_2_sprite_target(enabled: bool) -> void:
 	if not enabled:
@@ -806,8 +970,8 @@ func _enable_phase_2_sprite_target(enabled: bool) -> void:
 	enemy_top_sprite.add_child(phase_2_touch_area)
 
 func _play_top_hit_flash() -> void:
-	var hurt_tex: Texture2D = enemy_data.get("fight_hurt_texture")
-	var normal_tex: Texture2D = enemy_data.get("fight_texture")
+	var hurt_tex: Texture2D = get_top_texture(true)
+	var normal_tex: Texture2D = get_top_texture(false)
 	if hurt_tex:
 		enemy_top_sprite.texture = hurt_tex
 	enemy_top_sprite.modulate = Color(1.0, 0.25, 0.25)
@@ -907,31 +1071,84 @@ func _on_slap_pressed() -> void:
 	_start_enemy_turn()
 
 func _check_phase_transitions() -> void:
+	var style: String = str(enemy_data.get("personality_style", ""))
 	var p2_thresh: int = enemy_data.get("phase_2_hp_threshold", 0)
 	if p2_thresh > 0 and current_phase < 2 and enemy_hp <= p2_thresh:
 		current_phase = 2
+		phase_turn_index = 0
 		in_phase_2 = true
-		if enemy_data.get("break_box_in_phase_2", false) or enemy_data.get("personality_style", "") == "ceo":
+		_update_hud()
+		var sub_p2 := "SECOND WIND"
+		var acc_p2 := Color(1.0, 0.78, 0.25)
+		match style:
+			"finance":
+				sub_p2 = "AFTER-HOURS TRADING"
+				acc_p2 = Color(0.25, 0.95, 0.45)
+			"manager":
+				sub_p2 = "MANDATORY ALL-HANDS"
+				acc_p2 = Color(1.0, 0.30, 0.30)
+			"ceo":
+				sub_p2 = "Q3 RESTRUCTURING"
+				acc_p2 = Color(0.35, 0.78, 1.0)
+		undertale_view.visible = true
+		pokemon_view.visible = false
+		await BossPresentation.play_phase_cut_in(self, 2, sub_p2, acc_p2)
+		if style == "ceo":
 			await DialogueBox.start_dialogue([{"speaker": "", "text": "Reconnecting..."}])
-		var p2_lines: Array = enemy_data.get("phase_2_dialogue", [])
+		var p2_spicy: Array = enemy_data.get("phase_2_dialogue_spicy", [])
+		var p2_lines: Array = p2_spicy if (spicy_talks_used > safe_talks_used and not p2_spicy.is_empty()) else enemy_data.get("phase_2_dialogue", [])
 		if not p2_lines.is_empty():
 			await DialogueBox.start_dialogue(_format_lines(p2_lines))
 		if enemy_data.get("break_box_in_phase_2", false):
 			phase_2_box_open = true
 			set_box_top_open(true)
+		if style == "finance":
+			await BossPresentation.play_gimmick_demo(self, "demo_finance_p2")
+		elif style == "ceo":
+			await BossPresentation.play_gimmick_demo(self, "demo_ceo_p2")
 
 	var p3_thresh: int = enemy_data.get("phase_3_hp_threshold", 0)
 	if p3_thresh > 0 and current_phase < 3 and enemy_hp <= p3_thresh:
 		current_phase = 3
+		phase_turn_index = 0
 		in_phase_2 = true
-		if enemy_data.get("personality_style", "") == "ceo":
+		_update_hud()
+		if enemy_data.get("break_box_in_phase_3", false):
+			phase_2_box_open = true
+		undertale_view.visible = true
+		pokemon_view.visible = false
+		await BossPresentation.play_phase_cut_in(self, 3, "FULL SCREEN BREAKOUT", Color(0.35, 0.88, 1.0))
+		if style == "ceo":
 			await DialogueBox.start_dialogue([{"speaker": "", "text": "Reconnecting..."}])
 		var p3_lines: Array = enemy_data.get("phase_3_dialogue", [])
 		if not p3_lines.is_empty():
 			await DialogueBox.start_dialogue(_format_lines(p3_lines))
 		if enemy_data.get("break_box_in_phase_3", false):
-			phase_2_box_open = true
-			set_box_top_open(true)
+			await BossPresentation.play_gimmick_demo(self, "demo_ceo_p3")
+
+func _on_coffee_pressed() -> void:
+	if coffee_sips_left <= 0:
+		return
+	attack_menu.visible = false
+	if talk_choice_menu:
+		talk_choice_menu.visible = false
+	_hide_tutorial_note()
+	_stop_slap_pulse()
+	coffee_sips_left = max(coffee_sips_left - 1, 0)
+	GameState.player_hp = min(GameState.player_hp + COFFEE_HEAL, GameState.player_max_hp)
+	_update_hud()
+	BossPresentation.update_side_status(self)
+
+	undertale_view.visible = false
+	pokemon_view.visible = true
+	_show_floating_toast("+%d HP" % COFFEE_HEAL, Vector2(310.0, 390.0), Color(0.35, 1.0, 0.55), 0.9, pokemon_view, 20)
+
+	var lines: Array[Dictionary] = [{"speaker": "", "text": "You chug burnt coffee from your Breakroom Thermos. (+30 HP)"}]
+	var reaction: String = str(enemy_data.get("coffee_reaction", ""))
+	if reaction != "":
+		lines.append({"speaker": str(enemy_data.get("name", "Enemy")), "text": reaction})
+	await DialogueBox.start_dialogue(lines)
+	_start_enemy_turn()
 
 func _on_talk_pressed() -> void:
 	if use_slap_meter and talk_choice_menu:
@@ -939,8 +1156,27 @@ func _on_talk_pressed() -> void:
 		_stop_slap_pulse()
 		slap_button.disabled = true
 		talk_button.disabled = true
+		if coffee_button:
+			coffee_button.disabled = true
 		attack_menu.modulate = Color(1, 1, 1, 0.45)
 		talk_choice_menu.visible = true
+		if talk_choice_header:
+			if is_muted:
+				talk_choice_header.text = "LINE BLOCKED — UNMUTE FIRST"
+			elif tutorial_active and not ("tut_talk_choices" in GameState.seen_tutorials):
+				GameState.seen_tutorials.append("tut_talk_choices")
+				talk_choice_header.text = "SAFE (+50% meter, calmer)  vs  SPICY (+100%, 1.28x faster!)"
+			else:
+				talk_choice_header.text = "CHOOSE YOUR LINE"
+		if is_muted:
+			if spicy_talk_button:
+				spicy_talk_button.visible = false
+			if safe_talk_button:
+				safe_talk_button.text = "* \"UNMUTE YOUR MIC!\"\n   SPECIAL  •  Break through his Zoom mute (0% Meter)"
+				safe_talk_button.grab_focus()
+			return
+		if spicy_talk_button:
+			spicy_talk_button.visible = true
 		var safe_labels: Array = enemy_data.get("safe_talk_labels", [])
 		var spicy_labels: Array = enemy_data.get("spicy_talk_labels", [])
 		var safe_quote: String = str(safe_labels[clampi(talk_index, 0, safe_labels.size() - 1)]) if not safe_labels.is_empty() else "Reason with him"
@@ -987,20 +1223,34 @@ func _on_safe_talk_pressed() -> void:
 	undertale_view.visible = false
 	pokemon_view.visible = true
 
+	if is_muted:
+		var boss_name: String = str(enemy_data.get("name", "C.E.O."))
+		await DialogueBox.start_dialogue([
+			{"speaker": "You", "text": "UNMUTE YOUR MIC! You stole the company we built in a garage!"},
+			{"speaker": "", "text": "*silence* — His ON MUTE badge flashes red. Zero audio went through."},
+			{"speaker": boss_name, "text": "Wait... were you talking? Hold on... clicking Unmute now."},
+			{"speaker": "", "text": "He's unmuted! Now your roasts will actually rattle him."}
+		])
+		is_muted = false
+		if is_instance_valid(muted_badge):
+			muted_badge.queue_free()
+		next_turn_debuffed = false
+		next_turn_speed_mult = -1.0
+		BossPresentation.update_side_status(self)
+		_start_enemy_turn()
+		return
+
 	var responses: Array = enemy_data.get("talk_responses", [])
 	if responses.is_empty():
 		responses = ["They shift awkwardly."]
 	var seq_idx: int = clampi(talk_index, 0, responses.size() - 1)
 	await DialogueBox.start_dialogue(_parse_talk_sequence(str(responses[seq_idx])))
 	talk_index = min(talk_index + 1, responses.size() - 1)
+	safe_talks_used += 1
 
 	debuff_applied = true
 	next_turn_debuffed = true
 	next_turn_speed_mult = 0.80
-	if is_muted:
-		is_muted = false
-		if is_instance_valid(muted_badge):
-			muted_badge.queue_free()
 	_add_slap_meter(50, "+50% RATTLED!", Color(0.45, 0.92, 1.0), pokemon_view, Vector2(520.0, 445.0))
 	await get_tree().create_timer(0.38).timeout
 	_start_enemy_turn()
@@ -1020,13 +1270,10 @@ func _on_spicy_talk_pressed() -> void:
 	var seq_idx: int = clampi(spicy_talk_index, 0, responses.size() - 1)
 	await DialogueBox.start_dialogue(_parse_talk_sequence(str(responses[seq_idx])))
 	spicy_talk_index = min(spicy_talk_index + 1, responses.size() - 1)
+	spicy_talks_used += 1
 
 	next_turn_debuffed = false
 	next_turn_speed_mult = 1.28
-	if is_muted:
-		is_muted = false
-		if is_instance_valid(muted_badge):
-			muted_badge.queue_free()
 	_add_slap_meter(100, "+100% FIRED UP!", Color(1.0, 0.55, 0.22), pokemon_view, Vector2(520.0, 445.0))
 	await get_tree().create_timer(0.38).timeout
 	_start_enemy_turn()
@@ -1059,7 +1306,9 @@ func _on_enemy_defeated() -> void:
 		music_player.stop()
 	if enemy_data.get("personality_style", "") == "ceo":
 		await BossPresentation.play_ceo_slap_payoff(self)
-	var lines := _format_lines(enemy_data.get("defeat_dialogue", ["You defeated me..."]))
+	var spicy_defeat: Array = enemy_data.get("defeat_dialogue_spicy", [])
+	var raw_defeat: Array = spicy_defeat if (spicy_talks_used > safe_talks_used and not spicy_defeat.is_empty()) else enemy_data.get("defeat_dialogue", ["You defeated me..."])
+	var lines := _format_lines(raw_defeat)
 	await DialogueBox.start_dialogue(lines)
 	_finish_win_cleanup()
 
@@ -1132,9 +1381,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_back_talk_pressed()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_Z and in_dodge_phase:
-			_trigger_ctrl_z()
-			return
 		if not _admin_keys_active():
 			return
 		if event.keycode == KEY_K:

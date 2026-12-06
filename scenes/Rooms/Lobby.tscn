@@ -327,11 +327,12 @@ position = Vector2(341, 115)
 enemy_id = "Janitor"
 display_name = "Janitor"
 fight_texture = ExtResource("6_jan")
-fight_hurt_texture = ExtResource("7_jan_hurt")
 max_hp = 100
 attack_damage = 100
 undodgeable_wipe = true
+use_slap_meter = false
 starter_dialogue = Array[String](["You cant be here man"])
+talk_responses = Array[String](["You: Look, I co-founded this place—can I just take the elevator? | Janitor: Floor's wet, boss. Stairs are around back."])
 player_loss_dialogue = Array[String](["Take the stairs dude."])
 
 [node name="Sprite2D" parent="Janitor" index="0" unique_id=1610261413]
