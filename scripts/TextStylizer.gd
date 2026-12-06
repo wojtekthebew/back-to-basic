@@ -12,11 +12,15 @@ const RULES: Array = [
 	["Cracked Keycard", "#ffd84d"],
 	["Security Baton", "#ffd84d"],
 	["Manager's office", "#ffd84d"],
-	["[Z / CTRL+Z]", "#ffd84d"],
+	["Breakroom Thermos", "#ffd84d"],
 	["KEEP MOVING!", "#fb923c"],
 	["SIGNAL FIXED!", "#4ade80"],
+	["GREEN = SAFE", "#4ade80"],
 	["Green = SAFE", "#4ade80"],
+	["RED = HURTS!", "#ff6b6b"],
 	["Red = HURTS!", "#ff6b6b"],
+	["TOUCH WiFi", "#4ade80"],
+	["FULL SCREEN", "#38bdf8"],
 	["WALK TO HIM!", "#ffd84d"],
 	["30th floor", "#ffd84d"],
 	["shiny rock", "#ffd84d"],
@@ -25,7 +29,7 @@ const RULES: Array = [
 	["Tape Gun", "#ffd84d"],
 	["tape gun", "#ffd84d"],
 	["F.U.N.D.", "#ffd84d"],
-	["CTRL+Z", "#ffd84d"],
+	["OVERTIME", "#ff6b6b"],
 	["[SPACE]", "#ffd84d"],
 	["TALKING", "#ffd84d"],
 	["UNLOCKED", "#4ade80"],
@@ -47,7 +51,6 @@ const RULES: Array = [
 	["TALK", "#ffd84d"],
 	["SLAP", "#ffd84d"],
 	["WASD", "#ffd84d"],
-	["[Z]", "#ffd84d"],
 ]
 
 static func stylize(raw: String, is_narration: bool = false) -> String:

@@ -41,5 +41,10 @@ func interact(player: CharacterBody2D) -> void:
 		if piece_msg != "":
 			await DialogueBox.start_dialogue([{"speaker": "", "text": piece_msg}], player)
 
+		await DialogueBox.start_dialogue([
+			{"speaker": display_name, "text": "*sips latte* ...Wait a second. You're the founder HR deactivated!"},
+			{"speaker": display_name, "text": "You're NOT on my calendar! Nobody leaves this office without an approved agenda!"}
+		], player)
+
 	# Phase 3: Launch standard EnemyNPC BossBattle
 	super.interact(player)

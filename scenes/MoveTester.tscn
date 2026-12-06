@@ -77,7 +77,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.84, 0.38, 1)
 theme_override_font_sizes/font_size = 16
-text = "MOVE TESTER (29) [Z=Ctrl+Z]"
+text = "MOVE TESTER"
 
 [node name="DebuffCheck" type="CheckButton" parent="LeftPanel/VBox" unique_id=329259214]
 layout_mode = 2
