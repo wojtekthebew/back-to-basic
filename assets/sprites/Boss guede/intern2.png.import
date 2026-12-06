@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7dkg52ksjkiv"
-path="res://.godot/imported/intern2.png-f792a5f0d7ca0531d5fd02a1b9900dc8.ctex"
+uid="uid://b6jlogccxjjhf"
+path="res://.godot/imported/Intern2.png-ebaff4845d3e98104fdb43f5a8d16ec7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Boss guede/intern2.png"
-dest_files=["res://.godot/imported/intern2.png-f792a5f0d7ca0531d5fd02a1b9900dc8.ctex"]
+source_file="res://assets/sprites/Boss guede/Intern2.png"
+dest_files=["res://.godot/imported/Intern2.png-ebaff4845d3e98104fdb43f5a8d16ec7.ctex"]
 
 [params]
 
