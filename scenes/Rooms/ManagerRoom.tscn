@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dlpe4ymyl4jot"]
 
+[ext_resource type="Texture2D" uid="uid://ceejhudhm2reu" path="res://assets/Tiles/tile1343.png" id="1_axmvt"]
 [ext_resource type="Texture2D" uid="uid://4rwo41mjk4il" path="res://assets/sprites/carpet.png" id="1_n20fp"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="1_pgu24"]
 [ext_resource type="Texture2D" uid="uid://m2xicxt8a375" path="res://assets/beanbag 32.png" id="2_2oae2"]
@@ -23,7 +24,7 @@
 [ext_resource type="Texture2D" uid="uid://eonaxfjxmear" path="res://assets/sprites/CharacterSprite/Manager.png" id="17_n20fp"]
 [ext_resource type="Texture2D" uid="uid://bj1ms4aktix84" path="res://assets/sprites/CharacterSprite/Intern 1.png" id="18_axmvt"]
 [ext_resource type="Texture2D" uid="uid://clsvbiukej1gs" path="res://assets/door2.png" id="21_ll7mc"]
-[ext_resource type="Script" path="res://scripts/SaraOfficeTalk.gd" id="40_saratalk"]
+[ext_resource type="Script" uid="uid://by11s8i4jwor7" path="res://scripts/SaraOfficeTalk.gd" id="40_saratalk"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w67fl"]
 size = Vector2(660, 20)
@@ -53,6 +54,12 @@ offset_right = 640.0
 offset_bottom = 400.0
 mouse_filter = 2
 color = Color(0.36, 0.3, 0.32, 1)
+
+[node name="Tile1343" type="Sprite2D" parent="." unique_id=2014311569]
+modulate = Color(1, 1, 1, 0.31764707)
+position = Vector2(320.5, 198)
+scale = Vector2(19.90625, 12.25)
+texture = ExtResource("1_axmvt")
 
 [node name="RoomLabel" type="Label" parent="." unique_id=85047638]
 visible = false

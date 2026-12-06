@@ -2,7 +2,9 @@
 
 [ext_resource type="Texture2D" uid="uid://b314wrlyn6x01" path="res://assets/window no build 32.png" id="1_3hn4u"]
 [ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="1_627xb"]
+[ext_resource type="Texture2D" uid="uid://ceejhudhm2reu" path="res://assets/Tiles/tile1343.png" id="1_awbdb"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="2_3hn4u"]
+[ext_resource type="Texture2D" uid="uid://dvvwf7bgvwmgw" path="res://assets/Tiles/tile1036.png" id="3_rmyxc"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="4_3xntk"]
 [ext_resource type="Texture2D" uid="uid://b5gt2wotrofwu" path="res://assets/sprites/double_door_plain.png" id="6_7b6eg"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="7_qay8k"]
@@ -94,10 +96,30 @@ offset_bottom = 206.0
 mouse_filter = 2
 color = Color(0.6, 0.58, 0.54, 1)
 
+[node name="Sidewalk" type="ColorRect" parent="Background" unique_id=1756278317]
+offset_left = -558.0
+offset_top = 204.6
+offset_right = 1716.0
+offset_bottom = 973.0
+mouse_filter = 2
+color = Color(0.6, 0.58, 0.54, 1)
+
+[node name="Tile1343" type="Sprite2D" parent="Background" unique_id=1229178085]
+modulate = Color(1, 1, 1, 0.2901961)
+position = Vector2(579.00006, 202.50003)
+scale = Vector2(71.06251, 15.28125)
+texture = ExtResource("1_awbdb")
+
+[node name="Tile1344" type="Sprite2D" parent="Background" unique_id=1665624769]
+modulate = Color(1, 1, 1, 0.2901961)
+position = Vector2(579, 732)
+scale = Vector2(71.06251, 15.28125)
+texture = ExtResource("1_awbdb")
+
 [node name="Sky" type="ColorRect" parent="Background" unique_id=972077482]
 offset_top = -102.0
 offset_right = 1152.0
-offset_bottom = 551.0
+offset_bottom = 264.0
 mouse_filter = 2
 color = Color(0.31764707, 0.36078432, 0.4509804, 1)
 
@@ -149,14 +171,6 @@ position = Vector2(1050, 150)
 scale = Vector2(2, 2)
 texture = ExtResource("1_3hn4u")
 
-[node name="Sidewalk" type="ColorRect" parent="Background" unique_id=1756278317]
-offset_left = -558.0
-offset_top = 204.6
-offset_right = 1716.0
-offset_bottom = 973.0
-mouse_filter = 2
-color = Color(0.6, 0.58, 0.54, 1)
-
 [node name="Road" type="ColorRect" parent="Background" unique_id=243352570]
 offset_left = -559.0
 offset_top = 450.6
@@ -164,6 +178,42 @@ offset_right = 1716.0
 offset_bottom = 549.0
 mouse_filter = 2
 color = Color(0.18, 0.18, 0.2, 1)
+
+[node name="Tile1036" type="Sprite2D" parent="Background" unique_id=1598673524]
+modulate = Color(1, 1, 1, 0.3137255)
+position = Vector2(-362, 500.5)
+scale = Vector2(12.375, 2.96875)
+texture = ExtResource("3_rmyxc")
+
+[node name="Tile1037" type="Sprite2D" parent="Background" unique_id=252180871]
+modulate = Color(1, 1, 1, 0.3137255)
+position = Vector2(34, 501)
+scale = Vector2(12.375, 2.96875)
+texture = ExtResource("3_rmyxc")
+
+[node name="Tile1038" type="Sprite2D" parent="Background" unique_id=1728054508]
+modulate = Color(1, 1, 1, 0.3137255)
+position = Vector2(433, 498)
+scale = Vector2(12.375, 2.96875)
+texture = ExtResource("3_rmyxc")
+
+[node name="Tile1039" type="Sprite2D" parent="Background" unique_id=1205855311]
+modulate = Color(1, 1, 1, 0.3137255)
+position = Vector2(829, 501)
+scale = Vector2(12.375, 2.96875)
+texture = ExtResource("3_rmyxc")
+
+[node name="Tile1040" type="Sprite2D" parent="Background" unique_id=72124650]
+modulate = Color(1, 1, 1, 0.3137255)
+position = Vector2(1225, 501)
+scale = Vector2(12.375, 2.96875)
+texture = ExtResource("3_rmyxc")
+
+[node name="Tile1041" type="Sprite2D" parent="Background" unique_id=1841619947]
+modulate = Color(1, 1, 1, 0.3137255)
+position = Vector2(1572.5, 501)
+scale = Vector2(9.218748, 2.96875)
+texture = ExtResource("3_rmyxc")
 
 [node name="RoadLabel" type="Label" parent="Background" unique_id=1205115677]
 visible = false
