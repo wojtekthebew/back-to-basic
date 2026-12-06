@@ -487,7 +487,7 @@ position = Vector2(118, 97)
 scale = Vector2(2.319506, 1.3686435)
 script = ExtResource("1_kyq6j")
 npc_name = ""
-dialogue_lines = Array[String](["Genuine leather sofa. Never sat on once."])
+dialogue_lines = Array[String](["Really big sofa. Never sat on once."])
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/CEOSofa" unique_id=1445001029]
 scale = Vector2(2.3, 2.3)
@@ -571,7 +571,6 @@ fight_hurt_texture = ExtResource("10_ceo_hurt")
 max_hp = 160
 attack_damage = 20
 requires_talk_to_damage = true
-use_slap_meter = true
 personality_style = "ceo"
 attacks = Array[String](["hotel_wifi", "mute_all", "round_of_layoffs"])
 attack_banter = Array[String](["Sorry—hotel Wi-Fi! Hold on while I buffer...", "MUTED! STAY PERFECTLY STILL!", "Time for a quick round of layoffs!"])
