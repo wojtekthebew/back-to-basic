@@ -4,10 +4,12 @@
 [ext_resource type="Script" uid="uid://mvm8o8h36flw" path="res://scripts/HintNPC.gd" id="1_627xb"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="2_3hn4u"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="4_3xntk"]
+[ext_resource type="Texture2D" uid="uid://b5gt2wotrofwu" path="res://assets/sprites/double_door_plain.png" id="6_7b6eg"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="7_qay8k"]
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="9_xp3ge"]
 [ext_resource type="Texture2D" uid="uid://4uwx2hflsoaf" path="res://assets/sprites/Boss guede/security.png" id="10_sec"]
 [ext_resource type="Texture2D" uid="uid://cuahtaokm1qxa" path="res://assets/sprites/Boss guede/security-hurt.png" id="11_sec_hurt"]
+[ext_resource type="Texture2D" uid="uid://136e16x2yuks" path="res://assets/Small gate in accountant 32.png" id="12_3xntk"]
 [ext_resource type="Texture2D" uid="uid://vx52u1m46r48" path="res://assets/Bush 16.png" id="12_bush"]
 [ext_resource type="Texture2D" uid="uid://1hxw5tyo0bl" path="res://assets/Security post 32.png" id="13_sec_post"]
 
@@ -50,15 +52,53 @@ size = Vector2(133, 30)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lehja"]
 size = Vector2(16, 246)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
+size = Vector2(30.545456, 34.28572)
+
 [node name="Outside" type="Node2D" unique_id=984264480]
+
+[node name="RoomBounds" type="StaticBody2D" parent="." unique_id=39505016]
+
+[node name="FacadeLeft" type="CollisionShape2D" parent="RoomBounds" unique_id=1146158223]
+position = Vector2(258.25, 151.3)
+shape = SubResource("RectangleShape2D_ve4nt")
+
+[node name="FacadeRight" type="CollisionShape2D" parent="RoomBounds" unique_id=1846150553]
+position = Vector2(893.75, 151.3)
+shape = SubResource("RectangleShape2D_0p51w")
+
+[node name="BehindDoor" type="CollisionShape2D" parent="RoomBounds" unique_id=11579116]
+position = Vector2(576, 118.5)
+shape = SubResource("RectangleShape2D_oks7q")
+
+[node name="RoadEdge" type="CollisionShape2D" parent="RoomBounds" unique_id=1137221303]
+position = Vector2(576, 499.80002)
+shape = SubResource("RectangleShape2D_ahulx")
+
+[node name="LeftEnd" type="CollisionShape2D" parent="RoomBounds" unique_id=102563907]
+position = Vector2(-3, 323.5)
+shape = SubResource("RectangleShape2D_syg84")
+
+[node name="RightEnd" type="CollisionShape2D" parent="RoomBounds" unique_id=1768175165]
+position = Vector2(1155, 323.5)
+shape = SubResource("RectangleShape2D_g14qc")
 
 [node name="Background" type="Node2D" parent="." unique_id=332305767]
 
-[node name="Sky" type="ColorRect" parent="Background" unique_id=972077482]
-offset_right = 1152.0
-offset_bottom = 648.0
+[node name="Sidewalk2" type="ColorRect" parent="Background" unique_id=263507002]
+offset_left = -237.0
+offset_top = -40.0
+offset_right = 1366.0
+offset_bottom = 206.0
 mouse_filter = 2
-color = Color(0.067, 0.075, 0.09, 1)
+color = Color(0.6, 0.58, 0.54, 1)
+
+[node name="Sky" type="ColorRect" parent="Background" unique_id=972077482]
+offset_top = -102.0
+offset_right = 1152.0
+offset_bottom = 551.0
+mouse_filter = 2
+color = Color(0.31764707, 0.36078432, 0.4509804, 1)
 
 [node name="BuildingFacade" type="ColorRect" parent="Background" unique_id=22674721]
 offset_left = 2.0
@@ -67,15 +107,6 @@ offset_right = 1150.0
 offset_bottom = 204.6
 mouse_filter = 2
 color = Color(0.32, 0.36, 0.45, 1)
-
-[node name="BuildingLabel" type="Label" parent="Background" unique_id=1416004791]
-offset_left = 14.3
-offset_top = 106.2
-offset_right = 14.3
-offset_bottom = 106.2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 14
-text = "B.A.S.I.C. TOWER (front of the building)"
 
 [node name="Window0" type="Sprite2D" parent="Background" unique_id=1440001001]
 position = Vector2(90, 150)
@@ -118,134 +149,23 @@ scale = Vector2(2, 2)
 texture = ExtResource("1_3hn4u")
 
 [node name="Sidewalk" type="ColorRect" parent="Background" unique_id=1756278317]
-offset_left = 2.0
+offset_left = -238.0
 offset_top = 204.6
-offset_right = 1150.0
+offset_right = 1365.0
 offset_bottom = 450.6
 mouse_filter = 2
 color = Color(0.6, 0.58, 0.54, 1)
 
 [node name="Road" type="ColorRect" parent="Background" unique_id=243352570]
-offset_left = 2.0
+offset_left = -238.0
 offset_top = 450.6
-offset_right = 1150.0
+offset_right = 1365.0
 offset_bottom = 549.0
 mouse_filter = 2
 color = Color(0.18, 0.18, 0.2, 1)
 
-[node name="RoadLine0" type="ColorRect" parent="Background" unique_id=173521395]
-offset_left = 22.5
-offset_top = 495.69998
-offset_right = 63.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine1" type="ColorRect" parent="Background" unique_id=1862048498]
-offset_left = 104.5
-offset_top = 495.69998
-offset_right = 145.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine2" type="ColorRect" parent="Background" unique_id=1368931903]
-offset_left = 186.5
-offset_top = 495.69998
-offset_right = 227.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine3" type="ColorRect" parent="Background" unique_id=701704219]
-offset_left = 268.5
-offset_top = 495.69998
-offset_right = 309.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine4" type="ColorRect" parent="Background" unique_id=2021671957]
-offset_left = 350.5
-offset_top = 495.69998
-offset_right = 391.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine5" type="ColorRect" parent="Background" unique_id=405710187]
-offset_left = 432.5
-offset_top = 495.69998
-offset_right = 473.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine6" type="ColorRect" parent="Background" unique_id=2064314471]
-offset_left = 514.5
-offset_top = 495.69998
-offset_right = 555.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine7" type="ColorRect" parent="Background" unique_id=950608551]
-offset_left = 596.5
-offset_top = 495.69998
-offset_right = 637.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine8" type="ColorRect" parent="Background" unique_id=705746683]
-offset_left = 678.5
-offset_top = 495.69998
-offset_right = 719.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine9" type="ColorRect" parent="Background" unique_id=620973974]
-offset_left = 760.5
-offset_top = 495.69998
-offset_right = 801.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine10" type="ColorRect" parent="Background" unique_id=433388850]
-offset_left = 842.5
-offset_top = 495.69998
-offset_right = 883.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine11" type="ColorRect" parent="Background" unique_id=166042557]
-offset_left = 924.5
-offset_top = 495.69998
-offset_right = 965.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine12" type="ColorRect" parent="Background" unique_id=1952371239]
-offset_left = 1006.5
-offset_top = 495.69998
-offset_right = 1047.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
-[node name="RoadLine13" type="ColorRect" parent="Background" unique_id=184429729]
-offset_left = 1088.5
-offset_top = 495.69998
-offset_right = 1129.5
-offset_bottom = 499.69998
-mouse_filter = 2
-color = Color(0.9, 0.85, 0.4, 1)
-
 [node name="RoadLabel" type="Label" parent="Background" unique_id=1205115677]
+visible = false
 offset_left = 14.3
 offset_top = 516.19995
 offset_right = 14.3
@@ -255,6 +175,7 @@ theme_override_font_sizes/font_size = 11
 text = "ROAD (can't walk here)"
 
 [node name="RoomLabel" type="Label" parent="Background" unique_id=1885620042]
+visible = false
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 8.0
@@ -263,31 +184,257 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 14
 text = "OUTSIDE - STREET LEVEL (greybox, all art TBD)"
 
-[node name="RoomBounds" type="StaticBody2D" parent="." unique_id=39505016]
+[node name="Window8" type="Sprite2D" parent="Background" unique_id=1798691002]
+position = Vector2(93, 60)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
 
-[node name="FacadeLeft" type="CollisionShape2D" parent="RoomBounds" unique_id=1146158223]
-position = Vector2(258.25, 151.3)
-shape = SubResource("RectangleShape2D_ve4nt")
+[node name="Window9" type="Sprite2D" parent="Background" unique_id=1280608660]
+position = Vector2(213, 60)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
 
-[node name="FacadeRight" type="CollisionShape2D" parent="RoomBounds" unique_id=1846150553]
-position = Vector2(893.75, 151.3)
-shape = SubResource("RectangleShape2D_0p51w")
+[node name="Window10" type="Sprite2D" parent="Background" unique_id=377865506]
+position = Vector2(333, 60)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
 
-[node name="BehindDoor" type="CollisionShape2D" parent="RoomBounds" unique_id=11579116]
-position = Vector2(576, 118.5)
-shape = SubResource("RectangleShape2D_oks7q")
+[node name="Window11" type="Sprite2D" parent="Background" unique_id=1813256822]
+position = Vector2(448, 60)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
 
-[node name="RoadEdge" type="CollisionShape2D" parent="RoomBounds" unique_id=1137221303]
-position = Vector2(576, 499.80002)
-shape = SubResource("RectangleShape2D_ahulx")
+[node name="Window12" type="Sprite2D" parent="Background" unique_id=1382259099]
+position = Vector2(708, 60)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
 
-[node name="LeftEnd" type="CollisionShape2D" parent="RoomBounds" unique_id=102563907]
-position = Vector2(-3, 323.5)
-shape = SubResource("RectangleShape2D_syg84")
+[node name="Window13" type="Sprite2D" parent="Background" unique_id=2048819166]
+position = Vector2(823, 60)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
 
-[node name="RightEnd" type="CollisionShape2D" parent="RoomBounds" unique_id=1768175165]
-position = Vector2(1155, 323.5)
-shape = SubResource("RectangleShape2D_g14qc")
+[node name="Window14" type="Sprite2D" parent="Background" unique_id=565515892]
+position = Vector2(938, 60)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window15" type="Sprite2D" parent="Background" unique_id=1290209789]
+position = Vector2(1053, 60)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window16" type="Sprite2D" parent="Background" unique_id=324845526]
+position = Vector2(93, -31)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window17" type="Sprite2D" parent="Background" unique_id=779475659]
+position = Vector2(213, -31)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window18" type="Sprite2D" parent="Background" unique_id=1928597255]
+position = Vector2(333, -31)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window19" type="Sprite2D" parent="Background" unique_id=1995206999]
+position = Vector2(448, -31)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window20" type="Sprite2D" parent="Background" unique_id=460636924]
+position = Vector2(708, -31)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window21" type="Sprite2D" parent="Background" unique_id=249266583]
+position = Vector2(823, -31)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window22" type="Sprite2D" parent="Background" unique_id=353769500]
+position = Vector2(938, -31)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window23" type="Sprite2D" parent="Background" unique_id=1942400574]
+position = Vector2(1053, -31)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window24" type="Sprite2D" parent="Background" unique_id=2085157454]
+position = Vector2(580, -31)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Window25" type="Sprite2D" parent="Background" unique_id=700592336]
+position = Vector2(581, 64)
+scale = Vector2(2, 2)
+texture = ExtResource("1_3hn4u")
+
+[node name="Road2" type="Node2D" parent="Background" unique_id=1872251791]
+
+[node name="RoadLine0" type="ColorRect" parent="Background/Road2" unique_id=173521395]
+offset_left = -236.0
+offset_top = 496.0
+offset_right = -195.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine1" type="ColorRect" parent="Background/Road2" unique_id=1862048498]
+offset_left = -154.0
+offset_top = 496.0
+offset_right = -113.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine2" type="ColorRect" parent="Background/Road2" unique_id=1368931903]
+offset_left = -72.0
+offset_top = 496.0
+offset_right = -31.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine3" type="ColorRect" parent="Background/Road2" unique_id=701704219]
+offset_left = 10.0
+offset_top = 496.0
+offset_right = 51.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine4" type="ColorRect" parent="Background/Road2" unique_id=2021671957]
+offset_left = 92.0
+offset_top = 496.0
+offset_right = 133.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine5" type="ColorRect" parent="Background/Road2" unique_id=405710187]
+offset_left = 174.0
+offset_top = 496.0
+offset_right = 215.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine6" type="ColorRect" parent="Background/Road2" unique_id=2064314471]
+offset_left = 256.0
+offset_top = 496.0
+offset_right = 297.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine7" type="ColorRect" parent="Background/Road2" unique_id=950608551]
+offset_left = 338.0
+offset_top = 496.0
+offset_right = 379.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine8" type="ColorRect" parent="Background/Road2" unique_id=705746683]
+offset_left = 420.0
+offset_top = 496.0
+offset_right = 461.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine9" type="ColorRect" parent="Background/Road2" unique_id=620973974]
+offset_left = 502.0
+offset_top = 496.0
+offset_right = 543.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine10" type="ColorRect" parent="Background/Road2" unique_id=433388850]
+offset_left = 584.0
+offset_top = 496.0
+offset_right = 625.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine11" type="ColorRect" parent="Background/Road2" unique_id=166042557]
+offset_left = 666.0
+offset_top = 496.0
+offset_right = 707.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine12" type="ColorRect" parent="Background/Road2" unique_id=1952371239]
+offset_left = 748.0
+offset_top = 496.0
+offset_right = 789.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine13" type="ColorRect" parent="Background/Road2" unique_id=184429729]
+offset_left = 830.0
+offset_top = 496.0
+offset_right = 871.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine14" type="ColorRect" parent="Background/Road2" unique_id=1559565971]
+offset_left = 905.0
+offset_top = 496.0
+offset_right = 946.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine15" type="ColorRect" parent="Background/Road2" unique_id=1756138720]
+offset_left = 987.0
+offset_top = 496.0
+offset_right = 1028.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine16" type="ColorRect" parent="Background/Road2" unique_id=1376986146]
+offset_left = 1069.0
+offset_top = 496.0
+offset_right = 1110.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine17" type="ColorRect" parent="Background/Road2" unique_id=177754680]
+offset_left = 1152.0
+offset_top = 496.0
+offset_right = 1193.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine18" type="ColorRect" parent="Background/Road2" unique_id=2032357607]
+offset_left = 1234.0
+offset_top = 496.0
+offset_right = 1275.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
+
+[node name="RoadLine19" type="ColorRect" parent="Background/Road2" unique_id=1726649333]
+offset_left = 1316.0
+offset_top = 496.0
+offset_right = 1357.0
+offset_bottom = 500.0
+mouse_filter = 2
+color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="Props" type="Node2D" parent="." unique_id=691193787]
 
@@ -459,15 +606,12 @@ texture = ExtResource("12_bush")
 scale = Vector2(3, 3)
 texture = ExtResource("12_bush")
 
-[node name="BushRight" type="Sprite2D" parent="Props/PlanterLeft3" unique_id=1516680946]
-position = Vector2(52, 0)
-scale = Vector2(3, 3)
-texture = ExtResource("12_bush")
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterLeft3" unique_id=475738475]
+position = Vector2(-55, -2)
 shape = SubResource("RectangleShape2D_e5dtu")
 
 [node name="NoExEmployeesSign" type="StaticBody2D" parent="Props" unique_id=534844616]
+visible = false
 position = Vector2(371, 253.79999)
 script = ExtResource("1_627xb")
 npc_name = ""
@@ -568,11 +712,6 @@ text = "planter"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BushLeft" type="Sprite2D" parent="Props/PlanterRight3" unique_id=857649717]
-position = Vector2(-52, 0)
-scale = Vector2(3, 3)
-texture = ExtResource("12_bush")
-
 [node name="BushMid" type="Sprite2D" parent="Props/PlanterRight3" unique_id=521305651]
 scale = Vector2(3, 3)
 texture = ExtResource("12_bush")
@@ -583,6 +722,7 @@ scale = Vector2(3, 3)
 texture = ExtResource("12_bush")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterRight3" unique_id=78158066]
+position = Vector2(60, 0)
 shape = SubResource("RectangleShape2D_igkey")
 
 [node name="SecurityBooth" type="StaticBody2D" parent="Props" unique_id=943893227]
@@ -620,6 +760,72 @@ texture = ExtResource("13_sec_post")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/SecurityBooth" unique_id=1018286480]
 shape = SubResource("RectangleShape2D_sbimm")
 
+[node name="BushLeft" type="Sprite2D" parent="Props" unique_id=940744278]
+position = Vector2(-31.000002, 96.00001)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushMid" type="Sprite2D" parent="Props" unique_id=776715696]
+position = Vector2(-31, 142)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushRight" type="Sprite2D" parent="Props" unique_id=283081246]
+position = Vector2(-31, 192)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushLeft2" type="Sprite2D" parent="Props" unique_id=423086890]
+visible = false
+position = Vector2(-31.000002, -38.999992)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushMid2" type="Sprite2D" parent="Props" unique_id=2136298101]
+visible = false
+position = Vector2(-31, 7)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushRight2" type="Sprite2D" parent="Props" unique_id=1740317462]
+visible = false
+position = Vector2(-31, 57)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushLeft3" type="Sprite2D" parent="Props" unique_id=1400282946]
+position = Vector2(1179, 96)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushMid3" type="Sprite2D" parent="Props" unique_id=546240295]
+position = Vector2(1179, 142)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushRight3" type="Sprite2D" parent="Props" unique_id=317927600]
+position = Vector2(1179, 192)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushLeft4" type="Sprite2D" parent="Props" unique_id=1982028648]
+visible = false
+position = Vector2(1179, -39)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushMid4" type="Sprite2D" parent="Props" unique_id=2078134787]
+visible = false
+position = Vector2(1179, 6.9999924)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
+[node name="BushRight4" type="Sprite2D" parent="Props" unique_id=1044091695]
+visible = false
+position = Vector2(1179, 56.999992)
+scale = Vector2(3, 3)
+texture = ExtResource("12_bush")
+
 [node name="RevolvingDoor" parent="." unique_id=1001734089 instance=ExtResource("2_3hn4u")]
 position = Vector2(576, 175.9)
 target_scene = "res://scenes/Rooms/Lobby.tscn"
@@ -628,22 +834,10 @@ target_spawn_id = "from_outside"
 [node name="CollisionShape2D" parent="RevolvingDoor" index="0" unique_id=667905612]
 shape = SubResource("RectangleShape2D_f7sod")
 
-[node name="DoorVisual" type="ColorRect" parent="RevolvingDoor" unique_id=1654535350]
-offset_left = -61.5
-offset_top = -28.7
-offset_right = 61.5
-offset_bottom = 28.7
-mouse_filter = 2
-color = Color(0.55, 0.75, 0.85, 1)
-
-[node name="DoorLabel" type="Label" parent="RevolvingDoor" unique_id=757598949]
-offset_left = -50.0
-offset_top = -10.0
-offset_right = -50.0
-offset_bottom = -10.0
-theme_override_colors/font_color = Color(0.1, 0.15, 0.25, 1)
-theme_override_font_sizes/font_size = 11
-text = "REVOLVING DOOR"
+[node name="DoorSprite" type="Sprite2D" parent="RevolvingDoor" unique_id=719721590]
+position = Vector2(2.0000038, -2.399993)
+scale = Vector2(4.6153846, 3.0000002)
+texture = ExtResource("6_7b6eg")
 
 [node name="SecurityGuard" parent="." unique_id=1878682137 instance=ExtResource("4_3xntk")]
 position = Vector2(576, 233.3)
@@ -708,114 +902,6 @@ shape = SubResource("RectangleShape2D_lehja")
 [node name="Point1" parent="SecurityAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
 position = Vector2(125.80002, -24.299988)
 
-[node name="TripwireDash0" type="ColorRect" parent="." unique_id=1593924806]
-visible = false
-offset_left = 419.19998
-offset_top = 204.6
-offset_right = 421.19998
-offset_bottom = 214.85
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash1" type="ColorRect" parent="." unique_id=1293316916]
-visible = false
-offset_left = 419.19998
-offset_top = 225.1
-offset_right = 421.19998
-offset_bottom = 235.35
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash2" type="ColorRect" parent="." unique_id=1760200923]
-visible = false
-offset_left = 419.19998
-offset_top = 245.6
-offset_right = 421.19998
-offset_bottom = 255.85
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash3" type="ColorRect" parent="." unique_id=1232786791]
-visible = false
-offset_left = 419.19998
-offset_top = 266.1
-offset_right = 421.19998
-offset_bottom = 276.35
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash4" type="ColorRect" parent="." unique_id=240628674]
-visible = false
-offset_left = 419.19998
-offset_top = 286.6
-offset_right = 421.19998
-offset_bottom = 296.85
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash5" type="ColorRect" parent="." unique_id=142124586]
-visible = false
-offset_left = 419.19998
-offset_top = 307.1
-offset_right = 421.19998
-offset_bottom = 317.35
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash6" type="ColorRect" parent="." unique_id=534440962]
-visible = false
-offset_left = 419.19998
-offset_top = 327.6
-offset_right = 421.19998
-offset_bottom = 337.85
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash7" type="ColorRect" parent="." unique_id=347036437]
-visible = false
-offset_left = 419.19998
-offset_top = 348.1
-offset_right = 421.19998
-offset_bottom = 358.35
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash8" type="ColorRect" parent="." unique_id=1356322585]
-visible = false
-offset_left = 419.19998
-offset_top = 368.6
-offset_right = 421.19998
-offset_bottom = 378.85
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash9" type="ColorRect" parent="." unique_id=1547753128]
-visible = false
-offset_left = 419.19998
-offset_top = 389.1
-offset_right = 421.19998
-offset_bottom = 399.35
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash10" type="ColorRect" parent="." unique_id=509786357]
-visible = false
-offset_left = 419.19998
-offset_top = 409.6
-offset_right = 421.19998
-offset_bottom = 419.85
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
-[node name="TripwireDash11" type="ColorRect" parent="." unique_id=1116094466]
-visible = false
-offset_left = 419.19998
-offset_top = 430.1
-offset_right = 421.19998
-offset_bottom = 440.35
-mouse_filter = 2
-color = Color(0.8, 0.2, 0.2, 0.6)
-
 [node name="street_start" type="Marker2D" parent="." unique_id=1959447747 groups=["spawn_points"]]
 position = Vector2(84, 360.4)
 
@@ -824,6 +910,28 @@ position = Vector2(576, 225)
 
 [node name="Player" parent="." unique_id=870569959 instance=ExtResource("9_xp3ge")]
 position = Vector2(84, 360.4)
+
+[node name="SmallGateInAccountant32" type="Sprite2D" parent="." unique_id=1888187239]
+position = Vector2(474, 233)
+scale = Vector2(2.0625, 1.3125)
+texture = ExtResource("12_3xntk")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="SmallGateInAccountant32" unique_id=1192819929]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SmallGateInAccountant32/StaticBody2D" unique_id=1516607098]
+position = Vector2(-0.24243164, -0.38095093)
+shape = SubResource("RectangleShape2D_6xxx0")
+
+[node name="SmallGateInAccountant33" type="Sprite2D" parent="." unique_id=936418357]
+position = Vector2(679, 233.00002)
+scale = Vector2(2.0625, 1.3125)
+texture = ExtResource("12_3xntk")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="SmallGateInAccountant33" unique_id=1853661588]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SmallGateInAccountant33/StaticBody2D" unique_id=1808928827]
+position = Vector2(-7.390976e-06, -1.0162592e-05)
+shape = SubResource("RectangleShape2D_6xxx0")
 
 [editable path="RevolvingDoor"]
 [editable path="SecurityGuard"]
