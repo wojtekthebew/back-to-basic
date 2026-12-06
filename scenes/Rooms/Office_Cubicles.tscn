@@ -1080,6 +1080,9 @@ position = Vector2(0, -1.9073486e-06)
 scale = Vector2(-4, 3.5)
 texture = ExtResource("20_teigh")
 
+[node name="CollisionShape2D" parent="BitCoin Guy" index="1" unique_id=671593013]
+scale = Vector2(0.67740625, 1)
+
 [node name="RegularDude" parent="." unique_id=1108527326 instance=ExtResource("7_s6u8t")]
 position = Vector2(569.00006, 192.00002)
 scale = Vector2(0.372, 0.372)
@@ -1089,6 +1092,9 @@ dialogue_lines = Array[String](["Man I HATE work.", "I wish I can be home with m
 position = Vector2(-2.4795532e-05, -2.670288e-05)
 scale = Vector2(4, 3.5)
 texture = ExtResource("22_ooc8j")
+
+[node name="CollisionShape2D" parent="RegularDude" index="1" unique_id=671593013]
+scale = Vector2(0.67740625, 1)
 
 [node name="RegularDude2" parent="." unique_id=2096225354 instance=ExtResource("7_s6u8t")]
 position = Vector2(335, 249)
@@ -1100,6 +1106,9 @@ position = Vector2(-0.000164073, -2.193451e-05)
 scale = Vector2(4, 3.5)
 texture = ExtResource("23_cp6aj")
 
+[node name="CollisionShape2D" parent="RegularDude2" index="1" unique_id=671593013]
+scale = Vector2(0.67740625, 1)
+
 [node name="RegularDude3" parent="." unique_id=160411345 instance=ExtResource("7_s6u8t")]
 position = Vector2(540, 416)
 scale = Vector2(0.372, 0.372)
@@ -1110,6 +1119,9 @@ position = Vector2(0, -0.0001039505)
 scale = Vector2(-4, 3.5)
 texture = ExtResource("24_ahv0p")
 
+[node name="CollisionShape2D" parent="RegularDude3" index="1" unique_id=671593013]
+scale = Vector2(0.67740625, 1)
+
 [node name="RegularDude4" parent="." unique_id=1537277390 instance=ExtResource("7_s6u8t")]
 position = Vector2(751.00006, 107.00001)
 scale = Vector2(0.372, 0.372)
@@ -1119,6 +1131,9 @@ dialogue_lines = Array[String](["Pro tip: grab a refill at the Coffee Machine be
 position = Vector2(0, -1.9073486e-06)
 scale = Vector2(-4, 3.5)
 texture = ExtResource("25_30eko")
+
+[node name="CollisionShape2D" parent="RegularDude4" index="1" unique_id=671593013]
+scale = Vector2(0.6774194, 1)
 
 [node name="Intern2" parent="." unique_id=1453001001 instance=ExtResource("17_intern2")]
 position = Vector2(205, 360)
