@@ -85,6 +85,7 @@ var enemy_data: Dictionary = {"damage": 15}
 var maze_cleared: bool = false
 var in_dodge_phase: bool = false
 var invuln_timer: float = 0.0
+var soul_facing: Vector2 = Vector2.DOWN
 var hits_taken: int = 0
 var run_token: int = 0
 var color_bullets: Array[Area2D] = []
@@ -216,6 +217,7 @@ func _physics_process(delta: float) -> void:
 	soul_player.velocity = dir * SOUL_SPEED
 	soul_player.move_and_slide()
 	_clamp_soul()
+	_update_soul_anim(dir)
 
 	var i := color_bullets.size() - 1
 	while i >= 0:
@@ -225,6 +227,25 @@ func _physics_process(delta: float) -> void:
 		elif b.monitoring and b.overlaps_body(soul_player) and is_bullet_hit_valid(b):
 			damage_player(enemy_data.get("damage", 15))
 		i -= 1
+
+func _update_soul_anim(dir: Vector2) -> void:
+	var anim := soul_player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if not anim or not anim.sprite_frames:
+		return
+	if dir != Vector2.ZERO:
+		if absf(dir.x) > absf(dir.y):
+			soul_facing = Vector2.RIGHT if dir.x > 0.0 else Vector2.LEFT
+		else:
+			soul_facing = Vector2.DOWN if dir.y > 0.0 else Vector2.UP
+	var suffix: String = "side"
+	if soul_facing == Vector2.UP:
+		suffix = "up"
+	elif soul_facing == Vector2.DOWN:
+		suffix = "down"
+	var anim_name: String = ("walk_" if dir != Vector2.ZERO else "idle_") + suffix
+	anim.flip_h = soul_facing == Vector2.RIGHT # side frames face left
+	if anim.sprite_frames.has_animation(anim_name) and (anim.animation != anim_name or not anim.is_playing()):
+		anim.play(anim_name)
 
 func register_color_bullet(area: Area2D) -> void:
 	color_bullets.append(area)

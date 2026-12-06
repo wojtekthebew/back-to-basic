@@ -87,6 +87,7 @@ var color_bullets: Array[Area2D] = []
 
 var in_dodge_phase: bool = false
 var invuln_timer: float = 0.0
+var soul_facing: Vector2 = Vector2.DOWN
 var hits_this_turn: int = 0
 var turn_hit_cap_reached: bool = false
 var slap_count: int = 0
@@ -893,6 +894,7 @@ func _physics_process(delta: float) -> void:
 	box_bullets.position = dodge_box.position
 	_place_box_hp()
 	if not in_dodge_phase:
+		_update_soul_anim(Vector2.ZERO)
 		return
 
 	if invuln_timer > 0.0:
@@ -906,15 +908,7 @@ func _physics_process(delta: float) -> void:
 	soul_player.move_and_slide()
 	_clamp_soul()
 
-	var anim := soul_player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
-	if anim and anim.sprite_frames:
-		if dir == Vector2.ZERO:
-			anim.stop()
-			anim.frame = 0
-		else:
-			var anim_name := "walk_right" if dir.x > 0 else ("walk_left" if dir.x < 0 else ("walk_down" if dir.y > 0 else "walk_up"))
-			if anim.sprite_frames.has_animation(anim_name) and (anim.animation != anim_name or not anim.is_playing()):
-				anim.play(anim_name)
+	_update_soul_anim(dir)
 
 	# Continuous check for Cyan (stand still) / Orange (keep moving) beams
 	var i := color_bullets.size() - 1
@@ -925,6 +919,25 @@ func _physics_process(delta: float) -> void:
 		elif b.monitoring and b.overlaps_body(soul_player) and is_bullet_hit_valid(b):
 			damage_player(enemy_data.get("damage", 15))
 		i -= 1
+
+func _update_soul_anim(dir: Vector2) -> void:
+	var anim := soul_player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if not anim or not anim.sprite_frames:
+		return
+	if dir != Vector2.ZERO:
+		if absf(dir.x) > absf(dir.y):
+			soul_facing = Vector2.RIGHT if dir.x > 0.0 else Vector2.LEFT
+		else:
+			soul_facing = Vector2.DOWN if dir.y > 0.0 else Vector2.UP
+	var suffix: String = "side"
+	if soul_facing == Vector2.UP:
+		suffix = "up"
+	elif soul_facing == Vector2.DOWN:
+		suffix = "down"
+	var anim_name: String = ("walk_" if dir != Vector2.ZERO else "idle_") + suffix
+	anim.flip_h = soul_facing == Vector2.RIGHT # side frames face left
+	if anim.sprite_frames.has_animation(anim_name) and (anim.animation != anim_name or not anim.is_playing()):
+		anim.play(anim_name)
 
 func register_color_bullet(area: Area2D) -> void:
 	color_bullets.append(area)

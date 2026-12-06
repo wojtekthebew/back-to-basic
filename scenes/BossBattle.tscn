@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b4uhxsubfehm7" path="res://scripts/BossBattle.gd" id="1_g8hxg"]
 [ext_resource type="Texture2D" uid="uid://ba1x1dltqjod8" path="res://icon.svg" id="2_ds5rg"]
+[ext_resource type="SpriteFrames" path="res://assets/player_frames.tres" id="3_player_frames"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
 bg_color = Color(0.08, 0.095, 0.13, 1)
@@ -444,15 +445,9 @@ collision_mask = 2
 motion_mode = 1
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="UndertaleView/SoulPlayer" unique_id=146141965]
-
-[node name="placeholderbox" type="TextureRect" parent="UndertaleView/SoulPlayer" unique_id=1993865567]
-offset_left = -16.0
-offset_top = -17.0
-offset_right = 17.0
-offset_bottom = 17.0
-texture = SubResource("GradientTexture2D_byw3s")
-expand_mode = 1
-stretch_mode = 5
+texture_filter = 1
+sprite_frames = ExtResource("3_player_frames")
+animation = &"idle_down"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="UndertaleView/SoulPlayer" unique_id=2094595519]
 shape = SubResource("CircleShape2D_byw3s")

@@ -1,7 +1,7 @@
 # res://scripts/Player.gd
 extends CharacterBody2D
 
-@export var speed: float = 160.0
+@export var speed: float = 125.0
 var can_move: bool = true
 var facing_dir: Vector2 = Vector2.DOWN
 

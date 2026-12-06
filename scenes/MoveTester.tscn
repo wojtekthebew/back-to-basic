@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bwdk12pvjsrku"]
 
 [ext_resource type="Script" uid="uid://cdt8x1myjblof" path="res://scripts/move_tester.gd" id="1_tester"]
+[ext_resource type="SpriteFrames" path="res://assets/player_frames.tres" id="2_player_frames"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 12.0
@@ -138,14 +139,10 @@ position = Vector2(576, 458)
 collision_mask = 2
 motion_mode = 1
 
-[node name="placeholderbox" type="TextureRect" parent="SoulPlayer" unique_id=595338611]
-offset_left = -16.0
-offset_top = -17.0
-offset_right = 17.0
-offset_bottom = 17.0
-texture = SubResource("GradientTexture2D_soul")
-expand_mode = 1
-stretch_mode = 5
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="SoulPlayer" unique_id=1477001001]
+texture_filter = 1
+sprite_frames = ExtResource("2_player_frames")
+animation = &"idle_down"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SoulPlayer" unique_id=362720269]
 shape = SubResource("CircleShape2D_soul")
