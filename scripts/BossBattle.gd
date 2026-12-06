@@ -3,6 +3,7 @@ extends Control
 
 const BossAttacks = preload("res://scripts/BossAttacks.gd")
 const BossPresentation = preload("res://scripts/BossPresentation.gd")
+const FX = preload("res://scripts/BossFX.gd")
 
 # --- UI & View References ---
 @onready var player_hp_label: Label = $HUD/PlayerBox/PlayerHPLabel
@@ -92,6 +93,16 @@ var idle_time: float = 0.0
 var muted_badge: Label = null
 var phase_2_touch_area: Area2D = null
 
+# --- Mini HP bar under the dodge box + low-HP warning (so damage is obvious) ---
+const BOX_HP_W: float = 180.0
+var box_hp_root: Control = null
+var box_hp_fill: ColorRect = null
+var box_hp_ghost: ColorRect = null
+var box_hp_label: Label = null
+var box_hp_shown: int = -1
+var low_hp_fx: Array[ColorRect] = []
+var low_hp_tween: Tween = null
+
 const ADMIN_KEYS_ENABLED: bool = true
 const SOUL_SPEED: float = 180.0
 const SOUL_RADIUS: float = 17.0
@@ -134,6 +145,7 @@ func _ready() -> void:
 
 	BossPresentation.apply_theme(self)
 	BossPresentation.update_side_status(self)
+	_build_box_hp()
 	_update_hud()
 	_add_admin_hint()
 	_start_boss_music()
@@ -158,6 +170,100 @@ func _update_hud() -> void:
 	player_hp_label.text = "YOU HP: %d/%d" % [GameState.player_hp, GameState.player_max_hp]
 	player_hp_bar.max_value = GameState.player_max_hp
 	player_hp_bar.value = GameState.player_hp
+	_update_box_hp()
+
+# Small HP bar that sits right under the dodge box, where the player is looking.
+func _build_box_hp() -> void:
+	box_hp_root = Control.new()
+	box_hp_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box_hp_root.z_index = 8
+	undertale_view.add_child(box_hp_root)
+	box_hp_label = Label.new()
+	box_hp_label.add_theme_font_size_override("font_size", 14)
+	box_hp_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	box_hp_label.add_theme_constant_override("outline_size", 3)
+	box_hp_label.position = Vector2(-74, -3)
+	box_hp_label.size = Vector2(70, 20)
+	box_hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	box_hp_root.add_child(box_hp_label)
+	var bg := ColorRect.new()
+	bg.size = Vector2(BOX_HP_W, 14)
+	bg.color = Color(0.35, 0.05, 0.08)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box_hp_root.add_child(bg)
+	box_hp_ghost = ColorRect.new() # white chunk that drains after a hit = "how much you just lost"
+	box_hp_ghost.size = Vector2(BOX_HP_W, 14)
+	box_hp_ghost.color = Color(1.0, 0.95, 0.85)
+	box_hp_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box_hp_root.add_child(box_hp_ghost)
+	box_hp_fill = ColorRect.new()
+	box_hp_fill.size = Vector2(BOX_HP_W, 14)
+	box_hp_fill.color = Color(1.0, 0.84, 0.2)
+	box_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box_hp_root.add_child(box_hp_fill)
+	var frame := ReferenceRect.new()
+	frame.editor_only = false
+	frame.border_color = Color(1, 1, 1, 0.85)
+	frame.border_width = 2.0
+	frame.size = Vector2(BOX_HP_W, 14)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box_hp_root.add_child(frame)
+	# Low-HP warning: red edges around the whole screen that pulse
+	for i in range(4):
+		var edge := ColorRect.new()
+		edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		edge.color = Color(1.0, 0.05, 0.1, 0.0)
+		edge.z_index = 40
+		match i:
+			0: edge.set_anchors_preset(Control.PRESET_TOP_WIDE); edge.offset_bottom = 26.0
+			1: edge.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); edge.offset_top = -26.0
+			2: edge.set_anchors_preset(Control.PRESET_LEFT_WIDE); edge.offset_right = 26.0
+			3: edge.set_anchors_preset(Control.PRESET_RIGHT_WIDE); edge.offset_left = -26.0
+		add_child(edge)
+		low_hp_fx.append(edge)
+
+func _update_box_hp() -> void:
+	if box_hp_root == null:
+		return
+	var hp: int = GameState.player_hp
+	var max_hp: int = maxi(GameState.player_max_hp, 1)
+	var frac: float = clampf(float(hp) / max_hp, 0.0, 1.0)
+	box_hp_label.text = "HP %d" % hp
+	var low: bool = frac <= 0.3
+	box_hp_fill.color = Color(1.0, 0.25, 0.25) if low else Color(1.0, 0.84, 0.2)
+	box_hp_label.modulate = Color(1.0, 0.4, 0.4) if low else Color(1, 1, 1)
+	box_hp_fill.size.x = BOX_HP_W * frac
+	if box_hp_shown == -1 or hp > box_hp_shown:
+		box_hp_ghost.size.x = BOX_HP_W * frac # first show or healed: no drain
+	else:
+		var gt := box_hp_ghost.create_tween()
+		gt.tween_interval(0.35)
+		gt.tween_property(box_hp_ghost, "size:x", BOX_HP_W * frac, 0.45).set_ease(Tween.EASE_OUT)
+	box_hp_shown = hp
+	_set_low_hp_warning(low and hp > 0)
+
+func _set_low_hp_warning(on: bool) -> void:
+	if on and low_hp_tween == null:
+		low_hp_tween = create_tween().set_loops()
+		for e in low_hp_fx:
+			low_hp_tween.parallel().tween_property(e, "color:a", 0.45, 0.45)
+		low_hp_tween.chain()
+		for e in low_hp_fx:
+			low_hp_tween.parallel().tween_property(e, "color:a", 0.08, 0.45)
+	elif not on and low_hp_tween != null:
+		low_hp_tween.kill()
+		low_hp_tween = null
+		for e in low_hp_fx:
+			e.color.a = 0.0
+
+func _place_box_hp() -> void:
+	if box_hp_root == null:
+		return
+	if no_box_mode or not dodge_box.visible:
+		var vp := get_viewport_rect().size
+		box_hp_root.position = Vector2((vp.x - BOX_HP_W) * 0.5, vp.y - 40.0)
+	else:
+		box_hp_root.position = dodge_box.position + Vector2((dodge_box.size.x - BOX_HP_W) * 0.5 + 30.0, dodge_box.size.y + 10.0)
 
 	var clamped_hp: int = max(enemy_hp, 0)
 	enemy_hp_label.text = "%s HP: %d/%d" % [enemy_data.get("name", "Enemy"), clamped_hp, enemy_max_hp]
@@ -450,12 +556,13 @@ func _pick_turn_callout(attack_idx: int, attack_name: String) -> String:
 # ==============================================================================
 func _physics_process(delta: float) -> void:
 	box_bullets.position = dodge_box.position
+	_place_box_hp()
 	if not in_dodge_phase:
 		return
 
 	if invuln_timer > 0.0:
 		invuln_timer -= delta
-		soul_player.modulate.a = 0.4 if fmod(invuln_timer, 0.12) > 0.06 else 1.0
+		soul_player.modulate.a = 0.25 if fmod(invuln_timer, 0.12) > 0.06 else 1.0
 	else:
 		soul_player.modulate.a = 1.0
 
@@ -610,6 +717,17 @@ func damage_player(amount: int) -> void:
 	_play_sfx(hurt_sfx)
 	GameState.player_hp = max(GameState.player_hp - amount, 0)
 	_update_hud()
+	# Make the hit impossible to miss: flash, shake, number, HUD pulse
+	FX.player_hit(self, undertale_view, soul_player, amount)
+	shake_box(8.0, 0.2)
+	player_hp_bar.modulate = Color(1.0, 0.3, 0.3)
+	player_hp_bar.create_tween().tween_property(player_hp_bar, "modulate", Color.WHITE, 0.5)
+	player_hp_label.pivot_offset = player_hp_label.size * 0.5
+	player_hp_label.scale = Vector2(1.3, 1.3)
+	player_hp_label.create_tween().tween_property(player_hp_label, "scale", Vector2.ONE, 0.25)
+	if box_hp_root:
+		box_hp_root.scale = Vector2(1.15, 1.15)
+		box_hp_root.create_tween().tween_property(box_hp_root, "scale", Vector2.ONE, 0.2)
 
 	if GameState.player_hp <= 0:
 		battle_over = true
@@ -620,6 +738,7 @@ func damage_player(amount: int) -> void:
 
 	if hits_this_turn >= 2:
 		turn_hit_cap_reached = true
+		FX.pop_text(undertale_view, dodge_box.position + dodge_box.size * 0.5, "2 HITS - TURN OVER!", Color(1.0, 0.85, 0.3), 22, 20.0, 1.1)
 
 func _clear_bullets(keep_persistent: bool = false) -> void:
 	color_bullets.clear()
