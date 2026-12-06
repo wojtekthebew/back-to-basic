@@ -65,6 +65,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 					var start_x: float = -80.0 if from_left else box.size.x + 80.0
 					var end_x: float = box.size.x + 80.0 if from_left else -80.0
 					_spawn_coffee_order(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), 2.0 / speed_mult, orders[(i + n) % orders.size()])
+				FX.sfx("res://assets/audio/sfx/Manager_Coffee-attacks.wav" if i % 2 == 0 else "res://assets/audio/sfx/Manager_Coffee-attacks (1).wav", -5.0)
 				if rush_mode and (i == 1 or i == 3):
 					var is_cyan := i == 1
 					var sweep_dur := (2.0 if debuffed else 1.55) / speed_mult
@@ -143,6 +144,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 
 		"micromanage_shrink", "calendar_blocks":
 			var is_calendar := pattern == "calendar_blocks"
+			FX.sfx("res://assets/audio/sfx/Manager_Shelf-attack.wav", -5.0)
 			var cal_labels := ["15m SYNC", "1-on-1", "OVERBOOKED", "QUICK CHECK", "KPI ALIGN", "SYNC!"]
 			var base_sz := Vector2(420, 260) * (0.82 if debuffed else 0.68)
 			var small_sz := Vector2(420, 260) * (0.74 if debuffed else 0.56)
@@ -216,6 +218,8 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 					tw.tween_interval(0.32)
 					tw.tween_callback(b.queue_free)
 				await _tree().create_timer(push_dur + 0.45).timeout
+			if labeled_blocks:
+				FX.sfx("res://assets/audio/sfx/Finance_Block-attack.wav", -5.0)
 
 		"office_maze":
 			await _run_office_maze(battle, box, container, speed_mult, debuffed)
@@ -1247,6 +1251,7 @@ static func _run_audit_blasters(battle: Control, box: Panel, speed_mult: float, 
 			continue
 
 		if is_cyan:
+			FX.sfx("res://assets/audio/sfx/Finance_Gun-Freeze.wav", -4.0)
 			var c_beam := _create_bullet_area(battle, anchor + dir * (length * 0.5), Vector2(length, tape_w - 6.0), Color(0.18, 0.90, 1.0, 0.90))
 			c_beam.set_meta("color_mode", "cyan")
 			if battle.has_method("register_color_bullet"):
@@ -1254,6 +1259,7 @@ static func _run_audit_blasters(battle: Control, box: Panel, speed_mult: float, 
 			c_beam.rotation = dir.angle()
 			_free_after(c_beam, 0.28)
 		else:
+			FX.sfx("res://assets/audio/sfx/Finance_Gun-Move.wav", -4.0)
 			_fire_red_tape(battle, anchor, dir, length, tape_w)
 		boss_act(battle, "lunge")
 		if is_instance_valid(gun): # recoil, then the gun ducks back out
@@ -1331,6 +1337,7 @@ static func _fire_red_tape(battle: Control, from: Vector2, dir: Vector2, length:
 	tw.tween_callback(tape.queue_free)
 
 static func _run_spreadsheet_rain(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
+	FX.sfx("res://assets/audio/sfx/Finance_Shelfdrop-attack.wav", -6.0)
 	var cols := 7
 	var col_w := box.size.x / cols
 	var cell_sz := Vector2(col_w * 0.68, 26.0)
@@ -1445,11 +1452,13 @@ static func _run_wall_slam(battle: Control, box: Panel, speed_mult: float, debuf
 			3: slam_local.y = h - r
 
 		# The fling supplies the impact shake at contact.
+		FX.sfx("res://assets/audio/sfx/Finance_Pull-Attack.wav", -4.0)
 		boss_act(battle, "slam", 0.3, 0.0, false)
 		var fling := battle.create_tween()
 		fling.tween_property(battle.soul_player, "position", battle.box_to_view(slam_local), 0.16 / speed_mult).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		await fling.finished
 		if _dead(battle): return
+		FX.sfx("res://assets/audio/sfx/Hit_Critical.wav", -4.0)
 		if battle.has_method("shake_box"):
 			battle.shake_box(8.0, 0.18)
 		FX.burst(battle.bullet_container, slam_local, Color(1.0, 0.95, 0.7), 12, 160.0, 4.0, 0.35)
@@ -1491,6 +1500,7 @@ static func _run_wall_slam(battle: Control, box: Panel, speed_mult: float, debuf
 			var tip := spike.position + inward * reach * 0.5
 			FX.burst(battle.bullet_container, tip, Color(1.0, 0.85, 0.6), 18, 225.0, 4.0, 0.32, inward, 65.0)
 			_free_after(spike, 0.24 / speed_mult)
+		FX.sfx("res://assets/audio/sfx/Finance_Block-attack.wav", -5.0)
 		await _tree().create_timer(0.32 / speed_mult).timeout
 		if _dead(battle): return
 		if add_color_sweep:
@@ -1526,6 +1536,7 @@ static func _run_audit_waves(battle: Control, box: Panel, speed_mult: float, deb
 		var end_x := w + 24.0 if from_left else -24.0
 
 		_boss_cue(battle, Vector2(start_x, h * 0.5), "point", col)
+		FX.sfx("res://assets/audio/sfx/Finance_Gun-Freeze.wav" if is_cyan else "res://assets/audio/sfx/Finance_Gun-Move.wav", -5.0)
 		var dur := crossing * (1.55 if i == 0 else 1.0)
 		var beam := _spawn_rect_bullet_to(battle, Vector2(start_x, h * 0.5), Vector2(end_x, h * 0.5), Vector2(36.0, h), dur, col)
 		beam.set_meta("color_mode", "cyan" if is_cyan else "orange")
@@ -1850,6 +1861,7 @@ class TaskDock extends Node2D:
 		position = Vector2(size.x * (column + 0.5) / 5.0, half_h if top else size.y - half_h)
 
 static func _run_scope_creep(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
+	FX.sfx("res://assets/audio/sfx/Manager_Shelf-attack.wav", -5.0)
 	var shaft := Vector2(160 if debuffed else 130, 260)
 	var strip := Vector2(440, 132 if debuffed else 110)
 	var square := Vector2.ONE * (205.0 if debuffed else 175.0)
@@ -2401,6 +2413,7 @@ static func _stock_stroke(battle: Control, line: Line2D, nib: Polygon2D, end: Ve
 		seg.position = (start + tip) * 0.5
 
 static func _run_stock_line(battle: Control, box: Panel, speed_mult: float, waves: int, preview_legs: bool = false, bull_run_twist: bool = false) -> void:
+	FX.sfx("res://assets/audio/sfx/Finance_Graph-Attack.wav", -5.0)
 	for w in range(waves):
 		if _dead(battle): break
 		if bull_run_twist and w == 1:
@@ -2569,6 +2582,7 @@ static func _telegraph_charge(battle: Control, warn_pos: Vector2, warn_size: Vec
 	if _dead(battle): return
 	var beast := _create_bullet_area(battle, start, size, color)
 	_beast_skin(beast, kind, size, finish.x < start.x)
+	FX.sfx("res://assets/audio/sfx/Finance_Block-attack.wav", -5.0)
 	FX.trail(beast, Color(color.lightened(0.4), 0.6), 30, 6.0, 0.4, 40.0)
 	var tw := beast.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tw.tween_property(beast, "position", finish, charge_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -3084,6 +3098,7 @@ static func _spawn_text_bullet(battle: Control, start_pos: Vector2, end_pos: Vec
 static func _flash_warning_lane(battle: Control, pos: Vector2, box_size: Vector2, duration: float, tint: Color = Color(1.0, 0.85, 0.2), mark_text: String = "!") -> void:
 	if not (tint.g > tint.r + 0.3): # green = safe zone, no cast
 		_boss_cue(battle, pos, "point", tint)
+		FX.sfx("res://assets/audio/sfx/Finance_danger-attack-alert.wav", -8.0)
 	# Warning zone: soft fill + bright border, pulses, then blinks fast just before the hit.
 	var warn := ColorRect.new()
 	warn.size = box_size

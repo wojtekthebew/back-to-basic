@@ -25,6 +25,10 @@ DialogueBox="*uid://bqnm7jc2cye8x"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom="res://assets/default_theme.tres"
+
 [input]
 
 move_left={

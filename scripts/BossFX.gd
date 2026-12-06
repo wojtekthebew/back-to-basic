@@ -345,3 +345,7 @@ static func ping(parent: Node, pos: Vector2, color: Color, radius: float = 30.0,
 	tw.tween_property(r, "scale", Vector2.ONE, life).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(r, "modulate:a", 0.0, life)
 	tw.chain().tween_callback(r.queue_free)
+
+static func sfx(path: String, volume_db: float = -4.0, pitch: float = 1.0) -> void:
+	if GameState and GameState.has_method("play_sfx_path"):
+		GameState.play_sfx_path(path, volume_db, pitch)

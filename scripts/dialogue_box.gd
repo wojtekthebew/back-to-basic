@@ -72,6 +72,9 @@ func _process(delta: float) -> void:
 	while char_timer >= next_char_delay and is_typing:
 		char_timer -= next_char_delay
 		body_label.visible_characters += 1
+		var vis_idx: int = body_label.visible_characters - 1
+		if vis_idx >= 0 and vis_idx < plain_text.length() and vis_idx % 3 == 0 and plain_text[vis_idx] != " ":
+			GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev1.wav", -12.0, randf_range(0.94, 1.06))
 		if body_label.visible_characters >= total_chars:
 			is_typing = false
 			if continue_hint:

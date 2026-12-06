@@ -79,10 +79,21 @@ var is_transitioning: bool = false
 var _last_hud_icons: Array[String] = []
 var _current_bgm_path: String = ""
 var _last_bgm_scene: String = ""
+var _sfx_pool: Array[AudioStreamPlayer] = []
+var _sfx_cache: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_bind_wasd_and_arrows()
+	for i in range(8):
+		var p := AudioStreamPlayer.new()
+		p.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(p)
+		_sfx_pool.append(p)
+	if battle_flash_sfx == null and ResourceLoader.exists("res://assets/audio/sfx/SFX_RetroSinglev4.wav"):
+		battle_flash_sfx = load("res://assets/audio/sfx/SFX_RetroSinglev4.wav") as AudioStream
+	if pickup_sfx == null and ResourceLoader.exists("res://assets/audio/sfx/SFX_RetroSinglev3.wav"):
+		pickup_sfx = load("res://assets/audio/sfx/SFX_RetroSinglev3.wav") as AudioStream
 	pause_resume.pressed.connect(func(): _set_paused(false))
 	pause_volume.value_changed.connect(_on_volume_changed)
 	pause_fullscreen.toggled.connect(func(on: bool): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED))
@@ -138,10 +149,30 @@ func _play_bgm_path(path: String) -> void:
 	bgm_player.stream = stream
 	bgm_player.play()
 
-func play_sfx(stream: AudioStream) -> void:
-	if sfx_player and stream:
+func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+	if stream == null:
+		return
+	for p in _sfx_pool:
+		if not p.playing:
+			p.stream = stream
+			p.volume_db = volume_db
+			p.pitch_scale = pitch
+			p.play()
+			return
+	if sfx_player:
 		sfx_player.stream = stream
+		sfx_player.volume_db = volume_db
+		sfx_player.pitch_scale = pitch
 		sfx_player.play()
+
+func play_sfx_path(path: String, volume_db: float = -3.0, pitch: float = 1.0) -> void:
+	if path == "":
+		return
+	var stream: AudioStream = _sfx_cache.get(path, null)
+	if stream == null and ResourceLoader.exists(path):
+		stream = load(path) as AudioStream
+		_sfx_cache[path] = stream
+	play_sfx(stream, volume_db, pitch)
 
 func _is_in_overworld_room() -> bool:
 	var scene := get_tree().current_scene

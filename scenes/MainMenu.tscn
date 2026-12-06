@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgyd04xwakk34" path="res://scripts/main_menu.gd" id="1_yqorp"]
 [ext_resource type="Texture2D" uid="uid://btbxiq51ao6yk" path="res://assets/window 32.png" id="2_window"]
+[ext_resource type="FontFile" path="res://assets/fonts/Early GameBoy.ttf" id="3_gb"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 bg_color = Color(0.06, 0.07, 0.1, 0.96)
@@ -385,7 +386,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 50
+theme_override_fonts/font = ExtResource("3_gb")
+theme_override_font_sizes/font_size = 38
 text = "BACK TO B.A.S.I.C."
 horizontal_alignment = 1
 

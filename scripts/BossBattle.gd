@@ -137,6 +137,10 @@ var no_box_mode: bool = false
 var box_tween: Tween = null
 
 func _ready() -> void:
+	if slap_sfx == null and ResourceLoader.exists("res://assets/audio/sfx/Slap.wav"):
+		slap_sfx = load("res://assets/audio/sfx/Slap.wav") as AudioStream
+	if hurt_sfx == null and ResourceLoader.exists("res://assets/audio/sfx/Hit.wav"):
+		hurt_sfx = load("res://assets/audio/sfx/Hit.wav") as AudioStream
 	enemy_data = GameState.active_enemy
 	enemy_max_hp = enemy_data.get("max_hp", 60)
 	enemy_hp = enemy_max_hp
@@ -1121,6 +1125,7 @@ func _enable_phase_2_sprite_target(enabled: bool) -> void:
 		if body == soul_player and not phase_2_slapped and not battle_over:
 			phase_2_slapped = true
 			enemy_hp -= SLAP_DAMAGE
+			_play_sfx(slap_sfx)
 			_update_hud()
 			_show_floating_toast("-%d" % SLAP_DAMAGE, enemy_top_sprite.position + Vector2(enemy_top_sprite.size.x * 0.5, 24.0), Color(1.0, 0.3, 0.3), 0.85, undertale_view, 22)
 			_play_top_hit_flash()
@@ -1210,7 +1215,10 @@ func _on_slap_pressed() -> void:
 	if use_slap_meter:
 		slap_meter = 0
 		_update_slap_meter_ui(true)
-	_play_sfx(slap_sfx)
+	if used_baton_crit:
+		FX.sfx("res://assets/audio/sfx/Hit_Critical.wav", -1.0)
+	else:
+		_play_sfx(slap_sfx)
 	_update_hud()
 	var toast_txt: String = "BATON CRIT! -%d" % dealt_damage if used_baton_crit else "-%d" % dealt_damage
 	var toast_col: Color = Color(1.0, 0.9, 0.3) if used_baton_crit else Color(1.0, 0.3, 0.3)
@@ -1261,6 +1269,7 @@ func _check_phase_transitions() -> void:
 				acc_p2 = Color(0.35, 0.78, 1.0)
 		undertale_view.visible = true
 		pokemon_view.visible = false
+		FX.sfx("res://assets/audio/sfx/Hit_Critical.wav", -2.0)
 		await BossPresentation.play_phase_cut_in(self, 2, sub_p2, acc_p2)
 		if style == "ceo":
 			await DialogueBox.start_dialogue([{"speaker": "", "text": "Reconnecting..."}])
@@ -1286,6 +1295,7 @@ func _check_phase_transitions() -> void:
 			phase_2_box_open = true
 		undertale_view.visible = true
 		pokemon_view.visible = false
+		FX.sfx("res://assets/audio/sfx/Hit_Critical.wav", -2.0)
 		await BossPresentation.play_phase_cut_in(self, 3, "FULL SCREEN BREAKOUT", Color(0.35, 0.88, 1.0))
 		if style == "ceo":
 			await DialogueBox.start_dialogue([{"speaker": "", "text": "Reconnecting..."}])
@@ -1298,6 +1308,7 @@ func _check_phase_transitions() -> void:
 func _on_coffee_pressed() -> void:
 	if coffee_sips_left <= 0:
 		return
+	FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev5.wav", -4.0)
 	attack_menu.visible = false
 	if talk_choice_menu:
 		talk_choice_menu.visible = false
@@ -1320,6 +1331,7 @@ func _on_coffee_pressed() -> void:
 	_start_enemy_turn()
 
 func _on_talk_pressed() -> void:
+	FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -6.0)
 	if use_slap_meter and talk_choice_menu:
 		_hide_tutorial_note()
 		_stop_slap_pulse()
@@ -1380,6 +1392,7 @@ func _on_talk_pressed() -> void:
 	_start_enemy_turn()
 
 func _on_back_talk_pressed() -> void:
+	FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -6.0)
 	if talk_choice_menu:
 		talk_choice_menu.visible = false
 	_open_attack_menu()

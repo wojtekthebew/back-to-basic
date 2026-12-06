@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bqnm7jc2cye8x"]
 
 [ext_resource type="Script" uid="uid://bsxc40b2damv4" path="res://scripts/dialogue_box.gd" id="1_r2og1"]
+[ext_resource type="FontFile" path="res://assets/fonts/Early GameBoy.ttf" id="2_gb"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.055, 0.063, 0.086, 0.96)
@@ -57,7 +58,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 15
+theme_override_fonts/font = ExtResource("2_gb")
+theme_override_font_sizes/font_size = 13
 text = "Speaker"
 
 [node name="BodyLabel" type="RichTextLabel" parent="UIRoot/Panel/MarginContainer/VBoxContainer" unique_id=1021423540]
