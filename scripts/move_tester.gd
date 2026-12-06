@@ -3,6 +3,7 @@
 extends Control
 
 const BossAttacks = preload("res://scripts/BossAttacks.gd")
+const FX = preload("res://scripts/BossFX.gd")
 
 const MOVES: Array[String] = [
 	"flashlight_sweep",
@@ -365,6 +366,8 @@ func damage_player(_amount: int) -> void:
 		return
 	invuln_timer = 0.5
 	hits_taken += 1
+	FX.player_hit(self, self, soul_player, _amount) # same hit feedback as the real battle
+	shake_box(8.0, 0.2)
 	_update_status("HIT!  |  Total Hits: %d" % hits_taken)
 
 func _clear_bullets(keep_persistent: bool = false) -> void:
