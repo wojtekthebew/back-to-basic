@@ -15,6 +15,8 @@ func _ready() -> void:
 func interact(player: CharacterBody2D) -> void:
 	# Phase 1: Still yelling at Intern Sara until MC picks up and brings the coffee
 	if not GameState.has_manager_coffee:
+		if not ("manager_yelled" in GameState.collected_items):
+			GameState.collected_items.append("manager_yelled")
 		await DialogueBox.start_dialogue([
 			{"speaker": display_name, "text": "HOW hard is it to remember oat milk?! No, I'm not talking to you yet!"},
 			{"speaker": "Intern Sara", "text": "I'm sorry! The breakroom machine was jammed!"}

@@ -3,7 +3,7 @@ extends StaticBody2D
 
 @export var rock_id: String = "lobby_bitcoin_rock"
 @export var required_quest_id: String = "quest_bitcoin"
-@export_multiline var locked_message: String = "A weirdly shiny decorative boulder. Why is this in a lobby?"
+@export_multiline var locked_message: String = "A single BitCoin sits in a locked display case. The plaque says: CORPORATE ART. DO NOT TOUCH."
 @export var hits_to_break: int = 3
 @export var drop_type: String = "physical_bitcoin"
 @export var drop_unique_id: String = "physical_bitcoin"
@@ -53,7 +53,7 @@ func interact(player: CharacterBody2D) -> void:
 	$CollisionShape2D.set_deferred("disabled", true)
 
 	await DialogueBox.start_dialogue([
-		{"speaker": "", "text": "You smashed the mysterious rock! Something shiny tumbled out!"}
+		{"speaker": "", "text": "*CRASH!* The display case shatters and the BitCoin rolls out!"}
 	], player)
 
 	ItemDrops.spawn_drop(get_parent(), global_position, global_position + drop_offset, drop_unique_id, drop_type, true)

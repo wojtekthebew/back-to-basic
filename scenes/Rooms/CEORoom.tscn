@@ -533,7 +533,8 @@ vertical_alignment = 1
 shape = SubResource("RectangleShape2D_73mpm")
 
 [node name="CardboardCEO" type="StaticBody2D" parent="Props" unique_id=1328234143]
-position = Vector2(374, 262)
+z_index = 2
+position = Vector2(784.6, 232)
 script = ExtResource("1_kyq6j")
 npc_name = ""
 dialogue_lines = Array[String](["Still cardboard."])
@@ -601,7 +602,7 @@ defeat_dialogue = Array[String](["...the call has ended. Wait—MY MOUSE— *CLI
 defeat_dialogue_spicy = Array[String](["NO—NOT MY TRACKPAD!! *CRACK* ...host has left the meeting."])
 coffee_reaction = "Are you seriously drinking breakroom coffee on an executive Zoom call?!"
 player_loss_dialogue = Array[String](["Let's take this offline."])
-victory_scene = "res://scenes/MainMenu.tscn"
+victory_scene = "res://scenes/Credits.tscn"
 
 [node name="LaptopPlaceholder" type="ColorRect" parent="CEO_ZoomLaptop" unique_id=1021777796]
 visible = false
@@ -636,10 +637,13 @@ position = Vector2(0.4000244, 0.40000916)
 scale = Vector2(1.59375, 1.59375)
 texture = ExtResource("15_2uypc")
 
-[node name="CardboardRevealTrigger" type="Area2D" parent="." unique_id=1786665077 node_paths=PackedStringArray("focus_target")]
+[node name="CardboardRevealTrigger" type="Area2D" parent="." unique_id=1786665077 node_paths=PackedStringArray("focus_target", "reveal_target")]
 position = Vector2(300, 362)
 script = ExtResource("4_aamqq")
 focus_target = NodePath("../Props/CardboardCEO")
+cardboard_drop_reveal = true
+reveal_target = NodePath("../CEO_ZoomLaptop")
+lines = Array[String](["There he is... the C.E.O.", "...wait. It's a cardboard stand.", "And he's just on a Zoom laptop behind it?! Figures."])
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CardboardRevealTrigger" unique_id=1313416893]
 shape = SubResource("RectangleShape2D_wxf4u")

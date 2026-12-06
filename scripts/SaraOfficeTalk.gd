@@ -6,6 +6,8 @@ extends Area2D
 
 const HINT_FLAG := "manager_latte_hint"
 @export var talk_size: Vector2 = Vector2(36, 48)
+@export var body_size: Vector2 = Vector2(22, 28) # Solid hitbox so you can't walk through her
+var display_name: String = "Intern Sara" # Shown on the [SPACE] prompt
 
 func _ready() -> void:
 	var col := CollisionShape2D.new()
@@ -13,6 +15,13 @@ func _ready() -> void:
 	rect.size = talk_size
 	col.shape = rect
 	add_child(col)
+	var body := StaticBody2D.new()
+	var body_col := CollisionShape2D.new()
+	var body_rect := RectangleShape2D.new()
+	body_rect.size = body_size
+	body_col.shape = body_rect
+	body.add_child(body_col)
+	add_child(body)
 
 func interact(player: CharacterBody2D) -> void:
 	if GameState.has_manager_coffee:
@@ -28,6 +37,7 @@ func interact(player: CharacterBody2D) -> void:
 	GameState.collected_items.append(HINT_FLAG)
 	await DialogueBox.start_dialogue([
 		{"speaker": "Intern Sara", "text": "*whispering* Don't make eye contact. She hasn't had her latte yet."},
+		{"speaker": "Intern Sara", "text": "Welcome to M.G.M.T. Missed Goals, Moved Timelines. She had it printed on the door."},
 		{"speaker": "Intern Sara", "text": "Oat milk, extra hot. The breakroom machine jammed and she won't let me leave her sight."},
 		{"speaker": "Intern Sara", "text": "If somebody brought it to her... she might actually stop yelling. For like four minutes."},
 	], player)

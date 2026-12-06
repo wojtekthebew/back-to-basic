@@ -1,0 +1,227 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/credits.gd" id="1_cred"]
+[ext_resource type="FontFile" path="res://assets/fonts/Early GameBoy.ttf" id="2_gb"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(0.06, 0.07, 0.1, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.56, 0.12, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
+bg_color = Color(0.17, 0.12, 0.04, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.88, 0.28, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="Credits" type="Control" unique_id=1495001001]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cred")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1495001002]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.04, 0.06, 1)
+
+[node name="ScrollRoot" type="VBoxContainer" parent="." unique_id=1495001003]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 680.0
+offset_right = 360.0
+offset_bottom = 1540.0
+grow_horizontal = 2
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="GameTitle" type="Label" parent="ScrollRoot" unique_id=1495001004]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("2_gb")
+theme_override_font_sizes/font_size = 30
+text = "BACK TO B.A.S.I.C."
+horizontal_alignment = 1
+
+[node name="SubTitle" type="Label" parent="ScrollRoot" unique_id=1495001005]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.3, 0.95)
+theme_override_font_sizes/font_size = 18
+text = "COMPANY RECLAIMED — THANKS FOR CLOCKING IN"
+horizontal_alignment = 1
+
+[node name="SpacerTop" type="Control" parent="ScrollRoot" unique_id=1495001006]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="StudioHeader" type="Label" parent="ScrollRoot" unique_id=1495001007]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.32, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_gb")
+theme_override_font_sizes/font_size = 20
+text = "MADE BY: THE SALEHS"
+horizontal_alignment = 1
+
+[node name="Credit1" type="VBoxContainer" parent="ScrollRoot" unique_id=1495001008]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Role" type="Label" parent="ScrollRoot/Credit1" unique_id=1495001009]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.8, 1, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "LEAD DEVELOPER"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="ScrollRoot/Credit1" unique_id=1495001010]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+theme_override_font_sizes/font_size = 24
+text = "Shaquille Perkasa Nagara"
+horizontal_alignment = 1
+
+[node name="Credit2" type="VBoxContainer" parent="ScrollRoot" unique_id=1495001011]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Role" type="Label" parent="ScrollRoot/Credit2" unique_id=1495001012]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.8, 1, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "DEVELOPER"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="ScrollRoot/Credit2" unique_id=1495001013]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+theme_override_font_sizes/font_size = 24
+text = "Marvell Arya Prabowo"
+horizontal_alignment = 1
+
+[node name="Credit3" type="VBoxContainer" parent="ScrollRoot" unique_id=1495001014]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Role" type="Label" parent="ScrollRoot/Credit3" unique_id=1495001015]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.8, 1, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "MUSIC AND SFX"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="ScrollRoot/Credit3" unique_id=1495001016]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+theme_override_font_sizes/font_size = 24
+text = "Muhammad Hafidz Akemi Pasha"
+horizontal_alignment = 1
+
+[node name="Credit4" type="VBoxContainer" parent="ScrollRoot" unique_id=1495001017]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Role" type="Label" parent="ScrollRoot/Credit4" unique_id=1495001018]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.8, 1, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "ART DIRECTOR"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="ScrollRoot/Credit4" unique_id=1495001019]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+theme_override_font_sizes/font_size = 24
+text = "Shakila Naira Indrayana"
+horizontal_alignment = 1
+
+[node name="Credit5" type="VBoxContainer" parent="ScrollRoot" unique_id=1495001020]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Role" type="Label" parent="ScrollRoot/Credit5" unique_id=1495001021]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.8, 1, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "ENVIRONMENT AND LEVEL DESIGNER"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="ScrollRoot/Credit5" unique_id=1495001022]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+theme_override_font_sizes/font_size = 24
+text = "Rasha Pradipta Saleh"
+horizontal_alignment = 1
+
+[node name="SpacerBottom" type="Control" parent="ScrollRoot" unique_id=1495001023]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+
+[node name="ThankYouLabel" type="Label" parent="ScrollRoot" unique_id=1495001024]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.32, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_gb")
+theme_override_font_sizes/font_size = 20
+text = "THANK YOU FOR PLAYING!"
+horizontal_alignment = 1
+
+[node name="MenuButton" type="Button" parent="ScrollRoot" unique_id=1495001025]
+custom_minimum_size = Vector2(260, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_gb")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "BACK TO MAIN MENU"
+
+[node name="HintLabel" type="Label" parent="." unique_id=1495001026]
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -34.0
+offset_right = -16.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 14
+text = "HOLD SPACE: Fast Forward   |   ESC: Skip"
+horizontal_alignment = 2

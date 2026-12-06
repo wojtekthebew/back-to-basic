@@ -6,21 +6,39 @@ extends Area2D
 
 @export var trigger_id: String = "ceo_cardboard_reveal" # Saved in GameState so it never plays twice
 @export var focus_target: Node2D # Optional: the camera pans here while the lines play
+@export var cardboard_drop_reveal: bool = false
+@export var reveal_target: Node2D
 
 @export_group("Dialogue")
 # One speaker per line, matched by position. Leave a speaker blank for narration.
-@export var speakers: Array[String] = ["", "You"]
+@export var speakers: Array[String] = ["", "You", "You"]
 @export_multiline var lines: Array[String] = [
 	"There he is... the C.E.O.",
 	"...wait. It's a cardboard stand.",
+	"C.E.O.... Cardboard Executive Officer. Figures.",
 ]
 
 var triggered: bool = false
 
+func _apply_fallen_cardboard() -> void:
+	if is_instance_valid(focus_target):
+		focus_target.position += Vector2(64.0, 18.0)
+		focus_target.rotation_degrees = 90.0
+		focus_target.z_index = 0
+		var col := focus_target.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if col:
+			col.set_deferred("disabled", true)
+	if is_instance_valid(reveal_target):
+		reveal_target.visible = true
+
 func _ready() -> void:
 	if trigger_id in GameState.defeated_enemies:
+		if cardboard_drop_reveal:
+			_apply_fallen_cardboard()
 		queue_free()
 		return
+	if cardboard_drop_reveal and is_instance_valid(reveal_target):
+		reveal_target.visible = false
 	body_entered.connect(_on_body_entered)
 
 func _on_body_entered(body: Node2D) -> void:
@@ -43,7 +61,27 @@ func _on_body_entered(body: Node2D) -> void:
 	var formatted: Array[Dictionary] = []
 	for i in lines.size():
 		formatted.append({"speaker": speakers[i] if i < speakers.size() else "", "text": lines[i]})
-	await DialogueBox.start_dialogue(formatted, player)
+
+	if cardboard_drop_reveal and not formatted.is_empty():
+		var first_lines: Array[Dictionary] = [formatted[0]]
+		await DialogueBox.start_dialogue(first_lines)
+		if GameState.fade_rect:
+			GameState.fade_rect.visible = true
+			GameState.fade_rect.color = Color(0, 0, 0, 1)
+		GameState.play_sfx_path("res://assets/audio/sfx/Finance_Shelfdrop-attack.wav", -5.0)
+		await get_tree().create_timer(0.45).timeout
+		_apply_fallen_cardboard()
+		if GameState.fade_rect:
+			var fade_tw := create_tween()
+			fade_tw.tween_property(GameState.fade_rect, "color:a", 0.0, 0.25)
+			await fade_tw.finished
+		var rest_lines: Array[Dictionary] = []
+		for i in range(1, formatted.size()):
+			rest_lines.append(formatted[i])
+		if not rest_lines.is_empty():
+			await DialogueBox.start_dialogue(rest_lines)
+	else:
+		await DialogueBox.start_dialogue(formatted)
 
 	if cam:
 		var pan_back := create_tween()

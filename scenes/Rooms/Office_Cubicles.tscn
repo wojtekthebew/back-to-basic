@@ -1072,7 +1072,7 @@ position = Vector2(448.00003, 107.00001)
 scale = Vector2(0.372, 0.372)
 speaker_name = "BitCoin Guy"
 gives_reward_directly = false
-quest_dialogue = Array[String](["Bro. BRO. I'm getting into bitcoin mining. Like, ACTUAL mining.", "Watched three tutorials, bought a pickaxe, bought a backup pickaxe. Grindset.", "Here, I have a spare pickaxe. Go try it out on a rock!"])
+quest_dialogue = Array[String](["Bro. BRO. I'm getting into bitcoin mining. Like, ACTUAL mining.", "Watched three tutorials, bought a pickaxe, bought a backup pickaxe. Grindset.", "Here, take my spare pickaxe. Go crack something open. Anything with a coin in it, bro."])
 completed_dialogue = Array[String](["WAIT. You actually mined a real BitCoin?! First try?!", "I've been swinging at my desk plant for six hours, bro.", "Keep the pickaxe. You've got the gift."])
 
 [node name="Sprite2D" parent="BitCoin Guy" index="0" unique_id=1249184647]
@@ -1158,8 +1158,7 @@ offset_bottom = 86.9845
 rotation = 4.712389
 scale = Vector2(0.2707039, 1.7398533)
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "Big ass CEO door
-"
+text = "C.E.O."
 
 [node name="Door3" type="Sprite2D" parent="CEO Stairs" unique_id=411588183]
 position = Vector2(28.437866, -0.9689915)
@@ -1190,7 +1189,7 @@ offset_right = 96.16667
 offset_bottom = 32.375
 scale = Vector2(0.28095114, 1)
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-text = "Managers office"
+text = "M.G.M.T."
 horizontal_alignment = 1
 vertical_alignment = 1
 
