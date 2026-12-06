@@ -11,6 +11,12 @@ extends Area2D
 	"Get over here right now!"
 ]
 
+@export_group("Walk")
+# ON = skip PathPoints: the player walks in one straight line (the hypotenuse) right up to the enemy,
+# and the camera glides back to the player during the walk instead of before it.
+@export var walk_straight_to_target: bool = false
+@export var stop_distance: float = 40.0 # How far from the enemy the player stops
+
 @onready var path_points: Node2D = $PathPoints
 var triggered: bool = false
 
@@ -48,24 +54,39 @@ func _on_body_entered(body: Node2D) -> void:
 			lines.append({"speaker": resolved_speaker, "text": text_line})
 		await DialogueBox.start_dialogue(lines)
 
-	# 3. Return camera to player
-	if cam:
-		var pan_back := create_tween()
-		pan_back.tween_property(cam, "position", Vector2.ZERO, 0.4)
-		await pan_back.finished
+	if walk_straight_to_target and target_enemy:
+		# 3+4. One straight walk to the enemy while the camera eases back onto the player
+		if cam:
+			var glide := create_tween()
+			glide.tween_property(cam, "position", Vector2.ZERO, 0.5).set_trans(Tween.TRANS_SINE)
+		var to_enemy: Vector2 = target_enemy.global_position - player.global_position
+		var walk_dist: float = to_enemy.length() - stop_distance
+		if walk_dist > 1.0:
+			var dest: Vector2 = player.global_position + to_enemy.normalized() * walk_dist
+			if player.has_method("update_movement_visuals"):
+				player.update_movement_visuals(to_enemy.normalized())
+			var straight := create_tween()
+			straight.tween_property(player, "global_position", dest, walk_dist / player.speed)
+			await straight.finished
+	else:
+		# 3. Return camera to player
+		if cam:
+			var pan_back := create_tween()
+			pan_back.tween_property(cam, "position", Vector2.ZERO, 0.4)
+			await pan_back.finished
 
-	# 4. Walk player through every Marker2D inside PathPoints (skips automatically if none exist)
-	for point in path_points.get_children():
-		var marker := point as Marker2D
-		if marker:
-			var offset: Vector2 = marker.global_position - player.global_position
-			var dist: float = offset.length()
-			if dist > 1.0:
-				if player.has_method("update_movement_visuals"):
-					player.update_movement_visuals(offset.normalized())
-				var walk_tween := create_tween()
-				walk_tween.tween_property(player, "global_position", marker.global_position, dist / player.speed)
-				await walk_tween.finished
+		# 4. Walk player through every Marker2D inside PathPoints (skips automatically if none exist)
+		for point in path_points.get_children():
+			var marker := point as Marker2D
+			if marker:
+				var offset: Vector2 = marker.global_position - player.global_position
+				var dist: float = offset.length()
+				if dist > 1.0:
+					if player.has_method("update_movement_visuals"):
+						player.update_movement_visuals(offset.normalized())
+					var walk_tween := create_tween()
+					walk_tween.tween_property(player, "global_position", marker.global_position, dist / player.speed)
+					await walk_tween.finished
 
 	if player.has_method("update_movement_visuals"):
 		player.update_movement_visuals(Vector2.ZERO)

@@ -31,6 +31,7 @@
 [ext_resource type="Texture2D" uid="uid://b0w6psmxjf0mm" path="res://assets/sprites/character_boy_1.png" id="24_ahv0p"]
 [ext_resource type="Texture2D" uid="uid://c8b5oxnpwgwvc" path="res://assets/sprites/character_girl_2.png" id="25_30eko"]
 [ext_resource type="Texture2D" uid="uid://dcnb61yyh6wm0" path="res://assets/sprites/CharacterSprite/intern 2.png" id="30_7enss"]
+[ext_resource type="Script" path="res://scripts/SaraLanyardScene.gd" id="40_saralanyard"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(1168, 20)
@@ -154,6 +155,7 @@ texture = ExtResource("6_30eko")
 [node name="InternAmbush" parent="Intern" unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("4_ke0bf")]
 position = Vector2(-54, -324)
 target_enemy = NodePath("..")
+walk_straight_to_target = true
 
 [node name="TripwireShape" parent="Intern/InternAmbush" index="0" unique_id=1696043443]
 position = Vector2(0, 71)
@@ -1125,7 +1127,7 @@ scale = Vector2(1, 5.16)
 target_scene = "res://scenes/Rooms/CEORoom.tscn"
 target_spawn_id = "from_stairs"
 required_item = "fixed_keycard"
-locked_message = "It's locked. (Requires Repaired CEO Keycard)"
+locked_message = "The keycard reader blinks red: EXECUTIVE ACCESS ONLY. Your old badge is in three pieces... maybe if you stuck them back together."
 
 [node name="ColorRect" type="ColorRect" parent="CEO Stairs" unique_id=1834947508]
 visible = false
@@ -1202,6 +1204,10 @@ position = Vector2(1069, 53)
 
 [node name="marker_stairs" type="Marker2D" parent="SpawnMarkers" unique_id=171495750 groups=["spawn_points"]]
 position = Vector2(56, 76)
+
+[node name="SaraLanyardScene" type="Node2D" parent="." unique_id=1455001001]
+script = ExtResource("40_saralanyard")
+sara_texture = ExtResource("6_30eko")
 
 [editable path="CoffeeStation"]
 [editable path="Intern"]

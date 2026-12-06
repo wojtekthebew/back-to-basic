@@ -1,0 +1,71 @@
+# res://scripts/SaraLanyardScene.gd
+# Floor 15 hallway beat: right after you beat the Manager and walk out of her office,
+# Intern Sara is waiting outside the door. She thanks you, vents about management,
+# and hands over her lanyard, which has a piece of the CEO keycard tucked inside.
+extends Node2D
+
+@export var arrive_spawn_id: String = "marker_manager" # Only plays when you come out of the Manager's office
+@export var sara_texture: Texture2D
+@export var sara_offset: Vector2 = Vector2(44, 6) # Where Sara stands, relative to the player
+const DONE_FLAG := "sara_lanyard_done"
+
+func _ready() -> void:
+	if DONE_FLAG in GameState.collected_items or not ("manager" in GameState.defeated_enemies):
+		queue_free()
+		return
+	if GameState.next_spawn_id != arrive_spawn_id:
+		return
+	_play.call_deferred()
+
+func _play() -> void:
+	await get_tree().process_frame
+	var player := get_tree().get_first_node_in_group("player") as CharacterBody2D
+	if player == null:
+		return
+	# Wait for the room fade-in to finish so the scene isn't hidden behind black
+	while GameState.is_transitioning:
+		await get_tree().process_frame
+	GameState.collected_items.append(DONE_FLAG)
+	player.can_move = false
+	if player.has_method("update_movement_visuals"):
+		player.update_movement_visuals(Vector2.ZERO)
+
+	# Sara pops in next to the door
+	var sara := Sprite2D.new()
+	sara.texture = sara_texture
+	sara.z_index = 5
+	add_child(sara)
+	var stand: Vector2 = player.global_position + sara_offset
+	sara.global_position = stand + Vector2(0, -30)
+	sara.modulate.a = 0.0
+	var tw := sara.create_tween()
+	tw.tween_property(sara, "global_position", stand, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(sara, "modulate:a", 1.0, 0.25)
+	await tw.finished
+
+	await DialogueBox.start_dialogue([
+		{"speaker": "Intern Sara", "text": "Psst! Over here! I heard EVERYTHING through the door."},
+		{"speaker": "Intern Sara", "text": "You actually beat her?! Nobody has ever survived a one-on-one with her calendar!"},
+		{"speaker": "You", "text": "She'll be fine. Probably rescheduling the fight as we speak."},
+		{"speaker": "Intern Sara", "text": "Honestly? This place went downhill the second you left. Now it's all-hands about all-hands."},
+		{"speaker": "Intern Sara", "text": "Our 'wellness program' is a stress ball with the company logo on it. It's already cracked."},
+		{"speaker": "Intern Sara", "text": "Anyway... thank you. Really. Here, take my lanyard. I'm clocking out FOREVER."},
+	])
+	await DialogueBox.start_dialogue([
+		{"speaker": "", "text": "You inspect Intern Sara's lanyard..."},
+		{"speaker": "", "text": "There's a snapped piece of keycard tucked behind the ID sleeve!"},
+	])
+	var piece_msg := GameState.collect_item("keycard_2", "keycard")
+	if piece_msg != "":
+		await DialogueBox.start_dialogue([{"speaker": "", "text": piece_msg}])
+	await DialogueBox.start_dialogue([
+		{"speaker": "Intern Sara", "text": "Thanks again, founder. Go get 'em. Slap one for me!"},
+	])
+
+	var out := sara.create_tween()
+	out.tween_property(sara, "global_position:y", sara.global_position.y + 40.0, 0.4)
+	out.parallel().tween_property(sara, "modulate:a", 0.0, 0.4)
+	await out.finished
+	sara.queue_free()
+	if is_instance_valid(player):
+		player.can_move = true
