@@ -120,7 +120,7 @@ var _bust_cache: Dictionary = {}
 var _top_bust_tex: Texture2D = null
 var _top_bust_hurt_tex: Texture2D = null
 
-const ADMIN_KEYS_ENABLED: bool = true
+const ADMIN_KEYS_ENABLED: bool = false
 const SOUL_SPEED: float = 180.0
 const SOUL_RADIUS: float = 17.0
 const SLAP_DAMAGE: int = 20
