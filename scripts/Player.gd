@@ -76,7 +76,48 @@ func _unhandled_input(event: InputEvent) -> void:
 func _try_interact() -> void:
 	var target := _get_closest_interactable()
 	if target:
+		_nudge_npc(target)
 		target.interact(self)
+
+# NPCs you talk to hop up a little and flash a "!" over their head.
+func _nudge_npc(target: Node2D) -> void:
+	var script_path: String = str(target.get_script().resource_path) if target.get_script() else ""
+	if not (script_path.ends_with("HintNPC.gd") or script_path.ends_with("QuestNPC.gd")):
+		return
+	var spr := target.get_node_or_null("Sprite2D") as Node2D
+	if spr == null:
+		return
+	if not spr.has_meta("home_y"):
+		spr.set_meta("home_y", spr.position.y)
+	var home_y: float = spr.get_meta("home_y")
+	var hop := spr.create_tween()
+	hop.tween_property(spr, "position:y", home_y - 7.0, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	hop.tween_property(spr, "position:y", home_y, 0.14).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+	var old := target.get_node_or_null("InteractBang")
+	if old:
+		old.queue_free()
+	var bang := Label.new()
+	bang.name = "InteractBang"
+	bang.text = "!"
+	bang.z_index = 30
+	bang.add_theme_font_size_override("font_size", 30)
+	bang.add_theme_color_override("font_color", Color(1.0, 0.86, 0.3))
+	bang.add_theme_color_override("font_outline_color", Color.BLACK)
+	bang.add_theme_constant_override("outline_size", 5)
+	var top_y: float = home_y - 30.0
+	var spr2d := spr as Sprite2D
+	if spr2d and spr2d.texture:
+		top_y = home_y - spr2d.texture.get_height() * spr2d.scale.y * 0.5 - 26.0
+	bang.position = Vector2(-5.0, top_y)
+	bang.scale = Vector2(0.4, 0.4)
+	target.add_child(bang)
+	var tw := bang.create_tween()
+	tw.tween_property(bang, "scale", Vector2(1.15, 1.15), 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(bang, "scale", Vector2.ONE, 0.08)
+	tw.tween_interval(0.7)
+	tw.tween_property(bang, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(bang.queue_free)
 
 func _get_closest_interactable() -> Node2D:
 	var candidates: Array[Node2D] = []

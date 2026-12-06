@@ -202,41 +202,38 @@ func _process(_delta: float) -> void:
 	if quest_label:
 		quest_label.text = _compute_current_objective()
 
+# Objectives only nudge: the actual "where / what" comes from talking to people.
 func _compute_current_objective() -> String:
 	var scene := get_tree().current_scene
 	var scene_path: String = scene.scene_file_path if scene else ""
 	if "Outside.tscn" in scene_path:
 		if not ("security_guard" in defeated_enemies):
-			return "Get past the Security Guard to enter B.A.S.I.C. Tower."
-		return "Enter the revolving door into the Lobby."
+			return "Get back into B.A.S.I.C. Tower. Somehow."
+		return "The way in is clear."
 	if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
-		return "Try out that spare pickaxe on a rock."
+		return "You've got a pickaxe now. BitCoin Guy said to try it on a rock..."
 	if "Lobby.tscn" in scene_path:
 		if not ("Janitor" in defeated_enemies) and not ("janitor_ambush" in defeated_enemies):
-			return "Head to the elevator to reach Floor 15."
-		return "Take the stairs up to Floor 15."
+			return "Find a way up to Floor 15."
+		return "The Janitor's not budging. There must be another way up."
 	if has_fixed_keycard and not ("ceo" in defeated_enemies):
 		if "CEORoom.tscn" in scene_path:
-			return "Confront the C.E.O. at the executive desk."
-		return "Unlock the CEO Stairs on Floor 15 and head to Floor 30!"
+			return "Find out who's really running B.A.S.I.C."
+		return "Your keycard is whole again. Somewhere on this floor needs it."
 	if not ("intern" in defeated_enemies):
-		return "Explore Floor 15 (Cubicles)."
+		return "Look around Floor 15."
 	var goals: Array[String] = []
-	if not ("accountant" in defeated_enemies):
-		if not has_physical_bitcoin:
-			goals.append("- Talk to BitCoin Guy to unlock F.U.N.D.")
-		else:
-			goals.append("- Enter F.U.N.D. Office & beat Finance Guy")
+	goals.append("- Talk to people on Floor 15. Someone always knows something.")
 	if not ("manager" in defeated_enemies):
-		if not has_manager_coffee:
-			goals.append("- Use Coffee Station (oat latte + Thermos)")
-		else:
-			goals.append("- Deliver oat latte to Manager's Office")
+		if has_manager_coffee:
+			goals.append("- Someone is waiting on that latte...")
+		elif "manager_latte_hint" in collected_items:
+			goals.append("- The Manager's latte order never arrived.")
 	if "accountant" in defeated_enemies and not has_tape_gun:
-		goals.append("- Grab the Tape Gun in F.U.N.D. Office")
-	if goals.is_empty() and cracked_keycards < 3:
-		goals.append("- Collect remaining Cracked Keycards (%d/3)" % cracked_keycards)
-	return "\n".join(goals) if not goals.is_empty() else "Head up the CEO Stairs to Floor 30!"
+		goals.append("- Finance Guy dropped something useful.")
+	if cracked_keycards > 0 and cracked_keycards < 3:
+		goals.append("- Keycard pieces found: %d/3" % cracked_keycards)
+	return "\n".join(goals)
 
 func _sync_hud_icons() -> void:
 	if not hud_icon_row:

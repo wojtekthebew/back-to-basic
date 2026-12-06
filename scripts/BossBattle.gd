@@ -1051,7 +1051,9 @@ func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float
 
 func reset_dodge_box(duration: float = 0.2) -> void:
 	set_no_box_mode(false)
-	set_box_top_open(phase_2_box_open)
+	# The box always comes back whole. The Phase 3 walk-up to the C.E.O. happens during
+	# Executive Review, which drops the box entirely (no-box mode), so it doesn't need the top open.
+	set_box_top_open(false)
 	await set_dodge_box(Vector2.ZERO, DEFAULT_BOX_SIZE, duration)
 
 func ease_soul_into_box(duration: float = 0.2) -> void:

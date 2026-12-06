@@ -1944,7 +1944,8 @@ static func _run_layoffs(battle: Control, box: Panel, speed_mult: float, debuffe
 static func _run_restructuring(battle: Control, box: Panel, speed_mult: float, debuffed: bool, show_crop_cursor: bool = false) -> void:
 	var waves := 3 if debuffed else 4
 	var safe_left := randf() < 0.5
-	var offset_x := (box.offset_left + box.offset_right) * 0.5
+	# set_dodge_box() takes an offset from the box's home centre, not a screen position
+	var offset_x: float = (box.offset_left + box.offset_right) * 0.5 - battle.box_home_center.x
 	for wave in range(waves):
 		var count := 4 if box.size.x >= 300.0 else 3
 		var col_w := box.size.x / count

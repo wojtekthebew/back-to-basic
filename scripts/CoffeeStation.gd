@@ -12,6 +12,8 @@ extends StaticBody2D
 @export var gives_manager_coffee: bool = true
 @export var manager_coffee_message: String = "A lone cup labelled MANAGER rattles off the counter onto the floor!"
 @export var drop_offset: Vector2 = Vector2(0, 48) # Where the cup lands, relative to the machine
+# The cup only pops out once Intern Sara (in the Manager's office) has told you the Manager is missing her latte
+@export var requires_flag: String = "manager_latte_hint"
 
 @onready var sprite: Sprite2D = $Sprite2D
 var used: bool = false
@@ -44,7 +46,7 @@ func interact(player: CharacterBody2D) -> void:
 		lines.append({"speaker": "", "text": "You also filled a Breakroom Thermos! (Unlocks COFFEE in battle: +30 HP, 2 sips per fight!)"})
 
 	# 3. Dispense the Manager's coffee once per run
-	var should_drop_coffee: bool = gives_manager_coffee and not _was_dispensed()
+	var should_drop_coffee: bool = gives_manager_coffee and not _was_dispensed() and (requires_flag == "" or requires_flag in GameState.collected_items)
 	if should_drop_coffee:
 		GameState.collected_items.append(_dispensed_flag())
 		lines.append({"speaker": "", "text": manager_coffee_message})
