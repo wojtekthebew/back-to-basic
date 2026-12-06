@@ -13,6 +13,7 @@ var facing_dir: Vector2 = Vector2.DOWN
 func _ready() -> void:
 	add_to_group("player") # Lets cutscene scripts (e.g. Intern Sam) find the player
 	interact_pivot.rotation = facing_dir.angle()
+	update_movement_visuals(Vector2.ZERO)
 
 	# Coming back from a fight in this same room: stand exactly where you were
 	if GameState.has_return_position and get_tree().current_scene and get_tree().current_scene.scene_file_path == GameState.return_scene_path:
@@ -41,24 +42,30 @@ func _physics_process(_delta: float) -> void:
 		interact_prompt.visible = _get_closest_interactable() != null
 
 func update_movement_visuals(dir: Vector2) -> void:
-	if dir == Vector2.ZERO:
-		if anim_sprite and anim_sprite.is_playing():
-			anim_sprite.stop()
-			anim_sprite.frame = 0
+	if dir != Vector2.ZERO:
+		if abs(dir.x) > abs(dir.y):
+			facing_dir = Vector2.RIGHT if dir.x > 0 else Vector2.LEFT
+		else:
+			facing_dir = Vector2.DOWN if dir.y > 0 else Vector2.UP
+		interact_pivot.rotation = facing_dir.angle()
+	var prefix: String = "walk_" if dir != Vector2.ZERO else "idle_"
+	_play_anim(prefix + _facing_suffix())
+
+func _facing_suffix() -> String:
+	if facing_dir == Vector2.UP:
+		return "up"
+	if facing_dir == Vector2.DOWN:
+		return "down"
+	return "side"
+
+func _play_anim(anim_name: String) -> void:
+	if not anim_sprite or not anim_sprite.sprite_frames:
 		return
-
-	var anim_name: String = "walk_down"
-	if abs(dir.x) > abs(dir.y):
-		facing_dir = Vector2.RIGHT if dir.x > 0 else Vector2.LEFT
-		anim_name = "walk_right" if dir.x > 0 else "walk_left"
-	else:
-		facing_dir = Vector2.DOWN if dir.y > 0 else Vector2.UP
-		anim_name = "walk_down" if dir.y > 0 else "walk_up"
-	interact_pivot.rotation = facing_dir.angle()
-
-	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation(anim_name):
-		if anim_sprite.animation != anim_name or not anim_sprite.is_playing():
-			anim_sprite.play(anim_name)
+	anim_sprite.flip_h = facing_dir == Vector2.RIGHT # side frames are drawn facing left
+	if not anim_sprite.sprite_frames.has_animation(anim_name):
+		return
+	if anim_sprite.animation != anim_name or not anim_sprite.is_playing():
+		anim_sprite.play(anim_name)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not can_move:
