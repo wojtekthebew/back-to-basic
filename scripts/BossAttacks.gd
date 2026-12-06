@@ -1069,7 +1069,7 @@ static func _run_blame_game(battle: Control, box: Panel, speed_mult: float, debu
 	ui_root.add_child(clue_lbl)
 
 	if battle.has_method("should_play_demo") and battle.should_play_demo("demo_intern_blame"):
-		clue_lbl.text = "TIP: DON'T TRUST HIS EXCUSES — HE TARGETS WHAT HE DENIES!"
+		clue_lbl.text = "TIP: DON'T TRUST HER EXCUSES — SHE TARGETS WHAT SHE DENIES!"
 		await battle.get_tree().create_timer(1.5 / speed_mult).timeout
 		if battle.is_turn_ended() or not is_instance_valid(ui_root) or ui_root.is_queued_for_deletion(): return
 		clue_lbl.text = ""

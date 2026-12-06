@@ -401,6 +401,7 @@ position = Vector2(577, 182)
 rotation = 1.5707964
 scale = Vector2(1, 7.96)
 target_enemy = NodePath("../TheAccountantBoss")
+ambush_id = "fund_ambush"
 speaker_name = "The Accountant"
 ambush_dialogue = Array[String](["Hold it! Nobody touches the Q4 spreadsheets!", "Step up to the trading desk—let's audit that cardboard box!"])
 
