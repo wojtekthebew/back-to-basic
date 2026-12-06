@@ -23,6 +23,7 @@
 [ext_resource type="Texture2D" uid="uid://eonaxfjxmear" path="res://assets/sprites/CharacterSprite/Manager.png" id="17_n20fp"]
 [ext_resource type="Texture2D" uid="uid://bj1ms4aktix84" path="res://assets/sprites/CharacterSprite/Intern 1.png" id="18_axmvt"]
 [ext_resource type="Texture2D" uid="uid://clsvbiukej1gs" path="res://assets/door2.png" id="21_ll7mc"]
+[ext_resource type="Script" path="res://scripts/SaraOfficeTalk.gd" id="40_saratalk"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w67fl"]
 size = Vector2(660, 20)
@@ -295,6 +296,9 @@ text = "Intern Sara"
 [node name="Intern1" type="Sprite2D" parent="Intern1Prop" unique_id=553183211]
 position = Vector2(-1, 1)
 texture = ExtResource("18_axmvt")
+
+[node name="SaraTalk" type="Area2D" parent="Intern1Prop" unique_id=1455002001]
+script = ExtResource("40_saratalk")
 
 [node name="CarpetLine" type="Node2D" parent="." unique_id=848683161]
 visible = false
