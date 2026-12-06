@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c7yknrxommw0j"]
+[gd_scene format=3 uid="uid://b8rsqiio68xp5"]
 
 [ext_resource type="Script" uid="uid://bgyd04xwakk34" path="res://scripts/main_menu.gd" id="1_yqorp"]
 [ext_resource type="Texture2D" uid="uid://btbxiq51ao6yk" path="res://assets/window 32.png" id="2_window"]
@@ -176,6 +176,7 @@ scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
 
 [node name="W6" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001016]
+modulate = Color(1, 1, 1, 0.5019608)
 position = Vector2(58, 520)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
@@ -214,7 +215,8 @@ theme_override_colors/font_color = Color(0.96, 0.82, 0.3, 0.95)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 16
-text = "\"You built it. Take it back.\""
+text = "(BIG AND SERIOUS IMPORTANT COMPANY)
+\"You built it. Take it back.\""
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Center/MainButtons" unique_id=1451001021]
