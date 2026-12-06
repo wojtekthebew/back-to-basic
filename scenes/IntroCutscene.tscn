@@ -1,6 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/intro_cutscene.gd" id="1_fgsq1"]
+[ext_resource type="Texture2D" path="res://assets/intro/panel_1_garage.jpg" id="2_p1"]
+[ext_resource type="Texture2D" path="res://assets/intro/panel_2_tower.jpg" id="3_p2"]
+[ext_resource type="Texture2D" path="res://assets/intro/panel_3_boardroom.jpg" id="4_p3"]
+[ext_resource type="Texture2D" path="res://assets/intro/panel_4_box.jpg" id="5_p4"]
+[ext_resource type="Texture2D" path="res://assets/intro/panel_5_outside.jpg" id="6_p5"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_comic"]
 bg_color = Color(0.03, 0.035, 0.055, 1)
@@ -16,6 +21,7 @@ anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_fgsq1")
+panels = Array[Texture2D]([ExtResource("2_p1"), ExtResource("3_p2"), ExtResource("4_p3"), ExtResource("5_p4"), ExtResource("6_p5")])
 
 [node name="Black" type="ColorRect" parent="." unique_id=420789815]
 layout_mode = 0
