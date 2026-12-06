@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://clocrvd6rc7ht"]
 
 [ext_resource type="PackedScene" uid="uid://dvdxne87u41jo" path="res://scenes/Player.tscn" id="1_62v84"]
-[ext_resource type="Script" path="res://scripts/LobbyWaterCutscene.gd" id="20_water"]
+[ext_resource type="Texture2D" uid="uid://dlx55go4btoux" path="res://assets/Tiles/tile1075.png" id="1_vig7l"]
 [ext_resource type="PackedScene" uid="uid://c115k8b8380v4" path="res://scenes/EnemyNPC.tscn" id="2_wb17c"]
 [ext_resource type="PackedScene" uid="uid://bk8s2o4a64eqr" path="res://scenes/InternAmbush.tscn" id="3_4fywh"]
 [ext_resource type="PackedScene" uid="uid://dldy7txtqauao" path="res://scenes/RoomDoor.tscn" id="4_d31rk"]
@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://ccyi1rlcafuy2" path="res://assets/sprites/CharacterSprite/Janitor.png" id="12_g8iik"]
 [ext_resource type="Texture2D" uid="uid://coxfsji10y42r" path="res://assets/door.png" id="14_fjet7"]
 [ext_resource type="Texture2D" uid="uid://b6pexg8jio1q0" path="res://assets/carpet hori 32.png" id="15_fjet7"]
+[ext_resource type="Script" uid="uid://dr7voxsdigit5" path="res://scripts/LobbyWaterCutscene.gd" id="20_water"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(10.676825, 14.406761)
@@ -124,6 +125,270 @@ offset_right = 349.0
 offset_bottom = 73.0
 scale = Vector2(9.36, 16.727364)
 color = Color(0.2159017, 0.21590173, 0.2159017, 1)
+
+[node name="Tile1075" type="Sprite2D" parent="ColorRect" unique_id=1913445570]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(5.021366, 38.02153)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1076" type="Sprite2D" parent="ColorRect" unique_id=1468728769]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.85043, 38.02153)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1077" type="Sprite2D" parent="ColorRect" unique_id=689835305]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.946583, 38.02153)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1078" type="Sprite2D" parent="ColorRect" unique_id=1982982453]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(35.042736, 38.02153)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1079" type="Sprite2D" parent="ColorRect" unique_id=2034707094]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(5.021366, 34.195465)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1080" type="Sprite2D" parent="ColorRect" unique_id=1799242023]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.85043, 34.195465)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1081" type="Sprite2D" parent="ColorRect" unique_id=109183370]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.946583, 34.195465)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1082" type="Sprite2D" parent="ColorRect" unique_id=318498425]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(35.042736, 34.195465)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1083" type="Sprite2D" parent="ColorRect" unique_id=1788129103]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(5.021366, 30.369398)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1084" type="Sprite2D" parent="ColorRect" unique_id=819176016]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.85043, 30.369398)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1085" type="Sprite2D" parent="ColorRect" unique_id=1359317281]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.946583, 30.369398)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1086" type="Sprite2D" parent="ColorRect" unique_id=651736530]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(35.042736, 30.369398)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1087" type="Sprite2D" parent="ColorRect" unique_id=2030082208]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(5.021366, 26.483551)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1088" type="Sprite2D" parent="ColorRect" unique_id=1088939788]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.85043, 26.483551)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1089" type="Sprite2D" parent="ColorRect" unique_id=691776221]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.946583, 26.483551)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1090" type="Sprite2D" parent="ColorRect" unique_id=1297486122]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(35.042736, 26.483551)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1091" type="Sprite2D" parent="ColorRect" unique_id=294505587]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(5.021366, 22.77705)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1092" type="Sprite2D" parent="ColorRect" unique_id=1287263235]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.85043, 22.77705)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1093" type="Sprite2D" parent="ColorRect" unique_id=1933383937]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.946583, 22.77705)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1094" type="Sprite2D" parent="ColorRect" unique_id=1653410557]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(35.042736, 22.77705)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1095" type="Sprite2D" parent="ColorRect" unique_id=104972802]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(5.021366, 19.190113)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1096" type="Sprite2D" parent="ColorRect" unique_id=2010035556]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.85043, 19.190113)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1097" type="Sprite2D" parent="ColorRect" unique_id=634063134]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.946583, 19.190113)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1098" type="Sprite2D" parent="ColorRect" unique_id=364924663]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(35.042736, 19.190113)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1099" type="Sprite2D" parent="ColorRect" unique_id=645007436]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(4.914528, 15.423829)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1100" type="Sprite2D" parent="ColorRect" unique_id=1791270586]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.743591, 15.423829)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1101" type="Sprite2D" parent="ColorRect" unique_id=1535392484]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.839745, 15.423829)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1102" type="Sprite2D" parent="ColorRect" unique_id=1879351263]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(34.935894, 15.423829)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1103" type="Sprite2D" parent="ColorRect" unique_id=59385168]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(5.021366, 11.777109)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1104" type="Sprite2D" parent="ColorRect" unique_id=1325504584]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.85043, 11.777109)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1105" type="Sprite2D" parent="ColorRect" unique_id=1380776027]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.946583, 11.777109)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1106" type="Sprite2D" parent="ColorRect" unique_id=1032463427]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(35.042736, 11.777109)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1107" type="Sprite2D" parent="ColorRect" unique_id=1994439353]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(5.021366, 7.951043)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1108" type="Sprite2D" parent="ColorRect" unique_id=1670404535]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.85043, 7.951043)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1109" type="Sprite2D" parent="ColorRect" unique_id=215579676]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.946583, 7.951043)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1110" type="Sprite2D" parent="ColorRect" unique_id=1877734678]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(35.042736, 7.951043)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1111" type="Sprite2D" parent="ColorRect" unique_id=1239461213]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(5.021366, 4.124977)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1112" type="Sprite2D" parent="ColorRect" unique_id=1596563310]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.85043, 4.124977)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1113" type="Sprite2D" parent="ColorRect" unique_id=1835518639]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.946583, 4.124977)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1114" type="Sprite2D" parent="ColorRect" unique_id=1747429140]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(35.042736, 4.124977)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1115" type="Sprite2D" parent="ColorRect" unique_id=799872381]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(5.021366, 0.23912907)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1116" type="Sprite2D" parent="ColorRect" unique_id=1630013640]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(14.85043, 0.23912907)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1117" type="Sprite2D" parent="ColorRect" unique_id=1225045261]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(24.946583, 0.23912907)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
+
+[node name="Tile1118" type="Sprite2D" parent="ColorRect" unique_id=1782719269]
+modulate = Color(1, 1, 1, 0.16862746)
+position = Vector2(35.042736, 0.23912907)
+scale = Vector2(0.32051283, 0.11956456)
+texture = ExtResource("1_vig7l")
 
 [node name="CarpetRunner" type="Node2D" parent="." unique_id=1441001001]
 
