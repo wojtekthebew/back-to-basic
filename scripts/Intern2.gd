@@ -50,6 +50,6 @@ func _play_scene() -> void:
 		"forfeit_immediately": true,
 		"personality_style": "intern",
 		"starter_dialogue": starter_lines,
-		"attacks": ["paper_jam"],
+		"attacks": ["paper_pile"],
 	}
 	GameState.start_battle_transition("res://scenes/BossBattle.tscn")
