@@ -104,7 +104,7 @@ fill_from = Vector2(0.85, 0.8207317)
 fill_to = Vector2(0.069512196, 0.13780488)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_byw3s"]
-radius = 18.027756
+radius = 8.5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter_bg"]
 bg_color = Color(0.06, 0.07, 0.1, 0.95)
@@ -556,19 +556,27 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="PlayerPad" type="Panel" parent="PokemonView" unique_id=887151663]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 175.0
-offset_top = 381.0
+offset_top = -267.0
 offset_right = 468.0
-offset_bottom = 437.0
+offset_bottom = -211.0
+grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_pad")
 
 [node name="EnemyPad" type="Panel" parent="PokemonView" unique_id=572607086]
-layout_mode = 0
-offset_left = 875.0
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -277.0
 offset_top = 290.0
-offset_right = 1075.0
+offset_right = -77.0
 offset_bottom = 348.0
+grow_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_pad")
 
 [node name="EnemyFarSprite" type="TextureRect" parent="PokemonView" unique_id=1514746224]
@@ -652,5 +660,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=1428001001]
+bus = &"Music"
 
 [node name="SFXPlayer" type="AudioStreamPlayer" parent="." unique_id=1428001002]
+bus = &"SFX"

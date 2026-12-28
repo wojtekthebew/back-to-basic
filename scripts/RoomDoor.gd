@@ -20,15 +20,19 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 func _on_body_entered(body: Node2D) -> void:
-	if trigger_on_touch and body is CharacterBody2D:
-		_attempt_transition(body as CharacterBody2D)
+	if not trigger_on_touch or not body.is_in_group("player"):
+		return
+	var player := body as CharacterBody2D
+	if player == null or not player.can_move or DialogueBox.is_active:
+		return
+	_attempt_transition(player)
 
 func interact(player: CharacterBody2D) -> void:
-	if not trigger_on_touch:
+	if not trigger_on_touch or not _has_required_key():
 		_attempt_transition(player)
 
 func _attempt_transition(player: CharacterBody2D) -> void:
-	if transitioning or target_scene == "":
+	if transitioning or GameState.is_transitioning or target_scene == "":
 		return
 
 	if not _has_required_key():

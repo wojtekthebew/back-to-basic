@@ -59,6 +59,7 @@ size = Vector2(16, 246)
 size = Vector2(30.545456, 34.28572)
 
 [node name="Outside" type="Node2D" unique_id=984264480]
+y_sort_enabled = true
 
 [node name="RoomBounds" type="StaticBody2D" parent="." unique_id=39505016]
 
@@ -87,6 +88,7 @@ position = Vector2(1155, 323.5)
 shape = SubResource("RectangleShape2D_g14qc")
 
 [node name="Background" type="Node2D" parent="." unique_id=332305767]
+z_index = -2
 
 [node name="Sidewalk2" type="ColorRect" parent="Background" unique_id=263507002]
 offset_left = -558.0
@@ -560,6 +562,7 @@ mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="Props" type="Node2D" parent="." unique_id=691193787]
+y_sort_enabled = true
 
 [node name="PlanterLeft" type="StaticBody2D" parent="Props" unique_id=1381709728]
 position = Vector2(85, 237)
@@ -768,6 +771,7 @@ vertical_alignment = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/NoExEmployeesSign" unique_id=1366338718]
 visible = false
 shape = SubResource("RectangleShape2D_j4vgv")
+disabled = true
 
 [node name="PlanterRight2" type="StaticBody2D" parent="Props" unique_id=593902122]
 position = Vector2(905, 237)
@@ -956,6 +960,7 @@ scale = Vector2(3, 3)
 texture = ExtResource("12_bush")
 
 [node name="RevolvingDoor" parent="." unique_id=1001734089 instance=ExtResource("2_3hn4u")]
+z_index = -1
 position = Vector2(576, 175.9)
 target_scene = "res://scenes/Rooms/Lobby.tscn"
 target_spawn_id = "from_outside"
@@ -972,7 +977,7 @@ texture = ExtResource("6_7b6eg")
 position = Vector2(576, 233.3)
 fight_texture = ExtResource("10_sec")
 fight_hurt_texture = ExtResource("11_sec_hurt")
-max_hp = 80
+max_hp = 60
 attack_damage = 10
 is_tutorial_fight = true
 personality_style = "guard"

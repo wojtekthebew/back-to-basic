@@ -12,6 +12,7 @@ extends StaticBody2D
 @export_group("Quest & Reward")
 @export var gives_reward_directly: bool = true
 @export_multiline var quest_dialogue: Array[String] = ["Here, take this BitCoin—go crash the F.U.N.D."]
+@export_multiline var in_progress_dialogue: Array[String] = ["Check the Lobby downstairs—that display case won't crack itself!"]
 @export var reward_unique_id: String = "physical_bitcoin"
 @export_enum("physical_bitcoin", "keycard", "tape_gun", "baton") var reward_type: String = "physical_bitcoin"
 @export_multiline var completed_dialogue: Array[String] = ["Good luck up there!"]
@@ -34,14 +35,24 @@ func interact(player: CharacterBody2D) -> void:
 		await DialogueBox.start_dialogue(_format(locked_dialogue), player)
 		return
 
-	# 3. Play quest dialogue and optionally grant reward directly
+	# 3. Already started quest, waiting for completion
+	if quest_id != "" and quest_id in GameState.started_quests and not has_reward:
+		await DialogueBox.start_dialogue(_format(in_progress_dialogue), player)
+		return
+
+	# 4. Play quest dialogue and optionally grant reward directly
 	await DialogueBox.start_dialogue(_format(quest_dialogue), player)
+	if not is_inside_tree() or not is_instance_valid(player):
+		return
 	if quest_id != "" and not (quest_id in GameState.started_quests):
 		GameState.started_quests.append(quest_id)
+		GameState.play_sfx(GameState.pickup_sfx)
 	if gives_reward_directly:
 		var item_msg := GameState.collect_item(reward_unique_id, reward_type)
 		if item_msg != "":
 			await DialogueBox.start_dialogue([{"speaker": "", "text": item_msg}], player)
+			if not is_inside_tree() or not is_instance_valid(player):
+				return
 
 func _format(raw: Array[String]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

@@ -10,7 +10,7 @@ extends Control
 	"Overnight, the tiny tool explodes into a thirty-story corporate empire.",
 	"Then the boardroom suits decide founders ask too many awkward questions.",
 	"They fire you on a Tuesday and hand you a single cardboard box.",
-	"Out on the sidewalk, you grip your cracked keycard. Time to take it back.",
+	"Out on the sidewalk, you stare at your empty lanyard. They snapped your keycard in three and kept the pieces.",
 ]
 @export var time_skip_text: String = "1 WEEK LATER"
 @export var time_skip_seconds: float = 1.5
@@ -41,7 +41,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_finish()
-	elif event.is_action_pressed("interact") and not busy:
+		return
+	var advance := event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed)
+	if advance and not busy:
 		get_viewport().set_input_as_handled()
 		if is_typing_caption:
 			_finish_caption_typing()

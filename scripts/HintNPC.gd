@@ -2,10 +2,7 @@
 extends StaticBody2D
 
 @export var npc_name: String = "Coworker"
-@export_multiline var dialogue_lines: Array[String] = [
-	"I saw a cracked keycard near the breakroom copier.",
-	"You'll need a tape gun if you want to piece three of those together."
-]
+@export_multiline var dialogue_lines: Array[String] = ["..."]
 
 func interact(player: CharacterBody2D) -> void:
 	var formatted: Array[Dictionary] = []

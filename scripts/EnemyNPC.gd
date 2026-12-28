@@ -105,6 +105,8 @@ func _ready() -> void:
 			queue_free()
 
 func interact(player: CharacterBody2D) -> void:
+	if triggered or GameState.is_transitioning:
+		return
 	if enemy_id in GameState.defeated_enemies and stay_after_defeat:
 		var post_lines: Array[Dictionary] = []
 		for line in post_defeat_dialogue:
@@ -114,8 +116,6 @@ func interact(player: CharacterBody2D) -> void:
 	var should_skip := skip_next_pre_dialogue
 	skip_next_pre_dialogue = false
 
-	if triggered:
-		return
 	triggered = true
 	player.can_move = false
 	if player.has_method("update_movement_visuals"):

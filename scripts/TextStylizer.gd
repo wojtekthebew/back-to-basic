@@ -14,8 +14,8 @@ const RULES: Array = [
 	["Security Baton", "#ffd84d"],
 	["Manager's office", "#ffd84d"],
 	["Breakroom Thermos", "#ffd84d"],
-	["the Accountant", "#ffd84d", true],
-	["the Manager", "#ffd84d", true],
+	["the Accountant", "#ffd84d"],
+	["the Manager", "#ffd84d"],
 	["KEEP MOVING!", "#fb923c"],
 	["BLUE = FREEZE", "#7dd3fc"],
 	["ORANGE = MOVE", "#fb923c"],
@@ -59,19 +59,49 @@ const RULES: Array = [
 	["WASD", "#ffd84d"],
 ]
 
+static var _regex_cache: Dictionary = {}
+
+static func _is_word_char(code: int) -> bool:
+	return (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122) or code == 95
+
+static func _escape_regex(phrase: String) -> String:
+	var escaped := ""
+	for i in range(phrase.length()):
+		var ch := phrase.substr(i, 1)
+		if ch in "\\.+*?^$()[]{}|":
+			escaped += "\\" + ch
+		else:
+			escaped += ch
+	return escaped
+
+static func _get_phrase_regex(phrase: String) -> RegEx:
+	if _regex_cache.has(phrase):
+		return _regex_cache[phrase]
+	var pattern := _escape_regex(phrase)
+	if phrase.length() > 0 and _is_word_char(phrase.unicode_at(0)):
+		pattern = "\\b" + pattern
+	if phrase.length() > 0 and _is_word_char(phrase.unicode_at(phrase.length() - 1)):
+		pattern = pattern + "\\b"
+	var rx := RegEx.new()
+	rx.compile(pattern)
+	_regex_cache[phrase] = rx
+	return rx
+
 static func stylize(raw: String, is_narration: bool = false) -> String:
 	var text: String = raw
 	var tokens: Array[String] = []
 	for rule in RULES:
 		var phrase: String = str(rule[0])
 		if phrase in text:
-			var idx: int = tokens.size()
-			var marker := "__T%d__" % idx
-			var tag := "[color=%s]%s[/color]" % [str(rule[1]), phrase]
-			if rule.size() > 2 and rule[2] == true: # third value true = bold too
-				tag = "[b]%s[/b]" % tag
-			tokens.append(tag)
-			text = text.replace(phrase, marker)
+			var rx := _get_phrase_regex(phrase)
+			if rx.search(text) != null:
+				var idx: int = tokens.size()
+				var marker := "__T%d__" % idx
+				var tag := "[color=%s]%s[/color]" % [str(rule[1]), phrase]
+				if rule.size() > 2 and rule[2] == true: # third value true = bold too
+					tag = "[b]%s[/b]" % tag
+				tokens.append(tag)
+				text = rx.sub(text, marker, true)
 	for i in range(tokens.size()):
 		text = text.replace("__T%d__" % i, tokens[i])
 	if is_narration:

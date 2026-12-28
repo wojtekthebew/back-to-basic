@@ -70,14 +70,16 @@ size = Vector2(184, 20)
 size = Vector2(34, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wxf4u"]
-size = Vector2(16, 420)
+size = Vector2(24, 560)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(195, 53)
 
 [node name="CEORoom" type="Node2D" unique_id=1520463811]
+y_sort_enabled = true
 
 [node name="Background" type="Node2D" parent="." unique_id=1226543644]
+z_index = -2
 
 [node name="OuterVoid" type="ColorRect" parent="Background" unique_id=125874685]
 offset_right = 1152.0
@@ -118,6 +120,7 @@ scale = Vector2(34.609375, 17.09375)
 texture = ExtResource("1_u5dep")
 
 [node name="SkylineWindow" type="Node2D" parent="." unique_id=1810294226]
+z_index = -1
 
 [node name="Placeholder" type="ColorRect" parent="SkylineWindow" unique_id=717552506]
 offset_left = 18.0
@@ -205,6 +208,7 @@ shape = SubResource("RectangleShape2D_e8oww")
 
 [node name="RedCarpet" type="ColorRect" parent="." unique_id=837590033]
 visible = false
+z_index = -1
 offset_left = 40.0
 offset_top = 334.0
 offset_right = 530.0
@@ -213,6 +217,7 @@ mouse_filter = 2
 color = Color(0.62, 0.15, 0.18, 1)
 
 [node name="CarpetRunner" type="Node2D" parent="." unique_id=1445001010]
+z_index = -1
 
 [node name="Carpet0" type="Sprite2D" parent="CarpetRunner" unique_id=1445001011]
 position = Vector2(68, 358)
@@ -285,6 +290,7 @@ scale = Vector2(1.8, 1.8)
 texture = ExtResource("12_carpet_h")
 
 [node name="PuttingGreen" type="Node2D" parent="." unique_id=1119747929]
+z_index = -1
 
 [node name="Placeholder" type="ColorRect" parent="PuttingGreen" unique_id=543126988]
 visible = false
@@ -321,6 +327,7 @@ scale = Vector2(11.020661, 12.286154)
 texture = ExtResource("3_7iq77")
 
 [node name="Props" type="Node2D" parent="." unique_id=653678557]
+y_sort_enabled = true
 
 [node name="Desk" type="StaticBody2D" parent="Props" unique_id=1098614041]
 position = Vector2(784, 344)
@@ -390,6 +397,7 @@ vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/SelfPortrait" unique_id=200030309]
 shape = SubResource("RectangleShape2D_ucfvo")
+disabled = true
 
 [node name="TrophyShelf" type="StaticBody2D" parent="Props" unique_id=240038027]
 visible = false
@@ -419,8 +427,10 @@ vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/TrophyShelf" unique_id=689433531]
 shape = SubResource("RectangleShape2D_7juiw")
+disabled = true
 
 [node name="SmallPainting" type="StaticBody2D" parent="Props" unique_id=1640154393]
+z_index = -1
 position = Vector2(410, 60)
 script = ExtResource("1_kyq6j")
 npc_name = ""
@@ -531,6 +541,7 @@ vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CEOLift" unique_id=1975269242]
 shape = SubResource("RectangleShape2D_73mpm")
+disabled = true
 
 [node name="CardboardCEO" type="StaticBody2D" parent="Props" unique_id=1328234143]
 z_index = 2
@@ -591,7 +602,7 @@ phase_3_attacks = Array[String](["executive_review"])
 phase_3_dialogue = Array[String](["NO MORE SCREEN-SHARING! LET'S TAKE THIS FULL SCREEN!"])
 break_box_in_phase_3 = true
 starter_dialogue = Array[String](["Can you hear me? I think you're on mute."])
-slap_story_dialogue = Array[String](["C.E.O.: Ow! You seriously climbed 30 floors just to interrupt my beach call?! | You: You put a cardboard cutout in your chair and ran our company from a laptop!", "C.E.O.: We didn't fire you out of malice—you just kept asking 'what does B.A.S.I.C. actually do?'! | You: Because we used to actually build things!", "C.E.O.: Wait—are you actually trying to take back the company?! We pivoted to synergy! | You: You pivoted to buzzwords and hotel Wi-Fi!", "C.E.O.: Fine! No more screen-sharing—let's see you walk up and say that to my face!"])
+slap_story_dialogue = Array[String](["C.E.O.: Ow! You seriously climbed 30 floors just to interrupt my beach call?! | You: You put a cardboard cutout in your chair and ran our company from a laptop!", "C.E.O.: We didn't fire you out of malice—you just kept asking 'what does B.A.S.I.C. actually do?'! | You: Because we used to actually build things!", "C.E.O.: Wait—are you actually trying to take back the company?! We pivoted to synergy! | You: You pivoted to buzzwords and hotel Wi-Fi!", "C.E.O.: Do you have ANY idea what my lawyers bill per minute?! Stop touching my monitor!"])
 hit_cap_dialogue = Array[String](["C.E.O.: Ouch! Looks like your connection is dropping—let's pause there!"])
 mid_fight_banter = Array[String](["Sorry, you cut out there.", "Let's circle back on that."])
 talk_responses = Array[String](["You: A cardboard cutout?! You replaced yourself with cardboard and left an open laptop! | C.E.O.: It's called 'Lean Executive Presence'! Keeps overhead at zero!", "You: Every floor below us is chaos—unpaid interns, fake charts, and an exhausted janitor! | C.E.O.: AND OUR VALUATION HAS NEVER BEEN HIGHER!", "You: We started B.A.S.I.C. in a garage to build real tools for people! | C.E.O.: Tools don't scale, buddy! Vibe-driven roadmaps scale!", "You: Log off. I'm taking the company back. | C.E.O.: YOUR CONNECTION IS BREAKING UP—LET'S TABLE THAT FOR Q5!"])
@@ -652,6 +663,7 @@ shape = SubResource("RectangleShape2D_wxf4u")
 position = Vector2(110, 358)
 
 [node name="StairsDown" parent="." unique_id=1001734089 instance=ExtResource("5_ijyoy")]
+z_index = -1
 position = Vector2(36, 358)
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
 target_spawn_id = "marker_ceo"
@@ -680,26 +692,31 @@ text = "STAIRS
 position = Vector2(110, 358)
 
 [node name="CalendarBoard" type="Sprite2D" parent="." unique_id=1653860058]
+z_index = -1
 position = Vector2(752.99994, 57)
 scale = Vector2(2.5588236, 2.1363637)
 texture = ExtResource("18_2uypc")
 
 [node name="BinderBlue" type="Sprite2D" parent="." unique_id=1853507995]
+z_index = 1
 position = Vector2(631, 330)
 scale = Vector2(2.590909, 2.75)
 texture = ExtResource("19_hmeky")
 
 [node name="BinderGreen" type="Sprite2D" parent="." unique_id=909727937]
+z_index = 2
 position = Vector2(630.75, 324)
 scale = Vector2(2.590909, 2.2500014)
 texture = ExtResource("20_u5dep")
 
 [node name="BinderRed" type="Sprite2D" parent="." unique_id=48285658]
+z_index = 3
 position = Vector2(630.75, 317.5)
 scale = Vector2(2.590909, 2.1249988)
 texture = ExtResource("21_xiggh")
 
 [node name="Document2" type="Sprite2D" parent="." unique_id=2101380618]
+z_index = 1
 position = Vector2(631, 363)
 scale = Vector2(3.7500114, 3.6944487)
 texture = ExtResource("22_5enuj")
@@ -710,11 +727,13 @@ scale = Vector2(0.9777748, 1.1503747)
 texture = ExtResource("23_41mw8")
 
 [node name="DigitalClock" type="Sprite2D" parent="." unique_id=2056049224]
+z_index = 1
 position = Vector2(937, 302)
 scale = Vector2(1.6578947, 2.8333333)
 texture = ExtResource("24_kmo8k")
 
 [node name="SmallPainting" type="StaticBody2D" parent="." unique_id=2020664355]
+z_index = -1
 position = Vector2(577, 58)
 script = ExtResource("1_kyq6j")
 npc_name = ""

@@ -14,10 +14,14 @@ extends StaticBody2D
 @onready var placeholder: ColorRect = get_node_or_null("Placeholder")
 @onready var status_label: Label = get_node_or_null("Label")
 
+var display_name: String = "Display Case"
 var hits_left: int = 3
 var breaking: bool = false
+var _home_x: float = 0.0
+var _shaking: bool = false
 
 func _ready() -> void:
+	_home_x = position.x
 	hits_left = hits_to_break
 	if rock_texture and sprite:
 		sprite.texture = rock_texture
@@ -32,7 +36,7 @@ func _ready() -> void:
 		queue_free()
 
 func interact(player: CharacterBody2D) -> void:
-	if breaking or hits_left <= 0:
+	if breaking or _shaking or hits_left <= 0:
 		return
 
 	if required_quest_id != "" and not (required_quest_id in GameState.started_quests):
@@ -40,11 +44,15 @@ func interact(player: CharacterBody2D) -> void:
 		return
 
 	hits_left -= 1
+	GameState.play_sfx_path("res://assets/audio/sfx/Hit.wav", -4.0)
 	await _play_hit_shake()
+	if not is_inside_tree() or not is_instance_valid(player):
+		return
 
 	if hits_left > 0:
 		if status_label:
 			status_label.text = "*CRACK!* (%d)" % hits_left
+			status_label.visible = true
 		return
 
 	breaking = true
@@ -55,16 +63,21 @@ func interact(player: CharacterBody2D) -> void:
 	await DialogueBox.start_dialogue([
 		{"speaker": "", "text": "*CRASH!* The display case shatters and the BitCoin rolls out!"}
 	], player)
+	if not is_inside_tree():
+		return
 
 	ItemDrops.spawn_drop(get_parent(), global_position, global_position + drop_offset, drop_unique_id, drop_type, true)
 	queue_free()
 
 func _play_hit_shake() -> void:
-	var orig_x: float = position.x
+	_shaking = true
 	modulate = Color(1.0, 0.75, 0.4)
 	var tween := create_tween()
-	tween.tween_property(self, "position:x", orig_x + 6.0, 0.04)
-	tween.tween_property(self, "position:x", orig_x - 6.0, 0.04)
-	tween.tween_property(self, "position:x", orig_x, 0.04)
+	tween.tween_property(self, "position:x", _home_x + 6.0, 0.04)
+	tween.tween_property(self, "position:x", _home_x - 6.0, 0.04)
+	tween.tween_property(self, "position:x", _home_x, 0.04)
 	await tween.finished
-	modulate = Color.WHITE
+	if is_inside_tree():
+		position.x = _home_x
+		modulate = Color.WHITE
+	_shaking = false

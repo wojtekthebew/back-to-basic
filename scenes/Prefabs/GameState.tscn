@@ -90,10 +90,12 @@ value = 100.0
 show_percentage = false
 
 [node name="ItemsLabel" type="Label" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001005]
+custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.91, 0.96, 1)
 theme_override_font_sizes/font_size = 12
 text = "Keycards: 0/3"
+autowrap_mode = 2
 
 [node name="IconRow" type="HBoxContainer" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001020]
 visible = false
@@ -172,9 +174,22 @@ layout_mode = 2
 [node name="VolumeLabel" type="Label" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow" unique_id=1427001013]
 custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
-text = "Volume"
+text = "Music"
 
 [node name="VolumeSlider" type="HSlider" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow" unique_id=1427001014]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+
+[node name="SFXRow" type="HBoxContainer" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001050]
+layout_mode = 2
+
+[node name="SFXLabel" type="Label" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/SFXRow" unique_id=1427001051]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "SFX"
+
+[node name="SFXSlider" type="HSlider" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/SFXRow" unique_id=1427001052]
 layout_mode = 2
 size_flags_horizontal = 3
 value = 100.0
@@ -232,6 +247,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BGMPlayer" type="AudioStreamPlayer" parent="." unique_id=1429001001]
+bus = &"Music"
 
 [node name="SFXPlayer" type="AudioStreamPlayer" parent="." unique_id=1429001002]
 process_mode = 3
+bus = &"SFX"

@@ -20,16 +20,20 @@ extends Area2D
 
 var triggered: bool = false
 
+func _set_reveal_target_active(active: bool) -> void:
+	if not is_instance_valid(reveal_target):
+		return
+	reveal_target.visible = active
+	for child in reveal_target.get_children():
+		if child is CollisionShape2D:
+			child.set_deferred("disabled", not active)
+
 func _apply_fallen_cardboard() -> void:
 	if is_instance_valid(focus_target):
 		focus_target.position += Vector2(64.0, 18.0)
 		focus_target.rotation_degrees = 90.0
 		focus_target.z_index = 0
-		var col := focus_target.get_node_or_null("CollisionShape2D") as CollisionShape2D
-		if col:
-			col.set_deferred("disabled", true)
-	if is_instance_valid(reveal_target):
-		reveal_target.visible = true
+	_set_reveal_target_active(true)
 
 func _ready() -> void:
 	if trigger_id in GameState.defeated_enemies:
@@ -37,26 +41,33 @@ func _ready() -> void:
 			_apply_fallen_cardboard()
 		queue_free()
 		return
-	if cardboard_drop_reveal and is_instance_valid(reveal_target):
-		reveal_target.visible = false
+	if cardboard_drop_reveal:
+		_set_reveal_target_active(false)
 	body_entered.connect(_on_body_entered)
 
 func _on_body_entered(body: Node2D) -> void:
-	if triggered or not (body is CharacterBody2D):
+	if triggered or not body.is_in_group("player"):
 		return
 	triggered = true
 	GameState.defeated_enemies.append(trigger_id)
 
 	var player := body as CharacterBody2D
+	if player == null:
+		return
 	player.can_move = false
+	GameState.in_cutscene = true
 	if player.has_method("update_movement_visuals"):
 		player.update_movement_visuals(Vector2.ZERO)
 
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
+	var cam_home: Vector2 = cam.position if cam else Vector2.ZERO
 	if cam and is_instance_valid(focus_target):
 		var pan_in := create_tween()
 		pan_in.tween_property(cam, "global_position", focus_target.global_position, 0.6).set_trans(Tween.TRANS_SINE)
 		await pan_in.finished
+		if not is_inside_tree() or not is_instance_valid(player):
+			GameState.in_cutscene = false
+			return
 
 	var formatted: Array[Dictionary] = []
 	for i in lines.size():
@@ -65,28 +76,47 @@ func _on_body_entered(body: Node2D) -> void:
 	if cardboard_drop_reveal and not formatted.is_empty():
 		var first_lines: Array[Dictionary] = [formatted[0]]
 		await DialogueBox.start_dialogue(first_lines)
+		if not is_inside_tree() or not is_instance_valid(player):
+			GameState.in_cutscene = false
+			return
 		if GameState.fade_rect:
 			GameState.fade_rect.visible = true
 			GameState.fade_rect.color = Color(0, 0, 0, 1)
 		GameState.play_sfx_path("res://assets/audio/sfx/Finance_Shelfdrop-attack.wav", -5.0)
-		await get_tree().create_timer(0.45).timeout
+		await get_tree().create_timer(0.45, false).timeout
+		if not is_inside_tree() or not is_instance_valid(player):
+			GameState.in_cutscene = false
+			return
 		_apply_fallen_cardboard()
 		if GameState.fade_rect:
 			var fade_tw := create_tween()
 			fade_tw.tween_property(GameState.fade_rect, "color:a", 0.0, 0.25)
 			await fade_tw.finished
+			if not is_inside_tree() or not is_instance_valid(player):
+				GameState.in_cutscene = false
+				return
 		var rest_lines: Array[Dictionary] = []
 		for i in range(1, formatted.size()):
 			rest_lines.append(formatted[i])
 		if not rest_lines.is_empty():
 			await DialogueBox.start_dialogue(rest_lines)
+			if not is_inside_tree() or not is_instance_valid(player):
+				GameState.in_cutscene = false
+				return
 	else:
 		await DialogueBox.start_dialogue(formatted)
+		if not is_inside_tree() or not is_instance_valid(player):
+			GameState.in_cutscene = false
+			return
 
-	if cam:
+	if is_instance_valid(cam):
 		var pan_back := create_tween()
-		pan_back.tween_property(cam, "position", Vector2.ZERO, 0.4)
+		pan_back.tween_property(cam, "position", cam_home, 0.4)
 		await pan_back.finished
+		if not is_inside_tree() or not is_instance_valid(player):
+			GameState.in_cutscene = false
+			return
 
+	GameState.in_cutscene = false
 	player.can_move = true
 	queue_free()

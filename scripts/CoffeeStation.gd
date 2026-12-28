@@ -16,7 +16,7 @@ extends StaticBody2D
 @export var requires_flag: String = "manager_latte_hint"
 
 @onready var sprite: Sprite2D = $Sprite2D
-var used: bool = false
+var display_name: String = "Coffee Machine"
 
 func _ready() -> void:
 	if station_texture:
@@ -30,14 +30,14 @@ func interact(player: CharacterBody2D) -> void:
 	var lines: Array[Dictionary] = []
 
 	# 1. Heal to full (or say you're already full / the pot is empty)
-	if used:
+	if one_time_use and _was_used():
 		lines.append({"speaker": "", "text": "The coffee pot is completely empty."})
 	elif GameState.player_hp >= GameState.player_max_hp:
 		lines.append({"speaker": "", "text": full_hp_message})
 	else:
 		GameState.player_hp = GameState.player_max_hp
-		if one_time_use:
-			used = true
+		if one_time_use and not _was_used():
+			GameState.collected_items.append(_used_flag())
 		lines.append({"speaker": "", "text": heal_message})
 
 	# 2. Unlock the Breakroom Thermos battle heal once per run
@@ -46,16 +46,25 @@ func interact(player: CharacterBody2D) -> void:
 		lines.append({"speaker": "", "text": "You also filled a Breakroom Thermos! (Unlocks COFFEE in battle: +30 HP, 2 sips per fight!)"})
 
 	# 3. Dispense the Manager's coffee once per run
-	var should_drop_coffee: bool = gives_manager_coffee and not _was_dispensed() and (requires_flag == "" or requires_flag in GameState.collected_items)
+	var has_coffee_hint: bool = (requires_flag == "") or (requires_flag in GameState.collected_items) or ("manager_latte_hint" in GameState.collected_items) or ("manager_yelled" in GameState.collected_items)
+	var should_drop_coffee: bool = gives_manager_coffee and not _was_dispensed() and has_coffee_hint
 	if should_drop_coffee:
 		GameState.collected_items.append(_dispensed_flag())
 		lines.append({"speaker": "", "text": manager_coffee_message})
 
 	await DialogueBox.start_dialogue(lines, player)
+	if not is_inside_tree():
+		return
 
 	# Pop the physical pickup onto the floor after the dialogue closes
 	if should_drop_coffee:
 		ItemDrops.spawn_drops(get_parent(), global_position, station_id, ["manager_coffee"], drop_offset, true)
+
+func _used_flag() -> String:
+	return station_id + "_used"
+
+func _was_used() -> bool:
+	return _used_flag() in GameState.collected_items
 
 func _dispensed_flag() -> String:
 	return station_id + "_dispensed"

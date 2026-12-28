@@ -177,6 +177,8 @@ static func play_hit_effect(battle: Control, target: TextureRect) -> void:
 		target.texture = normal_tex
 
 static func play_ceo_slap_payoff(battle: Control) -> void:
+	battle.undertale_view.visible = true
+	battle.pokemon_view.visible = false
 	# Freeze-frame impact + screen shake + pointer flying off
 	var hurt_tex: Texture2D = battle.enemy_data.get("fight_hurt_texture")
 	var top_hurt: Texture2D = battle.get_top_texture(true) if battle.has_method("get_top_texture") else hurt_tex
@@ -363,8 +365,8 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 			c_lbl.z_index = 23
 			var ctw := cyan_bar.create_tween()
 			ctw.tween_property(cyan_bar, "position:x", w + 10.0, 0.82)
-			await ctw.finished
-			if not is_instance_valid(holder) or battle.battle_over:
+			await battle.get_tree().create_timer(0.82).timeout
+			if not is_instance_valid(battle) or not is_instance_valid(holder) or battle.battle_over:
 				if is_instance_valid(holder): holder.queue_free()
 				return
 
@@ -378,9 +380,11 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 			o_lbl.z_index = 23
 			var otw := org_bar.create_tween()
 			otw.tween_property(org_bar, "position:x", -40.0, 0.82)
-			await otw.finished
+			await battle.get_tree().create_timer(0.82).timeout
 			if is_instance_valid(holder):
 				holder.queue_free()
+			if not is_instance_valid(battle) or battle.battle_over:
+				return
 
 		"demo_manager_p1":
 			var tag := _spawn_demo_tag(battle.undertale_view, battle.box_to_view(Vector2(65.0, -34.0)), "MY CALENDAR. MY MARGINS.", Color(1.0, 0.42, 0.42), 16)
@@ -413,13 +417,18 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 			holder.add_child(ptr)
 			var tw := ptr.create_tween()
 			tw.tween_property(ptr, "position:y", h + 6.0, 0.48)
-			await tw.finished
+			await battle.get_tree().create_timer(0.48).timeout
+			if not is_instance_valid(battle) or battle.battle_over:
+				if is_instance_valid(holder): holder.queue_free()
+				return
 			if battle.has_method("shake_box"):
 				battle.shake_box(6.0, 0.16)
 			await battle.set_dodge_box(Vector2(-32.0, 0.0), Vector2(w - 64.0, h), 0.24)
 			await battle.get_tree().create_timer(0.45).timeout
 			if is_instance_valid(holder):
 				holder.queue_free()
+			if not is_instance_valid(battle) or battle.battle_over:
+				return
 			await battle.reset_dodge_box(0.2)
 
 		"demo_ceo_p3":

@@ -2,3 +2,18 @@
 .godot/
 /android/
 .DS_Store
+
+# Build outputs and binaries
+build/
+exports/
+*.exe
+*.pck
+*.dll
+*.so
+*.dylib
+
+# Temporary and OS files
+*.tmp
+*.TMP
+*.truncated
+Thumbs.db

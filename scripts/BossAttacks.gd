@@ -4,12 +4,13 @@
 extends RefCounted
 
 const TextStylizer = preload("res://scripts/TextStylizer.gd")
+const BossPresentation = preload("res://scripts/BossPresentation.gd")
 const BATON_TEX: Texture2D = preload("res://assets/Baton 16.png")
 const FX = preload("res://scripts/BossFX.gd")
 # Bull / bear sprites: the first file that exists is used (see _beast_skin).
 const BEAST_ART := {
-	"bull": ["res://assets/bull.png", "res://assets/Bull.png", "res://assets/bull 32.png", "res://assets/Bull 32.png", "res://assets/sprites/bull.png", "res://assets/sprites/Bull.png"],
-	"bear": ["res://assets/bear.png", "res://assets/Bear.png", "res://assets/bear 32.png", "res://assets/Bear 32.png", "res://assets/sprites/bear.png", "res://assets/sprites/Bear.png"],
+	"bull": ["res://assets/bull.png"],
+	"bear": ["res://assets/bear.png"],
 }
 
 # Attack coroutines can resume after the battle scene is gone (Game Over / win scene change).
@@ -65,21 +66,24 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 					var start_x: float = -80.0 if from_left else box.size.x + 80.0
 					var end_x: float = box.size.x + 80.0 if from_left else -80.0
 					_spawn_coffee_order(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), 2.0 / speed_mult, orders[(i + n) % orders.size()])
-				FX.sfx("res://assets/audio/sfx/Manager_Coffee-attacks.wav" if i % 2 == 0 else "res://assets/audio/sfx/Manager_Coffee-attacks (1).wav", -5.0)
+				FX.sfx("res://assets/audio/sfx/Manager_Coffee-attacks.wav", -5.0)
 				if rush_mode and (i == 1 or i == 3):
 					var is_cyan := i == 1
 					var sweep_dur := (2.0 if debuffed else 1.55) / speed_mult
 					var col := Color(0.18, 0.90, 1.0, 0.86) if is_cyan else Color(1.0, 0.56, 0.14, 0.86)
 					var sx := -22.0 if is_cyan else box.size.x + 22.0
 					var ex := box.size.x + 22.0 if is_cyan else -22.0
-					var bar := _spawn_rect_bullet_to(battle, Vector2(sx, box.size.y * 0.5), Vector2(ex, box.size.y * 0.5), Vector2(32.0, box.size.y), sweep_dur, col)
+					var bar := _create_bullet_area(battle, Vector2(sx, box.size.y * 0.5), Vector2(32.0, box.size.y), col)
 					bar.set_meta("color_mode", "cyan" if is_cyan else "orange")
 					if battle.has_method("register_color_bullet"):
 						battle.register_color_bullet(bar)
 					var clbl := FX.outlined_label("ON HOLD! FREEZE" if is_cyan else "STAND-UP! MOVE!", 11, col.lightened(0.45))
 					clbl.position = Vector2(-50, -10)
 					bar.add_child(clbl)
+					await _telegraph_and_sweep(battle, bar, Vector2(ex, box.size.y * 0.5), sweep_dur)
+					if _dead(battle): return
 				await _tree().create_timer((1.05 if rush_mode else 0.8) / speed_mult).timeout
+			if _dead(battle): return
 			await _tree().create_timer(1.4 / speed_mult).timeout
 
 		"paper_jam", "paper_pile":
@@ -106,7 +110,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 			if _dead(battle): return
 
 		"stock_line", "market_crash":
-			await _run_stock_line(battle, box, speed_mult, 2, false, pattern == "market_crash")
+			await _run_stock_line(battle, box, speed_mult, 2, true, pattern == "market_crash")
 			if _dead(battle): return
 
 		"bear_and_bull":
@@ -122,7 +126,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				if is_bull:
 					# BULL: owns the top or bottom half, charges sideways
 					var half_y: float = box.size.y * (0.25 if randf() < 0.5 else 0.75)
-					var sz := Vector2(box.size.x * 0.36, box.size.y * 0.46)
+					var sz := Vector2(118.0, 104.0)
 					var from_left := randf() < 0.5
 					var start := Vector2(-sz.x * 0.5 - 12.0 if from_left else box.size.x + sz.x * 0.5 + 12.0, half_y)
 					var finish := Vector2(box.size.x + sz.x if from_left else -sz.x, half_y)
@@ -130,7 +134,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				else:
 					# BEAR: owns the left or right half, slams down
 					var half_x: float = box.size.x * (0.25 if randf() < 0.5 else 0.75)
-					var sz := Vector2(box.size.x * 0.46, box.size.y * 0.48)
+					var sz := Vector2(108.0, 112.0)
 					var start := Vector2(half_x, -sz.y * 0.5 - 12.0)
 					var finish := Vector2(half_x, box.size.y + sz.y)
 					await _telegraph_charge(battle, Vector2(half_x, box.size.y * 0.5), Vector2(sz.x, box.size.y), start, finish, sz, tint, 0.32 / speed_mult, kind, speed_mult)
@@ -218,6 +222,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 					tw.tween_interval(0.32)
 					tw.tween_callback(b.queue_free)
 				await _tree().create_timer(push_dur + 0.45).timeout
+			if _dead(battle): return
 			if labeled_blocks:
 				FX.sfx("res://assets/audio/sfx/Finance_Block-attack.wav", -5.0)
 
@@ -522,6 +527,9 @@ static func _run_flashlight_sweep(battle: Control, box: Panel, speed_mult: float
 # the rest of the game reuses. BLUE (cyan) = FREEZE (safe if you stand still in it),
 # ORANGE = MOVE (safe if you keep moving in it). Pass 1 blue, pass 2 orange, pass 3 flips mid-sweep.
 static func _run_tutorial_cone(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
+	if battle.get("turn_index") != null and int(battle.get("turn_index")) > 1:
+		await _run_flashlight_sweep(battle, box, speed_mult, debuffed)
+		return
 	var w: float = box.size.x
 	var h: float = box.size.y
 	var pivot_pos := Vector2(w * 0.5, -18.0) # the guard holds the flashlight just above the box
@@ -1013,19 +1021,7 @@ static func _set_blame_text(battle: Control, msg: String, shake_bubble: bool, fa
 	var bb: Control = battle.get("banter_bubble")
 	var bl: Control = battle.get("banter_label")
 	if bb and bl:
-		bl.set("bbcode_enabled", true)
-		bl.set("text", TextStylizer.stylize(msg, false))
-		bb.visible = true
-		if bl.has_method("get_parsed_text"):
-			bl.set("visible_ratio", 0.0)
-			var tw: Tween = bl.create_tween()
-			tw.tween_property(bl, "visible_ratio", 1.0, 0.25)
-		if shake_bubble:
-			var ox: float = bb.position.x
-			var shake: Tween = bb.create_tween().set_loops(10)
-			shake.tween_property(bb, "position:x", ox + 6.0, 0.035)
-			shake.tween_property(bb, "position:x", ox - 6.0, 0.035)
-			shake.tween_callback(func(): bb.position.x = ox)
+		BossPresentation.show_banter_live(battle, msg, shake_bubble)
 
 static func _run_blame_game(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
 	var zones := ["PRINTER", "COFFEE", "SERVERS"]
@@ -1509,15 +1505,18 @@ static func _run_wall_slam(battle: Control, box: Panel, speed_mult: float, debuf
 			var is_cyan := s % 2 == 0
 			var sweep_dur := (1.95 if debuffed else 1.55) / speed_mult
 			var col := Color(0.18, 0.90, 1.0, 0.88) if is_cyan else Color(1.0, 0.56, 0.14, 0.88)
-			var sx := -22.0 if is_cyan else w + 22.0
-			var ex := w + 22.0 if is_cyan else -22.0
-			var bar := _spawn_rect_bullet_to(battle, Vector2(sx, h * 0.5), Vector2(ex, h * 0.5), Vector2(32.0, h), sweep_dur, col)
+			var from_right: bool = true if wall == 0 else (false if wall == 1 else not is_cyan)
+			var sx := w + 22.0 if from_right else -22.0
+			var ex := -22.0 if from_right else w + 22.0
+			var bar := _create_bullet_area(battle, Vector2(sx, h * 0.5), Vector2(32.0, h), col)
 			bar.set_meta("color_mode", "cyan" if is_cyan else "orange")
 			if battle.has_method("register_color_bullet"):
 				battle.register_color_bullet(bar)
 			var lbl := FX.outlined_label("AUDIT FREEZE" if is_cyan else "LIQUIDATE! MOVE!", 11, col.lightened(0.45))
 			lbl.position = Vector2(-46, -10)
 			bar.add_child(lbl)
+			await _telegraph_and_sweep(battle, bar, Vector2(ex, h * 0.5), sweep_dur)
+			if _dead(battle): return
 			await _tree().create_timer(0.85 / speed_mult).timeout
 			if _dead(battle): return
 
@@ -1540,7 +1539,7 @@ static func _run_audit_waves(battle: Control, box: Panel, speed_mult: float, deb
 		_boss_cue(battle, Vector2(start_x, h * 0.5), "point", col)
 		FX.sfx("res://assets/audio/sfx/Finance_Gun-Freeze.wav" if is_cyan else "res://assets/audio/sfx/Finance_Gun-Move.wav", -5.0)
 		var dur := crossing * (1.55 if i == 0 else 1.0)
-		var beam := _spawn_rect_bullet_to(battle, Vector2(start_x, h * 0.5), Vector2(end_x, h * 0.5), Vector2(36.0, h), dur, col)
+		var beam := _create_bullet_area(battle, Vector2(start_x, h * 0.5), Vector2(36.0, h), col)
 		beam.set_meta("color_mode", "cyan" if is_cyan else "orange")
 		if battle.has_method("register_color_bullet"):
 			battle.register_color_bullet(beam)
@@ -1560,7 +1559,10 @@ static func _run_audit_waves(battle: Control, box: Panel, speed_mult: float, deb
 		lbl.pivot_offset = lbl.size * 0.5
 		lbl.rotation = -PI * 0.5
 		beam.add_child(lbl)
-		FX.trail(beam, Color(col.r, col.g, col.b, 0.5), 30, 4.0, 0.3, 15.0)
+		await _telegraph_and_sweep(battle, beam, Vector2(end_x, h * 0.5), dur)
+		if _dead(battle): return
+		if is_instance_valid(beam):
+			FX.trail(beam, Color(col.r, col.g, col.b, 0.5), 30, 4.0, 0.3, 15.0)
 
 		# Let the reminder and any reversing scan clear before the next rule.
 		var gap := (1.12 if debuffed else 0.92) / speed_mult
@@ -1844,6 +1846,8 @@ static func _run_office_maze(battle: Control, box: Panel, container: Node2D, spe
 
 	var delay := 1.9 if debuffed else 1.5
 	var spd := (34.0 if debuffed else 42.0) * speed_mult
+	if wall_dir == "bottom":
+		spd *= box.size.y / maxf(box.size.x, 1.0)
 	await _run_death_wall(battle, box, spd, delay / speed_mult, 10.5 / speed_mult, wall_dir)
 	if _dead(battle): return
 
@@ -1878,9 +1882,21 @@ static func _run_scope_creep(battle: Control, box: Panel, speed_mult: float, deb
 	var index := 0
 	for phase in range(shapes.size()):
 		var resize_t := 0.34 / speed_mult
+		for dock in docks:
+			if is_instance_valid(dock) and not dock.is_queued_for_deletion():
+				dock.modulate.a = 0.45
+				for ch in dock.get_children():
+					if ch is Area2D:
+						ch.set_deferred("monitoring", false)
 		battle.set_dodge_box(starts[phase], shapes[phase], resize_t)
 		await _tree().create_timer(resize_t).timeout
 		if _dead(battle): return
+		for dock in docks:
+			if is_instance_valid(dock) and not dock.is_queued_for_deletion():
+				dock.modulate.a = 1.0
+				for ch in dock.get_children():
+					if ch is Area2D:
+						ch.set_deferred("monitoring", true)
 		var count := 2 if debuffed or phase >= 2 else 3
 		battle.set_dodge_box(ends[phase], shapes[phase], count * 0.86 / speed_mult)
 		for i in range(count):
@@ -1913,13 +1929,12 @@ static func _run_scope_creep(battle: Control, box: Panel, speed_mult: float, deb
 	await _tree().create_timer(0.65 / speed_mult).timeout
 	if _dead(battle): return
 	var fade_t := 0.3 / speed_mult
-	var fade := battle.create_tween().set_parallel(true)
-	fade.tween_interval(fade_t)
 	for dock in docks:
 		if is_instance_valid(dock) and not dock.is_queued_for_deletion():
-			fade.tween_property(dock, "modulate:a", 0.0, fade_t)
-			fade.finished.connect(dock.queue_free)
-	await fade.finished
+			var dt := dock.create_tween()
+			dt.tween_property(dock, "modulate:a", 0.0, fade_t)
+			dt.tween_callback(dock.queue_free)
+	await _tree().create_timer(fade_t).timeout
 	if _dead(battle): return
 	await _tree().process_frame # Flush queued docks before the next move.
 	if _dead(battle): return
@@ -2000,9 +2015,10 @@ static func _run_restructuring(battle: Control, box: Panel, speed_mult: float, d
 				ptr.rotation = PI * 0.5
 				ptr.position = Vector2(cut_x, -6.0)
 				battle.bullet_container.add_child(ptr)
+				var ptr_t := 0.26 / speed_mult
 				var ptw := ptr.create_tween()
-				ptw.tween_property(ptr, "position:y", box.size.y + 4.0, 0.26 / speed_mult)
-				await ptw.finished
+				ptw.tween_property(ptr, "position:y", box.size.y + 4.0, ptr_t)
+				await _tree().create_timer(ptr_t).timeout
 				if is_instance_valid(strip): strip.queue_free()
 				if is_instance_valid(crop_lbl): crop_lbl.queue_free()
 				if is_instance_valid(ptr): ptr.queue_free()
@@ -2423,13 +2439,15 @@ static func _run_stock_line(battle: Control, box: Panel, speed_mult: float, wave
 			var bw: float = box.size.x
 			var bh: float = box.size.y
 			var rush_dur: float = 1.65 / speed_mult
-			var rush := _spawn_rect_bullet_to(battle, Vector2(-24.0, bh * 0.5), Vector2(bw + 24.0, bh * 0.5), Vector2(36.0, bh), rush_dur, Color(1.0, 0.56, 0.14, 0.88))
+			var rush := _create_bullet_area(battle, Vector2(-24.0, bh * 0.5), Vector2(36.0, bh), Color(1.0, 0.56, 0.14, 0.88))
 			rush.set_meta("color_mode", "orange")
 			if battle.has_method("register_color_bullet"):
 				battle.register_color_bullet(rush)
 			var rlbl := FX.outlined_label("BULL RUN! MOVE!", 11, Color(1.0, 0.82, 0.45))
 			rlbl.position = Vector2(-44, -10)
 			rush.add_child(rlbl)
+			await _telegraph_and_sweep(battle, rush, Vector2(bw + 24.0, bh * 0.5), rush_dur)
+			if _dead(battle): return
 			await _tree().create_timer(0.85 / speed_mult).timeout
 			if _dead(battle): break
 		var h: float = box.size.y
@@ -2578,10 +2596,11 @@ static func _telegraph_charge(battle: Control, warn_pos: Vector2, warn_size: Vec
 		flash.draw_rect(lane, color, false, 2.0)
 	)
 	battle.bullet_container.add_child(flash)
+	var warn_dur: float = 0.78 / clampf(speed_mult, 0.75, 1.15)
 	var fade := flash.create_tween()
-	fade.tween_property(flash, "modulate:a", 0.0, 0.5 / speed_mult).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fade.tween_property(flash, "modulate:a", 0.0, warn_dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	fade.tween_callback(flash.queue_free)
-	await _tree().create_timer(0.5 / speed_mult).timeout
+	await _tree().create_timer(warn_dur).timeout
 	if _dead(battle): return
 	var beast := _create_bullet_area(battle, start, size, color)
 	_beast_skin(beast, kind, size, finish.x < start.x)
@@ -3037,6 +3056,20 @@ static func _spawn_rect_bullet_to(battle: Control, start_pos: Vector2, end_pos: 
 	tw.tween_callback(area.queue_free)
 	return area
 
+static func _telegraph_and_sweep(battle: Control, bar: Area2D, end_pos: Vector2, sweep_dur: float, telegraph_dur: float = 0.38) -> void:
+	bar.monitoring = false
+	bar.modulate.a = 0.35
+	var warn_tw := bar.create_tween()
+	warn_tw.tween_property(bar, "modulate:a", 0.72, telegraph_dur)
+	await _tree().create_timer(telegraph_dur).timeout
+	if _dead(battle): return
+	if not is_instance_valid(bar): return
+	bar.monitoring = true
+	bar.modulate.a = 1.0
+	var sweep_tw := bar.create_tween()
+	sweep_tw.tween_property(bar, "position", end_pos, sweep_dur)
+	sweep_tw.tween_callback(bar.queue_free)
+
 # Swaps a bullet's placeholder block for the team's baton sprite (assets/Baton 16.png).
 # The sprite is drawn diagonally (bottom-left to top-right), so it is turned 45 degrees
 # to lie flat along the bullet's hitbox and scaled up to the hitbox length.
@@ -3173,13 +3206,15 @@ static func _run_mute_all(battle: Control, box: Panel, speed_mult: float, debuff
 		if _dead(battle): break
 		var sweep_dur := (1.95 if debuffed else 1.55) / speed_mult
 		var from_left := wave % 2 == 0
-		var bar := _spawn_rect_bullet_to(battle, Vector2(-24.0 if from_left else w + 24.0, h * 0.5), Vector2(w + 24.0 if from_left else -24.0, h * 0.5), Vector2(38.0, h), sweep_dur, Color(0.18, 0.90, 1.0, 0.88))
+		var bar := _create_bullet_area(battle, Vector2(-24.0 if from_left else w + 24.0, h * 0.5), Vector2(38.0, h), Color(0.18, 0.90, 1.0, 0.88))
 		bar.set_meta("color_mode", "cyan")
 		if battle.has_method("register_color_bullet"):
 			battle.register_color_bullet(bar)
 		var mlbl := FX.outlined_label("[MUTED] FREEZE!", 11, Color(0.6, 0.98, 1.0))
 		mlbl.position = Vector2(-46, -10)
 		bar.add_child(mlbl)
+		await _telegraph_and_sweep(battle, bar, Vector2(w + 24.0 if from_left else -24.0, h * 0.5), sweep_dur)
+		if _dead(battle): return
 		await _tree().create_timer(sweep_dur * 0.65).timeout
 		if _dead(battle): return
 
@@ -3218,8 +3253,8 @@ static func _run_cursor_drag(battle: Control, _box: Panel, speed_mult: float, de
 	for i in range(stops.size()):
 		if _dead(battle): break
 		var next_off: Vector2 = stops[(i + 1) % stops.size()]
-		var drag_t := 1.45 / speed_mult
-		battle.set_dodge_box(next_off, sz, drag_t)
+		var drag_t := 1.85 / speed_mult
+		battle.set_dodge_box(next_off, sz, drag_t, true)
 		for p in range(2):
 			if _dead(battle): break
 			var x_pos := randf_range(44.0, sz.x - 44.0)
@@ -3261,7 +3296,7 @@ static func _run_double_infinity(battle: Control, box: Panel, speed_mult: float,
 			orb.monitoring = false
 			orb.modulate.a = 0.3
 			var tw := orb.create_tween()
-			tw.tween_interval(0.26)
+			tw.tween_interval(0.42)
 			tw.tween_callback(func():
 				orb.monitoring = true
 				orb.modulate.a = 1.0

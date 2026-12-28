@@ -92,6 +92,8 @@ var color_bullets: Array[Area2D] = []
 var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
 var no_box_mode: bool = false
 var box_tween: Tween = null
+var _shake_tween: Tween = null
+var box_home_center: Vector2 = Vector2.ZERO
 var talk_mode: int = TalkMode.NORMAL
 var mode_select: OptionButton = null
 var running_move_token: int = -1 # run_token of the move whose script is still playing, -1 = none
@@ -259,13 +261,15 @@ func is_bullet_hit_valid(bullet: Area2D) -> bool:
 	return true
 
 func shake_box(strength: float = 5.0, duration: float = 0.14) -> void:
-	var orig := position
-	var tw := create_tween()
+	if is_instance_valid(_shake_tween):
+		_shake_tween.kill()
+	position = Vector2.ZERO
+	_shake_tween = create_tween()
 	var step := duration / 4.0
-	tw.tween_property(self, "position", orig + Vector2(strength, -strength * 0.5), step)
-	tw.tween_property(self, "position", orig + Vector2(-strength, strength * 0.5), step)
-	tw.tween_property(self, "position", orig + Vector2(strength * 0.5, 0.0), step)
-	tw.tween_property(self, "position", orig, step)
+	_shake_tween.tween_property(self, "position", Vector2(strength, -strength * 0.5), step)
+	_shake_tween.tween_property(self, "position", Vector2(-strength, strength * 0.5), step)
+	_shake_tween.tween_property(self, "position", Vector2(strength * 0.5, 0.0), step)
+	_shake_tween.tween_property(self, "position", Vector2.ZERO, step)
 
 func box_to_view(local_pos: Vector2) -> Vector2:
 	return dodge_box.position + local_pos
@@ -356,7 +360,11 @@ func _box_top() -> float:
 	var h: float = size.y if size.y > 0.0 else 648.0
 	return h + BOX_CENTER_Y - DEFAULT_BOX_SIZE.y * 0.5
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
 func _process(delta: float) -> void:
+	box_home_center = Vector2(0.0, BOX_CENTER_Y)
 	idle_time += delta
 	phase_2_box_open = no_box_mode
 	if enemy_top_sprite and enemy_top_sprite.visible:
@@ -435,7 +443,7 @@ func _execute_move(move_name: String, my_token: int) -> void:
 func set_dodge_box_size(target_size: Vector2, duration: float = 0.3) -> void:
 	await set_dodge_box(Vector2.ZERO, target_size, duration)
 
-func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float = 0.3) -> void:
+func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float = 0.3, carry_soul: bool = false) -> void:
 	if is_instance_valid(box_tween):
 		box_tween.kill()
 		box_tween = null
@@ -446,13 +454,17 @@ func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float
 	var target_t := BOX_CENTER_Y + center_offset.y - half_h
 	var target_b := BOX_CENTER_Y + center_offset.y + half_h
 	if duration <= 0.0:
+		var prev_box_pos := dodge_box.position
 		dodge_box.offset_left = target_l
 		dodge_box.offset_right = target_r
 		dodge_box.offset_top = target_t
 		dodge_box.offset_bottom = target_b
 		box_bullets.position = dodge_box.position
+		if carry_soul:
+			soul_player.position += dodge_box.position - prev_box_pos
 		_clamp_soul()
 		return
+	var prev_box_pos_ref := [dodge_box.position]
 	box_tween = create_tween().set_parallel(true)
 	box_tween.tween_property(dodge_box, "offset_left", target_l, duration)
 	box_tween.tween_property(dodge_box, "offset_right", target_r, duration)
@@ -460,6 +472,9 @@ func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float
 	box_tween.tween_property(dodge_box, "offset_bottom", target_b, duration)
 	box_tween.tween_method(func(_v: float):
 		box_bullets.position = dodge_box.position
+		if carry_soul:
+			soul_player.position += dodge_box.position - prev_box_pos_ref[0]
+		prev_box_pos_ref[0] = dodge_box.position
 		_clamp_soul()
 	, 0.0, 1.0, duration)
 	await box_tween.finished

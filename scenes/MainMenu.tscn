@@ -272,24 +272,6 @@ position = Vector2(576, 259)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
 
-[node name="W20" type="Sprite2D" parent="." unique_id=826654754]
-modulate = Color(1, 1, 1, 0.5019608)
-position = Vector2(496, 260)
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_window")
-
-[node name="W21" type="Sprite2D" parent="." unique_id=181525874]
-modulate = Color(1, 1, 1, 0.5)
-position = Vector2(658.00006, 259)
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_window")
-
-[node name="W22" type="Sprite2D" parent="." unique_id=1314974129]
-modulate = Color(1, 1, 1, 0.5)
-position = Vector2(576, 259)
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_window")
-
 [node name="W23" type="Sprite2D" parent="." unique_id=310922053]
 modulate = Color(1, 1, 1, 0.5019608)
 position = Vector2(425, 188)
@@ -475,9 +457,23 @@ layout_mode = 2
 [node name="VolumeLabel" type="Label" parent="Center/OptionsPanel/Margin/VBox/VolumeRow" unique_id=2007201247]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
-text = "Volume"
+text = "Music"
 
 [node name="VolumeSlider" type="HSlider" parent="Center/OptionsPanel/Margin/VBox/VolumeRow" unique_id=952412855]
+custom_minimum_size = Vector2(220, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+
+[node name="SFXRow" type="HBoxContainer" parent="Center/OptionsPanel/Margin/VBox" unique_id=1451001050]
+layout_mode = 2
+
+[node name="SFXLabel" type="Label" parent="Center/OptionsPanel/Margin/VBox/SFXRow" unique_id=1451001051]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "SFX"
+
+[node name="SFXSlider" type="HSlider" parent="Center/OptionsPanel/Margin/VBox/SFXRow" unique_id=1451001052]
 custom_minimum_size = Vector2(220, 24)
 layout_mode = 2
 size_flags_horizontal = 3

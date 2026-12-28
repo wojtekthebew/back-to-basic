@@ -41,6 +41,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_comic")
 
 [node name="PanelImage" type="TextureRect" parent="." unique_id=250635881]
+texture_filter = 2
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0

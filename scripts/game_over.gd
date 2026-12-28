@@ -46,11 +46,11 @@ func _ready() -> void:
 func _on_retry_pressed() -> void:
 	if returning:
 		return
-	returning = true
-	GameState.player_hp = GameState.player_max_hp
 	if GameState.active_enemy.is_empty():
 		_on_return_pressed()
 		return
+	returning = true
+	GameState.player_hp = GameState.player_max_hp
 	get_tree().change_scene_to_file("res://scenes/BossBattle.tscn")
 
 func _on_return_pressed() -> void:
@@ -65,7 +65,7 @@ func _on_return_pressed() -> void:
 		GameState.change_room(
 			loss_scene,
 			str(data.get("loss_spawn_id", "default")),
-			"",
+			str(data.get("loss_stair_text", "")),
 			int(data.get("loss_start_floor", 0)),
 			int(data.get("loss_end_floor", 0))
 		)

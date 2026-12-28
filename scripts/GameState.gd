@@ -34,6 +34,7 @@ const ITEM_INFO: Dictionary = {
 	"baton": {"name": "Security Baton", "icon": "res://assets/Baton 16.png"},
 	"physical_bitcoin": {"name": "BitCoin", "icon": "res://assets/Bitcoin 32.png"},
 	"manager_coffee": {"name": "Manager's Coffee", "icon": "res://assets/Coffee 32.png"},
+	"coffee_thermos": {"name": "Breakroom Thermos", "icon": "res://assets/sprites/coffee_mug.png"},
 	"security_keycard": {"name": "Security Keycard", "icon": ""},
 	"manager_access": {"name": "Manager's Office Clearance", "icon": ""},
 }
@@ -60,10 +61,16 @@ func get_item_icon(item_type: String) -> Texture2D:
 @onready var pause_menu: ColorRect = $OverworldLayer/PauseMenu
 @onready var pause_resume: Button = $OverworldLayer/PauseMenu/Center/Panel/VBox/ResumeButton
 @onready var pause_volume: HSlider = $OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow/VolumeSlider
+@onready var pause_sfx_volume: HSlider = $OverworldLayer/PauseMenu/Center/Panel/VBox/SFXRow/SFXSlider
 @onready var pause_fullscreen: CheckButton = $OverworldLayer/PauseMenu/Center/Panel/VBox/FullscreenCheck
 @onready var pause_menu_btn: Button = $OverworldLayer/PauseMenu/Center/Panel/VBox/MenuButton
 @onready var bgm_player: AudioStreamPlayer = get_node_or_null("BGMPlayer")
 @onready var sfx_player: AudioStreamPlayer = get_node_or_null("SFXPlayer")
+
+const SETTINGS_PATH := "user://settings.cfg"
+var music_volume: float = 100.0
+var sfx_volume: float = 100.0
+var is_fullscreen: bool = false
 
 const BGM_MENU := "res://assets/audio/Eric Skiff - Underclocked (Main Menu).mp3"
 const BGM_LOBBY := "res://assets/audio/A Lonely Cherry Tree (Lobby room music).mp3"
@@ -76,6 +83,9 @@ const BGM_CEO := "res://assets/audio/Jorge Hernandez - Chopsticks (CEO room offi
 @export var pickup_sfx: AudioStream
 
 var is_transitioning: bool = false
+var in_cutscene: bool = false
+var _battle_music_ducked: bool = false
+var _battle_music_base_db: float = 0.0
 var _last_hud_icons: Array[String] = []
 var _current_bgm_path: String = ""
 var _last_bgm_scene: String = ""
@@ -85,9 +95,11 @@ var _sfx_cache: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_bind_wasd_and_arrows()
+	load_settings()
 	for i in range(8):
 		var p := AudioStreamPlayer.new()
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
+		p.bus = &"SFX"
 		add_child(p)
 		_sfx_pool.append(p)
 	if battle_flash_sfx == null and ResourceLoader.exists("res://assets/audio/sfx/SFX_RetroSinglev4.wav"):
@@ -95,8 +107,9 @@ func _ready() -> void:
 	if pickup_sfx == null and ResourceLoader.exists("res://assets/audio/sfx/SFX_RetroSinglev3.wav"):
 		pickup_sfx = load("res://assets/audio/sfx/SFX_RetroSinglev3.wav") as AudioStream
 	pause_resume.pressed.connect(func(): _set_paused(false))
-	pause_volume.value_changed.connect(_on_volume_changed)
-	pause_fullscreen.toggled.connect(func(on: bool): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED))
+	pause_volume.value_changed.connect(set_music_volume)
+	pause_sfx_volume.value_changed.connect(set_sfx_volume)
+	pause_fullscreen.toggled.connect(set_fullscreen)
 	pause_menu_btn.pressed.connect(_on_quit_to_menu)
 	_sync_scene_bgm()
 
@@ -211,7 +224,7 @@ func _compute_current_objective() -> String:
 			return "Get back into B.A.S.I.C. Tower. Somehow."
 		return "The way in is clear."
 	if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
-		return "You've got a pickaxe now. Something around here is begging to be cracked open..."
+		return "You've got a pickaxe now. Something downstairs in the Lobby is begging to be cracked open..."
 	if "Lobby.tscn" in scene_path:
 		if not ("Janitor" in defeated_enemies) and not ("janitor_ambush" in defeated_enemies):
 			return "Find a way up to Floor 15."
@@ -231,8 +244,10 @@ func _compute_current_objective() -> String:
 			goals.append("- The Manager's oat latte never arrived. The breakroom machine might help.")
 		elif "manager_yelled" in collected_items:
 			goals.append("- The Manager is chewing out Intern Sara. Maybe Sara knows why.")
-	if "accountant" in defeated_enemies and not has_tape_gun:
+	if "accountant" in defeated_enemies and (not has_tape_gun or not ("accountant_drop_1" in collected_items)):
 		goals.append("- Finance Guy dropped something useful.")
+	if "manager" in defeated_enemies and not ("manager_drop_0" in collected_items):
+		goals.append("- The Manager dropped a keycard piece in her office.")
 	if cracked_keycards > 0 and cracked_keycards < 3:
 		goals.append("- Keycard pieces found: %d/3" % cracked_keycards)
 	return "\n".join(goals)
@@ -251,6 +266,8 @@ func _sync_hud_icons() -> void:
 		icons.append("tape_gun")
 	if has_manager_coffee:
 		icons.append("manager_coffee")
+	if has_coffee_thermos:
+		icons.append("coffee_thermos")
 	if has_baton:
 		icons.append("baton")
 	if icons == _last_hud_icons:
@@ -271,10 +288,23 @@ func _sync_hud_icons() -> void:
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hud_icon_row.add_child(rect)
 
+func _can_pause_current_scene() -> bool:
+	if _is_in_overworld_room():
+		return true
+	var scene := get_tree().current_scene
+	return scene != null and "BossBattle.tscn" in scene.scene_file_path
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _is_in_overworld_room() and not is_transitioning:
+	if event.is_action_pressed("ui_cancel") and _can_pause_current_scene() and not is_transitioning and not in_cutscene:
+		if fade_rect and fade_rect.color.a > 0.01:
+			return
 		if DialogueBox.is_active and not pause_menu.visible:
 			return
+		var scene := get_tree().current_scene
+		if not pause_menu.visible and scene != null and "BossBattle.tscn" in scene.scene_file_path:
+			var talk_menu = scene.get("talk_choice_menu")
+			if talk_menu != null and talk_menu.visible:
+				return
 		get_viewport().set_input_as_handled()
 		_set_paused(not pause_menu.visible)
 
@@ -283,14 +313,68 @@ func _set_paused(paused: bool) -> void:
 	get_tree().paused = paused
 	if bgm_player:
 		bgm_player.volume_db = -8.0 if paused else 0.0
+	var scene := get_tree().current_scene
+	if scene != null and "BossBattle.tscn" in scene.scene_file_path:
+		var battle_music = scene.get("music_player")
+		if battle_music is AudioStreamPlayer:
+			if paused:
+				if not _battle_music_ducked:
+					_battle_music_base_db = battle_music.volume_db
+					_battle_music_ducked = true
+				battle_music.volume_db = _battle_music_base_db - 8.0
+			elif _battle_music_ducked:
+				battle_music.volume_db = _battle_music_base_db
+				_battle_music_ducked = false
+	elif not paused:
+		_battle_music_ducked = false
 	if paused:
-		pause_volume.value = db_to_linear(AudioServer.get_bus_volume_db(0)) * 100.0
-		pause_fullscreen.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		pause_volume.set_value_no_signal(music_volume)
+		pause_sfx_volume.set_value_no_signal(sfx_volume)
+		pause_fullscreen.set_pressed_no_signal(is_fullscreen)
 		pause_resume.grab_focus()
 
-func _on_volume_changed(value: float) -> void:
-	AudioServer.set_bus_volume_db(0, linear_to_db(max(value / 100.0, 0.0001)))
-	AudioServer.set_bus_mute(0, value <= 0.0)
+func _apply_bus_volume(bus_name: String, val: float) -> void:
+	var idx: int = AudioServer.get_bus_index(bus_name)
+	if idx == -1:
+		idx = 0
+	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(val / 100.0, 0.0001)))
+	AudioServer.set_bus_mute(idx, val <= 0.0)
+
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) == OK:
+		music_volume = clampf(float(cfg.get_value("audio", "music_volume", 100.0)), 0.0, 100.0)
+		sfx_volume = clampf(float(cfg.get_value("audio", "sfx_volume", 100.0)), 0.0, 100.0)
+		is_fullscreen = bool(cfg.get_value("display", "fullscreen", false))
+	_apply_bus_volume("Music", music_volume)
+	_apply_bus_volume("SFX", sfx_volume)
+	var target_mode := DisplayServer.WINDOW_MODE_FULLSCREEN if is_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != target_mode:
+		DisplayServer.window_set_mode(target_mode)
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("audio", "music_volume", music_volume)
+	cfg.set_value("audio", "sfx_volume", sfx_volume)
+	cfg.set_value("display", "fullscreen", is_fullscreen)
+	cfg.save(SETTINGS_PATH)
+
+func set_music_volume(val: float) -> void:
+	music_volume = clampf(val, 0.0, 100.0)
+	_apply_bus_volume("Music", music_volume)
+	save_settings()
+
+func set_sfx_volume(val: float) -> void:
+	sfx_volume = clampf(val, 0.0, 100.0)
+	_apply_bus_volume("SFX", sfx_volume)
+	save_settings()
+
+func set_fullscreen(on: bool) -> void:
+	is_fullscreen = on
+	var target_mode := DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != target_mode:
+		DisplayServer.window_set_mode(target_mode)
+	save_settings()
 
 func _on_quit_to_menu() -> void:
 	_set_paused(false)
@@ -315,7 +399,17 @@ func reset() -> void:
 	seen_tutorials.clear()
 	active_enemy = {}
 	just_defeated = ""
+	return_position = Vector2.ZERO
 	has_return_position = false
+	is_transitioning = false
+	in_cutscene = false
+	_battle_music_ducked = false
+	if fade_rect:
+		fade_rect.color = Color(0, 0, 0, 0)
+		fade_rect.visible = false
+	if stair_label:
+		stair_label.modulate.a = 0.0
+	DialogueBox.force_close()
 
 func collect_item(unique_id: String, item_type: String) -> String:
 	if unique_id in collected_items:
@@ -357,6 +451,7 @@ func collect_item(unique_id: String, item_type: String) -> String:
 func change_room(scene_path: String, spawn_id: String, show_text: String = "", start_floor: int = 0, end_floor: int = 0) -> void:
 	if is_transitioning:
 		return
+	DialogueBox.force_close()
 	is_transitioning = true
 	next_spawn_id = spawn_id
 	get_tree().paused = true
@@ -399,6 +494,7 @@ func change_room(scene_path: String, spawn_id: String, show_text: String = "", s
 func start_battle_transition(battle_scene_path: String) -> void:
 	if is_transitioning:
 		return
+	DialogueBox.force_close()
 	is_transitioning = true
 	get_tree().paused = true
 	stop_bgm()
@@ -480,3 +576,13 @@ func _bind_wasd_and_arrows() -> void:
 					var k := InputEventKey.new()
 					k.physical_keycode = key
 					InputMap.action_add_event(action, k)
+	if InputMap.has_action("interact"):
+		for key: Key in [KEY_ENTER, KEY_KP_ENTER]:
+			var already := false
+			for ev in InputMap.action_get_events("interact"):
+				if ev is InputEventKey and (ev.physical_keycode == key or ev.keycode == key):
+					already = true
+			if not already:
+				var k := InputEventKey.new()
+				k.physical_keycode = key
+				InputMap.action_add_event("interact", k)

@@ -47,10 +47,7 @@ size = Vector2(149, 21)
 size = Vector2(96, 36)
 
 [node name="Lobby" type="Node2D" unique_id=159663435]
-
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1996890789]
-offset_right = 40.0
-offset_bottom = 40.0
+y_sort_enabled = true
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=2017982976]
 position = Vector2(683, 1)
@@ -86,6 +83,7 @@ skew = -3.2901764e-05
 shape = SubResource("RectangleShape2D_6xxx0")
 
 [node name="Wall" type="ColorRect" parent="." unique_id=1862989327]
+z_index = -2
 offset_left = 288.0
 offset_top = -27.999998
 offset_right = 705.0
@@ -119,6 +117,7 @@ scale = Vector2(0.96, 1.8727968)
 color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=644212757]
+z_index = -2
 offset_left = 309.0
 offset_top = 33.0
 offset_right = 349.0
@@ -391,6 +390,7 @@ scale = Vector2(0.32051283, 0.11956456)
 texture = ExtResource("1_vig7l")
 
 [node name="CarpetRunner" type="Node2D" parent="." unique_id=1441001001]
+z_index = -1
 
 [node name="Carpet0" type="Sprite2D" parent="CarpetRunner" unique_id=1441001002]
 position = Vector2(498, 240)
@@ -446,12 +446,10 @@ texture = ExtResource("9_carpet_v")
 script = ExtResource("20_water")
 
 [node name="Props" type="Node2D" parent="." unique_id=1441001010]
+y_sort_enabled = true
 
 [node name="ReceptionDesk" type="StaticBody2D" parent="Props" unique_id=1441001011]
 position = Vector2(643, 243)
-script = ExtResource("8_hint")
-npc_name = ""
-dialogue_lines = Array[String]([])
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/ReceptionDesk" unique_id=1441001012]
 scale = Vector2(2.5, 2.5)
@@ -513,20 +511,6 @@ scale = Vector2(2.2, 2.2)
 texture = ExtResource("11_sofa")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LobbySofa2" unique_id=802252522]
-shape = SubResource("RectangleShape2D_sofa")
-
-[node name="LobbySofa3" type="StaticBody2D" parent="Props" unique_id=704135337]
-position = Vector2(419, 35)
-scale = Vector2(0.90361, 0.49819872)
-script = ExtResource("8_hint")
-npc_name = ""
-dialogue_lines = Array[String](["A lobby sofa that costs more than your first salary."])
-
-[node name="Sprite2D" type="Sprite2D" parent="Props/LobbySofa3" unique_id=1592116056]
-scale = Vector2(2.2, 2.2)
-texture = ExtResource("11_sofa")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LobbySofa3" unique_id=279690885]
 shape = SubResource("RectangleShape2D_sofa")
 
 [node name="LobbySofa4" type="StaticBody2D" parent="Props" unique_id=151357988]
@@ -599,7 +583,7 @@ max_hp = 100
 attack_damage = 100
 undodgeable_wipe = true
 use_slap_meter = false
-starter_dialogue = Array[String](["You cant be here man"])
+starter_dialogue = Array[String](["You can't be here, man"])
 talk_responses = Array[String](["You: Look, I co-founded this place—can I just take the elevator? | Janitor: Floor's wet, boss. Stairs are around back."])
 player_loss_dialogue = Array[String](["Take the stairs dude."])
 stay_after_defeat = true
@@ -630,6 +614,7 @@ position = Vector2(355, 342)
 scale = Vector2(1.7666184, 1.7985767)
 
 [node name="Lift" type="StaticBody2D" parent="." unique_id=1421003010]
+z_index = -1
 position = Vector2(499, 20)
 script = ExtResource("8_hint")
 npc_name = ""
@@ -679,6 +664,7 @@ position = Vector2(498, 632)
 position = Vector2(640, 99)
 
 [node name="OutsideDoor" parent="." unique_id=1421003002 instance=ExtResource("4_d31rk")]
+z_index = -1
 position = Vector2(496, 685)
 scale = Vector2(3, 1)
 target_scene = "res://scenes/Rooms/Outside.tscn"
@@ -688,10 +674,13 @@ target_spawn_id = "from_lobby"
 texture = ExtResource("15_fjet7")
 
 [node name="Stairs" parent="." unique_id=1001734089 instance=ExtResource("4_d31rk")]
+z_index = -1
 position = Vector2(686, 99)
 scale = Vector2(1, 3.04)
 target_scene = "uid://dri0p3s6o2y0g"
 target_spawn_id = "marker_stairs"
+start_floor = 2
+end_floor = 15
 
 [node name="ColorRect" type="ColorRect" parent="Stairs" unique_id=1401578107]
 offset_left = -2.0
