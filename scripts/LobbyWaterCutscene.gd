@@ -40,8 +40,8 @@ func _exit_tree() -> void:
 		GameState.in_cutscene = false
 
 func _ready() -> void:
-	var lost_to_janitor: bool = ("Janitor" in GameState.defeated_enemies) or ("janitor_ambush" in GameState.defeated_enemies)
-	if not lost_to_janitor or DONE_FLAG in GameState.collected_items:
+	var lost_to_janitor: bool = ("Janitor" in GameState.defeated_enemies) or GameState.has_event("janitor_ambush")
+	if not lost_to_janitor or GameState.has_flag(DONE_FLAG):
 		queue_free()
 		return
 	await get_tree().process_frame
@@ -70,7 +70,7 @@ func _ready() -> void:
 		return
 
 	var janitor := get_node_or_null(janitor_path) as Node2D
-	GameState.collected_items.append(DONE_FLAG)
+	GameState.set_flag(DONE_FLAG)
 	_player_sprite = _player.get_node_or_null("AnimatedSprite2D") as Node2D
 	if _player_sprite:
 		_sprite_home = _player_sprite.position

@@ -40,7 +40,7 @@ func interact(player: CharacterBody2D) -> void:
 		GameState.player_hp = GameState.player_max_hp
 		did_heal = true
 		if one_time_use and not _was_used():
-			GameState.collected_items.append(_used_flag())
+			GameState.set_flag(_used_flag())
 		lines.append({"speaker": "", "text": heal_message})
 
 	# 2. Unlock the Breakroom Thermos battle heal once per run
@@ -57,13 +57,13 @@ func interact(player: CharacterBody2D) -> void:
 		_spawn_float_label("+THERMOS", Color(0.98, 0.86, 0.36), player)
 
 	# 3. Dispense the Manager's coffee once per run (or remind player if it's still on the floor)
-	var has_coffee_hint: bool = (requires_flag == "") or (requires_flag in GameState.collected_items) or ("manager_latte_hint" in GameState.collected_items) or ("manager_yelled" in GameState.collected_items) or ("coffee_rumor_heard" in GameState.collected_items)
+	var has_coffee_hint: bool = (requires_flag == "") or GameState.has_flag(requires_flag) or GameState.has_flag("manager_latte_hint") or GameState.has_flag("manager_yelled") or GameState.has_flag("coffee_rumor_heard")
 	var should_drop_coffee: bool = gives_manager_coffee and not _was_dispensed() and has_coffee_hint
 	var drop_id: String = "%s_drop_0" % station_id
 	if should_drop_coffee:
-		GameState.collected_items.append(_dispensed_flag())
+		GameState.set_flag(_dispensed_flag())
 		lines.append({"speaker": "", "text": manager_coffee_message})
-	elif gives_manager_coffee and _was_dispensed() and not (drop_id in GameState.collected_items) and not GameState.has_manager_coffee and not ("manager_coffee_delivered" in GameState.collected_items):
+	elif gives_manager_coffee and _was_dispensed() and not (drop_id in GameState.collected_items) and not GameState.has_manager_coffee and not GameState.has_flag("manager_coffee_delivered"):
 		lines.append({"speaker": "", "text": "The oat latte is sitting right next to the machine!"})
 
 	await DialogueBox.start_dialogue(lines, player)
@@ -98,10 +98,10 @@ func _used_flag() -> String:
 	return station_id + "_used"
 
 func _was_used() -> bool:
-	return _used_flag() in GameState.collected_items
+	return GameState.has_flag(_used_flag())
 
 func _dispensed_flag() -> String:
 	return station_id + "_dispensed"
 
 func _was_dispensed() -> bool:
-	return _dispensed_flag() in GameState.collected_items
+	return GameState.has_flag(_dispensed_flag())

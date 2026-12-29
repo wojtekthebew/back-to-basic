@@ -31,7 +31,7 @@ func _ready() -> void:
 			placeholder.visible = false
 
 	# Already smashed earlier in this run: keep uncollected coin on floor, remove rock
-	if rock_id in GameState.collected_items or drop_unique_id in GameState.collected_items:
+	if GameState.has_flag(rock_id) or drop_unique_id in GameState.collected_items:
 		if not (drop_unique_id in GameState.collected_items):
 			ItemDrops.spawn_drop(get_parent(), global_position, global_position + drop_offset, drop_unique_id, drop_type, false)
 		queue_free()
@@ -68,7 +68,7 @@ func interact(player: CharacterBody2D) -> void:
 		return
 
 	breaking = true
-	GameState.collected_items.append(rock_id)
+	GameState.set_flag(rock_id)
 	GameState.play_sfx_path("res://assets/audio/sfx/Hit_Critical.wav", -6.0, 1.0)
 	_spawn_shatter_burst()
 	visible = false

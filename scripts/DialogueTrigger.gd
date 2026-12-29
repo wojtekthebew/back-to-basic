@@ -60,7 +60,7 @@ func _apply_fallen_cardboard() -> void:
 	_set_reveal_target_active(true)
 
 func _ready() -> void:
-	if trigger_id in GameState.defeated_enemies:
+	if GameState.has_event(trigger_id):
 		if cardboard_drop_reveal:
 			_apply_fallen_cardboard()
 		queue_free()
@@ -78,7 +78,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if player == null:
 		return
 	triggered = true
-	GameState.defeated_enemies.append(trigger_id)
+	GameState.mark_event(trigger_id)
 
 	player.can_move = false
 	GameState.in_cutscene = true

@@ -38,7 +38,7 @@ func interact(player: CharacterBody2D) -> void:
 
 	# 3. Already started quest, waiting for completion
 	if quest_id != "" and quest_id in GameState.started_quests and not has_reward:
-		if quest_id == "quest_bitcoin" and ("lobby_bitcoin_rock" in GameState.collected_items):
+		if quest_id == "quest_bitcoin" and GameState.has_flag("lobby_bitcoin_rock"):
 			await DialogueBox.start_dialogue([{"speaker": speaker_name, "text": "You already cracked the case? Pick up that BitCoin on the Lobby floor!"}], player)
 			return
 		await DialogueBox.start_dialogue(_format(in_progress_dialogue), player)

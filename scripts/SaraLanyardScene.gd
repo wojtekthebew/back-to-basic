@@ -16,7 +16,7 @@ func _exit_tree() -> void:
 		GameState.in_cutscene = false
 
 func _ready() -> void:
-	if DONE_FLAG in GameState.collected_items or not ("manager" in GameState.defeated_enemies):
+	if GameState.has_flag(DONE_FLAG) or not ("manager" in GameState.defeated_enemies):
 		queue_free()
 		return
 	if GameState.next_spawn_id != arrive_spawn_id:
@@ -81,8 +81,7 @@ func _play() -> void:
 		_owns_cutscene = false
 		GameState.in_cutscene = false
 		return
-	if not (DONE_FLAG in GameState.collected_items):
-		GameState.collected_items.append(DONE_FLAG)
+	GameState.set_flag(DONE_FLAG)
 	var piece_msg := GameState.collect_item("keycard_2", "keycard")
 	if piece_msg != "":
 		await DialogueBox.start_dialogue([{"speaker": "", "text": piece_msg}])

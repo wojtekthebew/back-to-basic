@@ -93,6 +93,23 @@ func _check_all_scripts() -> void:
 				_fail("Compile script " + sp, "can_instantiate() == false (parse/compile error)")
 			else:
 				_ok("Script " + sp)
+	var required_modules: Array[String] = [
+		"res://scripts/DodgeArena.gd",
+		"res://scripts/attacks/attack_helpers.gd",
+		"res://scripts/attacks/guard_attacks.gd",
+		"res://scripts/attacks/intern_attacks.gd",
+		"res://scripts/attacks/finance_attacks.gd",
+		"res://scripts/attacks/manager_attacks.gd",
+		"res://scripts/attacks/ceo_attacks.gd",
+	]
+	var missing_modules: Array[String] = []
+	for mp in required_modules:
+		if not (mp in scripts):
+			missing_modules.append(mp)
+	if missing_modules.is_empty():
+		_ok("All %d Round 5 modular scripts present & compiled" % required_modules.size())
+	else:
+		_fail("Missing Round 5 modular scripts", ", ".join(missing_modules))
 
 func _check_all_scenes() -> void:
 	print("\n--- (a) Scenes Load & Instantiate ---")
@@ -217,6 +234,8 @@ func _test_gamestate_and_dialogue() -> void:
 	gs.started_quests.append("dirty_quest")
 	gs.defeated_enemies.append("dirty_enemy")
 	gs.seen_tutorials.append("dirty_tut")
+	gs.story_flags.append("dirty_flag")
+	gs.triggered_events.append("dirty_event")
 	gs.player_hp = 12
 	gs.reset()
 
@@ -234,10 +253,34 @@ func _test_gamestate_and_dialogue() -> void:
 		and gs.started_quests.is_empty() \
 		and gs.defeated_enemies.is_empty() \
 		and gs.seen_tutorials.is_empty() \
+		and gs.story_flags.is_empty() \
+		and gs.triggered_events.is_empty() \
 		and not db.is_active:
-		_ok("GameState.reset() clears all state flags and arrays")
+		_ok("GameState.reset() clears all state flags and arrays (incl. story_flags & triggered_events)")
 	else:
 		_fail("GameState.reset() left stale state")
+
+	# Story flags & triggered events helpers (new arrays + legacy fallback + dedup + reset)
+	gs.set_flag("test_story_flag")
+	gs.set_flag("test_story_flag")
+	gs.mark_event("test_event_id")
+	gs.mark_event("test_event_id")
+	gs.collected_items.append("legacy_flag")
+	gs.defeated_enemies.append("legacy_event")
+	var helpers_ok: bool = gs.has_flag("test_story_flag") \
+		and gs.story_flags.size() == 1 \
+		and gs.has_event("test_event_id") \
+		and gs.triggered_events.size() == 1 \
+		and gs.has_flag("legacy_flag") \
+		and gs.has_event("legacy_event") \
+		and not gs.has_flag("missing_flag") \
+		and not gs.has_event("missing_event")
+	gs.reset()
+	var helpers_cleared: bool = gs.story_flags.is_empty() and gs.triggered_events.is_empty() and not gs.has_flag("test_story_flag") and not gs.has_event("test_event_id")
+	if helpers_ok and helpers_cleared:
+		_ok("GameState story_flags/triggered_events helpers (dedup, legacy fallback, reset)")
+	else:
+		_fail("GameState story_flags/triggered_events helpers", "helpers_ok=%s helpers_cleared=%s" % [str(helpers_ok), str(helpers_cleared)])
 
 	# Progression & auto-combine: 3 cracked keycards -> then tape gun
 	var m1: String = gs.collect_item("kc_1", "keycard")
@@ -458,6 +501,10 @@ func _test_boss_battle_and_move_tester() -> void:
 					if not (pat in patterns):
 						patterns.append(pat)
 						_warn("Pattern in BossAttacks.gd missing from MoveTester.MOVES", pat)
+	if match_start != -1 and match_end > match_start and arm_count == 40:
+		_ok("BossAttacks.gd facade match block valid (match_end > match_start, arm_count == 40)")
+	else:
+		_fail("BossAttacks.gd facade match block", "match_start=%d match_end=%d arm_count=%d" % [match_start, match_end, arm_count])
 
 	# Also cross-check room scene EnemyNPC attacks arrays
 	var room_files: Array[String] = []

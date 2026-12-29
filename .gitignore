@@ -11,9 +11,15 @@ exports/
 *.dll
 *.so
 *.dylib
+*.wasm
+*.zip
+*.x86_64
+*.app
+*.console.exe
 
 # Temporary and OS files
 *.tmp
 *.TMP
 *.truncated
 Thumbs.db
+erssp1nnback-to-basic

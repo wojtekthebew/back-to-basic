@@ -16,7 +16,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	super._ready()
-	if "manager_coffee_delivered" in GameState.collected_items and is_instance_valid(intern_prop):
+	if GameState.has_flag("manager_coffee_delivered") and is_instance_valid(intern_prop):
 		intern_prop.queue_free()
 
 func interact(player: CharacterBody2D) -> void:
@@ -24,9 +24,8 @@ func interact(player: CharacterBody2D) -> void:
 		return
 
 	# Phase 1: Still yelling at Intern Sara until MC picks up and brings the coffee
-	if not GameState.has_manager_coffee and not ("manager_coffee_delivered" in GameState.collected_items):
-		if not ("manager_yelled" in GameState.collected_items):
-			GameState.collected_items.append("manager_yelled")
+	if not GameState.has_manager_coffee and not GameState.has_flag("manager_coffee_delivered"):
+		GameState.set_flag("manager_yelled")
 		await DialogueBox.start_dialogue([
 			{"speaker": display_name, "text": "HOW hard is it to remember oat milk?! No, I'm not talking to you yet!"},
 			{"speaker": "Intern Sara", "text": "I'm sorry! The breakroom machine was jammed!"}
@@ -35,7 +34,7 @@ func interact(player: CharacterBody2D) -> void:
 
 	# Phase 2: Deliver coffee -> Intern Sara thanks you and escapes -> the Manager turns on YOU -> Boss Fight
 	# (Sara hands over her lanyard later, in the hallway, once the Manager is beaten: see SaraLanyardScene.gd)
-	if not ("manager_coffee_delivered" in GameState.collected_items):
+	if not GameState.has_flag("manager_coffee_delivered"):
 		_delivering_coffee = true
 		GameState.in_cutscene = true
 		_owns_cutscene = true
@@ -43,7 +42,7 @@ func interact(player: CharacterBody2D) -> void:
 		player.can_move = false
 		if player.has_method("update_movement_visuals"):
 			player.update_movement_visuals(Vector2.ZERO)
-		GameState.collected_items.append("manager_coffee_delivered")
+		GameState.set_flag("manager_coffee_delivered")
 		await DialogueBox.start_dialogue([
 			{"speaker": display_name, "text": "Oat milk. Extra hot. FINALLY, someone competent. Intern, get out of my sight."},
 			{"speaker": "Intern Sara", "text": "Thank you, thank you, THANK YOU! I owe you my whole unpaid life!"}

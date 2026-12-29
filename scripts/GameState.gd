@@ -17,14 +17,30 @@ var has_manager_coffee: bool = false
 var has_coffee_thermos: bool = false
 
 var collected_items: Array[String] = []
+var story_flags: Array[String] = []
 var started_quests: Array[String] = []
 var defeated_enemies: Array[String] = []
+var triggered_events: Array[String] = []
 var bypassed_ambushes: Array[String] = []
 var seen_tutorials: Array[String] = []
 var active_enemy: Dictionary = {}
 var just_defeated: String = "" # enemy_id of the fight you just won; its drops play the pop animation once
 var return_position: Vector2 = Vector2.ZERO # Where the player stood when a fight started
 var has_return_position: bool = false # True = put the player back at return_position when the room reloads
+
+func has_flag(flag: String) -> bool:
+	return flag in story_flags or flag in collected_items
+
+func set_flag(flag: String) -> void:
+	if flag != "" and not (flag in story_flags):
+		story_flags.append(flag)
+
+func has_event(event_id: String) -> bool:
+	return event_id in triggered_events or event_id in defeated_enemies
+
+func mark_event(event_id: String) -> void:
+	if event_id != "" and not (event_id in triggered_events):
+		triggered_events.append(event_id)
 
 # --- Item info: one place for every item's name and icon ---
 # Drop a PNG at the icon path and every pickup/drop of that type uses it automatically.
@@ -268,16 +284,16 @@ func _compute_current_objective() -> String:
 		return "The way in is clear."
 	if has_fixed_keycard and not ("ceo" in defeated_enemies):
 		if "CEORoom.tscn" in scene_path:
-			if "ceo_cardboard_reveal" in defeated_enemies:
+			if has_event("ceo_cardboard_reveal"):
 				return "Confront the real C.E.O.!"
 			return "Find out who's really running B.A.S.I.C."
 		return "Head to the C.E.O. stairs (east side of Floor 15)."
 	if "Lobby.tscn" in scene_path:
 		if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
-			if "lobby_bitcoin_rock" in collected_items:
+			if has_flag("lobby_bitcoin_rock"):
 				return "Pick up the BitCoin on the Lobby floor!"
 			return "Crack open the BitCoin display case in the Lobby!"
-		if not ("Janitor" in defeated_enemies) and not ("janitor_ambush" in defeated_enemies):
+		if not ("Janitor" in defeated_enemies) and not has_event("janitor_ambush"):
 			return "Find a way up to Floor 15."
 		if "intern" in defeated_enemies:
 			return "Head back up the stairs to Floor 15."
@@ -288,18 +304,18 @@ func _compute_current_objective() -> String:
 	if "FUND_office.tscn" in scene_path and not ("accountant" in defeated_enemies):
 		goals.append("- Confront Finance Guy.")
 	if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
-		if "lobby_bitcoin_rock" in collected_items:
+		if has_flag("lobby_bitcoin_rock"):
 			goals.append("- Pick up the BitCoin on the Lobby floor!")
 		else:
 			goals.append("- Crack the display case in the Lobby.")
 	if not ("manager" in defeated_enemies):
-		if "manager_coffee_delivered" in collected_items:
+		if has_flag("manager_coffee_delivered"):
 			goals.append("- Talk to the Manager in M.G.M.T.")
 		elif has_manager_coffee:
 			goals.append("- Bring the oat latte to M.G.M.T.")
-		elif "coffee_station_dispensed" in collected_items and not ("coffee_station_drop_0" in collected_items):
+		elif has_flag("coffee_station_dispensed") and not ("coffee_station_drop_0" in collected_items):
 			goals.append("- Pick up the latte by the Coffee Machine!")
-		elif "manager_latte_hint" in collected_items or "manager_yelled" in collected_items or "coffee_rumor_heard" in collected_items:
+		elif has_flag("manager_latte_hint") or has_flag("manager_yelled") or has_flag("coffee_rumor_heard"):
 			goals.append("- Get an oat latte from the breakroom Coffee Machine.")
 	if "accountant" in defeated_enemies:
 		var need_tape: bool = not ("accountant_drop_0" in collected_items) and not has_tape_gun
@@ -446,9 +462,10 @@ func load_settings() -> void:
 		is_fullscreen = bool(cfg.get_value("display", "fullscreen", false))
 	_apply_bus_volume("Music", music_volume)
 	_apply_bus_volume("SFX", sfx_volume)
-	var target_mode := DisplayServer.WINDOW_MODE_FULLSCREEN if is_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
-	if DisplayServer.window_get_mode() != target_mode:
-		DisplayServer.window_set_mode(target_mode)
+	if not OS.has_feature("web"):
+		var target_mode := DisplayServer.WINDOW_MODE_FULLSCREEN if is_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != target_mode:
+			DisplayServer.window_set_mode(target_mode)
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
@@ -534,8 +551,10 @@ func reset() -> void:
 	has_manager_coffee = false
 	has_coffee_thermos = false
 	collected_items.clear()
+	story_flags.clear()
 	started_quests.clear()
 	defeated_enemies.clear()
+	triggered_events.clear()
 	bypassed_ambushes.clear()
 	seen_tutorials.clear()
 	active_enemy = {}

@@ -27,7 +27,7 @@ func _exit_tree() -> void:
 		GameState.in_cutscene = false
 
 func _ready() -> void:
-	if (ambush_id != "" and ambush_id in GameState.defeated_enemies) or not is_instance_valid(target_enemy):
+	if (ambush_id != "" and GameState.has_event(ambush_id)) or not is_instance_valid(target_enemy):
 		queue_free()
 		return
 	if "enemy_id" in target_enemy:
