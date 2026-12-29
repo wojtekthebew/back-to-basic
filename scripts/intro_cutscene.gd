@@ -38,11 +38,13 @@ func _ready() -> void:
 	_next()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if finished:
+		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_finish()
 		return
-	var advance := event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed)
+	var advance: bool = event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed)
 	if advance and not busy:
 		get_viewport().set_input_as_handled()
 		if is_typing_caption:
@@ -85,6 +87,8 @@ func _show_panel(tex: Texture2D, caption: String) -> void:
 	fade_out.tween_property(panel_rect, "modulate:a", 0.0, 0.14)
 	fade_out.parallel().tween_property(caption_label, "modulate:a", 0.0, 0.14)
 	await fade_out.finished
+	if not is_inside_tree() or finished:
+		return
 	panel_rect.texture = tex
 	caption_label.text = caption
 	caption_label.visible_ratio = 0.0 if caption != "" else 1.0
@@ -92,6 +96,8 @@ func _show_panel(tex: Texture2D, caption: String) -> void:
 	fade_in.tween_property(panel_rect, "modulate:a", 1.0, 0.22)
 	fade_in.parallel().tween_property(caption_label, "modulate:a", 1.0, 0.22)
 	await fade_in.finished
+	if not is_inside_tree() or finished:
+		return
 	busy = false
 	if caption != "":
 		is_typing_caption = true
@@ -113,8 +119,8 @@ func _time_skip() -> void:
 	if time_skip_text != "" and time_skip_seconds > 0.0:
 		big_label.text = time_skip_text
 		big_label.visible = true
-		await get_tree().create_timer(time_skip_seconds).timeout
-		if finished:
+		await get_tree().create_timer(time_skip_seconds, false).timeout
+		if not is_inside_tree() or finished:
 			return # Skipped with Esc during the card
 		big_label.visible = false
 
@@ -137,4 +143,7 @@ func _finish() -> void:
 		return
 	finished = true
 	var target := next_scene if ResourceLoader.exists(next_scene) else fallback_scene
-	get_tree().change_scene_to_file(target)
+	var err := get_tree().change_scene_to_file(target)
+	if err != OK:
+		push_error("IntroCutscene: failed to load %s (%d)" % [target, err])
+		finished = false

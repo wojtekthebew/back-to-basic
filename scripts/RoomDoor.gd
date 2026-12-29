@@ -28,11 +28,10 @@ func _on_body_entered(body: Node2D) -> void:
 	_attempt_transition(player)
 
 func interact(player: CharacterBody2D) -> void:
-	if not trigger_on_touch or not _has_required_key():
-		_attempt_transition(player)
+	_attempt_transition(player)
 
 func _attempt_transition(player: CharacterBody2D) -> void:
-	if transitioning or GameState.is_transitioning or target_scene == "":
+	if transitioning or GameState.is_transitioning or GameState.in_cutscene or DialogueBox.is_active or target_scene == "":
 		return
 
 	if not _has_required_key():

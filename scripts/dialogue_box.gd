@@ -13,6 +13,8 @@ signal dialogue_finished
 var queue: Array[Dictionary] = []
 var is_active: bool = false
 var is_typing: bool = false
+var last_closed_by_force: bool = false
+var _opened_frame: int = -1
 var full_text: String = ""
 var plain_text: String = ""
 var current_speaker: String = ""
@@ -26,10 +28,14 @@ func _ready() -> void:
 
 # Pass an array of dicts: [{"speaker": "Intern", "text": "Hey!"}]
 func start_dialogue(lines: Array[Dictionary], player: Node = null) -> void:
-	if is_active or lines.is_empty():
+	if is_active:
+		return
+	last_closed_by_force = false
+	if lines.is_empty():
 		return
 
 	is_active = true
+	_opened_frame = Engine.get_process_frames()
 	queue = lines.duplicate()
 	panel.visible = true
 
@@ -41,11 +47,12 @@ func start_dialogue(lines: Array[Dictionary], player: Node = null) -> void:
 	_show_next_line()
 	await dialogue_finished
 
-	if player and is_instance_valid(player) and "can_move" in player:
+	if player and is_instance_valid(player) and "can_move" in player and not last_closed_by_force and not GameState.is_transitioning and not GameState.in_cutscene:
 		player.can_move = true
 
 func force_close() -> void:
 	var was_active := is_active
+	last_closed_by_force = was_active
 	queue.clear()
 	is_active = false
 	is_typing = false
@@ -98,10 +105,10 @@ func _process(delta: float) -> void:
 			next_char_delay = TextStylizer.get_char_delay(current_speaker, plain_text, body_label.visible_characters - 1, line_counter)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_active:
+	if not is_active or Engine.get_process_frames() == _opened_frame:
 		return
 
-	var advance := event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed)
+	var advance: bool = event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed)
 	if advance:
 		get_viewport().set_input_as_handled()
 		if is_typing:
@@ -113,6 +120,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_show_next_line()
 
 func _end_dialogue() -> void:
+	last_closed_by_force = false
 	is_active = false
 	panel.visible = false
 	dialogue_finished.emit()

@@ -7,6 +7,12 @@ extends "res://scripts/EnemyNPC.gd"
 
 @export var intern_prop: Node2D # Drag the Intern Sara sprite/node inside Manager's Office here
 var _delivering_coffee: bool = false
+var _owns_cutscene: bool = false
+
+func _exit_tree() -> void:
+	if _owns_cutscene:
+		_owns_cutscene = false
+		GameState.in_cutscene = false
 
 func _ready() -> void:
 	super._ready()
@@ -14,7 +20,7 @@ func _ready() -> void:
 		intern_prop.queue_free()
 
 func interact(player: CharacterBody2D) -> void:
-	if triggered or _delivering_coffee or GameState.is_transitioning:
+	if triggered or _delivering_coffee or GameState.is_transitioning or GameState.in_cutscene or DialogueBox.is_active:
 		return
 
 	# Phase 1: Still yelling at Intern Sara until MC picks up and brings the coffee
@@ -32,6 +38,7 @@ func interact(player: CharacterBody2D) -> void:
 	if not ("manager_coffee_delivered" in GameState.collected_items):
 		_delivering_coffee = true
 		GameState.in_cutscene = true
+		_owns_cutscene = true
 		GameState.has_manager_coffee = false
 		player.can_move = false
 		if player.has_method("update_movement_visuals"):
@@ -41,8 +48,9 @@ func interact(player: CharacterBody2D) -> void:
 			{"speaker": display_name, "text": "Oat milk. Extra hot. FINALLY, someone competent. Intern, get out of my sight."},
 			{"speaker": "Intern Sara", "text": "Thank you, thank you, THANK YOU! I owe you my whole unpaid life!"}
 		], null)
-		if not is_inside_tree() or not is_instance_valid(player):
+		if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 			_delivering_coffee = false
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 
@@ -56,6 +64,7 @@ func interact(player: CharacterBody2D) -> void:
 			await leave.finished
 			if not is_inside_tree() or not is_instance_valid(player):
 				_delivering_coffee = false
+				_owns_cutscene = false
 				GameState.in_cutscene = false
 				return
 			if is_instance_valid(intern_prop):
@@ -66,12 +75,14 @@ func interact(player: CharacterBody2D) -> void:
 			{"speaker": display_name, "text": "...Wait. YOU. YOU OVER THERE!"},
 			{"speaker": display_name, "text": "You're the founder HR deactivated! And you are NOT on my calendar!"}
 		], null)
-		if not is_inside_tree() or not is_instance_valid(player):
+		if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 			_delivering_coffee = false
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 
 		_delivering_coffee = false
+		_owns_cutscene = false
 		GameState.in_cutscene = false
 
 	# Phase 3: Launch standard EnemyNPC BossBattle

@@ -19,6 +19,7 @@ var has_coffee_thermos: bool = false
 var collected_items: Array[String] = []
 var started_quests: Array[String] = []
 var defeated_enemies: Array[String] = []
+var bypassed_ambushes: Array[String] = []
 var seen_tutorials: Array[String] = []
 var active_enemy: Dictionary = {}
 var just_defeated: String = "" # enemy_id of the fight you just won; its drops play the pop animation once
@@ -84,6 +85,10 @@ const BGM_CEO := "res://assets/audio/Jorge Hernandez - Chopsticks (CEO room offi
 
 var is_transitioning: bool = false
 var in_cutscene: bool = false
+var _transition_id: int = 0
+var _active_transition_tweens: Array[Tween] = []
+var _active_shutter_nodes: Array[Node] = []
+var _saved_focus: Control = null
 var _battle_music_ducked: bool = false
 var _battle_music_base_db: float = 0.0
 var _last_hud_icons: Array[String] = []
@@ -302,6 +307,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var scene := get_tree().current_scene
 		if not pause_menu.visible and scene != null and "BossBattle.tscn" in scene.scene_file_path:
+			if scene.get("outcome_played") == true or scene.get("battle_over") == true:
+				return
 			var talk_menu = scene.get("talk_choice_menu")
 			if talk_menu != null and talk_menu.visible:
 				return
@@ -309,6 +316,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_paused(not pause_menu.visible)
 
 func _set_paused(paused: bool) -> void:
+	var prev_paused: bool = pause_menu.visible
+	if paused and not prev_paused:
+		_saved_focus = get_viewport().gui_get_focus_owner()
 	pause_menu.visible = paused
 	get_tree().paused = paused
 	if bgm_player:
@@ -332,6 +342,10 @@ func _set_paused(paused: bool) -> void:
 		pause_sfx_volume.set_value_no_signal(sfx_volume)
 		pause_fullscreen.set_pressed_no_signal(is_fullscreen)
 		pause_resume.grab_focus()
+	elif prev_paused:
+		if is_instance_valid(_saved_focus) and _saved_focus.is_inside_tree() and _saved_focus.is_visible_in_tree():
+			_saved_focus.grab_focus()
+		_saved_focus = null
 
 func _apply_bus_volume(bus_name: String, val: float) -> void:
 	var idx: int = AudioServer.get_bus_index(bus_name)
@@ -376,13 +390,31 @@ func set_fullscreen(on: bool) -> void:
 		DisplayServer.window_set_mode(target_mode)
 	save_settings()
 
+func _track_transition_tween(tw: Tween) -> Tween:
+	_active_transition_tweens.append(tw)
+	return tw
+
+func _release_transition_tween(tw: Tween) -> void:
+	_active_transition_tweens.erase(tw)
+
 func _on_quit_to_menu() -> void:
 	_set_paused(false)
 	reset()
-	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+	var err := get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+	if err != OK:
+		push_error("GameState: failed to load MainMenu.tscn (%d)" % err)
 
 # Wipe all progress for a fresh run (called by the main menu's Start button)
 func reset() -> void:
+	_transition_id += 1
+	for tw in _active_transition_tweens:
+		if is_instance_valid(tw):
+			tw.kill()
+	_active_transition_tweens.clear()
+	for node in _active_shutter_nodes:
+		if is_instance_valid(node):
+			node.queue_free()
+	_active_shutter_nodes.clear()
 	player_hp = player_max_hp
 	next_spawn_id = "default"
 	return_scene_path = ""
@@ -396,11 +428,18 @@ func reset() -> void:
 	collected_items.clear()
 	started_quests.clear()
 	defeated_enemies.clear()
+	bypassed_ambushes.clear()
 	seen_tutorials.clear()
 	active_enemy = {}
 	just_defeated = ""
 	return_position = Vector2.ZERO
 	has_return_position = false
+	_saved_focus = null
+	if pause_menu:
+		pause_menu.visible = false
+	get_tree().paused = false
+	if bgm_player:
+		bgm_player.volume_db = 0.0
 	is_transitioning = false
 	in_cutscene = false
 	_battle_music_ducked = false
@@ -449,25 +488,35 @@ func collect_item(unique_id: String, item_type: String) -> String:
 	return pickup_msg
 
 func change_room(scene_path: String, spawn_id: String, show_text: String = "", start_floor: int = 0, end_floor: int = 0) -> void:
+	if scene_path == "":
+		push_error("GameState.change_room: empty scene_path")
+		return
 	if is_transitioning:
 		return
-	DialogueBox.force_close()
+	var my_id := _transition_id + 1
+	_transition_id = my_id
 	is_transitioning = true
 	next_spawn_id = spawn_id
 	get_tree().paused = true
+	DialogueBox.force_close()
+	if my_id != _transition_id:
+		return
 
 	# Ensure overlay covers the screen and starts from transparent black
 	fade_rect.visible = true
 	fade_rect.color = Color(0, 0, 0, 0)
 
 	# Fade to black
-	var tween := create_tween()
+	var tween := _track_transition_tween(create_tween())
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_property(fade_rect, "color:a", 1.0, 0.35)
 	if show_text != "" and end_floor <= start_floor:
 		stair_label.text = show_text
 		tween.parallel().tween_property(stair_label, "modulate:a", 1.0, 0.35)
 	await tween.finished
+	_release_transition_tween(tween)
+	if my_id != _transition_id:
+		return
 
 	# Tick floor counter (e.g., 2..15 or 16..30) while screen is black
 	if end_floor > start_floor and start_floor > 0:
@@ -475,28 +524,55 @@ func change_room(scene_path: String, spawn_id: String, show_text: String = "", s
 		for f in range(start_floor, end_floor + 1):
 			stair_label.text = "FLOOR %d" % f
 			await get_tree().create_timer(0.08, true).timeout
+			if my_id != _transition_id:
+				return
 		await get_tree().create_timer(0.35, true).timeout
+		if my_id != _transition_id:
+			return
 	elif show_text != "":
 		await get_tree().create_timer(1.0, true).timeout
+		if my_id != _transition_id:
+			return
 
-	get_tree().change_scene_to_file(scene_path)
+	var err := get_tree().change_scene_to_file(scene_path)
+	if err != OK:
+		push_error("GameState.change_room failed (%d) for %s" % [err, scene_path])
+		fade_rect.color = Color(0, 0, 0, 0)
+		fade_rect.visible = false
+		stair_label.modulate.a = 0.0
+		get_tree().paused = false
+		is_transitioning = false
+		return
 	await get_tree().process_frame
+	if my_id != _transition_id:
+		return
 
 	# Fade back in
-	var fade_in := create_tween()
+	var fade_in := _track_transition_tween(create_tween())
 	fade_in.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	fade_in.tween_property(fade_rect, "color:a", 0.0, 0.35)
 	fade_in.parallel().tween_property(stair_label, "modulate:a", 0.0, 0.25)
 	await fade_in.finished
+	_release_transition_tween(fade_in)
+	if my_id != _transition_id:
+		return
+	fade_rect.visible = false
 	get_tree().paused = false
 	is_transitioning = false
 
 func start_battle_transition(battle_scene_path: String) -> void:
+	if battle_scene_path == "":
+		push_error("GameState.start_battle_transition: empty battle_scene_path")
+		return
 	if is_transitioning:
 		return
-	DialogueBox.force_close()
+	var my_id := _transition_id + 1
+	_transition_id = my_id
 	is_transitioning = true
 	get_tree().paused = true
+	DialogueBox.force_close()
+	if my_id != _transition_id:
+		return
 	stop_bgm()
 	_last_bgm_scene = ""
 	play_sfx(battle_flash_sfx)
@@ -504,12 +580,15 @@ func start_battle_transition(battle_scene_path: String) -> void:
 	# 1. Classic Pokémon-style white strobe flashes
 	fade_rect.visible = true
 	fade_rect.color = Color(1, 1, 1, 0)
-	var flash_tween := create_tween()
+	var flash_tween := _track_transition_tween(create_tween())
 	flash_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	for i in 3:
 		flash_tween.tween_property(fade_rect, "color:a", 0.95, 0.055)
 		flash_tween.tween_property(fade_rect, "color:a", 0.0, 0.055)
 	await flash_tween.finished
+	_release_transition_tween(flash_tween)
+	if my_id != _transition_id:
+		return
 
 	# 2. Horizontal black shutter bars closing in toward the center
 	var view_size: Vector2 = transition_ui.size
@@ -529,29 +608,51 @@ func start_battle_transition(battle_scene_path: String) -> void:
 	bottom_bar.position = Vector2(0.0, view_size.y)
 	bottom_bar.size = Vector2(view_size.x, 0.0)
 
+	_active_shutter_nodes.append(top_bar)
+	_active_shutter_nodes.append(bottom_bar)
 	transition_ui.add_child(top_bar)
 	transition_ui.add_child(bottom_bar)
 
-	var close_tween := create_tween()
+	var close_tween := _track_transition_tween(create_tween())
 	close_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	close_tween.set_parallel(true)
 	close_tween.tween_property(top_bar, "size:y", half_h + 2.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	close_tween.tween_property(bottom_bar, "position:y", half_h - 2.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	close_tween.tween_property(bottom_bar, "size:y", half_h + 2.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await close_tween.finished
+	_release_transition_tween(close_tween)
+	if my_id != _transition_id:
+		return
 
 	# 3. Hold solid black across scene swap, then fade into the battle
 	fade_rect.color = Color(0, 0, 0, 1)
-	top_bar.queue_free()
-	bottom_bar.queue_free()
+	_active_shutter_nodes.erase(top_bar)
+	_active_shutter_nodes.erase(bottom_bar)
+	if is_instance_valid(top_bar):
+		top_bar.queue_free()
+	if is_instance_valid(bottom_bar):
+		bottom_bar.queue_free()
 
-	get_tree().change_scene_to_file(battle_scene_path)
+	var err := get_tree().change_scene_to_file(battle_scene_path)
+	if err != OK:
+		push_error("GameState.start_battle_transition failed (%d) for %s" % [err, battle_scene_path])
+		fade_rect.color = Color(0, 0, 0, 0)
+		fade_rect.visible = false
+		get_tree().paused = false
+		is_transitioning = false
+		return
 	await get_tree().process_frame
+	if my_id != _transition_id:
+		return
 
-	var fade_in := create_tween()
+	var fade_in := _track_transition_tween(create_tween())
 	fade_in.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	fade_in.tween_property(fade_rect, "color:a", 0.0, 0.25)
 	await fade_in.finished
+	_release_transition_tween(fade_in)
+	if my_id != _transition_id:
+		return
+	fade_rect.visible = false
 	get_tree().paused = false
 	is_transitioning = false
 

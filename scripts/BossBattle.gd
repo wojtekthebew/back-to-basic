@@ -94,6 +94,8 @@ var hit_cap_dialogue_shown: bool = false
 var slap_count: int = 0
 var battle_over: bool = false
 var outcome_played: bool = false
+var _leaving: bool = false
+var _menu_action_locked: bool = false
 
 var base_enemy_top_pos: Vector2
 var box_home_center: Vector2 = Vector2(576.0, 419.0)
@@ -135,10 +137,19 @@ const DEFAULT_BOX_SIZE := Vector2(420.0, 260.0)
 
 var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
 var no_box_mode: bool = false
+signal _box_tween_resolved(id: int)
 var box_tween: Tween = null
+var _box_tween_id: int = 0
 
 func _exit_tree() -> void:
+	_leaving = true
 	Engine.time_scale = 1.0
+	var prev_id := _box_tween_id
+	_box_tween_id += 1
+	if is_instance_valid(box_tween):
+		box_tween.kill()
+	box_tween = null
+	_box_tween_resolved.emit(prev_id)
 
 func _ready() -> void:
 	GameState.seen_tutorials.erase("demo_ceo_p3")
@@ -570,26 +581,36 @@ func _run_battle_start() -> void:
 		slide.tween_property(enemy_top_sprite, "position", base_enemy_top_pos, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		await slide.finished
 		intro_animating = false
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 
 	var intro_key: String = "intro_" + str(enemy_data.get("id", ""))
 	if not (intro_key in GameState.seen_tutorials):
 		var lines := _format_lines(enemy_data.get("starter_dialogue", ["Let's fight!"]))
 		await DialogueBox.start_dialogue(lines)
+		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+			return
 		if intro_key != "intro_":
 			GameState.seen_tutorials.append(intro_key)
 
 	# Intern Sam fake-out: forfeits right after starter dialogue
 	if enemy_data.get("forfeit_immediately", false):
-		await get_tree().create_timer(0.8).timeout
+		await get_tree().create_timer(0.8, false).timeout
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 		await DialogueBox.start_dialogue([
 			{"speaker": enemy_data.get("name", "Intern Sam"), "text": "Actually, I saw what you just did to Sara. I'm going on lunch."}
 		])
+		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+			return
 		intro_animating = true
 		var leave := create_tween()
 		leave.tween_property(enemy_top_sprite, "position:x", base_enemy_top_pos.x + 520.0, 0.55)
 		leave.parallel().tween_property(enemy_top_sprite, "modulate:a", 0.0, 0.5)
 		await leave.finished
 		intro_animating = false
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 		_finish_win_cleanup()
 		return
 
@@ -618,7 +639,7 @@ func _intensity_ramp(turn_in_phase: int) -> float:
 	return float(steps[mini(turn_in_phase, steps.size() - 1)])
 
 func _start_enemy_turn() -> void:
-	if battle_over:
+	if _leaving or not is_inside_tree() or battle_over:
 		return
 
 	undertale_view.visible = true
@@ -635,6 +656,8 @@ func _start_enemy_turn() -> void:
 	phase_2_slapped = false
 
 	var active_attacks: Array = _get_active_attacks()
+	if active_attacks.is_empty():
+		active_attacks = ["horizontal_wave"]
 	var idx: int = phase_turn_index % active_attacks.size()
 	var turn_in_phase: int = phase_turn_index
 	var current_attack: String = "janitor_wipe" if enemy_data.get("undodgeable", false) else str(active_attacks[idx])
@@ -648,13 +671,15 @@ func _start_enemy_turn() -> void:
 	else:
 		banter_bubble.visible = false
 
-	if battle_over:
+	if _leaving or not is_inside_tree() or battle_over:
 		return
 
 	if not phase_2_box_open:
 		await reset_dodge_box(0.0)
 	else:
 		set_no_box_mode(true)
+	if _leaving or not is_inside_tree() or battle_over:
+		return
 	soul_player.position = box_to_view(dodge_box.size * 0.5)
 	soul_player.visible = true
 	in_dodge_phase = true
@@ -665,6 +690,8 @@ func _start_enemy_turn() -> void:
 			await BossPresentation.play_gimmick_demo(self, "demo_finance_p1")
 		elif style == "manager":
 			await BossPresentation.play_gimmick_demo(self, "demo_manager_p1")
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 
 	turn_index += 1
 	phase_turn_index += 1
@@ -677,8 +704,10 @@ func _start_enemy_turn() -> void:
 		var wait_t: float = 0.0
 		var moved_once: bool = false
 		var post_move_t: float = 0.0
-		while wait_t < 2.2 and not battle_over:
+		while wait_t < 2.2 and not _leaving and is_inside_tree() and not battle_over:
 			await get_tree().physics_frame
+			if _leaving or not is_inside_tree() or battle_over:
+				return
 			var dt: float = get_physics_process_delta_time()
 			wait_t += dt
 			if Input.get_vector("move_left", "move_right", "move_up", "move_down") != Vector2.ZERO:
@@ -688,7 +717,7 @@ func _start_enemy_turn() -> void:
 				if post_move_t >= 0.38:
 					break
 		_hide_tutorial_note()
-		if battle_over:
+		if _leaving or not is_inside_tree() or battle_over:
 			return
 
 	if phase_2_box_open:
@@ -709,24 +738,30 @@ func _start_enemy_turn() -> void:
 		if is_turn_ended():
 			break
 		await BossAttacks.run_pattern(self, sub_patterns[p_i].strip_edges(), debuffed, speed_override)
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 		if p_i < sub_patterns.size() - 1 and not is_turn_ended():
 			_clear_bullets()
-			await get_tree().create_timer(0.22).timeout
+			await get_tree().create_timer(0.22, false).timeout
+			if _leaving or not is_inside_tree() or battle_over:
+				return
 
 	is_first_tutorial_dodge = false
 	_enable_phase_2_sprite_target(false)
 	in_dodge_phase = false
-	if battle_over:
+	if _leaving or not is_inside_tree() or battle_over:
 		return
 	reset_enemy_sprite_pose()
 	_clear_bullets()
 	if enemy_hp > 0 and not battle_over:
 		var was_no_box := no_box_mode
 		await reset_dodge_box(0.22)
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 		if was_no_box and not battle_over:
 			await ease_soul_into_box(0.2)
 
-	if battle_over:
+	if _leaving or not is_inside_tree() or battle_over:
 		return
 
 	if GameState.player_hp <= 0:
@@ -736,6 +771,8 @@ func _start_enemy_turn() -> void:
 	if turn_hit_cap_reached and not hit_cap_dialogue_shown and not enemy_data.get("hit_cap_dialogue", []).is_empty():
 		hit_cap_dialogue_shown = true
 		await DialogueBox.start_dialogue(_format_lines(enemy_data["hit_cap_dialogue"]))
+		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+			return
 
 	if use_slap_meter and not phase_2_box_open and hits_this_turn == 0 and slap_meter < 100 and not enemy_data.get("undodgeable", false):
 		_add_slap_meter(20, "CLEAN DODGE +20%!", Color(0.45, 0.95, 0.65))
@@ -743,6 +780,8 @@ func _start_enemy_turn() -> void:
 	if is_maze_turn and not maze_cleared and not phase_2_slapped:
 		phase_turn_index = max(phase_turn_index - 1, 0)
 		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Manager"), "text": "You didn't finish the Mandatory All-Hands! Back into the maze!"}])
+		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+			return
 
 	# If Phase 2/3 touch-slap happened during the dodge phase, resolve it or win
 	if phase_2_slapped:
@@ -750,6 +789,8 @@ func _start_enemy_turn() -> void:
 			_on_enemy_defeated()
 		else:
 			await _check_phase_transitions()
+			if _leaving or not is_inside_tree() or battle_over or outcome_played or DialogueBox.last_closed_by_force:
+				return
 			_open_attack_menu()
 		return
 
@@ -807,6 +848,7 @@ func _start_slap_pulse() -> void:
 	slap_pulse_tween.tween_property(slap_button, "modulate", Color.WHITE, 0.45)
 
 func _open_attack_menu() -> void:
+	_menu_action_locked = false
 	BossPresentation.update_side_status(self)
 	banter_bubble.visible = false
 	soul_player.visible = false
@@ -1047,9 +1089,15 @@ func set_dodge_box_size(target_size: Vector2, duration: float = 0.3) -> void:
 	await set_dodge_box(Vector2.ZERO, target_size, duration)
 
 func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float = 0.3, carry_soul: bool = false) -> void:
+	var old_id := _box_tween_id
+	_box_tween_id += 1
+	var my_id := _box_tween_id
 	if is_instance_valid(box_tween):
 		box_tween.kill()
-		box_tween = null
+	box_tween = null
+	_box_tween_resolved.emit(old_id)
+	if _box_tween_id != my_id or _leaving or not is_inside_tree():
+		return
 	var half_w := target_size.x * 0.5
 	var half_h := target_size.y * 0.5
 	var target_l := box_home_center.x + center_offset.x - half_w
@@ -1068,20 +1116,28 @@ func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float
 		_clamp_soul()
 		return
 	var prev_box_pos_ref := [dodge_box.position]
-	box_tween = create_tween().set_parallel(true)
-	box_tween.tween_property(dodge_box, "offset_left", target_l, duration)
-	box_tween.tween_property(dodge_box, "offset_right", target_r, duration)
-	box_tween.tween_property(dodge_box, "offset_top", target_t, duration)
-	box_tween.tween_property(dodge_box, "offset_bottom", target_b, duration)
-	box_tween.tween_method(func(_v: float):
+	var tw := create_tween().set_parallel(true)
+	box_tween = tw
+	tw.tween_property(dodge_box, "offset_left", target_l, duration)
+	tw.tween_property(dodge_box, "offset_right", target_r, duration)
+	tw.tween_property(dodge_box, "offset_top", target_t, duration)
+	tw.tween_property(dodge_box, "offset_bottom", target_b, duration)
+	tw.tween_method(func(_v: float):
+		if not is_instance_valid(dodge_box) or not is_instance_valid(box_bullets) or not is_instance_valid(soul_player):
+			return
 		box_bullets.position = dodge_box.position
 		if carry_soul:
 			soul_player.position += dodge_box.position - prev_box_pos_ref[0]
 		prev_box_pos_ref[0] = dodge_box.position
 		_clamp_soul()
 	, 0.0, 1.0, duration)
-	await box_tween.finished
-	box_tween = null
+	tw.finished.connect(func(): _box_tween_resolved.emit(my_id), CONNECT_ONE_SHOT)
+	while true:
+		var resolved_id: int = await _box_tween_resolved
+		if resolved_id == my_id:
+			break
+	if box_tween == tw:
+		box_tween = null
 
 func reset_dodge_box(duration: float = 0.2) -> void:
 	set_no_box_mode(false)
@@ -1174,7 +1230,9 @@ func _play_top_hit_flash() -> void:
 	if hurt_tex:
 		enemy_top_sprite.texture = hurt_tex
 	enemy_top_sprite.modulate = Color(1.0, 0.25, 0.25)
-	await get_tree().create_timer(0.22).timeout
+	await get_tree().create_timer(0.22, false).timeout
+	if _leaving or not is_inside_tree():
+		return
 	if is_instance_valid(enemy_top_sprite):
 		enemy_top_sprite.modulate = Color.WHITE
 		if enemy_hp > 0 and normal_tex:
@@ -1184,6 +1242,9 @@ func _play_top_hit_flash() -> void:
 # 3. PLAYER TURN (SLAP vs. MULTI-SEQUENCE TALK)
 # ==============================================================================
 func _on_slap_pressed() -> void:
+	if _menu_action_locked or battle_over or outcome_played:
+		return
+	_menu_action_locked = true
 	attack_menu.visible = false
 	if talk_choice_menu:
 		talk_choice_menu.visible = false
@@ -1196,6 +1257,8 @@ func _on_slap_pressed() -> void:
 			GameState.seen_tutorials.append(eid)
 	if enemy_data.get("undodgeable", false):
 		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Janitor"), "text": "I just waxed this floor."}])
+		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+			return
 		_start_enemy_turn()
 		return
 
@@ -1205,6 +1268,8 @@ func _on_slap_pressed() -> void:
 		if failed_slap_count >= 2:
 			msg += " (Try TALKING to get him to unmute!)"
 		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "C.E.O."), "text": msg}])
+		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+			return
 		_start_enemy_turn()
 		return
 
@@ -1222,8 +1287,14 @@ func _on_slap_pressed() -> void:
 				{"speaker": "", "text": "A timing bar will slide across. Press SPACE while the cursor is inside the [color=#ffd84d]GOLD[/color] zone for a [color=#ffd84d]BATON CRIT[/color] (extra damage)."},
 				{"speaker": "", "text": "The [color=#60a5fa]BLUE[/color] zone is a solid hit. Too early, too late or no press at all still lands a standard slap. It's quick, so watch closely!"},
 			])
-			await get_tree().create_timer(0.3).timeout
+			if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+				return
+			await get_tree().create_timer(0.3, false).timeout
+			if _leaving or not is_inside_tree() or battle_over:
+				return
 		var bat_res := await _run_baton_timing_bar()
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 		dealt_damage = int(bat_res["damage"])
 		used_baton_crit = bool(bat_res["crit"])
 	else:
@@ -1233,7 +1304,9 @@ func _on_slap_pressed() -> void:
 			if not slap_anim.sprite_frames.get_animation_loop("slap"):
 				await slap_anim.animation_finished
 			else:
-				await get_tree().create_timer(0.25).timeout
+				await get_tree().create_timer(0.25, false).timeout
+			if _leaving or not is_inside_tree() or battle_over:
+				return
 			slap_anim.visible = false
 		else:
 			var impact_pos: Vector2 = enemy_far_sprite.position + (enemy_far_sprite.size * enemy_far_sprite.scale) * 0.5
@@ -1245,8 +1318,8 @@ func _on_slap_pressed() -> void:
 				var ftw := screen_flash.create_tween()
 				ftw.tween_property(screen_flash, "color:a", 0.0, 0.14)
 				ftw.tween_callback(func(): screen_flash.visible = false)
-			await get_tree().create_timer(0.14).timeout
-	if outcome_played:
+			await get_tree().create_timer(0.14, false).timeout
+	if _leaving or not is_inside_tree() or battle_over or outcome_played:
 		return
 
 	if enemy_data.get("dodges_first_slap", false) and not dodged_first_slap:
@@ -1255,12 +1328,20 @@ func _on_slap_pressed() -> void:
 		var dodge_tw := create_tween()
 		dodge_tw.tween_property(enemy_far_sprite, "position:x", orig_x + 115.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		await dodge_tw.finished
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 		_show_floating_toast("MISS!", enemy_far_sprite.position + Vector2(20, 8), Color(1.0, 0.85, 0.25), 0.75, pokemon_view, 20)
-		await get_tree().create_timer(0.32).timeout
+		await get_tree().create_timer(0.32, false).timeout
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 		var back_tw := create_tween()
 		back_tw.tween_property(enemy_far_sprite, "position:x", orig_x, 0.14)
 		await back_tw.finished
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Finance Guy"), "text": "Missed! Hedge fund reflexes, baby."}])
+		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+			return
 		_start_enemy_turn()
 		return
 
@@ -1280,7 +1361,7 @@ func _on_slap_pressed() -> void:
 	if used_baton_crit:
 		FX.hitstop(self, 0.08)
 	await BossPresentation.play_hit_effect(self, enemy_far_sprite)
-	if outcome_played:
+	if _leaving or not is_inside_tree() or battle_over or outcome_played:
 		return
 
 	if enemy_hp <= 0:
@@ -1291,17 +1372,25 @@ func _on_slap_pressed() -> void:
 	var story_lines: Array = enemy_data.get("slap_story_dialogue", [])
 	if slap_count - 1 < story_lines.size() and str(story_lines[slap_count - 1]) != "":
 		await DialogueBox.start_dialogue(_parse_talk_sequence(str(story_lines[slap_count - 1])))
+		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+			return
 
 	# Optional low-HP dialogue beat
 	var low_lines: Array = enemy_data.get("low_hp_dialogue", [])
 	if not low_hp_played and enemy_hp <= enemy_max_hp * 0.5 and not low_lines.is_empty():
 		low_hp_played = true
 		await DialogueBox.start_dialogue(_format_lines(low_lines))
+		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+			return
 
 	await _check_phase_transitions()
+	if _leaving or not is_inside_tree() or battle_over or outcome_played or DialogueBox.last_closed_by_force:
+		return
 	_start_enemy_turn()
 
 func _check_phase_transitions() -> void:
+	if _leaving or not is_inside_tree() or battle_over:
+		return
 	var style: String = str(enemy_data.get("personality_style", ""))
 	var p2_thresh: int = enemy_data.get("phase_2_hp_threshold", 0)
 	if p2_thresh > 0 and current_phase < 2 and enemy_hp <= p2_thresh:
@@ -1325,12 +1414,18 @@ func _check_phase_transitions() -> void:
 		pokemon_view.visible = false
 		FX.sfx("res://assets/audio/sfx/Hit_Critical.wav", -2.0)
 		await BossPresentation.play_phase_cut_in(self, 2, sub_p2, acc_p2)
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 		if style == "ceo":
 			await DialogueBox.start_dialogue([{"speaker": "", "text": "Reconnecting..."}])
+			if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+				return
 		var p2_spicy: Array = enemy_data.get("phase_2_dialogue_spicy", [])
 		var p2_lines: Array = p2_spicy if (spicy_talks_used > safe_talks_used and not p2_spicy.is_empty()) else enemy_data.get("phase_2_dialogue", [])
 		if not p2_lines.is_empty():
 			await DialogueBox.start_dialogue(_format_lines(p2_lines))
+			if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+				return
 		if enemy_data.get("break_box_in_phase_2", false):
 			phase_2_box_open = true
 			set_box_top_open(true)
@@ -1338,6 +1433,8 @@ func _check_phase_transitions() -> void:
 			await BossPresentation.play_gimmick_demo(self, "demo_finance_p2")
 		elif style == "ceo":
 			await BossPresentation.play_gimmick_demo(self, "demo_ceo_p2")
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 
 	var p3_thresh: int = enemy_data.get("phase_3_hp_threshold", 0)
 	if p3_thresh > 0 and current_phase < 3 and enemy_hp <= p3_thresh:
@@ -1351,17 +1448,26 @@ func _check_phase_transitions() -> void:
 		pokemon_view.visible = false
 		FX.sfx("res://assets/audio/sfx/Hit_Critical.wav", -2.0)
 		await BossPresentation.play_phase_cut_in(self, 3, "FULL SCREEN BREAKOUT", Color(0.35, 0.88, 1.0))
+		if _leaving or not is_inside_tree() or battle_over:
+			return
 		if style == "ceo":
 			await DialogueBox.start_dialogue([{"speaker": "", "text": "Reconnecting..."}])
+			if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+				return
 		var p3_lines: Array = enemy_data.get("phase_3_dialogue", [])
 		if not p3_lines.is_empty():
 			await DialogueBox.start_dialogue(_format_lines(p3_lines))
+			if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+				return
 		if enemy_data.get("break_box_in_phase_3", false):
 			await BossPresentation.play_gimmick_demo(self, "demo_ceo_p3")
+			if _leaving or not is_inside_tree() or battle_over:
+				return
 
 func _on_coffee_pressed() -> void:
-	if coffee_sips_left <= 0:
+	if _menu_action_locked or battle_over or outcome_played or coffee_sips_left <= 0:
 		return
+	_menu_action_locked = true
 	FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev5.wav", -4.0)
 	attack_menu.visible = false
 	if talk_choice_menu:
@@ -1382,9 +1488,13 @@ func _on_coffee_pressed() -> void:
 	if reaction != "":
 		lines.append({"speaker": str(enemy_data.get("name", "Enemy")), "text": reaction})
 	await DialogueBox.start_dialogue(lines)
+	if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+		return
 	_start_enemy_turn()
 
 func _on_talk_pressed() -> void:
+	if _menu_action_locked or battle_over or outcome_played:
+		return
 	FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -6.0)
 	if use_slap_meter and talk_choice_menu:
 		_hide_tutorial_note()
@@ -1424,6 +1534,7 @@ func _on_talk_pressed() -> void:
 			safe_talk_button.grab_focus()
 		return
 
+	_menu_action_locked = true
 	attack_menu.visible = false
 	undertale_view.visible = false
 	pokemon_view.visible = true
@@ -1432,6 +1543,8 @@ func _on_talk_pressed() -> void:
 	var seq_idx: int = min(talk_index, responses.size() - 1)
 	var parsed := _parse_talk_sequence(str(responses[seq_idx]))
 	await DialogueBox.start_dialogue(parsed)
+	if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+		return
 
 	var debuff_step: int = enemy_data.get("talk_debuff_step", 0)
 	if not debuff_applied and talk_index == debuff_step:
@@ -1446,6 +1559,8 @@ func _on_talk_pressed() -> void:
 	_start_enemy_turn()
 
 func _on_back_talk_pressed() -> void:
+	if _menu_action_locked or battle_over or outcome_played:
+		return
 	FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -6.0)
 	if talk_choice_menu:
 		talk_choice_menu.visible = false
@@ -1453,6 +1568,9 @@ func _on_back_talk_pressed() -> void:
 	talk_button.grab_focus()
 
 func _on_safe_talk_pressed() -> void:
+	if _menu_action_locked or battle_over or outcome_played:
+		return
+	_menu_action_locked = true
 	attack_menu.visible = false
 	if talk_choice_menu:
 		talk_choice_menu.visible = false
@@ -1468,6 +1586,8 @@ func _on_safe_talk_pressed() -> void:
 			{"speaker": boss_name, "text": "Wait... were you talking? Hold on... clicking Unmute now."},
 			{"speaker": "", "text": "He's unmuted! Now your roasts will actually rattle him."}
 		])
+		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+			return
 		is_muted = false
 		if is_instance_valid(muted_badge):
 			muted_badge.queue_free()
@@ -1482,6 +1602,8 @@ func _on_safe_talk_pressed() -> void:
 		responses = ["They shift awkwardly."]
 	var seq_idx: int = clampi(talk_index, 0, responses.size() - 1)
 	await DialogueBox.start_dialogue(_parse_talk_sequence(str(responses[seq_idx])))
+	if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+		return
 	talk_index = min(talk_index + 1, responses.size() - 1)
 	safe_talks_used += 1
 
@@ -1489,10 +1611,15 @@ func _on_safe_talk_pressed() -> void:
 	next_turn_debuffed = true
 	next_turn_speed_mult = 0.80
 	_add_slap_meter(50, "+50% RATTLED!", Color(0.45, 0.92, 1.0), pokemon_view, Vector2(520.0, 445.0))
-	await get_tree().create_timer(0.38).timeout
+	await get_tree().create_timer(0.38, false).timeout
+	if _leaving or not is_inside_tree() or battle_over:
+		return
 	_start_enemy_turn()
 
 func _on_spicy_talk_pressed() -> void:
+	if _menu_action_locked or battle_over or outcome_played:
+		return
+	_menu_action_locked = true
 	attack_menu.visible = false
 	if talk_choice_menu:
 		talk_choice_menu.visible = false
@@ -1507,13 +1634,17 @@ func _on_spicy_talk_pressed() -> void:
 		responses = ["They glare at you!"]
 	var seq_idx: int = clampi(spicy_talk_index, 0, responses.size() - 1)
 	await DialogueBox.start_dialogue(_parse_talk_sequence(str(responses[seq_idx])))
+	if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
+		return
 	spicy_talk_index = min(spicy_talk_index + 1, responses.size() - 1)
 	spicy_talks_used += 1
 
 	next_turn_debuffed = false
 	next_turn_speed_mult = 1.28
 	_add_slap_meter(100, "+100% FIRED UP!", Color(1.0, 0.55, 0.22), pokemon_view, Vector2(520.0, 445.0))
-	await get_tree().create_timer(0.38).timeout
+	await get_tree().create_timer(0.38, false).timeout
+	if _leaving or not is_inside_tree() or battle_over:
+		return
 	_start_enemy_turn()
 
 func _parse_talk_sequence(raw: String) -> Array[Dictionary]:
@@ -1544,13 +1675,19 @@ func _on_enemy_defeated() -> void:
 		music_player.stop()
 	if enemy_data.get("personality_style", "") == "ceo":
 		await BossPresentation.play_ceo_slap_payoff(self)
+		if _leaving or not is_inside_tree():
+			return
 	var spicy_defeat: Array = enemy_data.get("defeat_dialogue_spicy", [])
 	var raw_defeat: Array = spicy_defeat if (spicy_talks_used > safe_talks_used and not spicy_defeat.is_empty()) else enemy_data.get("defeat_dialogue", ["You defeated me..."])
 	var lines := _format_lines(raw_defeat)
 	await DialogueBox.start_dialogue(lines)
+	if _leaving or not is_inside_tree() or DialogueBox.last_closed_by_force:
+		return
 	_finish_win_cleanup()
 
 func _finish_win_cleanup() -> void:
+	if _leaving or not is_inside_tree() or DialogueBox.last_closed_by_force:
+		return
 	GameState.player_hp = GameState.player_max_hp
 	GameState.defeated_enemies.append(enemy_data.get("id", ""))
 	GameState.just_defeated = enemy_data.get("id", "")
@@ -1561,8 +1698,12 @@ func _finish_win_cleanup() -> void:
 		GameState.change_room(victory_scene, "default")
 		return
 
-	if GameState.return_scene_path != "":
-		get_tree().change_scene_to_file(GameState.return_scene_path)
+	var return_path: String = GameState.return_scene_path
+	if return_path == "":
+		return_path = "res://scenes/MainMenu.tscn"
+	var err: Error = get_tree().change_scene_to_file(return_path)
+	if err != OK:
+		push_error("BossBattle: failed to change scene to %s (err=%d)" % [return_path, err])
 
 func _run_baton_timing_bar() -> Dictionary:
 	var vp: Vector2 = size if (size.x > 0.0 and size.y > 0.0) else get_viewport_rect().size
@@ -1615,10 +1756,18 @@ func _run_baton_timing_bar() -> Dictionary:
 	var frac: float = 0.0
 	var pressed: bool = false
 	await get_tree().physics_frame
+	if _leaving or not is_inside_tree() or battle_over:
+		if is_instance_valid(panel):
+			panel.queue_free()
+		return {"damage": SLAP_DAMAGE, "crit": false}
 	await get_tree().physics_frame # Avoid consuming the button press that opened the strike (high-Hz safe)
-	while t < dur and not battle_over and is_instance_valid(panel):
+	if _leaving or not is_inside_tree() or battle_over:
+		if is_instance_valid(panel):
+			panel.queue_free()
+		return {"damage": SLAP_DAMAGE, "crit": false}
+	while t < dur and not _leaving and is_inside_tree() and not battle_over and is_instance_valid(panel):
 		await get_tree().physics_frame
-		if not is_instance_valid(panel) or battle_over:
+		if _leaving or not is_inside_tree() or battle_over or not is_instance_valid(panel):
 			break
 		t += get_physics_process_delta_time()
 		frac = clampf(t / dur, 0.0, 1.0)
@@ -1645,7 +1794,11 @@ func _run_baton_timing_bar() -> Dictionary:
 			hint.text = "GLANCING..."
 	else:
 		hint.text = "TOO SLOW..."
-	await get_tree().create_timer(0.18).timeout
+	if _leaving or not is_inside_tree() or battle_over:
+		if is_instance_valid(panel):
+			panel.queue_free()
+		return {"damage": dmg, "crit": is_crit}
+	await get_tree().create_timer(0.18, false).timeout
 	if is_instance_valid(panel):
 		panel.queue_free()
 	return {"damage": dmg, "crit": is_crit}
@@ -1662,6 +1815,8 @@ func _on_player_defeated() -> void:
 	if enemy_data.get("loss_counts_as_cleared", false):
 		var lines := _format_lines(enemy_data.get("loss_dialogue", ["Get out of here!"]))
 		await DialogueBox.start_dialogue(lines)
+		if _leaving or not is_inside_tree() or DialogueBox.last_closed_by_force:
+			return
 		GameState.player_hp = GameState.player_max_hp
 		if enemy_id != "" and not (enemy_id in GameState.defeated_enemies):
 			GameState.defeated_enemies.append(enemy_id)
@@ -1671,8 +1826,10 @@ func _on_player_defeated() -> void:
 			GameState.change_room(loss_scene, enemy_data.get("loss_spawn_id", "default"),
 				enemy_data.get("loss_stair_text", ""), enemy_data.get("loss_start_floor", 0), enemy_data.get("loss_end_floor", 0))
 			return
-		if GameState.return_scene_path != "":
-			GameState.change_room(GameState.return_scene_path, GameState.next_spawn_id) # fade, then the Lobby wave cutscene
+		var return_path: String = GameState.return_scene_path
+		if return_path == "":
+			return_path = "res://scenes/MainMenu.tscn"
+		GameState.change_room(return_path, GameState.next_spawn_id) # fade, then the Lobby wave cutscene
 		return
 
 	if enemy_id == "intern":
@@ -1681,11 +1838,17 @@ func _on_player_defeated() -> void:
 			{"speaker": sara_name, "text": "Wait—I actually won?! HR didn't train me for this—"},
 			{"speaker": sara_name, "text": "Get up before the Manager sees you on the carpet!! I'm still getting blamed either way!"}
 		])
+		if _leaving or not is_inside_tree() or DialogueBox.last_closed_by_force:
+			return
 	else:
 		var lines := _format_lines(enemy_data.get("loss_dialogue", ["Get out of here!"]))
 		await DialogueBox.start_dialogue(lines)
+		if _leaving or not is_inside_tree() or DialogueBox.last_closed_by_force:
+			return
 
-	get_tree().change_scene_to_file("res://scenes/GameOver.tscn")
+	var err: Error = get_tree().change_scene_to_file("res://scenes/GameOver.tscn")
+	if err != OK:
+		push_error("BossBattle: failed to change scene to GameOver.tscn (err=%d)" % err)
 
 func _format_lines(raw_lines: Array) -> Array[Dictionary]:
 	var formatted: Array[Dictionary] = []

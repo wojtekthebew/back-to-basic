@@ -15,6 +15,8 @@ extends Control
 @onready var fullscreen_check: CheckButton = $Center/OptionsPanel/Margin/VBox/FullscreenCheck
 @onready var back_button: Button = $Center/OptionsPanel/Margin/VBox/BackButton
 
+var starting: bool = false
+
 func _ready() -> void:
 	start_button.pressed.connect(_on_start)
 	options_button.pressed.connect(_on_options)
@@ -31,8 +33,8 @@ func _ready() -> void:
 
 	options_panel.visible = false
 	start_button.disabled = true
-	await get_tree().create_timer(0.4).timeout
-	if not is_instance_valid(self):
+	await get_tree().create_timer(0.4, false).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
 		return
 	start_button.disabled = false
 	if main_buttons.visible:
@@ -49,8 +51,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_back()
 
 func _on_start() -> void:
+	if starting:
+		return
+	starting = true
 	GameState.reset()
-	get_tree().change_scene_to_file(start_scene)
+	var err := get_tree().change_scene_to_file(start_scene)
+	if err != OK:
+		push_error("MainMenu: failed to load %s (%d)" % [start_scene, err])
+		starting = false
 
 func _on_options() -> void:
 	_sync_options_ui()

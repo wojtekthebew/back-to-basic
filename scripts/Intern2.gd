@@ -9,6 +9,12 @@ extends StaticBody2D
 @export var fight_texture: Texture2D
 @export_multiline var lines: Array[String] = ["Wait—you beat Sara?!"]
 @export_multiline var starter_lines: Array[String] = ["Hold it right there! Nobody gets past—"]
+var _owns_cutscene: bool = false
+
+func _exit_tree() -> void:
+	if _owns_cutscene:
+		_owns_cutscene = false
+		GameState.in_cutscene = false
 
 func _ready() -> void:
 	if done_id in GameState.defeated_enemies:
@@ -35,12 +41,14 @@ func _play_scene() -> void:
 		return
 	player.can_move = false
 	GameState.in_cutscene = true
+	_owns_cutscene = true
 	if player.has_method("update_movement_visuals"):
 		player.update_movement_visuals(Vector2.ZERO)
 
 	while GameState.is_transitioning:
 		await get_tree().process_frame
 		if not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 
@@ -48,11 +56,17 @@ func _play_scene() -> void:
 	for t in lines:
 		dialogue.append({"speaker": display_name, "text": t})
 	await DialogueBox.start_dialogue(dialogue)
-	if not is_inside_tree() or not is_instance_valid(player):
+	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+		_owns_cutscene = false
 		GameState.in_cutscene = false
 		return
 
-	GameState.return_scene_path = get_tree().current_scene.scene_file_path
+	var cur := get_tree().current_scene
+	if cur == null:
+		_owns_cutscene = false
+		GameState.in_cutscene = false
+		return
+	GameState.return_scene_path = cur.scene_file_path
 	GameState.return_position = player.global_position
 	GameState.has_return_position = true
 	GameState.active_enemy = {
@@ -66,5 +80,6 @@ func _play_scene() -> void:
 		"starter_dialogue": starter_lines,
 		"attacks": ["paper_pile"],
 	}
+	_owns_cutscene = false
 	GameState.in_cutscene = false
 	GameState.start_battle_transition("res://scenes/BossBattle.tscn")

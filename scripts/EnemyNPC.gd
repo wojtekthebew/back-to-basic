@@ -94,6 +94,7 @@ func _ready() -> void:
 	if overworld_texture:
 		sprite.texture = overworld_texture
 	if enemy_id in GameState.defeated_enemies:
+		GameState.bypassed_ambushes.erase(enemy_id)
 		# Beaten: leave the drops behind (uncollected ones only).
 		# They pop out with a hop only right after the fight; on later visits they're just lying there.
 		var fresh_win: bool = GameState.just_defeated == enemy_id
@@ -105,7 +106,7 @@ func _ready() -> void:
 			queue_free()
 
 func interact(player: CharacterBody2D) -> void:
-	if triggered or GameState.is_transitioning:
+	if triggered or GameState.is_transitioning or GameState.in_cutscene or DialogueBox.is_active:
 		return
 	if enemy_id in GameState.defeated_enemies and stay_after_defeat:
 		var post_lines: Array[Dictionary] = []
@@ -126,11 +127,20 @@ func interact(player: CharacterBody2D) -> void:
 		for line in pre_fight_dialogue:
 			pre_lines.append({"speaker": display_name, "text": line})
 		await DialogueBox.start_dialogue(pre_lines)
-		if not is_instance_valid(self) or not is_inside_tree():
+		if DialogueBox.last_closed_by_force or not is_instance_valid(self) or not is_inside_tree() or not is_instance_valid(player):
+			triggered = false
+			if is_instance_valid(player) and not DialogueBox.last_closed_by_force and not GameState.is_transitioning and not GameState.in_cutscene:
+				player.can_move = true
 			return
 
 	# Save current room + where the player stands, so BossBattle can put them back exactly there
-	GameState.return_scene_path = get_tree().current_scene.scene_file_path
+	var cur := get_tree().current_scene
+	if cur == null:
+		triggered = false
+		if is_instance_valid(player):
+			player.can_move = true
+		return
+	GameState.return_scene_path = cur.scene_file_path
 	GameState.return_position = player.global_position
 	GameState.has_return_position = true
 	GameState.active_enemy = {

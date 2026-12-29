@@ -53,7 +53,7 @@ func interact(player: CharacterBody2D) -> void:
 		lines.append({"speaker": "", "text": manager_coffee_message})
 
 	await DialogueBox.start_dialogue(lines, player)
-	if not is_inside_tree():
+	if DialogueBox.last_closed_by_force or not is_inside_tree():
 		return
 
 	# Pop the physical pickup onto the floor after the dialogue closes

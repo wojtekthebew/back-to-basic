@@ -32,6 +32,12 @@ var _dir: Vector2 = Vector2.RIGHT
 var _t: float = 0.0
 var _player_from: Vector2
 var _ride: Polygon2D # the splash of water under the player while being carried
+var _owns_cutscene: bool = false
+
+func _exit_tree() -> void:
+	if _owns_cutscene:
+		_owns_cutscene = false
+		GameState.in_cutscene = false
 
 func _ready() -> void:
 	var lost_to_janitor: bool = ("Janitor" in GameState.defeated_enemies) or ("janitor_ambush" in GameState.defeated_enemies)
@@ -47,16 +53,19 @@ func _ready() -> void:
 		return
 	_player.can_move = false
 	GameState.in_cutscene = true
+	_owns_cutscene = true
 	if _player.has_method("update_movement_visuals"):
 		_player.update_movement_visuals(Vector2.ZERO)
 
 	while GameState.is_transitioning:
 		await get_tree().process_frame
 		if not is_inside_tree() or not is_instance_valid(_player):
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 	await get_tree().create_timer(0.15, false).timeout # let the room settle after fade-in
 	if not is_inside_tree() or not is_instance_valid(_player):
+		_owns_cutscene = false
 		GameState.in_cutscene = false
 		return
 
@@ -75,6 +84,7 @@ func _ready() -> void:
 		jt.tween_property(janitor, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		await get_tree().create_timer(0.25, false).timeout
 		if not is_inside_tree() or not is_instance_valid(_player):
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 	_build(start)
@@ -84,6 +94,7 @@ func _ready() -> void:
 	_pop("*SPLOOOSH*", start + Vector2(-50, -60), Color(0.8, 0.96, 1.0))
 	await get_tree().create_timer(0.35, false).timeout
 	if not is_inside_tree() or not is_instance_valid(_player):
+		_owns_cutscene = false
 		GameState.in_cutscene = false
 		return
 
@@ -92,6 +103,7 @@ func _ready() -> void:
 	_build_ride()
 	await _travel(push_target + Vector2(14, 6), carry_speed, true)
 	if not is_inside_tree() or not is_instance_valid(_player):
+		_owns_cutscene = false
 		GameState.in_cutscene = false
 		return
 
@@ -306,11 +318,13 @@ func _finish() -> void:
 		tw.tween_property(_ride, "modulate:a", 0.0, 0.4)
 	await get_tree().create_timer(0.6, false).timeout
 	if not is_inside_tree():
+		_owns_cutscene = false
 		GameState.in_cutscene = false
 		return
 	await DialogueBox.start_dialogue([{"speaker": "You", "text": "...Guess I'm taking the stairs."}], _player)
+	_owns_cutscene = false
 	GameState.in_cutscene = false
-	if not is_inside_tree():
+	if DialogueBox.last_closed_by_force or not is_inside_tree():
 		return
 	if is_instance_valid(_player):
 		_player.can_move = true

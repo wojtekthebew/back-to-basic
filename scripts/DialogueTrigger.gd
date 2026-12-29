@@ -19,6 +19,30 @@ extends Area2D
 ]
 
 var triggered: bool = false
+var _owns_cutscene: bool = false
+var _owns_blackout: bool = false
+var _fade_tw: Tween = null
+
+func _exit_tree() -> void:
+	if is_instance_valid(_fade_tw):
+		_fade_tw.kill()
+		_fade_tw = null
+	if _owns_blackout and GameState.fade_rect:
+		_owns_blackout = false
+		GameState.fade_rect.color = Color(0, 0, 0, 0)
+		GameState.fade_rect.visible = false
+	if _owns_cutscene:
+		_owns_cutscene = false
+		GameState.in_cutscene = false
+
+func _clear_blackout() -> void:
+	if is_instance_valid(_fade_tw):
+		_fade_tw.kill()
+		_fade_tw = null
+	if _owns_blackout and GameState.fade_rect:
+		_owns_blackout = false
+		GameState.fade_rect.color.a = 0.0
+		GameState.fade_rect.visible = false
 
 func _set_reveal_target_active(active: bool) -> void:
 	if not is_instance_valid(reveal_target):
@@ -48,24 +72,28 @@ func _ready() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if triggered or not body.is_in_group("player"):
 		return
-	triggered = true
-	GameState.defeated_enemies.append(trigger_id)
-
+	if GameState.in_cutscene or GameState.is_transitioning or DialogueBox.is_active:
+		return
 	var player := body as CharacterBody2D
 	if player == null:
 		return
+	triggered = true
+	GameState.defeated_enemies.append(trigger_id)
+
 	player.can_move = false
 	GameState.in_cutscene = true
+	_owns_cutscene = true
 	if player.has_method("update_movement_visuals"):
 		player.update_movement_visuals(Vector2.ZERO)
 
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
 	var cam_home: Vector2 = cam.position if cam else Vector2.ZERO
-	if cam and is_instance_valid(focus_target):
-		var pan_in := create_tween()
+	if is_instance_valid(cam) and is_instance_valid(focus_target):
+		var pan_in := cam.create_tween()
 		pan_in.tween_property(cam, "global_position", focus_target.global_position, 0.6).set_trans(Tween.TRANS_SINE)
 		await pan_in.finished
 		if not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 
@@ -76,23 +104,30 @@ func _on_body_entered(body: Node2D) -> void:
 	if cardboard_drop_reveal and not formatted.is_empty():
 		var first_lines: Array[Dictionary] = [formatted[0]]
 		await DialogueBox.start_dialogue(first_lines)
-		if not is_inside_tree() or not is_instance_valid(player):
+		if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 		if GameState.fade_rect:
+			_owns_blackout = true
 			GameState.fade_rect.visible = true
 			GameState.fade_rect.color = Color(0, 0, 0, 1)
 		GameState.play_sfx_path("res://assets/audio/sfx/Finance_Shelfdrop-attack.wav", -5.0)
 		await get_tree().create_timer(0.45, false).timeout
 		if not is_inside_tree() or not is_instance_valid(player):
+			_clear_blackout()
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 		_apply_fallen_cardboard()
 		if GameState.fade_rect:
-			var fade_tw := create_tween()
-			fade_tw.tween_property(GameState.fade_rect, "color:a", 0.0, 0.25)
-			await fade_tw.finished
+			_fade_tw = GameState.fade_rect.create_tween()
+			_fade_tw.tween_property(GameState.fade_rect, "color:a", 0.0, 0.25)
+			await _fade_tw.finished
+			_fade_tw = null
+			_clear_blackout()
 			if not is_inside_tree() or not is_instance_valid(player):
+				_owns_cutscene = false
 				GameState.in_cutscene = false
 				return
 		var rest_lines: Array[Dictionary] = []
@@ -100,23 +135,27 @@ func _on_body_entered(body: Node2D) -> void:
 			rest_lines.append(formatted[i])
 		if not rest_lines.is_empty():
 			await DialogueBox.start_dialogue(rest_lines)
-			if not is_inside_tree() or not is_instance_valid(player):
+			if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+				_owns_cutscene = false
 				GameState.in_cutscene = false
 				return
 	else:
 		await DialogueBox.start_dialogue(formatted)
-		if not is_inside_tree() or not is_instance_valid(player):
+		if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 
 	if is_instance_valid(cam):
-		var pan_back := create_tween()
+		var pan_back := cam.create_tween()
 		pan_back.tween_property(cam, "position", cam_home, 0.4)
 		await pan_back.finished
 		if not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 
+	_owns_cutscene = false
 	GameState.in_cutscene = false
 	player.can_move = true
 	queue_free()

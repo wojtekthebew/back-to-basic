@@ -29,32 +29,42 @@ func _ready() -> void:
 	boss_label.text = "Reviewed by: %s" % boss_name
 	taunt_label.text = "\"%s\"" % taunt
 
-	retry_button.disabled = data.is_empty()
+	var can_retry := not data.is_empty()
+	retry_button.disabled = true
+	return_button.disabled = true
 	retry_button.pressed.connect(_on_retry_pressed)
 	return_button.pressed.connect(_on_return_pressed)
-
-	if not retry_button.disabled:
-		retry_button.grab_focus()
-	else:
-		return_button.grab_focus()
 
 	if card:
 		card.modulate.a = 0.0
 		var tw := create_tween()
 		tw.tween_property(card, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
+	await get_tree().create_timer(0.35, false).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	retry_button.disabled = not can_retry
+	return_button.disabled = false
+	if not retry_button.disabled:
+		retry_button.grab_focus()
+	else:
+		return_button.grab_focus()
+
 func _on_retry_pressed() -> void:
-	if returning:
+	if returning or GameState.is_transitioning:
 		return
 	if GameState.active_enemy.is_empty():
 		_on_return_pressed()
 		return
 	returning = true
 	GameState.player_hp = GameState.player_max_hp
-	get_tree().change_scene_to_file("res://scenes/BossBattle.tscn")
+	var err := get_tree().change_scene_to_file("res://scenes/BossBattle.tscn")
+	if err != OK:
+		push_error("GameOver: failed to load BossBattle.tscn (%d)" % err)
+		returning = false
 
 func _on_return_pressed() -> void:
-	if returning:
+	if returning or GameState.is_transitioning:
 		return
 	returning = true
 	GameState.player_hp = GameState.player_max_hp
@@ -70,7 +80,16 @@ func _on_return_pressed() -> void:
 			int(data.get("loss_end_floor", 0))
 		)
 		return
+	var enemy_id: String = str(data.get("id", ""))
+	if enemy_id != "" and not (enemy_id in GameState.bypassed_ambushes):
+		GameState.bypassed_ambushes.append(enemy_id)
 	if GameState.return_scene_path != "":
-		get_tree().change_scene_to_file(GameState.return_scene_path)
+		var err := get_tree().change_scene_to_file(GameState.return_scene_path)
+		if err != OK:
+			push_error("GameOver: failed to load %s (%d)" % [GameState.return_scene_path, err])
+			returning = false
 		return
-	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+	var menu_err := get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+	if menu_err != OK:
+		push_error("GameOver: failed to load MainMenu.tscn (%d)" % menu_err)
+		returning = false

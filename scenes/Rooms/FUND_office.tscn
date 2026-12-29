@@ -86,7 +86,7 @@ position = Vector2(580.00006, 497.75)
 scale = Vector2(34.6875, 7.7656245)
 texture = ExtResource("1_3y15o")
 
-[node name="FloorPatternSprite" type="Sprite2D" parent="Background" unique_id=1914395853]
+[node name="FloorPatternSprite" type="Node2D" parent="Background" unique_id=1914395853]
 position = Vector2(576, 357)
 
 [node name="CarpetRunner" type="Node2D" parent="Background" unique_id=1443001001]
@@ -256,7 +256,7 @@ texture = ExtResource("10_printer")
 position = Vector2(0, 10)
 shape = SubResource("RectangleShape2D_printer")
 
-[node name="FloorDividerLine" type="Sprite2D" parent="Props" unique_id=1287504815]
+[node name="FloorDividerLine" type="Node2D" parent="Props" unique_id=1287504815]
 position = Vector2(574, 262)
 
 [node name="GateL0" type="Sprite2D" parent="Props/FloorDividerLine" unique_id=1443001010]
@@ -309,7 +309,7 @@ shape = SubResource("RectangleShape2D_6xxx0")
 position = Vector2(299, 4)
 shape = SubResource("RectangleShape2D_6xxx0")
 
-[node name="FloorVent" type="Sprite2D" parent="Props" unique_id=1326942582]
+[node name="FloorVent" type="Node2D" parent="Props" unique_id=1326942582]
 z_index = -1
 position = Vector2(1088, 286)
 
@@ -369,13 +369,13 @@ shape = SubResource("RectangleShape2D_server")
 [node name="TradingDesk" type="StaticBody2D" parent="Props" unique_id=197182637]
 position = Vector2(576, 534)
 
-[node name="DeskSprite" type="Sprite2D" parent="Props/TradingDesk" unique_id=1252317565]
+[node name="DeskSprite" type="Node2D" parent="Props/TradingDesk" unique_id=1252317565]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/TradingDesk" unique_id=1388029120]
 position = Vector2(0, 39)
 shape = SubResource("RectangleShape2D_desk")
 
-[node name="Monitor1" type="Sprite2D" parent="Props/TradingDesk" unique_id=866508649]
+[node name="Monitor1" type="Node2D" parent="Props/TradingDesk" unique_id=866508649]
 position = Vector2(-180, -28)
 
 [node name="Monitor2" type="Sprite2D" parent="Props/TradingDesk" unique_id=1178422252]
@@ -383,10 +383,10 @@ position = Vector2(-108, -10)
 scale = Vector2(2.2, 2.2)
 texture = ExtResource("13_trading_pc")
 
-[node name="Monitor3" type="Sprite2D" parent="Props/TradingDesk" unique_id=338394098]
+[node name="Monitor3" type="Node2D" parent="Props/TradingDesk" unique_id=338394098]
 position = Vector2(-36, -28)
 
-[node name="Monitor4" type="Sprite2D" parent="Props/TradingDesk" unique_id=1153397073]
+[node name="Monitor4" type="Node2D" parent="Props/TradingDesk" unique_id=1153397073]
 position = Vector2(36, -28)
 
 [node name="Monitor5" type="Sprite2D" parent="Props/TradingDesk" unique_id=866785394]
@@ -394,7 +394,7 @@ position = Vector2(108, -10)
 scale = Vector2(2.2, 2.2)
 texture = ExtResource("13_trading_pc")
 
-[node name="Monitor6" type="Sprite2D" parent="Props/TradingDesk" unique_id=41517268]
+[node name="Monitor6" type="Node2D" parent="Props/TradingDesk" unique_id=41517268]
 position = Vector2(180, -28)
 
 [node name="Chair" type="Sprite2D" parent="Props/TradingDesk" unique_id=1443001018]

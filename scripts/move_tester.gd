@@ -91,7 +91,9 @@ var run_token: int = 0
 var color_bullets: Array[Area2D] = []
 var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
 var no_box_mode: bool = false
+signal _box_tween_resolved(id: int)
 var box_tween: Tween = null
+var _box_tween_id: int = 0
 var _shake_tween: Tween = null
 var box_home_center: Vector2 = Vector2.ZERO
 var talk_mode: int = TalkMode.NORMAL
@@ -362,11 +364,16 @@ func _box_top() -> float:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	var prev_id := _box_tween_id
+	_box_tween_id += 1
+	if is_instance_valid(box_tween):
+		box_tween.kill()
+	box_tween = null
+	_box_tween_resolved.emit(prev_id)
 
 func _process(delta: float) -> void:
 	box_home_center = Vector2(0.0, BOX_CENTER_Y)
 	idle_time += delta
-	phase_2_box_open = no_box_mode
 	if enemy_top_sprite and enemy_top_sprite.visible:
 		BossPresentation.update_idle(self, idle_time)
 
@@ -444,9 +451,15 @@ func set_dodge_box_size(target_size: Vector2, duration: float = 0.3) -> void:
 	await set_dodge_box(Vector2.ZERO, target_size, duration)
 
 func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float = 0.3, carry_soul: bool = false) -> void:
+	var old_id := _box_tween_id
+	_box_tween_id += 1
+	var my_id := _box_tween_id
 	if is_instance_valid(box_tween):
 		box_tween.kill()
-		box_tween = null
+	box_tween = null
+	_box_tween_resolved.emit(old_id)
+	if _box_tween_id != my_id or not is_inside_tree():
+		return
 	var half_w := target_size.x * 0.5
 	var half_h := target_size.y * 0.5
 	var target_l := center_offset.x - half_w
@@ -465,20 +478,28 @@ func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float
 		_clamp_soul()
 		return
 	var prev_box_pos_ref := [dodge_box.position]
-	box_tween = create_tween().set_parallel(true)
-	box_tween.tween_property(dodge_box, "offset_left", target_l, duration)
-	box_tween.tween_property(dodge_box, "offset_right", target_r, duration)
-	box_tween.tween_property(dodge_box, "offset_top", target_t, duration)
-	box_tween.tween_property(dodge_box, "offset_bottom", target_b, duration)
-	box_tween.tween_method(func(_v: float):
+	var tw := create_tween().set_parallel(true)
+	box_tween = tw
+	tw.tween_property(dodge_box, "offset_left", target_l, duration)
+	tw.tween_property(dodge_box, "offset_right", target_r, duration)
+	tw.tween_property(dodge_box, "offset_top", target_t, duration)
+	tw.tween_property(dodge_box, "offset_bottom", target_b, duration)
+	tw.tween_method(func(_v: float):
+		if not is_instance_valid(dodge_box) or not is_instance_valid(box_bullets) or not is_instance_valid(soul_player):
+			return
 		box_bullets.position = dodge_box.position
 		if carry_soul:
 			soul_player.position += dodge_box.position - prev_box_pos_ref[0]
 		prev_box_pos_ref[0] = dodge_box.position
 		_clamp_soul()
 	, 0.0, 1.0, duration)
-	await box_tween.finished
-	box_tween = null
+	tw.finished.connect(func(): _box_tween_resolved.emit(my_id), CONNECT_ONE_SHOT)
+	while true:
+		var resolved_id: int = await _box_tween_resolved
+		if resolved_id == my_id:
+			break
+	if box_tween == tw:
+		box_tween = null
 
 func reset_dodge_box(duration: float = 0.2) -> void:
 	set_no_box_mode(false)

@@ -42,7 +42,7 @@ func interact(player: CharacterBody2D) -> void:
 
 	# 4. Play quest dialogue and optionally grant reward directly
 	await DialogueBox.start_dialogue(_format(quest_dialogue), player)
-	if not is_inside_tree() or not is_instance_valid(player):
+	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 		return
 	if quest_id != "" and not (quest_id in GameState.started_quests):
 		GameState.started_quests.append(quest_id)
@@ -51,7 +51,7 @@ func interact(player: CharacterBody2D) -> void:
 		var item_msg := GameState.collect_item(reward_unique_id, reward_type)
 		if item_msg != "":
 			await DialogueBox.start_dialogue([{"speaker": "", "text": item_msg}], player)
-			if not is_inside_tree() or not is_instance_valid(player):
+			if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 				return
 
 func _format(raw: Array[String]) -> Array[Dictionary]:

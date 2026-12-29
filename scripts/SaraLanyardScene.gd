@@ -8,6 +8,12 @@ extends Node2D
 @export var sara_texture: Texture2D
 @export var sara_offset: Vector2 = Vector2(44, 6) # Where Sara stands, relative to the player
 const DONE_FLAG := "sara_lanyard_done"
+var _owns_cutscene: bool = false
+
+func _exit_tree() -> void:
+	if _owns_cutscene:
+		_owns_cutscene = false
+		GameState.in_cutscene = false
 
 func _ready() -> void:
 	if DONE_FLAG in GameState.collected_items or not ("manager" in GameState.defeated_enemies):
@@ -26,6 +32,7 @@ func _play() -> void:
 		return
 	player.can_move = false
 	GameState.in_cutscene = true
+	_owns_cutscene = true
 	if player.has_method("update_movement_visuals"):
 		player.update_movement_visuals(Vector2.ZERO)
 
@@ -33,9 +40,9 @@ func _play() -> void:
 	while GameState.is_transitioning:
 		await get_tree().process_frame
 		if not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
-	GameState.collected_items.append(DONE_FLAG)
 
 	# Sara pops in next to the door
 	var sara := Sprite2D.new()
@@ -50,6 +57,7 @@ func _play() -> void:
 	tw.parallel().tween_property(sara, "modulate:a", 1.0, 0.25)
 	await tw.finished
 	if not is_inside_tree() or not is_instance_valid(player):
+		_owns_cutscene = false
 		GameState.in_cutscene = false
 		return
 
@@ -61,26 +69,32 @@ func _play() -> void:
 		{"speaker": "Intern Sara", "text": "Our 'wellness program' is a stress ball with the company logo on it. It's already cracked."},
 		{"speaker": "Intern Sara", "text": "Anyway... thank you. Really. Here, take my lanyard. I'm clocking out FOREVER."},
 	])
-	if not is_inside_tree() or not is_instance_valid(player):
+	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+		_owns_cutscene = false
 		GameState.in_cutscene = false
 		return
 	await DialogueBox.start_dialogue([
 		{"speaker": "", "text": "You inspect Intern Sara's lanyard..."},
 		{"speaker": "", "text": "There's a snapped piece of keycard tucked behind the ID sleeve!"},
 	])
-	if not is_inside_tree() or not is_instance_valid(player):
+	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+		_owns_cutscene = false
 		GameState.in_cutscene = false
 		return
+	if not (DONE_FLAG in GameState.collected_items):
+		GameState.collected_items.append(DONE_FLAG)
 	var piece_msg := GameState.collect_item("keycard_2", "keycard")
 	if piece_msg != "":
 		await DialogueBox.start_dialogue([{"speaker": "", "text": piece_msg}])
-		if not is_inside_tree() or not is_instance_valid(player):
+		if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 	await DialogueBox.start_dialogue([
 		{"speaker": "Intern Sara", "text": "Thanks again, founder. Go get 'em. Slap one for me!"},
 	])
-	if not is_inside_tree() or not is_instance_valid(player):
+	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+		_owns_cutscene = false
 		GameState.in_cutscene = false
 		return
 
@@ -90,10 +104,12 @@ func _play() -> void:
 		out.parallel().tween_property(sara, "modulate:a", 0.0, 0.4)
 		await out.finished
 		if not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
 			GameState.in_cutscene = false
 			return
 		if is_instance_valid(sara):
 			sara.queue_free()
+	_owns_cutscene = false
 	GameState.in_cutscene = false
 	if is_instance_valid(player):
 		player.can_move = true

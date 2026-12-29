@@ -74,13 +74,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not can_move:
 		return
 	if event.is_action_pressed("interact"):
-		_try_interact()
+		if _try_interact():
+			get_viewport().set_input_as_handled()
 
-func _try_interact() -> void:
+func _try_interact() -> bool:
 	var target := _get_closest_interactable()
 	if target:
 		_nudge_npc(target)
 		target.interact(self)
+		return true
+	return false
 
 # NPCs you talk to hop up a little and flash a "!" over their head.
 func _nudge_npc(target: Node2D) -> void:
