@@ -180,7 +180,9 @@ func get_elevator_destinations(current_scene_path: String) -> Array[Dictionary]:
 			continue
 		if not (key in visited_floors):
 			continue
-		if key == "ceo" and not has_fixed_keycard:
+		if key == "cubicles" and not ("intern" in defeated_enemies):
+			continue
+		if key == "ceo" and not (has_fixed_keycard and has_event("ceo_cardboard_reveal")):
 			continue
 		var info: Dictionary = FLOOR_DATA[key] as Dictionary
 		out.append({

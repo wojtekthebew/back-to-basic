@@ -1023,21 +1023,28 @@ func _test_story_expansion_wave3() -> void:
 	gs.reset()
 	gs.mark_floor_visited("res://scenes/Rooms/Lobby.tscn")
 	gs.mark_floor_visited("res://scenes/Rooms/Mailroom.tscn")
+	gs.mark_floor_visited("res://scenes/Rooms/Office_Cubicles.tscn")
 	gs.mark_floor_visited("res://scenes/Rooms/CEORoom.tscn")
-	var dest_locked: Array[Dictionary] = gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn")
 	var locked_keys: Array[String] = []
-	for d: Dictionary in dest_locked:
+	for d: Dictionary in gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn"):
 		locked_keys.append(str(d["key"]))
 	gs.has_fixed_keycard = true
-	var dest_open: Array[Dictionary] = gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn")
+	var keycard_only_keys: Array[String] = []
+	for d: Dictionary in gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn"):
+		keycard_only_keys.append(str(d["key"]))
+	gs.defeated_enemies.append("intern")
+	var intern_keys: Array[String] = []
+	for d: Dictionary in gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn"):
+		intern_keys.append(str(d["key"]))
+	gs.mark_event("ceo_cardboard_reveal")
 	var open_keys: Array[String] = []
-	for d: Dictionary in dest_open:
+	for d: Dictionary in gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn"):
 		open_keys.append(str(d["key"]))
 	gs.reset()
-	if locked_keys == ["mailroom"] and open_keys == ["mailroom", "ceo"]:
-		_ok("Elevator filtering (visited only, excludes current, ceo gated on has_fixed_keycard)")
+	if locked_keys == ["mailroom"] and keycard_only_keys == ["mailroom"] and intern_keys == ["mailroom", "cubicles"] and open_keys == ["mailroom", "cubicles", "ceo"]:
+		_ok("Elevator filtering (visited only, excludes current, cubicles gated on intern, ceo gated on fixed keycard + reveal)")
 	else:
-		_fail("Elevator filtering", "locked=%s open=%s" % [str(locked_keys), str(open_keys)])
+		_fail("Elevator filtering", "locked=%s kc_only=%s intern=%s open=%s" % [str(locked_keys), str(keycard_only_keys), str(intern_keys), str(open_keys)])
 
 	# 8. Extra Espresso Shot (BossBattle coffee_sips_left 2 vs 3)
 	var bb_ps: PackedScene = ResourceLoader.load("res://scenes/BossBattle.tscn") as PackedScene
