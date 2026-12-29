@@ -1,0 +1,555 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/RoomDoor.tscn" id="2_door"]
+[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="3_hint"]
+[ext_resource type="Script" path="res://scripts/Elevator.gd" id="4_elevator"]
+[ext_resource type="Texture2D" path="res://assets/Tiles/tile1348.png" id="5_tile"]
+[ext_resource type="Texture2D" path="res://assets/carpet hori 32.png" id="6_carpet_h"]
+[ext_resource type="Texture2D" path="res://assets/window 32.png" id="7_window"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cloud_1.png" id="8_cloud"]
+[ext_resource type="Texture2D" path="res://assets/manager office table.png" id="9_table"]
+[ext_resource type="Texture2D" path="res://assets/chair manager office 32.png" id="10_chair"]
+[ext_resource type="Texture2D" path="res://assets/sprites/calendar_board.png" id="11_calendar"]
+[ext_resource type="Texture2D" path="res://assets/whiteboard company 32.png" id="12_whiteboard"]
+[ext_resource type="Texture2D" path="res://assets/bull.png" id="13_bull"]
+[ext_resource type="Texture2D" path="res://assets/bear.png" id="14_bear"]
+[ext_resource type="Texture2D" path="res://assets/sprites/double_door_plain.png" id="15_double_door"]
+[ext_resource type="Texture2D" path="res://assets/sprites/digital_clock.png" id="16_clock"]
+[ext_resource type="Texture2D" path="res://assets/sprites/flag_usa.png" id="17_flag_usa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/flag_uk.png" id="18_flag_uk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/flag_india.png" id="19_flag_india"]
+[ext_resource type="Texture2D" path="res://assets/sprites/document_1.png" id="20_doc1"]
+[ext_resource type="Texture2D" path="res://assets/pot bush 32.png" id="21_ficus"]
+[ext_resource type="Texture2D" path="res://assets/door3.png" id="22_door3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/door_blue.png" id="23_door_blue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/coffee_mug.png" id="24_mug"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixAntiqua.ttf" id="25_pix_font"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(900, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(20, 460)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lift"]
+size = Vector2(64, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_table"]
+size = Vector2(318, 44)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_chair"]
+radius = 20.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ficus"]
+radius = 20.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plaque"]
+size = Vector2(36, 22)
+
+[node name="AbandonedBoardroom" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Background" type="Node2D" parent="."]
+z_index = -3
+
+[node name="OuterVoid" type="ColorRect" parent="Background"]
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+color = Color(0.18, 0.24, 0.34, 1)
+
+[node name="WallBorder" type="ColorRect" parent="Background"]
+offset_left = 126.0
+offset_top = 74.0
+offset_right = 1026.0
+offset_bottom = 574.0
+mouse_filter = 2
+color = Color(0.32, 0.42, 0.56, 1)
+
+[node name="FloorBase" type="ColorRect" parent="Background"]
+offset_left = 146.0
+offset_top = 134.0
+offset_right = 1006.0
+offset_bottom = 554.0
+mouse_filter = 2
+color = Color(0.16, 0.17, 0.2, 1)
+
+[node name="FloorTiles" type="Sprite2D" parent="Background"]
+modulate = Color(1, 1, 1, 0.19)
+texture_repeat = 2
+position = Vector2(146, 134)
+texture = ExtResource("5_tile")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 860, 420)
+
+[node name="SkylineGlass" type="Node2D" parent="."]
+z_index = -2
+
+[node name="SkyBand" type="ColorRect" parent="SkylineGlass"]
+offset_left = 146.0
+offset_top = 36.0
+offset_right = 1006.0
+offset_bottom = 134.0
+mouse_filter = 2
+color = Color(0.46, 0.62, 0.78, 1)
+
+[node name="CloudLeft" type="Sprite2D" parent="SkylineGlass"]
+modulate = Color(1, 1, 1, 0.85)
+position = Vector2(280, 68)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("8_cloud")
+
+[node name="CloudRight" type="Sprite2D" parent="SkylineGlass"]
+modulate = Color(1, 1, 1, 0.85)
+position = Vector2(880, 62)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("8_cloud")
+
+[node name="Win0" type="Sprite2D" parent="SkylineGlass"]
+position = Vector2(205, 86)
+scale = Vector2(1.6, 2.2)
+texture = ExtResource("7_window")
+
+[node name="Win1" type="Sprite2D" parent="SkylineGlass"]
+position = Vector2(325, 86)
+scale = Vector2(1.6, 2.2)
+texture = ExtResource("7_window")
+
+[node name="Win2" type="Sprite2D" parent="SkylineGlass"]
+position = Vector2(445, 86)
+scale = Vector2(1.6, 2.2)
+texture = ExtResource("7_window")
+
+[node name="Win3" type="Sprite2D" parent="SkylineGlass"]
+position = Vector2(707, 86)
+scale = Vector2(1.6, 2.2)
+texture = ExtResource("7_window")
+
+[node name="Win4" type="Sprite2D" parent="SkylineGlass"]
+position = Vector2(827, 86)
+scale = Vector2(1.6, 2.2)
+texture = ExtResource("7_window")
+
+[node name="Win5" type="Sprite2D" parent="SkylineGlass"]
+position = Vector2(947, 86)
+scale = Vector2(1.6, 2.2)
+texture = ExtResource("7_window")
+
+[node name="GlassSill" type="ColorRect" parent="SkylineGlass"]
+offset_left = 146.0
+offset_top = 122.0
+offset_right = 1006.0
+offset_bottom = 134.0
+mouse_filter = 2
+color = Color(0.12, 0.16, 0.22, 0.65)
+
+[node name="FloorDecor" type="Node2D" parent="."]
+z_index = -2
+
+[node name="TableAreaRug" type="ColorRect" parent="FloorDecor"]
+offset_left = 342.0
+offset_top = 248.0
+offset_right = 810.0
+offset_bottom = 462.0
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.29, 0.55)
+
+[node name="RugTrim" type="ColorRect" parent="FloorDecor"]
+offset_left = 348.0
+offset_top = 254.0
+offset_right = 804.0
+offset_bottom = 456.0
+mouse_filter = 2
+color = Color(0.18, 0.2, 0.25, 0.65)
+
+[node name="CarpetW0" type="Sprite2D" parent="FloorDecor"]
+position = Vector2(190, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="CarpetW1" type="Sprite2D" parent="FloorDecor"]
+position = Vector2(248, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="CarpetW2" type="Sprite2D" parent="FloorDecor"]
+position = Vector2(306, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="CarpetE0" type="Sprite2D" parent="FloorDecor"]
+position = Vector2(846, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="CarpetE1" type="Sprite2D" parent="FloorDecor"]
+position = Vector2(904, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="CarpetE2" type="Sprite2D" parent="FloorDecor"]
+position = Vector2(960, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="RoomBounds" type="StaticBody2D" parent="."]
+
+[node name="TopWall" type="CollisionShape2D" parent="RoomBounds"]
+position = Vector2(576, 124)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="BottomWall" type="CollisionShape2D" parent="RoomBounds"]
+position = Vector2(576, 564)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="LeftWall" type="CollisionShape2D" parent="RoomBounds"]
+position = Vector2(136, 344)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="RightWall" type="CollisionShape2D" parent="RoomBounds"]
+position = Vector2(1016, 344)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="WallDecor" type="Node2D" parent="."]
+z_index = -1
+
+[node name="FlagUK" type="Sprite2D" parent="WallDecor"]
+position = Vector2(195, 108)
+scale = Vector2(2.8, 2.6)
+texture = ExtResource("18_flag_uk")
+
+[node name="FlagUSA" type="Sprite2D" parent="WallDecor"]
+position = Vector2(236, 108)
+scale = Vector2(2.8, 2.6)
+texture = ExtResource("17_flag_usa")
+
+[node name="FlagIndia" type="Sprite2D" parent="WallDecor"]
+position = Vector2(277, 108)
+scale = Vector2(2.8, 2.6)
+texture = ExtResource("19_flag_india")
+
+[node name="BullSculpture" type="Sprite2D" parent="WallDecor"]
+position = Vector2(335, 108)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("13_bull")
+
+[node name="CalendarBoard" type="Sprite2D" parent="WallDecor"]
+position = Vector2(430, 106)
+scale = Vector2(2.4, 2.2)
+texture = ExtResource("11_calendar")
+
+[node name="Whiteboard" type="Sprite2D" parent="WallDecor"]
+position = Vector2(720, 106)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("12_whiteboard")
+
+[node name="BearSculpture" type="Sprite2D" parent="WallDecor"]
+position = Vector2(822, 108)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("14_bear")
+
+[node name="DigitalClock" type="Sprite2D" parent="WallDecor"]
+position = Vector2(576, 52)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("16_clock")
+
+[node name="StairsDownDoor" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(144, 355)
+rotation = 1.5707964
+scale = Vector2(2.6, 2.8)
+texture = ExtResource("22_door3")
+
+[node name="StairsDownPlaque" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 158.0
+offset_top = 292.0
+offset_right = 210.0
+offset_bottom = 310.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="StairsDownPlaque"]
+layout_mode = 0
+offset_right = 52.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_fonts/font = ExtResource("25_pix_font")
+theme_override_font_sizes/font_size = 11
+text = "FL 22"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ExecDoubleDoor" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(996, 355)
+rotation = -1.5707964
+scale = Vector2(2.8, 2.4)
+texture = ExtResource("15_double_door")
+
+[node name="StairsUpPlaque" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 926.0
+offset_top = 292.0
+offset_right = 978.0
+offset_bottom = 310.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="StairsUpPlaque"]
+layout_mode = 0
+offset_right = 52.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_fonts/font = ExtResource("25_pix_font")
+theme_override_font_sizes/font_size = 11
+text = "FL 30"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StairsDown" parent="." instance=ExtResource("2_door")]
+z_index = -1
+position = Vector2(158, 355)
+scale = Vector2(1, 2.4)
+target_scene = "res://scenes/Rooms/LegacyServerRoom.tscn"
+target_spawn_id = "from_boardroom"
+display_name = "Floor 22 Stairs"
+stair_text = "FLOOR 22"
+start_floor = 28
+end_floor = 22
+
+[node name="StairsUp" parent="." instance=ExtResource("2_door")]
+z_index = -1
+position = Vector2(994, 355)
+scale = Vector2(1, 2.4)
+target_scene = "res://scenes/Rooms/CEORoom.tscn"
+target_spawn_id = "from_stairs"
+display_name = "Floor 30 - Executive Suite"
+start_floor = 29
+end_floor = 30
+
+[node name="Lift" type="StaticBody2D" parent="."]
+z_index = -1
+position = Vector2(576, 136)
+script = ExtResource("4_elevator")
+
+[node name="Frame" type="ColorRect" parent="Lift"]
+offset_left = -33.0
+offset_top = -54.0
+offset_right = 33.0
+offset_bottom = 12.0
+mouse_filter = 2
+color = Color(0.24, 0.27, 0.32, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="Lift"]
+position = Vector2(0, -21)
+scale = Vector2(3.4, 2.0)
+texture = ExtResource("23_door_blue")
+
+[node name="Plaque" type="ColorRect" parent="Lift"]
+offset_left = -24.0
+offset_top = -74.0
+offset_right = 24.0
+offset_bottom = -58.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="Lift/Plaque"]
+layout_mode = 0
+offset_right = 48.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_fonts/font = ExtResource("25_pix_font")
+theme_override_font_sizes/font_size = 11
+text = "LIFT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lift"]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_lift")
+
+[node name="Props" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="BoardroomTable" type="StaticBody2D" parent="Props"]
+position = Vector2(576, 355)
+
+[node name="TableLeft" type="Sprite2D" parent="Props/BoardroomTable"]
+position = Vector2(-106, 0)
+scale = Vector2(1.1, 1.35)
+texture = ExtResource("9_table")
+
+[node name="TableCenter" type="Sprite2D" parent="Props/BoardroomTable"]
+scale = Vector2(1.1, 1.35)
+texture = ExtResource("9_table")
+
+[node name="TableRight" type="Sprite2D" parent="Props/BoardroomTable"]
+position = Vector2(106, 0)
+scale = Vector2(1.1, 1.35)
+texture = ExtResource("9_table")
+
+[node name="CreamCard" type="ColorRect" parent="Props/BoardroomTable"]
+offset_left = -7.0
+offset_top = -18.0
+offset_right = 7.0
+offset_bottom = -8.0
+mouse_filter = 2
+color = Color(0.96, 0.92, 0.82, 1)
+
+[node name="BallotMaya" type="Sprite2D" parent="Props/BoardroomTable"]
+position = Vector2(0, 12)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("20_doc1")
+
+[node name="EmailDevon" type="Sprite2D" parent="Props/BoardroomTable"]
+position = Vector2(126, -2)
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("20_doc1")
+
+[node name="FounderMug" type="Sprite2D" parent="Props/BoardroomTable"]
+position = Vector2(-132, -2)
+scale = Vector2(2.0, 2.0)
+texture = ExtResource("24_mug")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/BoardroomTable"]
+shape = SubResource("RectangleShape2D_table")
+
+[node name="ChairStakeholder" type="StaticBody2D" parent="Props"]
+position = Vector2(576, 290)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["Ice cold. One heavy cream card rests dead-center on the leather.", "Embossed in gold: \"VOTE: YES (51% majority). External users: 0. Next review pending.\"", "No signature. Not even a smudge."])
+
+[node name="GoldTrim" type="ColorRect" parent="Props/ChairStakeholder"]
+offset_left = -22.0
+offset_top = -22.0
+offset_right = 22.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.9, 0.72, 0.24, 0.65)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ChairStakeholder"]
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("10_chair")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ChairStakeholder"]
+shape = SubResource("CircleShape2D_chair")
+
+[node name="ChairDevon" type="StaticBody2D" parent="Props"]
+position = Vector2(772, 355)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["Still angled slightly toward your seat. A stiff printed email lies squared on the blotter.", "\"VOTE: YES (AUTO-APPROVED). Out of Office - Day 182. Not reading replies.\"", "Beside the armrest, an old garage-era mug left a pale ring in the dust."])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ChairDevon"]
+rotation = -0.22
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("10_chair")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ChairDevon"]
+shape = SubResource("CircleShape2D_chair")
+
+[node name="ChairFounder" type="StaticBody2D" parent="Props"]
+position = Vector2(380, 355)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["Still pushed back crooked, right where you stood up to fix a server last Tuesday.", "Your coffee mug is still here, half full. Someone slapped a tidy white label over your nameplate: \"HOT DESK - OPEN.\""])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ChairFounder"]
+rotation = 0.28
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("10_chair")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ChairFounder"]
+shape = SubResource("CircleShape2D_chair")
+
+[node name="ChairMaya" type="StaticBody2D" parent="Props"]
+position = Vector2(576, 420)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["A single ballot card sits unshredded: \"NO.\" Written in the cheap red marker from the garage.", "Someone stamped the margin: \"UNFIREABLE (SEE: PAYROLL). MOVE -> FL 22.\""])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ChairMaya"]
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("10_chair")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ChairMaya"]
+shape = SubResource("CircleShape2D_chair")
+
+[node name="PottedFicus" type="StaticBody2D" parent="Props"]
+position = Vector2(240, 210)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["Real leaves. Quietly alive. Highest retention rate on the 29th floor."])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/PottedFicus"]
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("21_ficus")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PottedFicus"]
+shape = SubResource("CircleShape2D_ficus")
+
+[node name="Fl30DoorPlaque" type="StaticBody2D" parent="Props"]
+position = Vector2(958, 260)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["FLOOR 30 - EXECUTIVE SUITE. It smells like recycled air and nobody."])
+
+[node name="Backplate" type="ColorRect" parent="Props/Fl30DoorPlaque"]
+offset_left = -18.0
+offset_top = -10.0
+offset_right = 18.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.12, 0.13, 0.16, 1)
+
+[node name="InnerBorder" type="ColorRect" parent="Props/Fl30DoorPlaque"]
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.76, 0.62, 0.24, 1)
+
+[node name="Face" type="ColorRect" parent="Props/Fl30DoorPlaque"]
+offset_left = -14.0
+offset_top = -6.0
+offset_right = 14.0
+offset_bottom = 6.0
+mouse_filter = 2
+color = Color(0.08, 0.09, 0.12, 1)
+
+[node name="Label" type="Label" parent="Props/Fl30DoorPlaque"]
+offset_left = -16.0
+offset_top = -8.0
+offset_right = 16.0
+offset_bottom = 8.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_fonts/font = ExtResource("25_pix_font")
+theme_override_font_sizes/font_size = 11
+text = "30"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/Fl30DoorPlaque"]
+shape = SubResource("RectangleShape2D_plaque")
+
+[node name="SpawnMarkers" type="Node2D" parent="."]
+
+[node name="default" type="Marker2D" parent="SpawnMarkers" groups=["spawn_points"]]
+position = Vector2(576, 495)
+
+[node name="from_legacy" type="Marker2D" parent="SpawnMarkers" groups=["spawn_points"]]
+position = Vector2(240, 355)
+
+[node name="from_ceo" type="Marker2D" parent="SpawnMarkers" groups=["spawn_points"]]
+position = Vector2(905, 355)
+
+[node name="from_elevator" type="Marker2D" parent="SpawnMarkers" groups=["spawn_points"]]
+position = Vector2(576, 205)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(240, 355)

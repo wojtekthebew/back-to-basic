@@ -868,6 +868,7 @@ position = Vector2(817.9, 274.3)
 script = ExtResource("1_627xb")
 npc_name = ""
 dialogue_lines = Array[String](["The Security Guard's hideout. There's a half-eaten donut inside."])
+unlocks_memo_id = "memo_carl_code_red"
 
 [node name="Placeholder" type="ColorRect" parent="Props/SecurityBooth" unique_id=1972339842]
 visible = false
