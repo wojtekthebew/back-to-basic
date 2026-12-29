@@ -423,10 +423,16 @@ layout_mode = 2
 text = "Music"
 
 [node name="VolumeSlider" type="HSlider" parent="Center/OptionsPanel/Margin/VBox/VolumeRow" unique_id=952412855]
-custom_minimum_size = Vector2(220, 24)
+custom_minimum_size = Vector2(176, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 value = 100.0
+
+[node name="VolumePct" type="Label" parent="Center/OptionsPanel/Margin/VBox/VolumeRow"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
 
 [node name="SFXRow" type="HBoxContainer" parent="Center/OptionsPanel/Margin/VBox" unique_id=1451001050]
 layout_mode = 2
@@ -437,10 +443,16 @@ layout_mode = 2
 text = "SFX"
 
 [node name="SFXSlider" type="HSlider" parent="Center/OptionsPanel/Margin/VBox/SFXRow" unique_id=1451001052]
-custom_minimum_size = Vector2(220, 24)
+custom_minimum_size = Vector2(176, 24)
 layout_mode = 2
 size_flags_horizontal = 3
 value = 100.0
+
+[node name="SFXPct" type="Label" parent="Center/OptionsPanel/Margin/VBox/SFXRow"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
 
 [node name="FullscreenCheck" type="CheckButton" parent="Center/OptionsPanel/Margin/VBox" unique_id=1259804689]
 layout_mode = 2

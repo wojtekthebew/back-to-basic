@@ -32,6 +32,8 @@ var typing_tween: Tween = null
 var is_typing_caption: bool = false
 var showing_final_shot: bool = false
 var finished: bool = false
+var _last_type_sfx_ms: int = 0
+var _last_visible_chars: int = 0
 
 func _ready() -> void:
 	big_label.visible = false
@@ -50,8 +52,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if is_typing_caption:
 			_finish_caption_typing()
 		elif showing_final_shot:
+			GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -10.0, 1.0)
 			_finish()
 		else:
+			GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -10.0, 1.0)
 			_next()
 
 func _finish_caption_typing() -> void:
@@ -103,9 +107,20 @@ func _show_panel(tex: Texture2D, caption: String) -> void:
 	busy = false
 	if caption != "":
 		is_typing_caption = true
-		var dur := clampf(float(caption.length()) * 0.022, 0.35, 1.5)
+		_last_visible_chars = 0
+		var char_total: int = caption.length()
+		var dur := clampf(float(char_total) * 0.022, 0.35, 1.5)
 		typing_tween = create_tween()
-		typing_tween.tween_property(caption_label, "visible_ratio", 1.0, dur)
+		typing_tween.tween_method(func(r: float) -> void:
+			caption_label.visible_ratio = r
+			var vis_chars: int = int(floor(r * float(char_total)))
+			if vis_chars > _last_visible_chars:
+				_last_visible_chars = vis_chars
+				var now_ms: int = Time.get_ticks_msec()
+				if now_ms - _last_type_sfx_ms >= 65:
+					_last_type_sfx_ms = now_ms
+					GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev1.wav", -13.0, randf_range(0.95, 1.05))
+		, 0.0, 1.0, dur)
 		typing_tween.tween_callback(func(): is_typing_caption = false)
 
 func _time_skip() -> void:
@@ -122,6 +137,7 @@ func _time_skip() -> void:
 	if time_skip_text != "" and time_skip_seconds > 0.0:
 		big_label.text = time_skip_text
 		big_label.visible = true
+		GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev4.wav", -9.0, 0.78)
 		await get_tree().create_timer(time_skip_seconds, false).timeout
 		if not is_inside_tree() or finished:
 			return # Skipped with Esc during the card

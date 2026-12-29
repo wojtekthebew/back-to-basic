@@ -25,6 +25,10 @@ func _ready() -> void:
 	options_button.pressed.connect(_on_options)
 	quit_button.pressed.connect(_on_quit)
 	back_button.pressed.connect(_on_back)
+	GameState.wire_ui_sfx(start_button)
+	GameState.wire_ui_sfx(options_button)
+	GameState.wire_ui_sfx(quit_button)
+	GameState.wire_ui_sfx(back_button)
 	volume_slider.value_changed.connect(_on_music_volume_changed)
 	sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	fullscreen_check.toggled.connect(_on_fullscreen_toggled)
@@ -41,6 +45,7 @@ func _ready() -> void:
 		return
 	start_button.disabled = false
 	if not _user_interacted and main_buttons.visible:
+		GameState.suppress_ui_sfx_for(90)
 		start_button.grab_focus()
 
 func _sync_options_ui() -> void:
@@ -77,12 +82,14 @@ func _on_options() -> void:
 	_sync_options_ui()
 	main_buttons.visible = false
 	options_panel.visible = true
+	GameState.suppress_ui_sfx_for(90)
 	volume_slider.grab_focus()
 
 func _on_back() -> void:
 	_user_interacted = true
 	options_panel.visible = false
 	main_buttons.visible = true
+	GameState.suppress_ui_sfx_for(90)
 	options_button.grab_focus()
 
 func _on_quit() -> void:

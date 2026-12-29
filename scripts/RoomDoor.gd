@@ -16,6 +16,7 @@ extends Area2D
 @export var end_floor: int = 0   # Set 15 for Lobby->F15, 30 for F15->F30
 
 var transitioning: bool = false
+var _last_buzz_ms: int = 0
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -46,11 +47,16 @@ func _attempt_transition(player: CharacterBody2D) -> void:
 		return
 
 	if not _has_required_key():
+		var now: int = Time.get_ticks_msec()
+		if now - _last_buzz_ms >= 250:
+			_last_buzz_ms = now
+			GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev4.wav", -9.0, 0.72)
 		await DialogueBox.start_dialogue([{"speaker": "", "text": _get_locked_message()}], player)
 		return
 
 	transitioning = true
 	player.can_move = false
+	GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -12.0, 1.0)
 	GameState.change_room(target_scene, target_spawn_id, stair_text, start_floor, end_floor)
 
 func _has_required_key() -> bool:

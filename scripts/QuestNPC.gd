@@ -12,8 +12,8 @@ extends StaticBody2D
 @export_group("Quest & Reward")
 @export var gives_reward_directly: bool = true
 @export var start_notification: String = ""
-@export_multiline var quest_dialogue: Array[String] = ["Here, take this BitCoin—go crash the F.U.N.D."]
-@export_multiline var in_progress_dialogue: Array[String] = ["Check the Lobby downstairs—that display case won't crack itself!"]
+@export_multiline var quest_dialogue: Array[String] = ["Here, take this BitCoin - go crash the F.U.N.D."]
+@export_multiline var in_progress_dialogue: Array[String] = ["Check the Lobby downstairs - that display case won't crack itself!"]
 @export var reward_unique_id: String = "physical_bitcoin"
 @export_enum("physical_bitcoin", "keycard", "tape_gun", "baton") var reward_type: String = "physical_bitcoin"
 @export_multiline var completed_dialogue: Array[String] = ["Good luck up there!"]

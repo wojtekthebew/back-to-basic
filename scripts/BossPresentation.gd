@@ -192,6 +192,8 @@ static func play_ceo_slap_payoff(battle: Control) -> void:
 	await battle.get_tree().create_timer(0.12, false).timeout
 	if not is_instance_valid(battle) or not battle.is_inside_tree():
 		return
+	GameState.play_sfx_path("res://assets/audio/sfx/Slap.wav", -6.0)
+	GameState.play_sfx_path("res://assets/audio/sfx/Hit_Critical.wav", -7.0)
 	battle.position = Vector2.ZERO
 	var sh := battle.create_tween()
 	for _i in range(4):

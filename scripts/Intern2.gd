@@ -7,8 +7,8 @@ extends StaticBody2D
 @export var after_enemy_id: String = "intern"
 @export var done_id: String = "intern_2_done"
 @export var fight_texture: Texture2D
-@export_multiline var lines: Array[String] = ["Wait—you beat Sara?!"]
-@export_multiline var starter_lines: Array[String] = ["Hold it right there! Nobody gets past—"]
+@export_multiline var lines: Array[String] = ["Wait - you beat Sara?!"]
+@export_multiline var starter_lines: Array[String] = ["Hold it right there! Nobody gets past - "]
 var _owns_cutscene: bool = false
 
 func _exit_tree() -> void:

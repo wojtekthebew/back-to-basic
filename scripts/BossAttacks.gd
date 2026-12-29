@@ -17,6 +17,8 @@ const BEAST_ART := {
 static func _dead(battle) -> bool:
 	return not is_instance_valid(battle) or battle.is_turn_ended()
 
+static var _last_alert_ms: int = 0
+
 static func _tree() -> SceneTree:
 	return Engine.get_main_loop() as SceneTree
 
@@ -616,7 +618,10 @@ static func _set_cone_mode(battle: Control, beam: Area2D, mode: String) -> void:
 	if not is_instance_valid(beam):
 		return
 	var was_registered: bool = beam.has_meta("color_mode")
+	var prev_mode: String = str(beam.get_meta("color_mode", ""))
 	beam.set_meta("color_mode", mode)
+	if prev_mode != mode:
+		FX.sfx("res://assets/audio/sfx/Finance_Gun-Freeze.wav" if mode == "cyan" else "res://assets/audio/sfx/Finance_Gun-Move.wav", -8.0)
 	if not was_registered and battle.has_method("register_color_bullet"):
 		battle.register_color_bullet(beam) # checked every frame while you're inside it
 	var c := Color(0.5, 0.92, 1.0, 0.75) if mode == "cyan" else Color(1.0, 0.58, 0.18, 0.85)
@@ -1100,11 +1105,13 @@ static func _run_blame_game(battle: Control, box: Panel, speed_mult: float, debu
 	clue_lbl.position = Vector2(0, -28)
 	clue_lbl.size = Vector2(w, 22)
 	clue_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	clue_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	clue_lbl.add_theme_font_size_override("font_size", 13)
 	clue_lbl.modulate = Color(1.0, 0.95, 0.7)
 	ui_root.add_child(clue_lbl)
 
 	if battle.has_method("should_play_demo") and battle.should_play_demo("demo_intern_blame"):
-		clue_lbl.text = "TIP: DON'T TRUST HER EXCUSES — SHE TARGETS WHAT SHE DENIES!"
+		clue_lbl.text = "TIP: DON'T TRUST HER EXCUSES - SHE TARGETS WHAT SHE DENIES!"
 		await _wait(1.5 / speed_mult)
 		if _dead(battle) or not is_instance_valid(ui_root) or ui_root.is_queued_for_deletion(): return
 		clue_lbl.text = ""
@@ -1185,6 +1192,7 @@ static func _run_blame_game(battle: Control, box: Panel, speed_mult: float, debu
 					fly.tween_property(shard, "position", dir * Vector2(col_w * 0.8, h * 0.65), 0.42 / speed_mult).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 					fly.tween_property(shard, "rotation", dir.x * 2.4, 0.42 / speed_mult)
 					fly.tween_property(shard, "modulate:a", 0.0, 0.15 / speed_mult).set_delay(0.27 / speed_mult)
+		FX.sfx("res://assets/audio/sfx/Hit_Critical.wav", -7.0)
 		FX.burst(blast, Vector2.ZERO, tint.lightened(0.4), 24, 215.0 * speed_mult, 5.0, 0.4 / speed_mult)
 		battle.shake_box(6.0, 0.16)
 		_free_after(blast, 0.45 / speed_mult)
@@ -1436,7 +1444,7 @@ static func _run_spreadsheet_rain(battle: Control, box: Panel, speed_mult: float
 
 static func _run_wall_slam(battle: Control, box: Panel, speed_mult: float, debuffed: bool, add_color_sweep: bool = false) -> void:
 	var slams := 2 if debuffed else 3
-	var arrows := ["←", "→", "↑", "↓"]
+	var arrows := ["<", ">", "^", "v"]
 	var prev := -1
 	var w: float = box.size.x
 	var h: float = box.size.y
@@ -1664,6 +1672,7 @@ static func _run_candlestick_waves(battle: Control, box: Panel, speed_mult: floa
 			tw.tween_property(candle, "position:x", edge, approach)
 			tw.tween_callback(func():
 				if not _dead(battle):
+					FX.sfx("res://assets/audio/sfx/Finance_Graph-Attack.wav", -7.0)
 					FX.pop_text(holder, Vector2(edge - 22.0, candle.position.y), "HALTED", Color(1.0, 0.87, 0.32), 15, 10.0, halt_t)
 			)
 			for shake in range(4):
@@ -1847,10 +1856,12 @@ static func _run_office_maze(battle: Control, box: Panel, container: Node2D, spe
 			if is_instance_valid(shortcut):
 				FX.burst(container, shortcut.position, gold, 12)
 				shortcut.queue_free()
+			FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev3.wav", -6.0, 1.2)
 			FX.pop_text(container, card_pos, "KEYCARD!", Color(1.0, 0.92, 0.4), 16)
 	)
 	goal.body_entered.connect(func(body: Node2D):
-		if body == battle.soul_player and state["keycard_got"]:
+		if body == battle.soul_player and state["keycard_got"] and not battle.maze_cleared:
+			FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev5.wav", -6.0, 1.1)
 			battle.maze_cleared = true
 	)
 
@@ -2062,6 +2073,7 @@ static func _run_restructuring(battle: Control, box: Panel, speed_mult: float, d
 				if _dead(battle): return
 			# Keep the far wall fixed while the old SAFE column disappears.
 			offset_x += col_w * (0.5 if safe_left else -0.5)
+			FX.sfx("res://assets/audio/sfx/Finance_Block-attack.wav", -7.0)
 			FX.pop_text(battle.bullet_container, box.size * 0.5, "CROPPED!" if show_crop_cursor else "RESTRUCTURED!", Color(1.0, 0.6, 0.8), 18)
 			var cut_t := 0.24 / speed_mult
 			battle.set_dodge_box(Vector2(offset_x, 0.0), box.size - Vector2(col_w, 0), cut_t)
@@ -2345,6 +2357,7 @@ static func _run_executive_review(battle: Control, box: Panel, speed_mult: float
 
 		if not live and elapsed >= warm_up:
 			live = true
+			FX.sfx("res://assets/audio/sfx/Finance_Block-attack.wav", -6.0)
 			for k in range(2):
 				if is_instance_valid(beams[k]): beams[k].monitoring = true
 				if is_instance_valid(looks[k]): looks[k].create_tween().tween_property(looks[k], "modulate:a", 1.0, 0.08)
@@ -2386,6 +2399,7 @@ static func _run_executive_review(battle: Control, box: Panel, speed_mult: float
 	boss_act(battle, "slam", 0.3, 0.0, true, 1.6)
 	await _wait(0.19) # slam lands
 	if _dead(battle): return
+	FX.sfx("res://assets/audio/sfx/Hit_Critical.wav", -6.0)
 	FX.pop_text(battle.arena_bullets, _exec_boss_center(battle, box) + Vector2(0, 55), "...meeting adjourned", Color(0.82, 0.92, 1.0), 20, 16.0, 0.7 / speed_mult)
 	await _wait(0.85 / speed_mult)
 	if _dead(battle): return
@@ -3172,7 +3186,10 @@ static func _spawn_text_bullet(battle: Control, start_pos: Vector2, end_pos: Vec
 static func _flash_warning_lane(battle: Control, pos: Vector2, box_size: Vector2, duration: float, tint: Color = Color(1.0, 0.85, 0.2), mark_text: String = "!") -> void:
 	if not (tint.g > tint.r + 0.3): # green = safe zone, no cast
 		_boss_cue(battle, pos, "point", tint)
-		FX.sfx("res://assets/audio/sfx/Finance_danger-attack-alert.wav", -8.0)
+		var now_ms := Time.get_ticks_msec()
+		if now_ms - _last_alert_ms >= 150:
+			_last_alert_ms = now_ms
+			FX.sfx("res://assets/audio/sfx/Finance_danger-attack-alert.wav", -8.0)
 	# Warning zone: soft fill + bright border, pulses, then blinks fast just before the hit.
 	var warn := ColorRect.new()
 	warn.size = box_size
@@ -3206,6 +3223,8 @@ static func _flash_edge_arrow(battle: Control, pos: Vector2, arrow: String, colo
 	lbl.text = arrow
 	lbl.modulate = color
 	lbl.add_theme_font_size_override("font_size", 24)
+	lbl.add_theme_constant_override("outline_size", 3)
+	lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
 	lbl.position = pos - Vector2(12, 16)
 	battle.bullet_container.add_child(lbl)
 	await _wait(duration)
@@ -3268,6 +3287,7 @@ static func _run_mute_all(battle: Control, box: Panel, speed_mult: float, debuff
 		_laser_skin(vb, Vector2(0, -h * 0.5), Vector2(0, h * 0.5), 22.0, Color(1.0, 0.22, 0.28), 0.24)
 		_free_after(hb, 0.24)
 		_free_after(vb, 0.24)
+		FX.sfx("res://assets/audio/sfx/Finance_Block-attack.wav", -6.0)
 		if battle.has_method("shake_box"):
 			battle.shake_box(4.5, 0.14)
 		await _wait(0.45 / speed_mult)

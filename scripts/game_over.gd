@@ -39,6 +39,8 @@ func _ready() -> void:
 	return_button.disabled = true
 	retry_button.pressed.connect(_on_retry_pressed)
 	return_button.pressed.connect(_on_return_pressed)
+	GameState.wire_ui_sfx(retry_button)
+	GameState.wire_ui_sfx(return_button)
 
 	if card:
 		card.modulate.a = 0.0
@@ -50,6 +52,7 @@ func _ready() -> void:
 		return
 	retry_button.disabled = not can_retry
 	return_button.disabled = false
+	GameState.suppress_ui_sfx_for(90)
 	if not retry_button.disabled:
 		retry_button.grab_focus()
 	else:

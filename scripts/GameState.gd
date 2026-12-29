@@ -95,6 +95,8 @@ var _saved_focus: Control = null
 var _quit_armed: bool = false
 var _quitting: bool = false
 var _last_sfx_preview_ms: int = 0
+var _last_ui_sfx_ms: int = 0
+var _ui_sfx_suppress_until_ms: int = 0
 var _battle_music_ducked: bool = false
 var _battle_music_base_db: float = 0.0
 var _last_hud_icons: Array[String] = []
@@ -122,8 +124,34 @@ func _ready() -> void:
 	pause_sfx_volume.value_changed.connect(func(v: float): set_sfx_volume(v, true))
 	pause_fullscreen.toggled.connect(set_fullscreen)
 	pause_menu_btn.pressed.connect(_on_quit_to_menu)
+	wire_ui_sfx(pause_resume)
+	wire_ui_sfx(pause_fullscreen)
+	wire_ui_sfx(pause_menu_btn, false)
 	_update_volume_labels()
 	_sync_scene_bgm()
+
+func suppress_ui_sfx_for(ms: int = 90) -> void:
+	_ui_sfx_suppress_until_ms = maxi(_ui_sfx_suppress_until_ms, Time.get_ticks_msec() + ms)
+
+func wire_ui_sfx(btn: BaseButton, include_press: bool = true) -> void:
+	if btn == null:
+		return
+	var play_hover := func() -> void:
+		if not is_instance_valid(btn) or btn.disabled:
+			return
+		var now: int = Time.get_ticks_msec()
+		if now < _ui_sfx_suppress_until_ms or now - _last_ui_sfx_ms < 60:
+			return
+		_last_ui_sfx_ms = now
+		play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev1.wav", -15.0, 1.0)
+	btn.mouse_entered.connect(play_hover)
+	btn.focus_entered.connect(play_hover)
+	if include_press:
+		btn.pressed.connect(func() -> void:
+			if not is_instance_valid(btn) or btn.disabled:
+				return
+			play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -9.0, 1.0)
+		)
 
 func stop_bgm() -> void:
 	_current_bgm_path = ""
@@ -391,6 +419,7 @@ func _set_paused(paused: bool) -> void:
 		pause_sfx_volume.set_value_no_signal(sfx_volume)
 		pause_fullscreen.set_pressed_no_signal(is_fullscreen)
 		_update_volume_labels()
+		suppress_ui_sfx_for(90)
 		pause_resume.grab_focus()
 	else:
 		_quit_armed = false
@@ -398,6 +427,7 @@ func _set_paused(paused: bool) -> void:
 			pause_menu_btn.text = "Quit to Menu"
 		if prev_paused:
 			if is_instance_valid(_saved_focus) and _saved_focus.is_inside_tree() and _saved_focus.is_visible_in_tree():
+				suppress_ui_sfx_for(90)
 				_saved_focus.grab_focus()
 			_saved_focus = null
 
@@ -463,13 +493,16 @@ func _on_quit_to_menu() -> void:
 		return
 	if not _quit_armed:
 		_quit_armed = true
+		play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev4.wav", -11.0, 0.78)
 		if pause_menu_btn:
 			pause_menu_btn.text = "Confirm Quit?"
 		if pause_resume:
+			suppress_ui_sfx_for(90)
 			pause_resume.grab_focus()
 		return
 	_quitting = true
 	_quit_armed = false
+	play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -9.0, 1.0)
 	if pause_menu_btn:
 		pause_menu_btn.text = "Quit to Menu"
 	_set_paused(false)
@@ -562,6 +595,7 @@ func collect_item(unique_id: String, item_type: String) -> String:
 	# Auto-combine once all 3 cracked keycards + tape gun are found
 	if cracked_keycards >= 3 and has_tape_gun and not has_fixed_keycard:
 		has_fixed_keycard = true
+		play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev5.wav", -6.0, 1.25)
 		pickup_msg += "\nCombined 3 Cracked Keycards + Tape Gun -> Repaired CEO Keycard!"
 
 	return pickup_msg
@@ -600,8 +634,12 @@ func change_room(scene_path: String, spawn_id: String, show_text: String = "", s
 	# Tick floor counter (e.g., 2..15 or 16..30) while screen is black
 	if end_floor > start_floor and start_floor > 0:
 		stair_label.modulate.a = 1.0
+		var total_steps: int = max(end_floor - start_floor, 1)
 		for f in range(start_floor, end_floor + 1):
 			stair_label.text = "FLOOR %d" % f
+			if (f - start_floor) % 2 == 0:
+				var frac: float = float(f - start_floor) / float(total_steps)
+				play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev1.wav", -14.0, lerpf(0.92, 1.28, frac))
 			await get_tree().create_timer(0.08, true).timeout
 			if my_id != _transition_id:
 				return

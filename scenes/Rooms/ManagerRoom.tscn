@@ -199,31 +199,32 @@ scale = Vector2(1.173, 1.414)
 texture = ExtResource("6_qc105")
 
 [node name="OfficePrinter" type="StaticBody2D" parent="RoomDecor" unique_id=1444001015]
-position = Vector2(273, 68)
+position = Vector2(273, 77)
 script = ExtResource("16_hint")
 npc_name = ""
 dialogue_lines = Array[String](["Loaded with 500 sheets of performance review templates."])
 
 [node name="Sprite2D" type="Sprite2D" parent="RoomDecor/OfficePrinter" unique_id=1444001016]
+position = Vector2(0, -9)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("14_printer")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDecor/OfficePrinter" unique_id=1444001017]
-position = Vector2(-1, -4)
+position = Vector2(-1, -13)
 shape = SubResource("RectangleShape2D_printer")
 
 [node name="CoffeeByTable" parent="RoomDecor" unique_id=7351866 instance=ExtResource("10_2oae2")]
-position = Vector2(375, 69)
+position = Vector2(375, 77)
 npc_name = ""
 dialogue_lines = Array[String](["An empty mug that says 'THIS MEETING COULD NOT HAVE BEEN AN EMAIL.'"])
 
 [node name="Sprite2D" parent="RoomDecor/CoffeeByTable" index="0" unique_id=1249184647]
-position = Vector2(1.9999914, 2.999998)
+position = Vector2(1.9999914, -5.000002)
 scale = Vector2(2.3671854, 2.7042408)
 texture = ExtResource("11_odvbg")
 
 [node name="CollisionShape2D" parent="RoomDecor/CoffeeByTable" index="1" unique_id=671593013]
-position = Vector2(5, 4)
+position = Vector2(5, -4)
 shape = SubResource("RectangleShape2D_odvbg")
 
 [node name="WindowLeft2" type="Sprite2D" parent="RoomDecor" unique_id=785877595]
@@ -243,7 +244,7 @@ position = Vector2(156, 42)
 scale = Vector2(3.0937498, 2.25)
 script = ExtResource("16_hint")
 npc_name = ""
-dialogue_lines = Array[String](["A comically large beanbag.", "The manager must be really tired."])
+dialogue_lines = Array[String](["A comically large beanbag.", "Billed as 'wellness infrastructure.' Still has the tag on."])
 
 [node name="Beanbag32" type="Sprite2D" parent="RoomDecor/ComicallyLargeBeanbag" unique_id=150469264]
 position = Vector2(0.6161814, -0.44443512)
@@ -269,18 +270,18 @@ fight_hurt_texture = ExtResource("7_mgr_hurt")
 max_hp = 120
 personality_style = "manager"
 attacks = Array[String](["calendar_blocks", "coffee_orders", "scope_creep", "rush_orders", "double_booked"])
-attack_banter = Array[String](["KEEP IT TIGHT! I'M MOVING THIS MEETING!", "COFFEE RUN! OAT MILK, NO FOAM, EXTRA HOT—DODGE!", "SCOPE CREEP! ADJUST TO THE NEW BANDWIDTH!", "RUSH ORDERS! CYAN IS ON HOLD, ORANGE IS STAND-UP!", "DOUBLE-BOOKED! FIND THE FREE SLOT!"])
+attack_banter = Array[String](["KEEP IT TIGHT! I'M MOVING THIS MEETING!", "COFFEE RUN! OAT MILK, NO FOAM, EXTRA HOT - DODGE!", "SCOPE CREEP! ADJUST TO THE NEW BANDWIDTH!", "RUSH ORDERS! CYAN IS ON HOLD, ORANGE IS STAND-UP!", "DOUBLE-BOOKED! FIND THE FREE SLOT!"])
 phase_2_hp_threshold = 60
 phase_2_attacks = Array[String](["micromanage_shrink", "office_maze", "calendar_blocks+rush_orders", "scope_creep", "double_booked+coffee_orders"])
-phase_2_dialogue = Array[String](["FINE. NO MORE 15-MINUTE SYNCS—WE'RE GOING BACK-TO-BACK!"])
+phase_2_dialogue = Array[String](["FINE. NO MORE 15-MINUTE SYNCS - WE'RE GOING BACK-TO-BACK!"])
 phase_2_dialogue_spicy = Array[String](["'COULD HAVE BEEN AN EMAIL'?! I'M CANCELLING YOUR LUNCH BREAK!!"])
 starter_dialogue = Array[String](["Are you even allowed to wear that in the office?"])
-slap_story_dialogue = Array[String](["Manager: OW! Excuse me?! You're violating at least six onboarding policies! | You: You buried our whole engineering team under useless meetings!", "Manager: You founders wanted 'agility'—I gave this company STRUCTURE! Endless, inescapable structure! | You: Nobody's shipped a single feature since you got hired!", "Manager: Stop!! If you reach the 30th floor, you'll see why the C.E.O. never leaves his office!"])
+slap_story_dialogue = Array[String](["Manager: OW! Excuse me?! You're violating at least six onboarding policies! | You: You buried our whole engineering team under useless meetings!", "Manager: You founders wanted 'agility' - I gave this company STRUCTURE! Endless, inescapable structure! | You: Nobody's shipped a single feature since you got hired!", "Manager: Stop!! If you reach the 30th floor, you'll see why the C.E.O. never leaves his office!"])
 hit_cap_dialogue = Array[String](["Manager: THAT'S FOUR STRIKES! Consider that a formal performance review!"])
-talk_responses = Array[String](["You: You scheduled six recurring meetings just to block my product launches. | Manager: ALIGNMENT IS EVERYTHING! WITHOUT PROCESS, YOU'RE JUST BUILDING THINGS!", "You: Nobody has shipped a single line of code since HR promoted you. | Manager: VELOCITY IS A VANITY METRIC! WE MEASURED ENGAGEMENT INSTEAD!", "You: Why are you so terrified of letting anyone up to the 30th floor? | Manager: THE C.E.O. LIKES UNINTERRUPTED STRATEGIC FOCUS! STOP ASKING!", "You: You don't even know what's on the 30th floor, do you? | Manager: HIS DOOR HASN'T OPENED IN MONTHS—MY CALENDAR KEEPS PEOPLE BUSY DOWN HERE!"])
+talk_responses = Array[String](["You: You scheduled six recurring meetings just to block my product launches. | Manager: ALIGNMENT IS EVERYTHING! WITHOUT PROCESS, YOU'RE JUST BUILDING THINGS!", "You: Nobody has shipped a single line of code since HR promoted you. | Manager: VELOCITY IS A VANITY METRIC! WE MEASURED ENGAGEMENT INSTEAD!", "You: Why are you so terrified of letting anyone up to the 30th floor? | Manager: THE C.E.O. LIKES UNINTERRUPTED STRATEGIC FOCUS! STOP ASKING!", "You: You don't even know what's on the 30th floor, do you? | Manager: HIS DOOR HASN'T OPENED IN MONTHS - MY CALENDAR KEEPS PEOPLE BUSY DOWN HERE!"])
 safe_talk_labels = Array[String](["Why block our launches?", "Nobody ships anymore.", "Why guard the 30th floor?", "Have you seen the C.E.O.?"])
 spicy_talk_labels = Array[String](["This fight could've been an email.", "Oat milk tyrant.", "Your whiteboard is empty.", "Stop dodging behind buzzwords."])
-spicy_talk_responses = Array[String](["You: Couldn't this entire boss fight have been an email?! | Manager: PER MY LAST ATTACK—NO!!", "You: Screaming at unpaid interns over oat milk doesn't count as leadership! | Manager: IT'S HIGH-PRESSURE MENTORSHIP!! CHECK YOUR INVITES!!", "You: Your giant whiteboard literally just says 'SYNC' four times! | Manager: IT'S AN EXECUTIVE DASHBOARD!!", "You: You built a maze of meetings so nobody would notice the company's empty! | Manager: MEETING NOT ADJOURNED!!"])
+spicy_talk_responses = Array[String](["You: Couldn't this entire boss fight have been an email?! | Manager: PER MY LAST ATTACK - NO!!", "You: Screaming at unpaid interns over oat milk doesn't count as leadership! | Manager: IT'S HIGH-PRESSURE MENTORSHIP!! CHECK YOUR INVITES!!", "You: Your giant whiteboard literally just says 'SYNC' four times! | Manager: IT'S AN EXECUTIVE DASHBOARD!!", "You: You built a maze of meetings so nobody would notice the company's empty! | Manager: MEETING NOT ADJOURNED!!"])
 defeat_dialogue = Array[String](["Ugh... fine. Take whatever you came for and leave my calendar alone."])
 defeat_dialogue_spicy = Array[String](["TAKE IT! TAKE WHATEVER YOU WANT! AND UNINVITE ME FROM YOUR NEXT STAND-UP!!"])
 coffee_reaction = "IS THAT BREAKROOM COFFEE?! DRINKING THAT IS AN UNSCHEDULED ACTION ITEM!"

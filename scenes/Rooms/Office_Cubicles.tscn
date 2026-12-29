@@ -55,6 +55,9 @@ size = Vector2(92, 4)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cubicle_desk"]
 size = Vector2(34, 14)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_intern_tripwire"]
+size = Vector2(45, 556)
+
 [node name="OfficeCubicles" type="Node2D" unique_id=980430730]
 y_sort_enabled = true
 
@@ -161,16 +164,16 @@ personality_style = "intern"
 attacks = Array[String](["blame_game", "paper_jam", "blame_game+paper_pile", "coffee_orders"])
 attack_banter = Array[String](["DON'T BLAME ME! PICK A SAFE SPOT!", "THE PRINTER IS JAMMED AGAIN!", "IT'S NOT MY FAULT AND IT'S NOT MY PAPER!", "ORDER UP! WHO WANTED OAT MILK?!"])
 starter_dialogue = Array[String](["Hey you!", "You can't be here!"])
-slap_story_dialogue = Array[String](["Intern Sara: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern Sara: Yeah well, the new execs replaced equity with 'experience'!", "Intern Sara: The Manager's been screaming for her oat latte all morning—nobody else will even go near her office! | You: What could she be guarding in there that's worth all that yelling?"])
+slap_story_dialogue = Array[String](["Intern Sara: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern Sara: Yeah well, the new execs replaced equity with 'experience'!", "Intern Sara: The Manager's been screaming for her oat latte all morning - nobody else will even go near her office! | You: What could she be guarding in there that's worth all that yelling?"])
 hit_cap_dialogue = Array[String](["Intern Sara: Ugh, stop getting hit and let me finish these coffee orders!"])
-talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern Sara: Pay?! They said 'founder proximity' counts as compensation!", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern Sara: Wait—you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern Sara: I can't! If I miss the Manager's oat latte run, I'm dead!"])
+talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern Sara: Pay?! They said 'founder proximity' counts as compensation!", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern Sara: Wait - you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern Sara: I can't! If I miss the Manager's oat latte run, I'm dead!"])
 safe_talk_labels = Array[String](["Are they even paying you?", "They erased me from About Us.", "Take a breather, Sara."])
 spicy_talk_labels = Array[String](["'Founder proximity' is a scam.", "Doing exec coffee runs?", "That printer is winning."])
 spicy_talk_responses = Array[String](["You: 'Founder proximity' isn't legal tender, Sara! They're exploiting you! | Intern Sara: I NEED THE LINKEDIN ENDORSEMENT, OKAY?!", "You: Four years of college just to fetch oat lattes for middle management? | Intern Sara: IT BUILDS CHARACTER!! DON'T LOOK AT ME!!", "You: Even the jammed printer has better boundaries than you right now! | Intern Sara: SHUT UP!! PC LOAD LETTER!!"])
 defeat_dialogue = Array[String](["Man, I'm not paid enough for this.", "I still have to rush up to the Manager's office without her coffee..."])
-defeat_dialogue_spicy = Array[String](["Fine!! YOU deal with her coffee order—I'm updating my resume!!"])
-coffee_reaction = "Wait—is that the breakroom pot?! Don't let the Manager see you with that!"
-player_loss_dialogue = Array[String](["Wait-I actually won?! HR didn't train me for this-", "Get up before the Manager sees you on the carpet!! I'm still getting blamed either way!"])
+defeat_dialogue_spicy = Array[String](["Fine!! YOU deal with her coffee order - I'm updating my resume!!"])
+coffee_reaction = "Wait - is that the breakroom pot?! Don't let the Manager see you with that!"
+player_loss_dialogue = Array[String](["Wait - I actually won?! HR didn't train me for this...", "Get up before the Manager sees you on the carpet!! I'm still getting blamed either way!"])
 
 [node name="Sprite2D" parent="Intern" index="0" unique_id=1610261413]
 position = Vector2(1.0000007, 3.0000043)
@@ -184,7 +187,8 @@ walk_straight_to_target = true
 
 [node name="TripwireShape" parent="Intern/InternAmbush" index="0" unique_id=1696043443]
 position = Vector2(0, 186)
-scale = Vector2(2, 8)
+scale = Vector2(1, 1)
+shape = SubResource("RectangleShape2D_intern_tripwire")
 
 [node name="Point1" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
 position = Vector2(53, 293)
@@ -316,7 +320,7 @@ shape = SubResource("RectangleShape2D_printer")
 position = Vector2(309, 492)
 script = ExtResource("10_hint")
 npc_name = ""
-dialogue_lines = Array[String](["A normal and working printer. Finally one that isn't broken"])
+dialogue_lines = Array[String](["A working printer. Suspicious. Don't make eye contact or it'll jam."])
 
 [node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficePrinter3" unique_id=1285698016]
 scale = Vector2(2, 2)
@@ -336,7 +340,7 @@ texture = ExtResource("11_window")
 position = Vector2(90, 502)
 script = ExtResource("10_hint")
 npc_name = ""
-dialogue_lines = Array[String](["It's a shredder. It shreds all documents."])
+dialogue_lines = Array[String](["Industrial shredder. Still warm. Smells like Q3 HR complaints."])
 
 [node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficeShredder" unique_id=1831323850]
 scale = Vector2(2, 2)
@@ -350,7 +354,7 @@ shape = SubResource("RectangleShape2D_printer")
 position = Vector2(226, 14)
 script = ExtResource("10_hint")
 npc_name = ""
-dialogue_lines = Array[String](["It's a vending machine.", "You try to buy something but you realize you have no money..."])
+dialogue_lines = Array[String](["7 bucks for sparkling water. Your severance doesn't cover the tap."])
 
 [node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficeShredder2" unique_id=10317258]
 scale = Vector2(2, 2)
@@ -923,14 +927,15 @@ shape = SubResource("RectangleShape2D_cubicle_desk")
 [node name="CubicleDesks9" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1586954749]
 position = Vector2(602, 107)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks9" unique_id=296192216]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
 
 [node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks9" unique_id=1460001017]
@@ -941,14 +946,15 @@ shape = SubResource("RectangleShape2D_cubicle_desk")
 [node name="CubicleDesks10" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1030617772]
 position = Vector2(602, 201)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks10" unique_id=2147051007]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
 
 [node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks10" unique_id=1460001019]
@@ -959,14 +965,15 @@ shape = SubResource("RectangleShape2D_cubicle_desk")
 [node name="CubicleDesks11" type="Sprite2D" parent="Cubicles Placeholder" unique_id=588237583]
 position = Vector2(602, 296)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks11" unique_id=1685628559]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
 
 [node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks11" unique_id=1460001021]
@@ -977,14 +984,15 @@ shape = SubResource("RectangleShape2D_cubicle_desk")
 [node name="CubicleDesks12" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1806141541]
 position = Vector2(602, 390)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks12" unique_id=784807140]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
 
 [node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks12" unique_id=1460001023]
@@ -995,14 +1003,15 @@ shape = SubResource("RectangleShape2D_cubicle_desk")
 [node name="CubicleDesks13" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1618248705]
 position = Vector2(901.1829, 106.897995)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks13" unique_id=1075660115]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
 
 [node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks13" unique_id=1460001025]
@@ -1013,14 +1022,15 @@ shape = SubResource("RectangleShape2D_cubicle_desk")
 [node name="CubicleDesks14" type="Sprite2D" parent="Cubicles Placeholder" unique_id=952173805]
 position = Vector2(901.1829, 200.898)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks14" unique_id=672154117]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
 
 [node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks14" unique_id=1460001027]
@@ -1031,14 +1041,15 @@ shape = SubResource("RectangleShape2D_cubicle_desk")
 [node name="CubicleDesks15" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1602514935]
 position = Vector2(901.1829, 295.898)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks15" unique_id=761606983]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
 
 [node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks15" unique_id=1460001029]
@@ -1049,14 +1060,15 @@ shape = SubResource("RectangleShape2D_cubicle_desk")
 [node name="CubicleDesks16" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1842948470]
 position = Vector2(901.1829, 389.898)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks16" unique_id=1824505676]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
 
 [node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks16" unique_id=1460001031]
@@ -1210,60 +1222,51 @@ texture = ExtResource("20_teigh")
 
 [node name="CollisionShape2D" parent="BitCoin Guy" index="1" unique_id=671593013]
 position = Vector2(-5.3764243, 16.129013)
-scale = Vector2(0.747248, -0.49077392)
 
 [node name="RegularDude" parent="." unique_id=1108527326 instance=ExtResource("7_s6u8t")]
 position = Vector2(569.00006, 192.00002)
 scale = Vector2(0.372, 0.372)
-dialogue_lines = Array[String](["Man I HATE work.", "I wish I can be home with my cats..."])
+dialogue_lines = Array[String](["Man, I HATE work.", "I wish I could be home with my cats... they don't schedule 4pm syncs."])
 
 [node name="Sprite2D" parent="RegularDude" index="0" unique_id=1249184647]
 position = Vector2(-2.4795532e-05, -2.670288e-05)
 scale = Vector2(4, 3.5)
 texture = ExtResource("22_ooc8j")
 
-[node name="CollisionShape2D" parent="RegularDude" index="1" unique_id=671593013]
-scale = Vector2(0.6840459, -0.5723504)
-
 [node name="RegularDude2" parent="." unique_id=2096225354 instance=ExtResource("7_s6u8t")]
 position = Vector2(335, 249)
 scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["The Manager is losing it in her office with Intern Sara until someone brings her an oat latte from the Coffee Machine."])
 sets_flag = "coffee_rumor_heard"
+after_flag = "manager_coffee_delivered"
+after_flag_lines = Array[String](["Wait, you actually got her the oat latte? And lived? Teach me your ways."])
 
 [node name="Sprite2D" parent="RegularDude2" index="0" unique_id=1249184647]
 position = Vector2(-0.000164073, -2.193451e-05)
 scale = Vector2(4, 3.5)
 texture = ExtResource("23_cp6aj")
 
-[node name="CollisionShape2D" parent="RegularDude2" index="1" unique_id=671593013]
-scale = Vector2(0.683122, -0.5715772)
-
 [node name="RegularDude3" parent="." unique_id=160411345 instance=ExtResource("7_s6u8t")]
 position = Vector2(540, 416)
 scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["Psst... the C.E.O. stairs need a keycard nobody has anymore.", "I heard it's in three pieces between the Manager, Finance Guy, and this floor - and Finance Guy has a tape gun to patch it back together."])
+after_flag = "has_fixed_keycard"
+after_flag_lines = Array[String](["You taped the whole keycard back together?! Go kick the C.E.O. off his Zoom call."])
 
 [node name="Sprite2D" parent="RegularDude3" index="0" unique_id=1249184647]
 position = Vector2(0, -0.0001039505)
 scale = Vector2(-4, 3.5)
 texture = ExtResource("24_ahv0p")
 
-[node name="CollisionShape2D" parent="RegularDude3" index="1" unique_id=671593013]
-scale = Vector2(0.6778312, -0.56714725)
-
 [node name="RegularDude4" parent="." unique_id=1537277390 instance=ExtResource("7_s6u8t")]
 position = Vector2(751.00006, 107.00001)
 scale = Vector2(0.372, 0.372)
-dialogue_lines = Array[String](["Pro tip: grab a refill at the Coffee Machine before the execs—a Breakroom Thermos gives you 2 heals every fight!"])
+dialogue_lines = Array[String](["Pro tip: grab a refill at the Coffee Machine before the execs - a Breakroom Thermos gives you 2 heals every fight!"])
 
 [node name="Sprite2D" parent="RegularDude4" index="0" unique_id=1249184647]
 position = Vector2(0, -1.9073486e-06)
 scale = Vector2(-4, 3.5)
 texture = ExtResource("25_30eko")
-
-[node name="CollisionShape2D" parent="RegularDude4" index="1" unique_id=671593013]
-scale = Vector2(0.74384373, -0.6223719)
 
 [node name="Intern2" parent="." unique_id=1453001001 instance=ExtResource("17_intern2")]
 position = Vector2(205, 360)
@@ -1286,7 +1289,7 @@ target_scene = "res://scenes/Rooms/CEORoom.tscn"
 target_spawn_id = "from_stairs"
 display_name = "C.E.O. Stairs"
 required_item = "fixed_keycard"
-locked_message = "The keycard reader blinks red: EXECUTIVE ACCESS ONLY. Your old badge is in three pieces... maybe if you stuck them back together."
+locked_message = "The keycard reader blinks red: EXECUTIVE ACCESS ONLY. Your old badge is in three pieces... maybe if you taped them back together."
 start_floor = 16
 end_floor = 30
 
@@ -1372,7 +1375,6 @@ script = ExtResource("40_saralanyard")
 sara_texture = ExtResource("6_30eko")
 
 [node name="DoorPlaques" type="Node2D" parent="."]
-z_index = 1
 
 [node name="StairsPlaque" type="ColorRect" parent="DoorPlaques"]
 offset_left = 18.0

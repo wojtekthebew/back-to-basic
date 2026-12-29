@@ -194,6 +194,12 @@ func _ready() -> void:
 		spicy_talk_button.pressed.connect(_on_spicy_talk_pressed)
 	if back_talk_button:
 		back_talk_button.pressed.connect(_on_back_talk_pressed)
+	for ui_btn in [slap_button, safe_talk_button, spicy_talk_button]:
+		if ui_btn:
+			GameState.wire_ui_sfx(ui_btn)
+	for ui_btn in [talk_button, coffee_button, back_talk_button]:
+		if ui_btn:
+			GameState.wire_ui_sfx(ui_btn, false)
 	if slap_meter_box:
 		slap_meter_box.visible = use_slap_meter
 	if talk_choice_menu:
@@ -242,9 +248,8 @@ func _start_boss_music() -> void:
 		music_player.play()
 
 func _play_sfx(stream: AudioStream) -> void:
-	if sfx_player and stream:
-		sfx_player.stream = stream
-		sfx_player.play()
+	if stream:
+		GameState.play_sfx(stream)
 
 func _update_hud() -> void:
 	_update_box_hp()
@@ -843,6 +848,7 @@ func _add_slap_meter(delta_pct: int, toast_text: String, toast_color: Color, tar
 	if not phase_2_box_open:
 		slap_meter = clampi(slap_meter + delta_pct, 0, 100)
 		_update_slap_meter_ui(true)
+		GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev3.wav", -7.0, 1.32 if slap_meter >= 100 else 1.05)
 	BossPresentation.update_side_status(self)
 	if toast_text != "":
 		var final_toast: String = toast_text
@@ -867,6 +873,7 @@ func _start_slap_pulse() -> void:
 
 func _open_attack_menu() -> void:
 	_menu_action_locked = false
+	GameState.suppress_ui_sfx_for()
 	undertale_view.visible = true
 	pokemon_view.visible = false
 	BossPresentation.update_side_status(self)
@@ -1258,6 +1265,10 @@ func _enable_phase_2_sprite_target(enabled: bool) -> void:
 			enemy_hp -= SLAP_DAMAGE # Matches C.E.O. phase_3_hp_threshold = 20; update if threshold rises.
 			_play_sfx(slap_sfx)
 			_update_hud()
+			var hit_pos := enemy_top_sprite.position + enemy_top_sprite.size * 0.5
+			FX.burst(undertale_view, hit_pos, Color(1.0, 0.85, 0.35), 22, 260.0, 6.0, 0.4)
+			shake_box(9.0, 0.22)
+			FX.hitstop(self, 0.08)
 			_show_floating_toast("-%d" % SLAP_DAMAGE, enemy_top_sprite.position + Vector2(enemy_top_sprite.size.x * 0.5, 24.0), Color(1.0, 0.3, 0.3), 0.85, undertale_view, 22)
 			_play_top_hit_flash()
 	)
@@ -1353,6 +1364,7 @@ func _on_slap_pressed() -> void:
 	if enemy_data.get("dodges_first_slap", false) and not dodged_first_slap:
 		dodged_first_slap = true
 		var orig_x: float = enemy_far_sprite.position.x
+		GameState.play_sfx_path("res://assets/audio/sfx/Finance_Pull-Attack.wav", -8.0)
 		var dodge_tw := create_tween()
 		dodge_tw.tween_property(enemy_far_sprite, "position:x", orig_x + 115.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		await dodge_tw.finished
@@ -1387,6 +1399,14 @@ func _on_slap_pressed() -> void:
 	var toast_col: Color = Color(1.0, 0.9, 0.3) if used_baton_crit else Color(1.0, 0.3, 0.3)
 	_show_floating_toast(toast_txt, enemy_far_sprite.position + enemy_far_sprite.size * 0.5 + Vector2(0, -30), toast_col, 0.85, pokemon_view, 24 if used_baton_crit else 22)
 	if used_baton_crit:
+		GameState.play_sfx_path("res://assets/audio/sfx/Hit_Critical.wav", -6.0)
+		FX.burst(pokemon_view, enemy_far_sprite.position + enemy_far_sprite.size * 0.5, Color(1.0, 0.92, 0.32), 26, 300.0, 7.0, 0.42)
+		if screen_flash:
+			screen_flash.color = Color(1.0, 0.92, 0.45, 0.34)
+			screen_flash.visible = true
+			var cftw := screen_flash.create_tween()
+			cftw.tween_property(screen_flash, "color:a", 0.0, 0.18)
+			cftw.tween_callback(func(): screen_flash.visible = false)
 		FX.hitstop(self, 0.08)
 	await BossPresentation.play_hit_effect(self, enemy_far_sprite)
 	if _leaving or not is_inside_tree() or battle_over or outcome_played:
@@ -1511,7 +1531,11 @@ func _on_coffee_pressed() -> void:
 
 	undertale_view.visible = false
 	pokemon_view.visible = true
-	_show_floating_toast("+%d HP" % healed, Vector2(310.0, 390.0), Color(0.35, 1.0, 0.55), 0.9, pokemon_view, 20)
+	var heal_pos: Vector2 = player_back_sprite.position + player_back_sprite.size * player_back_sprite.scale * 0.5
+	_show_floating_toast("+%d HP" % healed, heal_pos + Vector2(0, -36), Color(0.35, 1.0, 0.55), 0.9, pokemon_view, 20)
+	FX.burst(pokemon_view, heal_pos, Color(0.35, 1.0, 0.55), 14, 180.0, 5.0, 0.45)
+	player_back_sprite.modulate = Color(0.55, 1.45, 0.72)
+	player_back_sprite.create_tween().tween_property(player_back_sprite, "modulate", Color.WHITE, 0.35)
 
 	var lines: Array[Dictionary] = [{"speaker": "", "text": "You chug burnt coffee from your Breakroom Thermos. (+%d HP)" % healed}]
 	var reaction: String = str(enemy_data.get("coffee_reaction", ""))
@@ -1534,6 +1558,7 @@ func _on_talk_pressed() -> void:
 		if coffee_button:
 			coffee_button.disabled = true
 		attack_menu.modulate = Color(1, 1, 1, 0.45)
+		GameState.suppress_ui_sfx_for()
 		talk_choice_menu.visible = true
 		if talk_choice_header:
 			if is_muted:
@@ -1624,7 +1649,9 @@ func _on_safe_talk_pressed() -> void:
 		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
 			return
 		is_muted = false
+		GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev5.wav", -6.0, 1.15)
 		if is_instance_valid(muted_badge):
+			FX.burst(undertale_view, enemy_top_sprite.position + Vector2(enemy_top_sprite.size.x * 0.5, -12.0), Color(0.45, 0.92, 1.0), 16, 190.0, 5.0, 0.4)
 			muted_badge.queue_free()
 		next_turn_debuffed = false
 		next_turn_speed_mult = -1.0
@@ -1712,6 +1739,11 @@ func _on_enemy_defeated() -> void:
 		await BossPresentation.play_ceo_slap_payoff(self)
 		if _leaving or not is_inside_tree():
 			return
+	GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev3.wav", -6.0, 1.15)
+	await get_tree().create_timer(0.14, false).timeout
+	if _leaving or not is_inside_tree():
+		return
+	GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev5.wav", -5.0, 1.35)
 	var spicy_defeat: Array = enemy_data.get("defeat_dialogue_spicy", [])
 	var raw_defeat: Array = spicy_defeat if (spicy_talks_used > safe_talks_used and not spicy_defeat.is_empty()) else enemy_data.get("defeat_dialogue", ["You defeated me..."])
 	var lines := _format_lines(raw_defeat)
@@ -1736,9 +1768,33 @@ func _finish_win_cleanup() -> void:
 	var return_path: String = GameState.return_scene_path
 	if return_path == "":
 		return_path = "res://scenes/MainMenu.tscn"
+	var fr: ColorRect = GameState.fade_rect
+	if is_instance_valid(fr):
+		fr.visible = true
+		fr.color = Color(0, 0, 0, 0)
+		var fout := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		fout.tween_property(fr, "color:a", 1.0, 0.22)
+		await fout.finished
+		if _leaving or not is_inside_tree():
+			if is_instance_valid(fr):
+				fr.color.a = 0.0
+				fr.visible = false
+			return
 	var err: Error = get_tree().change_scene_to_file(return_path)
 	if err != OK:
+		if is_instance_valid(fr):
+			fr.color.a = 0.0
+			fr.visible = false
 		push_error("BossBattle: failed to change scene to %s (err=%d)" % [return_path, err])
+		return
+	if is_instance_valid(fr):
+		var fin := fr.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		fin.tween_interval(0.05)
+		fin.tween_property(fr, "color:a", 0.0, 0.16)
+		fin.tween_callback(func():
+			if is_instance_valid(fr):
+				fr.visible = false
+		)
 
 func _run_baton_timing_bar() -> Dictionary:
 	var vp: Vector2 = size if (size.x > 0.0 and size.y > 0.0) else get_viewport_rect().size
@@ -1827,15 +1883,19 @@ func _run_baton_timing_bar() -> Dictionary:
 			is_crit = true
 			hint.text = "DIRECT BATON CRIT!"
 			hint.modulate = Color(1.0, 0.92, 0.3)
+			GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev3.wav", -8.0, 1.35)
 		elif dist <= 0.34:
 			dmg = SLAP_DAMAGE + 2
 			hint.text = "SOLID HIT!"
 			hint.modulate = Color(0.45, 0.95, 1.0)
+			GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev3.wav", -8.0, 1.0)
 		else:
 			dmg = SLAP_DAMAGE
 			hint.text = "GLANCING..."
+			GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev1.wav", -9.0, 0.72)
 	else:
 		hint.text = "TOO SLOW..."
+		GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev1.wav", -9.0, 0.72)
 	if _leaving or not is_inside_tree() or battle_over:
 		if is_instance_valid(panel):
 			panel.queue_free()
@@ -1874,6 +1934,7 @@ func _on_player_defeated() -> void:
 		GameState.change_room(return_path, GameState.next_spawn_id) # fade, then the Lobby wave cutscene
 		return
 
+	GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev4.wav", -6.0, 0.65)
 	var lines := _format_lines(enemy_data.get("loss_dialogue", ["Get out of here!"]))
 	await DialogueBox.start_dialogue(lines)
 	if _leaving or not is_inside_tree() or DialogueBox.last_closed_by_force:
