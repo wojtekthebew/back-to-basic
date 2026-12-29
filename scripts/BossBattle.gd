@@ -32,6 +32,7 @@ const FX = preload("res://scripts/BossFX.gd")
 @onready var talk_choice_header: Label = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu/Header")
 @onready var safe_talk_button: Button = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu/CardsRow/SafeTalkButton")
 @onready var spicy_talk_button: Button = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu/CardsRow/SpicyTalkButton")
+@onready var back_talk_button: Button = get_node_or_null("UndertaleView/DodgeBox/TalkChoiceMenu/BackButton")
 @onready var box_tip_label: RichTextLabel = get_node_or_null("UndertaleView/DodgeBox/BoxTipLabel")
 @onready var screen_flash: ColorRect = get_node_or_null("ScreenFlash")
 @onready var phase_banner: PanelContainer = get_node_or_null("PhaseBanner")
@@ -97,6 +98,8 @@ var battle_over: bool = false
 var outcome_played: bool = false
 var _leaving: bool = false
 var _menu_action_locked: bool = false
+var _baton_active: bool = false
+var _baton_clicked: bool = false
 
 var base_enemy_top_pos: Vector2
 var box_home_center: Vector2 = Vector2(576.0, 419.0)
@@ -110,6 +113,7 @@ var phase_2_touch_area: Area2D = null
 # --- Player HP Bar (side-by-side with S.L.A.P. Meter) + Enemy HP FX + Low-HP Vignette ---
 const BOX_HP_W: float = 165.0
 const HP_RED := Color(0.94, 0.27, 0.27)
+const HP_PLAYER_GOLD := Color(0.96, 0.78, 0.24)
 var box_hp_root: Control = null
 var box_hp_fill: ColorRect = null
 var box_hp_ghost: ColorRect = null
@@ -144,6 +148,8 @@ var _box_tween_id: int = 0
 
 func _exit_tree() -> void:
 	_leaving = true
+	_baton_active = false
+	_baton_clicked = false
 	Engine.time_scale = 1.0
 	var prev_id := _box_tween_id
 	_box_tween_id += 1
@@ -186,6 +192,8 @@ func _ready() -> void:
 		safe_talk_button.pressed.connect(_on_safe_talk_pressed)
 	if spicy_talk_button:
 		spicy_talk_button.pressed.connect(_on_spicy_talk_pressed)
+	if back_talk_button:
+		back_talk_button.pressed.connect(_on_back_talk_pressed)
 	if slap_meter_box:
 		slap_meter_box.visible = use_slap_meter
 	if talk_choice_menu:
@@ -459,7 +467,7 @@ func _build_box_hp() -> void:
 	box_hp_root.add_child(box_hp_label)
 	var bg := ColorRect.new()
 	bg.size = Vector2(BOX_HP_W, 14)
-	bg.color = Color(0.35, 0.05, 0.08)
+	bg.color = Color(0.12, 0.14, 0.2)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box_hp_root.add_child(bg)
 	box_hp_ghost = ColorRect.new() # white chunk that drains after a hit = "how much you just lost"
@@ -469,7 +477,7 @@ func _build_box_hp() -> void:
 	box_hp_root.add_child(box_hp_ghost)
 	box_hp_fill = ColorRect.new()
 	box_hp_fill.size = Vector2(BOX_HP_W, 14)
-	box_hp_fill.color = HP_RED
+	box_hp_fill.color = HP_PLAYER_GOLD
 	box_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box_hp_root.add_child(box_hp_fill)
 	var frame := ReferenceRect.new()
@@ -501,7 +509,7 @@ func _update_box_hp() -> void:
 	var frac: float = clampf(float(hp) / max_hp, 0.0, 1.0)
 	box_hp_label.text = "HP %d/%d" % [hp, max_hp]
 	var low: bool = frac <= 0.25
-	box_hp_fill.color = HP_RED
+	box_hp_fill.color = HP_RED if low else HP_PLAYER_GOLD
 	box_hp_label.modulate = Color(1.0, 0.4, 0.4) if low else Color(1, 1, 1)
 	box_hp_fill.size.x = BOX_HP_W * frac
 	if box_hp_shown == -1 or hp > box_hp_shown:
@@ -703,7 +711,7 @@ func _start_enemy_turn() -> void:
 	if tutorial_active and not tutorial_dodge_shown:
 		tutorial_dodge_shown = true
 		is_first_tutorial_dodge = true
-		_show_tutorial_note("* Move with [color=#ffd84d]WASD / Arrows[/color] — [color=#7dd3fc]CYAN = FREEZE![/color]   [color=#fb923c]ORANGE = MOVE![/color]")
+		_show_tutorial_note("* Move with [color=#ffd84d]WASD / Arrows[/color] - [color=#7dd3fc]CYAN = FREEZE![/color]   [color=#fb923c]ORANGE = MOVE![/color]")
 		var wait_t: float = 0.0
 		var moved_once: bool = false
 		var post_move_t: float = 0.0
@@ -829,7 +837,7 @@ func _update_slap_meter_ui(animate: bool = true) -> void:
 		slap_meter_label.modulate = Color(1.0, 0.9, 0.5)
 	else:
 		slap_meter_label.text = "S.L.A.P.: %d%%" % slap_meter
-		slap_meter_label.modulate = Color(1.0, 0.714, 0.153) # gold/amber = power, not health
+		slap_meter_label.modulate = Color(0.45, 0.90, 1.0) # cyan = meter, distinct from gold player HP & red enemy HP
 
 func _add_slap_meter(delta_pct: int, toast_text: String, toast_color: Color, target_view: Control = null, toast_pos: Vector2 = Vector2.ZERO) -> void:
 	if not phase_2_box_open:
@@ -872,15 +880,22 @@ func _open_attack_menu() -> void:
 	talk_button.disabled = false
 	if coffee_button:
 		coffee_button.visible = thermos_available
-		coffee_button.text = "COFFEE (%d)" % coffee_sips_left
+		if coffee_sips_left <= 0:
+			coffee_button.text = "COFFEE (0)"
+		elif coffee_used_this_turn:
+			coffee_button.text = "USED"
+		elif GameState.player_hp >= GameState.player_max_hp:
+			coffee_button.text = "FULL HP"
+		else:
+			coffee_button.text = "COFFEE (%d)" % coffee_sips_left
 		coffee_button.disabled = coffee_sips_left <= 0 or coffee_used_this_turn or GameState.player_hp >= GameState.player_max_hp
 	attack_menu.visible = true
 	if phase_2_box_open:
 		_stop_slap_pulse()
 		slap_button.disabled = true
-		slap_button.text = "WALK TO HIM!"
+		slap_button.text = "WALK UP & SLAP!"
 		talk_button.grab_focus()
-		_show_tutorial_note("* [color=#60a5fa]FULL SCREEN BREAKOUT![/color]\n* Hit [color=#ffd84d]TALK[/color], then steer into C.E.O.'s bust to land the final SLAP!")
+		_show_tutorial_note("* [color=#60a5fa]FULL SCREEN BREAKOUT![/color]\n* Hit [color=#ffd84d]TALK[/color], then walk up & SLAP HIS LAPTOP!")
 	elif maze_retry_pending:
 		_stop_slap_pulse()
 		slap_button.disabled = true
@@ -928,7 +943,7 @@ func _pick_turn_callout(attack_idx: int, attack_name: String) -> String:
 	var first_move := attack_name.split("+")[0].strip_edges()
 	match first_move:
 		"stock_line":
-			return "GREEN IS SAFE—RED HURTS! WATCH THE PEN!"
+			return "GREEN IS SAFE - RED HURTS! WATCH THE PEN!"
 		"bear_and_bull":
 			return "BULLS CHARGE SIDEWAYS, BEARS SLAM DOWN!"
 		"spreadsheet_rain":
@@ -938,9 +953,9 @@ func _pick_turn_callout(attack_idx: int, attack_name: String) -> String:
 		"micromanage_shrink":
 			return "MICROMANAGEMENT! I'M WATCHING EVERY PIXEL!"
 		"market_crash":
-			return "WATCH THE LINE! GREEN IS SAFE—AND MOVE ON THE BULL RUN!"
+			return "WATCH THE LINE! GREEN IS SAFE - AND MOVE ON THE BULL RUN!"
 		"insider_trading":
-			return "INSIDER TRADING! STEP OUT OF THE TAPE LINE—FREEZE ON CYAN!"
+			return "INSIDER TRADING! STEP OUT OF THE TAPE LINE - FREEZE ON CYAN!"
 		"margin_call":
 			return "MARGIN CALL! WATCH THE WALLS AND COLOR SWEEPS!"
 		"calendar_blocks":
@@ -970,7 +985,7 @@ func _pick_turn_callout(attack_idx: int, attack_name: String) -> String:
 		"office_maze":
 			return "MANDATORY ALL-HANDS! GRAB THE KEY AND ESCAPE OVERTIME!"
 		"blame_game":
-			return "READ MY EXCUSE—OR CHECK IF I'M SHAKING!"
+			return "READ MY EXCUSE - OR CHECK IF I'M SHAKING!"
 		"scope_creep":
 			return "SCOPE CREEP! ADJUST YOUR BANDWIDTH!"
 	var banter_list: Array = enemy_data.get("banter", [])
@@ -1343,7 +1358,7 @@ func _on_slap_pressed() -> void:
 		await dodge_tw.finished
 		if _leaving or not is_inside_tree() or battle_over:
 			return
-		_show_floating_toast("MISS!", enemy_far_sprite.position + Vector2(20, 8), Color(1.0, 0.85, 0.25), 0.75, pokemon_view, 20)
+		_show_floating_toast("MISS!", enemy_far_sprite.position + enemy_far_sprite.size * 0.5 + Vector2(0, -30), Color(1.0, 0.85, 0.25), 0.75, pokemon_view, 20)
 		await get_tree().create_timer(0.32, false).timeout
 		if _leaving or not is_inside_tree() or battle_over:
 			return
@@ -1370,7 +1385,7 @@ func _on_slap_pressed() -> void:
 	_update_hud()
 	var toast_txt: String = "BATON CRIT! -%d" % dealt_damage if used_baton_crit else "-%d" % dealt_damage
 	var toast_col: Color = Color(1.0, 0.9, 0.3) if used_baton_crit else Color(1.0, 0.3, 0.3)
-	_show_floating_toast(toast_txt, enemy_far_sprite.position + Vector2(20, 8), toast_col, 0.85, pokemon_view, 24 if used_baton_crit else 22)
+	_show_floating_toast(toast_txt, enemy_far_sprite.position + enemy_far_sprite.size * 0.5 + Vector2(0, -30), toast_col, 0.85, pokemon_view, 24 if used_baton_crit else 22)
 	if used_baton_crit:
 		FX.hitstop(self, 0.08)
 	await BossPresentation.play_hit_effect(self, enemy_far_sprite)
@@ -1522,7 +1537,7 @@ func _on_talk_pressed() -> void:
 		talk_choice_menu.visible = true
 		if talk_choice_header:
 			if is_muted:
-				talk_choice_header.text = "LINE BLOCKED — UNMUTE FIRST"
+				talk_choice_header.text = "LINE BLOCKED - UNMUTE FIRST"
 			elif tutorial_active and not ("tut_talk_choices" in GameState.seen_tutorials):
 				GameState.seen_tutorials.append("tut_talk_choices")
 				talk_choice_header.text = "SAFE (+40% meter, calmer)  vs  SPICY (+100%, faster attack!)"
@@ -1532,7 +1547,7 @@ func _on_talk_pressed() -> void:
 			if spicy_talk_button:
 				spicy_talk_button.visible = false
 			if safe_talk_button:
-				safe_talk_button.text = "[SPECIAL  •  0%]\n\"UNMUTE YOUR MIC!\"\nBreaks his Zoom mute"
+				safe_talk_button.text = "[SPECIAL  *  0%]\n\"UNMUTE YOUR MIC!\"\nBreaks his Zoom mute"
 				safe_talk_button.grab_focus()
 			return
 		if spicy_talk_button:
@@ -1543,14 +1558,14 @@ func _on_talk_pressed() -> void:
 		var spicy_quote: String = str(spicy_labels[clampi(spicy_talk_index, 0, spicy_labels.size() - 1)]) if not spicy_labels.is_empty() else "Provoke him"
 		if phase_2_box_open:
 			if safe_talk_button:
-				safe_talk_button.text = "[CALM  •  0.80x]\n\"%s\"\nCalmer enemy attack" % safe_quote
+				safe_talk_button.text = "[CALM  *  0.80x]\n\"%s\"\nCalmer enemy attack" % safe_quote
 			if spicy_talk_button:
-				spicy_talk_button.text = "[PROVOKE  •  1.28x]\n\"%s\"\nFaster enemy attack!" % spicy_quote
+				spicy_talk_button.text = "[PROVOKE  *  1.28x]\n\"%s\"\nFaster attack (hard mode!)" % spicy_quote
 		else:
 			if safe_talk_button:
-				safe_talk_button.text = "[SAFE  •  +40%%]\n\"%s\"\nCalmer enemy attack" % safe_quote
+				safe_talk_button.text = "[SAFE  *  +40%%]\n\"%s\"\nCalmer enemy attack" % safe_quote
 			if spicy_talk_button:
-				spicy_talk_button.text = "[SPICY  •  +100%%]\n\"%s\"\nFaster attack!" % spicy_quote
+				spicy_talk_button.text = "[SPICY  *  +100%%]\n\"%s\"\nFaster attack!" % spicy_quote
 		if safe_talk_button:
 			safe_talk_button.grab_focus()
 		return
@@ -1580,16 +1595,15 @@ func _on_talk_pressed() -> void:
 	_start_enemy_turn()
 
 func _on_back_talk_pressed() -> void:
-	if _menu_action_locked or battle_over or outcome_played:
+	if _menu_action_locked or battle_over or outcome_played or not talk_choice_menu or not talk_choice_menu.visible:
 		return
 	FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -6.0)
-	if talk_choice_menu:
-		talk_choice_menu.visible = false
+	talk_choice_menu.visible = false
 	_open_attack_menu()
 	talk_button.grab_focus()
 
 func _on_safe_talk_pressed() -> void:
-	if _menu_action_locked or battle_over or outcome_played:
+	if _menu_action_locked or battle_over or outcome_played or not talk_choice_menu or not talk_choice_menu.visible:
 		return
 	_menu_action_locked = true
 	attack_menu.visible = false
@@ -1603,7 +1617,7 @@ func _on_safe_talk_pressed() -> void:
 		var boss_name: String = str(enemy_data.get("name", "C.E.O."))
 		await DialogueBox.start_dialogue([
 			{"speaker": "You", "text": "UNMUTE YOUR MIC! You stole the company we built in a garage!"},
-			{"speaker": "", "text": "*silence* — His ON MUTE badge flashes red. Zero audio went through."},
+			{"speaker": "", "text": "*silence* - His ON MUTE badge flashes red. Zero audio went through."},
 			{"speaker": boss_name, "text": "Wait... were you talking? Hold on... clicking Unmute now."},
 			{"speaker": "", "text": "He's unmuted! Now your roasts will actually rattle him."}
 		])
@@ -1638,7 +1652,7 @@ func _on_safe_talk_pressed() -> void:
 	_start_enemy_turn()
 
 func _on_spicy_talk_pressed() -> void:
-	if _menu_action_locked or battle_over or outcome_played:
+	if _menu_action_locked or battle_over or outcome_played or not talk_choice_menu or not talk_choice_menu.visible:
 		return
 	_menu_action_locked = true
 	attack_menu.visible = false
@@ -1734,9 +1748,10 @@ func _run_baton_timing_bar() -> Dictionary:
 	panel.position = Vector2(vp.x * 0.5 - bar_w * 0.5, vp.y - 140.0)
 	panel.size = Vector2(bar_w, bar_h)
 	panel.z_index = 25
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pokemon_view.add_child(panel)
 
-	var hint := FX.outlined_label("SPACE: BATON STRIKE!", 14, Color(1.0, 0.9, 0.35))
+	var hint := FX.outlined_label("SPACE / CLICK: BATON!", 14, Color(1.0, 0.9, 0.35))
 	hint.position = Vector2(0.0, -24.0)
 	hint.size = Vector2(bar_w, 20.0)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1776,6 +1791,8 @@ func _run_baton_timing_bar() -> Dictionary:
 	var dur: float = 0.82
 	var frac: float = 0.0
 	var pressed: bool = false
+	_baton_active = false
+	_baton_clicked = false
 	await get_tree().physics_frame
 	if _leaving or not is_inside_tree() or battle_over:
 		if is_instance_valid(panel):
@@ -1786,6 +1803,8 @@ func _run_baton_timing_bar() -> Dictionary:
 		if is_instance_valid(panel):
 			panel.queue_free()
 		return {"damage": SLAP_DAMAGE, "crit": false}
+	_baton_clicked = false
+	_baton_active = true
 	while t < dur and not _leaving and is_inside_tree() and not battle_over and is_instance_valid(panel):
 		await get_tree().physics_frame
 		if _leaving or not is_inside_tree() or battle_over or not is_instance_valid(panel):
@@ -1793,9 +1812,11 @@ func _run_baton_timing_bar() -> Dictionary:
 		t += get_physics_process_delta_time()
 		frac = clampf(t / dur, 0.0, 1.0)
 		cursor.position.x = frac * bar_w - 4.0
-		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("ui_accept"):
+		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("ui_accept") or _baton_clicked:
 			pressed = true
 			break
+	_baton_active = false
+	_baton_clicked = false
 
 	var dist: float = absf(frac - 0.5)
 	var dmg: int = SLAP_DAMAGE
@@ -1853,19 +1874,10 @@ func _on_player_defeated() -> void:
 		GameState.change_room(return_path, GameState.next_spawn_id) # fade, then the Lobby wave cutscene
 		return
 
-	if enemy_id == "intern":
-		var sara_name: String = str(enemy_data.get("name", "Intern Sara"))
-		await DialogueBox.start_dialogue([
-			{"speaker": sara_name, "text": "Wait—I actually won?! HR didn't train me for this—"},
-			{"speaker": sara_name, "text": "Get up before the Manager sees you on the carpet!! I'm still getting blamed either way!"}
-		])
-		if _leaving or not is_inside_tree() or DialogueBox.last_closed_by_force:
-			return
-	else:
-		var lines := _format_lines(enemy_data.get("loss_dialogue", ["Get out of here!"]))
-		await DialogueBox.start_dialogue(lines)
-		if _leaving or not is_inside_tree() or DialogueBox.last_closed_by_force:
-			return
+	var lines := _format_lines(enemy_data.get("loss_dialogue", ["Get out of here!"]))
+	await DialogueBox.start_dialogue(lines)
+	if _leaving or not is_inside_tree() or DialogueBox.last_closed_by_force:
+		return
 
 	var err: Error = get_tree().change_scene_to_file("res://scenes/GameOver.tscn")
 	if err != OK:
@@ -1892,6 +1904,12 @@ func _add_admin_hint() -> void:
 	hint.modulate = Color(1.0, 0.9, 0.2)
 	add_child(hint)
 	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 8)
+
+func _input(event: InputEvent) -> void:
+	if not _baton_active or battle_over or outcome_played or get_tree().paused:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.echo:
+		_baton_clicked = true
 
 func _unhandled_input(event: InputEvent) -> void:
 	if outcome_played:

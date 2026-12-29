@@ -669,6 +669,7 @@ position = Vector2(496, 685)
 scale = Vector2(3, 1)
 target_scene = "res://scenes/Rooms/Outside.tscn"
 target_spawn_id = "from_lobby"
+display_name = "Outside"
 
 [node name="Sprite2D" type="Sprite2D" parent="OutsideDoor" unique_id=388593749]
 texture = ExtResource("15_fjet7")
@@ -679,6 +680,7 @@ position = Vector2(686, 99)
 scale = Vector2(1, 3.04)
 target_scene = "uid://dri0p3s6o2y0g"
 target_spawn_id = "marker_stairs"
+display_name = "Floor 15 Stairs"
 start_floor = 2
 end_floor = 15
 
@@ -688,6 +690,25 @@ offset_top = -17.105263
 offset_right = 38.0
 offset_bottom = 22.894737
 scale = Vector2(0.52, 0.85526234)
+
+[node name="StairsPlaque" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 626.0
+offset_top = 60.0
+offset_right = 682.0
+offset_bottom = 78.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="StairsPlaque"]
+layout_mode = 0
+offset_right = 56.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "FL 15"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [editable path="Janitor"]
 [editable path="JanitorAmbush"]

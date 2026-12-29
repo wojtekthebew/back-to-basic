@@ -3,6 +3,7 @@ extends Area2D
 
 @export_file("*.tscn") var target_scene: String
 @export var target_spawn_id: String = "default"
+@export var display_name: String = ""
 @export var trigger_on_touch: bool = true
 
 @export_group("Lock Settings")
@@ -30,12 +31,22 @@ func _on_body_entered(body: Node2D) -> void:
 func interact(player: CharacterBody2D) -> void:
 	_attempt_transition(player)
 
+func _get_locked_message() -> String:
+	if required_item == "fixed_keycard":
+		if GameState.cracked_keycards >= 3 and not GameState.has_tape_gun:
+			return "The reader blinks red. You have 3/3 keycard pieces, but need a Heavy-Duty Tape Gun to fix them."
+		if GameState.has_tape_gun and GameState.cracked_keycards < 3:
+			return "The reader blinks red. You have the Tape Gun, but still need keycard pieces (%d/3)." % GameState.cracked_keycards
+		if GameState.cracked_keycards > 0 and GameState.cracked_keycards < 3:
+			return "The reader blinks red. Keycard pieces found: %d/3 (plus something to stick them together)." % GameState.cracked_keycards
+	return locked_message
+
 func _attempt_transition(player: CharacterBody2D) -> void:
 	if transitioning or GameState.is_transitioning or GameState.in_cutscene or DialogueBox.is_active or target_scene == "":
 		return
 
 	if not _has_required_key():
-		await DialogueBox.start_dialogue([{"speaker": "", "text": locked_message}], player)
+		await DialogueBox.start_dialogue([{"speaker": "", "text": _get_locked_message()}], player)
 		return
 
 	transitioning = true

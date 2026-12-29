@@ -139,43 +139,6 @@ theme_override_font_sizes/font_size = 15
 text = "B.A.S.I.C. TOWER"
 horizontal_alignment = 1
 
-[node name="W0" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001010]
-visible = false
-position = Vector2(58, 92)
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_window")
-
-[node name="W1" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001011]
-visible = false
-position = Vector2(126, 92)
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_window")
-
-[node name="W2" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001012]
-visible = false
-position = Vector2(294, 92)
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_window")
-
-[node name="W3" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001013]
-visible = false
-position = Vector2(362, 92)
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_window")
-
-[node name="W4" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001014]
-visible = false
-modulate = Color(1, 1, 1, 0.45)
-position = Vector2(58, 152)
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_window")
-
-[node name="W5" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001015]
-visible = false
-position = Vector2(362, 152)
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_window")
-
 [node name="W6" type="Sprite2D" parent="TowerSilhouette" unique_id=1451001016]
 modulate = Color(1, 1, 1, 0.5019608)
 position = Vector2(58, 520)
@@ -188,13 +151,13 @@ position = Vector2(362, 520)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
 
-[node name="W6" type="Sprite2D" parent="." unique_id=785892804]
+[node name="W20" type="Sprite2D" parent="." unique_id=785892804]
 modulate = Color(1, 1, 1, 0.5019608)
 position = Vector2(425, 468)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_window")
 
-[node name="W7" type="Sprite2D" parent="." unique_id=121974011]
+[node name="W21" type="Sprite2D" parent="." unique_id=121974011]
 modulate = Color(1, 1, 1, 0.5)
 position = Vector2(729, 468)
 scale = Vector2(1.5, 1.5)
@@ -492,9 +455,9 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.89, 0.96, 0.95)
 theme_override_font_sizes/font_size = 13
 text = "CONTROLS:
-WASD : Move / Dodge
-SPACE : Interact / Select / Advance
-ESC : Pause Menu"
+WASD / Arrows : Move / Dodge
+SPACE / Enter : Interact / Slap / Advance
+ESC : Pause / Back"
 
 [node name="BackButton" type="Button" parent="Center/OptionsPanel/Margin/VBox" unique_id=653394075]
 custom_minimum_size = Vector2(180, 40)
@@ -520,5 +483,5 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.75, 0.8, 0.9, 0.85)
 theme_override_font_sizes/font_size = 13
-text = "WASD: Move / Dodge   |   SPACE: Interact / Slap   |   ESC: Pause"
+text = "WASD/Arrows: Move / Dodge   |   SPACE/Enter: Interact / Slap   |   ESC: Pause/Back"
 horizontal_alignment = 1

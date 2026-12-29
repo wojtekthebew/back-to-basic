@@ -267,40 +267,99 @@ func _test_gamestate_and_dialogue() -> void:
 	else:
 		_fail("Auto-combine reverse order", "still_false=%s fixed=%s msg='%s'" % [str(still_false), str(gs.has_fixed_keycard), mr3])
 
-	# Objective progression
+	# Objective progression (Round 3 strings + scene-scoped branches)
 	gs.reset()
 	var obj_start: String = gs._compute_current_objective()
 	gs.defeated_enemies.append("intern")
+	var obj_intern_done: String = gs._compute_current_objective()
 	gs.collected_items.append("manager_yelled")
 	var obj_yell: String = gs._compute_current_objective()
-	gs.collected_items.append("manager_latte_hint")
-	var obj_hint: String = gs._compute_current_objective()
-	gs.collect_item("coffee_1", "manager_coffee")
+	gs.collected_items.erase("manager_yelled")
+	gs.collected_items.append("coffee_rumor_heard")
+	var obj_rumor: String = gs._compute_current_objective()
+	gs.collected_items.append("coffee_station_dispensed")
+	var obj_dispensed: String = gs._compute_current_objective()
+	gs.collect_item("coffee_station_drop_0", "manager_coffee")
 	var obj_coffee: String = gs._compute_current_objective()
+	gs.has_manager_coffee = false
+	gs.collected_items.append("manager_coffee_delivered")
+	var obj_delivered: String = gs._compute_current_objective()
 	gs.defeated_enemies.append("accountant")
-	var obj_acct: String = gs._compute_current_objective()
+	var obj_acct_both: String = gs._compute_current_objective()
+	gs.collected_items.append("accountant_drop_0")
+	var obj_acct_kc: String = gs._compute_current_objective()
+	gs.collected_items.append("accountant_drop_1")
 	gs.defeated_enemies.append("manager")
 	var obj_mgr: String = gs._compute_current_objective()
+	gs.collected_items.append("manager_drop_0")
 	gs.collect_item("kc_o1", "keycard")
-	var obj_kc: String = gs._compute_current_objective()
+	var obj_kc_1: String = gs._compute_current_objective()
 	gs.collect_item("kc_o2", "keycard")
 	gs.collect_item("kc_o3", "keycard")
-	gs.collect_item("tg_o", "tape_gun")
-	var obj_fixed: String = gs._compute_current_objective()
+	var obj_kc_3_no_tape: String = gs._compute_current_objective()
 	gs.started_quests.append("quest_bitcoin")
-	var obj_btc: String = gs._compute_current_objective()
-	if "Floor 15" in obj_start \
-		and "Sara" in obj_yell \
-		and "breakroom" in obj_hint \
-		and "latte" in obj_coffee \
-		and "Finance Guy" in obj_acct \
-		and "Manager dropped" in obj_mgr \
-		and "1/3" in obj_kc \
-		and "whole again" in obj_fixed \
-		and "pickaxe" in obj_btc:
-		_ok("_compute_current_objective() across all progression milestones")
+	var obj_btc_floor: String = gs._compute_current_objective()
+	gs.collected_items.append("lobby_bitcoin_rock")
+	var obj_btc_floor_drop: String = gs._compute_current_objective()
+	gs.collect_item("tg_o", "tape_gun")
+	var obj_fixed_priority: String = gs._compute_current_objective()
+
+	# Synchronously test Outside / Lobby / CEORoom scene-scoped branches without yielding
+	var orig_scene: Node = get_tree().current_scene
+	var probe := Node.new()
+	probe.scene_file_path = "res://scenes/Rooms/Outside.tscn"
+	get_tree().root.add_child(probe)
+	get_tree().current_scene = probe
+	gs.reset()
+	var obj_out_start: String = gs._compute_current_objective()
+	gs.defeated_enemies.append("security_guard")
+	var obj_out_baton: String = gs._compute_current_objective()
+	gs.collected_items.append("security_guard_drop_0")
+	var obj_out_clear: String = gs._compute_current_objective()
+
+	probe.scene_file_path = "res://scenes/Rooms/Lobby.tscn"
+	gs.reset()
+	gs.started_quests.append("quest_bitcoin")
+	var obj_lobby_rock: String = gs._compute_current_objective()
+	gs.collected_items.append("lobby_bitcoin_rock")
+	var obj_lobby_drop: String = gs._compute_current_objective()
+
+	probe.scene_file_path = "res://scenes/Rooms/CEORoom.tscn"
+	gs.reset()
+	gs.has_fixed_keycard = true
+	var obj_ceo_pre: String = gs._compute_current_objective()
+	gs.defeated_enemies.append("ceo_cardboard_reveal")
+	var obj_ceo_reveal: String = gs._compute_current_objective()
+	get_tree().current_scene = orig_scene
+	get_tree().root.remove_child(probe)
+	probe.free()
+	gs.reset()
+
+	if "Look around Floor 15" in obj_start \
+		and "Talk to people on Floor 15" in obj_intern_done \
+		and "oat latte" in obj_yell \
+		and "Coffee Machine" in obj_rumor \
+		and "Pick up the latte" in obj_dispensed \
+		and "M.G.M.T." in obj_coffee \
+		and "Talk to the Manager" in obj_delivered \
+		and "Tape Gun & Keycard in F.U.N.D." in obj_acct_both \
+		and "Grab the Keycard in F.U.N.D." in obj_acct_kc \
+		and "Grab the Keycard in M.G.M.T." in obj_mgr \
+		and "1/3" in obj_kc_1 \
+		and "need Tape Gun" in obj_kc_3_no_tape \
+		and "display case in the Lobby" in obj_btc_floor \
+		and "BitCoin on the Lobby floor" in obj_btc_floor_drop \
+		and "C.E.O. stairs" in obj_fixed_priority \
+		and "Get back into B.A.S.I.C. Tower" in obj_out_start \
+		and "Carl dropped his baton" in obj_out_baton \
+		and "way in is clear" in obj_out_clear \
+		and "display case in the Lobby" in obj_lobby_rock \
+		and "BitCoin on the Lobby floor" in obj_lobby_drop \
+		and "who's really running" in obj_ceo_pre \
+		and "Confront the real C.E.O." in obj_ceo_reveal:
+		_ok("_compute_current_objective() across all Round 3 milestones & room branches")
 	else:
-		_fail("_compute_current_objective()", "start='%s' yell='%s' hint='%s' coffee='%s' acct='%s' mgr='%s' kc='%s' fixed='%s' btc='%s'" % [obj_start, obj_yell, obj_hint, obj_coffee, obj_acct, obj_mgr, obj_kc, obj_fixed, obj_btc])
+		_fail("_compute_current_objective()", "start='%s' intern='%s' yell='%s' rumor='%s' disp='%s' coffee='%s' deliv='%s' acct='%s' acct_kc='%s' mgr='%s' kc1='%s' kc3='%s' btc='%s' btc_d='%s' fixed='%s' out='%s'/'%s'/'%s' lobby='%s'/'%s' ceo='%s'/'%s'" % [obj_start, obj_intern_done, obj_yell, obj_rumor, obj_dispensed, obj_coffee, obj_delivered, obj_acct_both, obj_acct_kc, obj_mgr, obj_kc_1, obj_kc_3_no_tape, obj_btc_floor, obj_btc_floor_drop, obj_fixed_priority, obj_out_start, obj_out_baton, obj_out_clear, obj_lobby_rock, obj_lobby_drop, obj_ceo_pre, obj_ceo_reveal])
 
 	# Item icons check
 	var missing_icons: Array[String] = []

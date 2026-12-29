@@ -553,7 +553,7 @@ static func _run_tutorial_cone(battle: Control, box: Panel, speed_mult: float, d
 	var right_a: float = PI * 0.5 - 0.62
 	var label_pos := Vector2(w * 0.5, h * 0.5 - 40.0)
 	var steps := [
-		{"mode": "cyan", "text": "BLUE = FREEZE", "from": left_a, "to": right_a, "time": 2.6},
+		{"mode": "cyan", "text": "CYAN = FREEZE", "from": left_a, "to": right_a, "time": 2.6},
 		{"mode": "orange", "text": "ORANGE = MOVE", "from": right_a, "to": left_a, "time": 2.6},
 		{"mode": "cyan", "text": "", "from": left_a, "to": right_a, "time": 2.0, "flip": true},
 	]

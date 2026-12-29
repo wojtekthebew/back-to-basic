@@ -170,7 +170,7 @@ spicy_talk_responses = Array[String](["You: 'Founder proximity' isn't legal tend
 defeat_dialogue = Array[String](["Man, I'm not paid enough for this.", "I still have to rush up to the Manager's office without her coffee..."])
 defeat_dialogue_spicy = Array[String](["Fine!! YOU deal with her coffee order—I'm updating my resume!!"])
 coffee_reaction = "Wait—is that the breakroom pot?! Don't let the Manager see you with that!"
-player_loss_dialogue = Array[String](["I'm so sorry! I didn't mean to panic—take a breather and try again!"])
+player_loss_dialogue = Array[String](["Wait-I actually won?! HR didn't train me for this-", "Get up before the Manager sees you on the carpet!! I'm still getting blamed either way!"])
 
 [node name="Sprite2D" parent="Intern" index="0" unique_id=1610261413]
 position = Vector2(1.0000007, 3.0000043)
@@ -1141,6 +1141,7 @@ rotation = 3.1415927
 scale = Vector2(1, 3.04)
 target_scene = "uid://clocrvd6rc7ht"
 target_spawn_id = "from_cubicles"
+display_name = "Lobby Stairs"
 
 [node name="ColorRect" type="ColorRect" parent="Stairs" unique_id=1739572112]
 visible = false
@@ -1164,6 +1165,7 @@ position = Vector2(652, 538)
 scale = Vector2(3.36, 0.9200011)
 target_scene = "uid://dv4roy38ucofo"
 target_spawn_id = "marker1"
+display_name = "F.U.N.D. Office"
 required_item = "physical_bitcoin"
 locked_message = "F... U... N... D... Financial Unit of Nonstop Dividends. The door has a suspiciously coin-slot-shaped lock."
 
@@ -1227,6 +1229,7 @@ scale = Vector2(0.6840459, -0.5723504)
 position = Vector2(335, 249)
 scale = Vector2(0.372, 0.372)
 dialogue_lines = Array[String](["The Manager is losing it in her office with Intern Sara until someone brings her an oat latte from the Coffee Machine."])
+sets_flag = "coffee_rumor_heard"
 
 [node name="Sprite2D" parent="RegularDude2" index="0" unique_id=1249184647]
 position = Vector2(-0.000164073, -2.193451e-05)
@@ -1239,7 +1242,7 @@ scale = Vector2(0.683122, -0.5715772)
 [node name="RegularDude3" parent="." unique_id=160411345 instance=ExtResource("7_s6u8t")]
 position = Vector2(540, 416)
 scale = Vector2(0.372, 0.372)
-dialogue_lines = Array[String](["Psst... the CEO stairs need a keycard nobody has anymore.", "I heard the Manager and the Accountant each have a piece of it..."])
+dialogue_lines = Array[String](["Psst... the C.E.O. stairs need a keycard nobody has anymore.", "I heard it's in three pieces between the Manager, Finance Guy, and this floor - and Finance Guy has a tape gun to patch it back together."])
 
 [node name="Sprite2D" parent="RegularDude3" index="0" unique_id=1249184647]
 position = Vector2(0, -0.0001039505)
@@ -1281,6 +1284,7 @@ position = Vector2(1118, 246)
 scale = Vector2(1, 5.16)
 target_scene = "res://scenes/Rooms/CEORoom.tscn"
 target_spawn_id = "from_stairs"
+display_name = "C.E.O. Stairs"
 required_item = "fixed_keycard"
 locked_message = "The keycard reader blinks red: EXECUTIVE ACCESS ONLY. Your old badge is in three pieces... maybe if you stuck them back together."
 start_floor = 16
@@ -1318,6 +1322,7 @@ rotation = 3.1415927
 scale = Vector2(3.36, 0.9200011)
 target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
 target_spawn_id = "from_cubicles"
+display_name = "M.G.M.T. Office"
 
 [node name="ManagerDoor" type="ColorRect" parent="Manager office door" unique_id=1793971755]
 visible = false
@@ -1365,6 +1370,81 @@ position = Vector2(56, 76)
 [node name="SaraLanyardScene" type="Node2D" parent="." unique_id=1455001001]
 script = ExtResource("40_saralanyard")
 sara_texture = ExtResource("6_30eko")
+
+[node name="DoorPlaques" type="Node2D" parent="."]
+z_index = 1
+
+[node name="StairsPlaque" type="ColorRect" parent="DoorPlaques"]
+offset_left = 18.0
+offset_top = 26.0
+offset_right = 76.0
+offset_bottom = 44.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="DoorPlaques/StairsPlaque"]
+layout_mode = 0
+offset_right = 58.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "STAIRS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FundPlaque" type="ColorRect" parent="DoorPlaques"]
+offset_left = 616.0
+offset_top = 512.0
+offset_right = 688.0
+offset_bottom = 530.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="DoorPlaques/FundPlaque"]
+layout_mode = 0
+offset_right = 72.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "F.U.N.D."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CEOPlaque" type="ColorRect" parent="DoorPlaques"]
+offset_left = 1072.0
+offset_top = 196.0
+offset_right = 1130.0
+offset_bottom = 214.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="DoorPlaques/CEOPlaque"]
+layout_mode = 0
+offset_right = 58.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "C.E.O."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ManagerPlaque" type="ColorRect" parent="DoorPlaques"]
+offset_left = 1028.0
+offset_top = 6.0
+offset_right = 1104.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="DoorPlaques/ManagerPlaque"]
+layout_mode = 0
+offset_right = 76.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "M.G.M.T."
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [editable path="CoffeeStation"]
 [editable path="Intern"]

@@ -45,12 +45,15 @@ func interact(player: CharacterBody2D) -> void:
 		GameState.has_coffee_thermos = true
 		lines.append({"speaker": "", "text": "You also filled a Breakroom Thermos! (Unlocks COFFEE in battle: +30 HP, 2 sips per fight!)"})
 
-	# 3. Dispense the Manager's coffee once per run
-	var has_coffee_hint: bool = (requires_flag == "") or (requires_flag in GameState.collected_items) or ("manager_latte_hint" in GameState.collected_items) or ("manager_yelled" in GameState.collected_items)
+	# 3. Dispense the Manager's coffee once per run (or remind player if it's still on the floor)
+	var has_coffee_hint: bool = (requires_flag == "") or (requires_flag in GameState.collected_items) or ("manager_latte_hint" in GameState.collected_items) or ("manager_yelled" in GameState.collected_items) or ("coffee_rumor_heard" in GameState.collected_items)
 	var should_drop_coffee: bool = gives_manager_coffee and not _was_dispensed() and has_coffee_hint
+	var drop_id: String = "%s_drop_0" % station_id
 	if should_drop_coffee:
 		GameState.collected_items.append(_dispensed_flag())
 		lines.append({"speaker": "", "text": manager_coffee_message})
+	elif gives_manager_coffee and _was_dispensed() and not (drop_id in GameState.collected_items) and not GameState.has_manager_coffee and not ("manager_coffee_delivered" in GameState.collected_items):
+		lines.append({"speaker": "", "text": "The oat latte is sitting right next to the machine!"})
 
 	await DialogueBox.start_dialogue(lines, player)
 	if DialogueBox.last_closed_by_force or not is_inside_tree():

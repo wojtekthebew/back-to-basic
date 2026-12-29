@@ -67,7 +67,7 @@ func _update_dots(active_idx: int) -> void:
 	var total: int = _panel_count()
 	var parts: Array[String] = []
 	for i in range(total):
-		parts.append("●" if i == active_idx else "○")
+		parts.append("O" if i == active_idx else "o")
 	dots_label.text = "  ".join(parts)
 
 func _panel_count() -> int:
@@ -83,6 +83,8 @@ func _next() -> void:
 
 func _show_panel(tex: Texture2D, caption: String) -> void:
 	busy = true
+	hint_label.text = "SPACE / ENTER / CLICK: Next   |   ESC: Skip"
+	hint_label.visible = true
 	var fade_out := create_tween()
 	fade_out.tween_property(panel_rect, "modulate:a", 0.0, 0.14)
 	fade_out.parallel().tween_property(caption_label, "modulate:a", 0.0, 0.14)
@@ -109,7 +111,8 @@ func _show_panel(tex: Texture2D, caption: String) -> void:
 func _time_skip() -> void:
 	busy = true
 	_finish_caption_typing()
-	hint_label.visible = false
+	hint_label.text = "ESC: Skip"
+	hint_label.visible = true
 	if dots_label:
 		dots_label.visible = false
 	if panel_frame:
@@ -132,6 +135,7 @@ func _time_skip() -> void:
 		caption_label.text = final_shot_caption
 		caption_label.visible_ratio = 1.0
 		caption_label.visible = true
+		hint_label.text = "SPACE / ENTER / CLICK: Start   |   ESC: Skip"
 		hint_label.visible = true
 		showing_final_shot = true
 		busy = false # Next press finishes

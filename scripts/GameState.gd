@@ -38,6 +38,7 @@ const ITEM_INFO: Dictionary = {
 	"coffee_thermos": {"name": "Breakroom Thermos", "icon": "res://assets/sprites/coffee_mug.png"},
 	"security_keycard": {"name": "Security Keycard", "icon": ""},
 	"manager_access": {"name": "Manager's Office Clearance", "icon": ""},
+	"pickaxe": {"name": "Spare Pickaxe", "icon": ""},
 }
 
 func get_item_name(item_type: String) -> String:
@@ -62,7 +63,9 @@ func get_item_icon(item_type: String) -> Texture2D:
 @onready var pause_menu: ColorRect = $OverworldLayer/PauseMenu
 @onready var pause_resume: Button = $OverworldLayer/PauseMenu/Center/Panel/VBox/ResumeButton
 @onready var pause_volume: HSlider = $OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow/VolumeSlider
+@onready var pause_volume_pct: Label = get_node_or_null("OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow/VolumePct")
 @onready var pause_sfx_volume: HSlider = $OverworldLayer/PauseMenu/Center/Panel/VBox/SFXRow/SFXSlider
+@onready var pause_sfx_pct: Label = get_node_or_null("OverworldLayer/PauseMenu/Center/Panel/VBox/SFXRow/SFXPct")
 @onready var pause_fullscreen: CheckButton = $OverworldLayer/PauseMenu/Center/Panel/VBox/FullscreenCheck
 @onready var pause_menu_btn: Button = $OverworldLayer/PauseMenu/Center/Panel/VBox/MenuButton
 @onready var bgm_player: AudioStreamPlayer = get_node_or_null("BGMPlayer")
@@ -89,6 +92,9 @@ var _transition_id: int = 0
 var _active_transition_tweens: Array[Tween] = []
 var _active_shutter_nodes: Array[Node] = []
 var _saved_focus: Control = null
+var _quit_armed: bool = false
+var _quitting: bool = false
+var _last_sfx_preview_ms: int = 0
 var _battle_music_ducked: bool = false
 var _battle_music_base_db: float = 0.0
 var _last_hud_icons: Array[String] = []
@@ -113,9 +119,10 @@ func _ready() -> void:
 		pickup_sfx = load("res://assets/audio/sfx/SFX_RetroSinglev3.wav") as AudioStream
 	pause_resume.pressed.connect(func(): _set_paused(false))
 	pause_volume.value_changed.connect(set_music_volume)
-	pause_sfx_volume.value_changed.connect(set_sfx_volume)
+	pause_sfx_volume.value_changed.connect(func(v: float): set_sfx_volume(v, true))
 	pause_fullscreen.toggled.connect(set_fullscreen)
 	pause_menu_btn.pressed.connect(_on_quit_to_menu)
+	_update_volume_labels()
 	_sync_scene_bgm()
 
 func stop_bgm() -> void:
@@ -210,7 +217,8 @@ func _process(_delta: float) -> void:
 		hud_hp_bar.value = player_hp
 	var parts: Array[String] = []
 	parts.append("CEO Keycard: READY" if has_fixed_keycard else "Keycards: %d/3" % cracked_keycards)
-	if has_physical_bitcoin: parts.append("Bitcoin")
+	if "quest_bitcoin" in started_quests and not has_physical_bitcoin: parts.append("Pickaxe")
+	if has_physical_bitcoin: parts.append("BitCoin")
 	if has_tape_gun: parts.append("Tape Gun")
 	if has_manager_coffee: parts.append("Coffee")
 	if has_coffee_thermos: parts.append("Thermos")
@@ -226,35 +234,64 @@ func _compute_current_objective() -> String:
 	var scene_path: String = scene.scene_file_path if scene else ""
 	if "Outside.tscn" in scene_path:
 		if not ("security_guard" in defeated_enemies):
-			return "Get back into B.A.S.I.C. Tower. Somehow."
+			return "Get back into B.A.S.I.C. Tower."
+		if not ("security_guard_drop_0" in collected_items):
+			return "Carl dropped his baton by the door!"
 		return "The way in is clear."
-	if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
-		return "You've got a pickaxe now. Something downstairs in the Lobby is begging to be cracked open..."
-	if "Lobby.tscn" in scene_path:
-		if not ("Janitor" in defeated_enemies) and not ("janitor_ambush" in defeated_enemies):
-			return "Find a way up to Floor 15."
-		return "The Janitor's not budging. There must be another way up."
 	if has_fixed_keycard and not ("ceo" in defeated_enemies):
 		if "CEORoom.tscn" in scene_path:
+			if "ceo_cardboard_reveal" in defeated_enemies:
+				return "Confront the real C.E.O.!"
 			return "Find out who's really running B.A.S.I.C."
-		return "Your keycard is whole again. Somewhere on this floor needs it."
+		return "Head to the C.E.O. stairs (east side of Floor 15)."
+	if "Lobby.tscn" in scene_path:
+		if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
+			if "lobby_bitcoin_rock" in collected_items:
+				return "Pick up the BitCoin on the Lobby floor!"
+			return "Crack open the BitCoin display case in the Lobby!"
+		if not ("Janitor" in defeated_enemies) and not ("janitor_ambush" in defeated_enemies):
+			return "Find a way up to Floor 15."
+		if "intern" in defeated_enemies:
+			return "Head back up the stairs to Floor 15."
+		return "The Janitor's not budging. Try the stairs."
 	if not ("intern" in defeated_enemies):
 		return "Look around Floor 15."
 	var goals: Array[String] = []
-	goals.append("- Talk to people on Floor 15. Someone always knows something.")
+	if "FUND_office.tscn" in scene_path and not ("accountant" in defeated_enemies):
+		goals.append("- Confront Finance Guy.")
+	if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
+		if "lobby_bitcoin_rock" in collected_items:
+			goals.append("- Pick up the BitCoin on the Lobby floor!")
+		else:
+			goals.append("- Crack the display case in the Lobby.")
 	if not ("manager" in defeated_enemies):
-		if has_manager_coffee:
-			goals.append("- Someone is waiting on that latte...")
-		elif "manager_latte_hint" in collected_items:
-			goals.append("- The Manager's oat latte never arrived. The breakroom machine might help.")
-		elif "manager_yelled" in collected_items:
-			goals.append("- The Manager is chewing out Intern Sara. Maybe Sara knows why.")
-	if "accountant" in defeated_enemies and (not has_tape_gun or not ("accountant_drop_1" in collected_items)):
-		goals.append("- Finance Guy dropped something useful.")
+		if "manager_coffee_delivered" in collected_items:
+			goals.append("- Talk to the Manager in M.G.M.T.")
+		elif has_manager_coffee:
+			goals.append("- Bring the oat latte to M.G.M.T.")
+		elif "coffee_station_dispensed" in collected_items and not ("coffee_station_drop_0" in collected_items):
+			goals.append("- Pick up the latte by the Coffee Machine!")
+		elif "manager_latte_hint" in collected_items or "manager_yelled" in collected_items or "coffee_rumor_heard" in collected_items:
+			goals.append("- Get an oat latte from the breakroom Coffee Machine.")
+	if "accountant" in defeated_enemies:
+		var need_tape: bool = not ("accountant_drop_0" in collected_items) and not has_tape_gun
+		var need_kc: bool = not ("accountant_drop_1" in collected_items)
+		if need_tape and need_kc:
+			goals.append("- Grab Tape Gun & Keycard in F.U.N.D.")
+		elif need_tape:
+			goals.append("- Grab the Tape Gun in F.U.N.D.")
+		elif need_kc:
+			goals.append("- Grab the Keycard in F.U.N.D.")
 	if "manager" in defeated_enemies and not ("manager_drop_0" in collected_items):
-		goals.append("- The Manager dropped a keycard piece in her office.")
-	if cracked_keycards > 0 and cracked_keycards < 3:
-		goals.append("- Keycard pieces found: %d/3" % cracked_keycards)
+		goals.append("- Grab the Keycard in M.G.M.T.")
+	if cracked_keycards >= 3 and not has_tape_gun:
+		goals.append("- Keycard 3/3 (need Tape Gun from F.U.N.D.!)")
+	elif cracked_keycards > 0 and cracked_keycards < 3:
+		goals.append("- Keycard pieces: %d/3" % cracked_keycards)
+	if goals.is_empty():
+		return "Talk to people on Floor 15."
+	if goals.size() > 2:
+		return "\n".join([goals[0], goals[1]])
 	return "\n".join(goals)
 
 func _sync_hud_icons() -> void:
@@ -303,8 +340,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and _can_pause_current_scene() and not is_transitioning and not in_cutscene:
 		if fade_rect and fade_rect.color.a > 0.01:
 			return
-		if DialogueBox.is_active and not pause_menu.visible:
-			return
 		var scene := get_tree().current_scene
 		if not pause_menu.visible and scene != null and "BossBattle.tscn" in scene.scene_file_path:
 			if scene.get("outcome_played") == true or scene.get("battle_over") == true:
@@ -314,6 +349,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 		get_viewport().set_input_as_handled()
 		_set_paused(not pause_menu.visible)
+
+func sync_fullscreen_from_display() -> void:
+	var mode := DisplayServer.window_get_mode()
+	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+		is_fullscreen = true
+	elif mode == DisplayServer.WINDOW_MODE_WINDOWED:
+		is_fullscreen = false
+
+func _update_volume_labels() -> void:
+	if pause_volume_pct:
+		pause_volume_pct.text = "%d%%" % roundi(music_volume)
+	if pause_sfx_pct:
+		pause_sfx_pct.text = "%d%%" % roundi(sfx_volume)
 
 func _set_paused(paused: bool) -> void:
 	var prev_paused: bool = pause_menu.visible
@@ -338,14 +386,20 @@ func _set_paused(paused: bool) -> void:
 	elif not paused:
 		_battle_music_ducked = false
 	if paused:
+		sync_fullscreen_from_display()
 		pause_volume.set_value_no_signal(music_volume)
 		pause_sfx_volume.set_value_no_signal(sfx_volume)
 		pause_fullscreen.set_pressed_no_signal(is_fullscreen)
+		_update_volume_labels()
 		pause_resume.grab_focus()
-	elif prev_paused:
-		if is_instance_valid(_saved_focus) and _saved_focus.is_inside_tree() and _saved_focus.is_visible_in_tree():
-			_saved_focus.grab_focus()
-		_saved_focus = null
+	else:
+		_quit_armed = false
+		if pause_menu_btn:
+			pause_menu_btn.text = "Quit to Menu"
+		if prev_paused:
+			if is_instance_valid(_saved_focus) and _saved_focus.is_inside_tree() and _saved_focus.is_visible_in_tree():
+				_saved_focus.grab_focus()
+			_saved_focus = null
 
 func _apply_bus_volume(bus_name: String, val: float) -> void:
 	var idx: int = AudioServer.get_bus_index(bus_name)
@@ -376,12 +430,19 @@ func save_settings() -> void:
 func set_music_volume(val: float) -> void:
 	music_volume = clampf(val, 0.0, 100.0)
 	_apply_bus_volume("Music", music_volume)
+	_update_volume_labels()
 	save_settings()
 
-func set_sfx_volume(val: float) -> void:
+func set_sfx_volume(val: float, preview: bool = false) -> void:
 	sfx_volume = clampf(val, 0.0, 100.0)
 	_apply_bus_volume("SFX", sfx_volume)
+	_update_volume_labels()
 	save_settings()
+	if preview and sfx_volume > 0.0:
+		var now_ms: int = Time.get_ticks_msec()
+		if now_ms - _last_sfx_preview_ms >= 90:
+			_last_sfx_preview_ms = now_ms
+			play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev1.wav", -10.0, 1.0)
 
 func set_fullscreen(on: bool) -> void:
 	is_fullscreen = on
@@ -398,11 +459,25 @@ func _release_transition_tween(tw: Tween) -> void:
 	_active_transition_tweens.erase(tw)
 
 func _on_quit_to_menu() -> void:
+	if _quitting:
+		return
+	if not _quit_armed:
+		_quit_armed = true
+		if pause_menu_btn:
+			pause_menu_btn.text = "Confirm Quit?"
+		if pause_resume:
+			pause_resume.grab_focus()
+		return
+	_quitting = true
+	_quit_armed = false
+	if pause_menu_btn:
+		pause_menu_btn.text = "Quit to Menu"
 	_set_paused(false)
 	reset()
 	var err := get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
 	if err != OK:
 		push_error("GameState: failed to load MainMenu.tscn (%d)" % err)
+		_quitting = false
 
 # Wipe all progress for a fresh run (called by the main menu's Start button)
 func reset() -> void:
@@ -435,6 +510,10 @@ func reset() -> void:
 	return_position = Vector2.ZERO
 	has_return_position = false
 	_saved_focus = null
+	_quit_armed = false
+	_quitting = false
+	if pause_menu_btn:
+		pause_menu_btn.text = "Quit to Menu"
 	if pause_menu:
 		pause_menu.visible = false
 	get_tree().paused = false

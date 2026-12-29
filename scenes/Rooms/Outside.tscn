@@ -964,6 +964,7 @@ z_index = -1
 position = Vector2(576, 175.9)
 target_scene = "res://scenes/Rooms/Lobby.tscn"
 target_spawn_id = "from_outside"
+display_name = "B.A.S.I.C. Tower"
 
 [node name="CollisionShape2D" parent="RevolvingDoor" index="0" unique_id=667905612]
 shape = SubResource("RectangleShape2D_f7sod")
@@ -982,7 +983,7 @@ attack_damage = 10
 is_tutorial_fight = true
 personality_style = "guard"
 attacks = Array[String](["tutorial_cone", "baton_sweep", "spinning_baton+baton_sweep", "flashlight_sweep", "spinning_baton"])
-attack_banter = Array[String](["BLUE = FREEZE. ORANGE = MOVE. Learn it, rookie!", "Watch the lane—SWEEP INCOMING!", "Double shift! Spin AND sweep!", "Hold still! Checking the perimeter!", "Standard-issue baton spin!"])
+attack_banter = Array[String](["CYAN = FREEZE. ORANGE = MOVE. Learn it, rookie!", "Watch the lane—SWEEP INCOMING!", "Double shift! Spin AND sweep!", "Hold still! Checking the perimeter!", "Standard-issue baton spin!"])
 pre_fight_dialogue = Array[String](["Hold it! Building's closed to ex-employees!"])
 starter_dialogue = Array[String](["Whoa, whoa, whoa. You don't work here anymore, pal.", "Badge, please. ...That's a cardboard box."])
 slap_story_dialogue = Array[String](["Security Guard: Ow! Look, I'm just following the memo! | You: Memo? I co-founded B.A.S.I.C. in a garage! | Security Guard: Tell that to the new board—they scrubbed your keycard this morning!", "Security Guard: Ever since they kicked you out, they've been locking every floor behind weird corporate hoops! | You: Good. Then you won't mind me taking the stairs."])
@@ -993,9 +994,9 @@ talk_responses = Array[String](["You: You let me into this building every mornin
 safe_talk_labels = Array[String](["You know me, Carl!", "Why did they lock me out?", "Your donut is getting cold."])
 spicy_talk_labels = Array[String](["Gas-station flashlight?", "Skipping leg day?", "Your name isn't even on the memo!"])
 spicy_talk_responses = Array[String](["You: Is that a regulation flashlight or did HR buy it at a gas station?! | Security Guard: IT'S TACTICAL GRADE! HOLD STILL!", "You: Step aside and I won't tell HR you're skipping leg day! | Security Guard: MY UNIFORM IS REGULATION! WATCH THE BATON!", "You: You're guarding a lobby for suits who didn't even put your name on the memo! | Security Guard: HEY—I'M EMPLOYEE OF THE MONTH! INCOMING!"])
-defeat_dialogue = Array[String](["Fine! Go in! I'm on break anyway."])
-defeat_dialogue_spicy = Array[String](["Okay, okay, lay off the flashlight jokes! Go in—I'm on break!"])
-coffee_reaction = "Wait, where'd you get coffee? The lobby machine's been broken for months!"
+defeat_dialogue = Array[String](["Fine! Go in! I'm on break anyway. Grab my baton off the ground if you want."])
+defeat_dialogue_spicy = Array[String](["Okay, okay, lay off the flashlight jokes! Go in—I'm on break! Take my baton off the ground."])
+coffee_reaction = ""
 player_loss_dialogue = Array[String](["And STAY out!"])
 drops = Array[String](["baton"])
 drop_offset = Vector2(0, 0)

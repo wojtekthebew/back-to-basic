@@ -13,9 +13,6 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.86, 0.89, 0.94, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_fill"]
-bg_color = Color(0.96, 0.77, 0.26, 1)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemy_fill"]
 bg_color = Color(0.94, 0.27, 0.27, 1)
 
@@ -119,12 +116,12 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter_fill"]
-bg_color = Color(1, 0.714, 0.153, 1)
+bg_color = Color(0.24, 0.8, 0.96, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.48, 0.27, 0.02, 1)
+border_color = Color(0.06, 0.3, 0.42, 1)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -210,9 +207,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.96, 0.98, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource("4_gb")
-theme_override_font_sizes/font_size = 13
-text = "ENEMY HP: 60/60"
+theme_override_font_sizes/font_size = 15
+text = "ENEMY HP: 60 / 60"
 horizontal_alignment = 1
 
 [node name="EnemyHPBar" type="ProgressBar" parent="HUD/EnemyBox" unique_id=1422001004]
@@ -268,8 +264,9 @@ layout_mode = 2
 size_flags_vertical = 10
 theme_override_colors/font_color = Color(0.55, 0.6, 0.7, 0.8)
 theme_override_font_sizes/font_size = 12
-text = "WASD: Dodge
-SPACE: Select / Next"
+text = "WASD/Arrows: Dodge
+Space/Enter: Select / Next
+ESC: Pause / Back"
 
 [node name="RightSidePanel" type="PanelContainer" parent="UndertaleView" unique_id=1425001006]
 layout_mode = 1
@@ -427,12 +424,18 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_act_spicy_focus")
 theme_override_styles/focus = SubResource("StyleBoxFlat_act_spicy_focus")
 autowrap_mode = 3
 
-[node name="BackHint" type="Label" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001009]
+[node name="BackButton" type="Button" parent="UndertaleView/DodgeBox/TalkChoiceMenu" unique_id=1460001009]
+custom_minimum_size = Vector2(108, 24)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.56, 0.62, 0.74, 0.85)
+size_flags_horizontal = 8
+theme_override_colors/font_color = Color(0.76, 0.82, 0.94, 0.95)
+theme_override_colors/font_focus_color = Color(1, 0.94, 0.72, 1)
+theme_override_colors/font_hover_color = Color(1, 0.94, 0.72, 1)
 theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_act_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_act_safe_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_act_safe_focus")
 text = "[ESC] Back"
-horizontal_alignment = 2
 
 [node name="BoxBullets" type="Node2D" parent="UndertaleView" unique_id=194340197]
 z_index = 5
@@ -496,9 +499,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -268.0
+offset_left = -282.0
 offset_top = -66.0
-offset_right = 268.0
+offset_right = 282.0
 offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -506,13 +509,12 @@ theme_override_constants/separation = 20
 alignment = 1
 
 [node name="SlapButton" type="Button" parent="AttackMenu" unique_id=874924015]
-custom_minimum_size = Vector2(156, 48)
+custom_minimum_size = Vector2(212, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.68, 0.18, 1)
 theme_override_colors/font_focus_color = Color(1, 0.94, 0.45, 1)
 theme_override_colors/font_hover_color = Color(1, 0.94, 0.45, 1)
-theme_override_fonts/font = ExtResource("4_gb")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
 theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
@@ -572,10 +574,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -277.0
-offset_top = 290.0
-offset_right = -77.0
-offset_bottom = 348.0
+offset_left = -318.0
+offset_top = 282.0
+offset_right = -78.0
+offset_bottom = 340.0
 grow_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_pad")
 
@@ -585,12 +587,11 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -325.0
-offset_top = 38.999996
-offset_right = -156.97052
-offset_bottom = 207.02933
+offset_left = -318.0
+offset_top = 72.0
+offset_right = -78.0
+offset_bottom = 312.0
 grow_horizontal = 0
-scale = Vector2(1.791354, 1.791354)
 texture = SubResource("PlaceholderTexture2D_nniem")
 expand_mode = 1
 stretch_mode = 5
@@ -660,6 +661,7 @@ text = ""
 horizontal_alignment = 1
 
 [node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=1428001001]
+process_mode = 3
 bus = &"Music"
 
 [node name="SFXPlayer" type="AudioStreamPlayer" parent="." unique_id=1428001002]

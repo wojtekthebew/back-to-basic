@@ -14,10 +14,10 @@ const RULES: Array = [
 	["Security Baton", "#ffd84d"],
 	["Manager's office", "#ffd84d"],
 	["Breakroom Thermos", "#ffd84d"],
-	["the Accountant", "#ffd84d"],
+	["Finance Guy", "#ffd84d"],
 	["the Manager", "#ffd84d"],
 	["KEEP MOVING!", "#fb923c"],
-	["BLUE = FREEZE", "#7dd3fc"],
+	["CYAN = FREEZE", "#7dd3fc"],
 	["ORANGE = MOVE", "#fb923c"],
 	["SIGNAL FIXED!", "#4ade80"],
 	["GREEN = SAFE", "#4ade80"],
@@ -26,7 +26,7 @@ const RULES: Array = [
 	["Red = HURTS!", "#ff6b6b"],
 	["TOUCH WiFi", "#4ade80"],
 	["FULL SCREEN", "#38bdf8"],
-	["WALK TO HIM!", "#ffd84d"],
+	["WALK UP & SLAP!", "#ffd84d"],
 	["30th floor", "#ffd84d"],
 	["shiny rock", "#ffd84d"],
 	["oat latte", "#ffd84d"],
@@ -163,4 +163,4 @@ static func estimate_banter_duration(speaker: String, plain_text: String, line_s
 	var total := 0.0
 	for i in range(plain_text.length()):
 		total += get_char_delay(speaker, plain_text, i, line_seed)
-	return clampf(total, 0.24, 0.72)
+	return clampf(total, 0.24, 1.00)

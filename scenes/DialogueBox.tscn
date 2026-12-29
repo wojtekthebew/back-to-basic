@@ -40,10 +40,12 @@ offset_right = -120.0
 offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="MarginContainer" type="MarginContainer" parent="UIRoot/Panel" unique_id=1692287546]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 18
@@ -51,10 +53,12 @@ theme_override_constants/margin_bottom = 10
 
 [node name="VBoxContainer" type="VBoxContainer" parent="UIRoot/Panel/MarginContainer" unique_id=1959967689]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 4
 
 [node name="SpeakerLabel" type="Label" parent="UIRoot/Panel/MarginContainer/VBoxContainer" unique_id=1607168979]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 3
@@ -65,6 +69,7 @@ text = "Speaker"
 [node name="BodyLabel" type="RichTextLabel" parent="UIRoot/Panel/MarginContainer/VBoxContainer" unique_id=1021423540]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
 theme_override_colors/default_color = Color(0.95, 0.96, 0.98, 1)
 theme_override_font_sizes/normal_font_size = 16
 theme_override_font_sizes/bold_font_size = 16
@@ -74,9 +79,10 @@ scroll_active = false
 
 [node name="ContinueHint" type="Label" parent="UIRoot/Panel/MarginContainer/VBoxContainer" unique_id=1424001001]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.72, 0.76, 0.85, 0.85)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 11
-text = "[SPACE] ▼"
+text = "[SPACE/ENTER] v"
 horizontal_alignment = 2

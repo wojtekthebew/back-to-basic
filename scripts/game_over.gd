@@ -19,9 +19,14 @@ func _ready() -> void:
 	var loss_lines: Array = data.get("loss_dialogue", [])
 	var taunt: String = str(loss_lines[loss_lines.size() - 1]) if not loss_lines.is_empty() else "Your badge has been deactivated."
 
+	var loss_scene: String = str(data.get("loss_scene", ""))
 	if enemy_id == "intern":
 		title_label.text = "DOWN ON THE CARPET"
 		tip_label.text = "Intern Sara panicked and stepped back. Take a breather and try again."
+	elif "Outside.tscn" in loss_scene:
+		title_label.text = "TERMINATED"
+		tip_label.text = "Your HP hit 0. Retry immediately or step back to the sidewalk."
+		return_button.text = "BACK TO STREET"
 	else:
 		title_label.text = "TERMINATED"
 		tip_label.text = "Your HP hit 0. Retry immediately or regroup on the floor."
@@ -49,6 +54,13 @@ func _ready() -> void:
 		retry_button.grab_focus()
 	else:
 		return_button.grab_focus()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if return_button.disabled or returning or GameState.is_transitioning:
+			return
+		get_viewport().set_input_as_handled()
+		_on_return_pressed()
 
 func _on_retry_pressed() -> void:
 	if returning or GameState.is_transitioning:

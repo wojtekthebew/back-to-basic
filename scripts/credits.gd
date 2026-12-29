@@ -31,7 +31,7 @@ func _process(delta: float) -> void:
 	if scroll_root.position.y <= stop_y + 0.5:
 		scroll_root.position.y = stop_y
 		finished_scroll = true
-		hint_label.text = "SPACE / ENTER: Main Menu"
+		hint_label.text = "SPACE / ENTER: Select   |   ESC: Main Menu"
 		menu_button.grab_focus()
 
 func _unhandled_input(event: InputEvent) -> void:

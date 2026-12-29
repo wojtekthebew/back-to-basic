@@ -14,8 +14,11 @@ extends Control
 @onready var sfx_slider: HSlider = $Center/OptionsPanel/Margin/VBox/SFXRow/SFXSlider
 @onready var fullscreen_check: CheckButton = $Center/OptionsPanel/Margin/VBox/FullscreenCheck
 @onready var back_button: Button = $Center/OptionsPanel/Margin/VBox/BackButton
+@onready var volume_pct: Label = get_node_or_null("Center/OptionsPanel/Margin/VBox/VolumeRow/VolumePct")
+@onready var sfx_pct: Label = get_node_or_null("Center/OptionsPanel/Margin/VBox/SFXRow/SFXPct")
 
 var starting: bool = false
+var _user_interacted: bool = false
 
 func _ready() -> void:
 	start_button.pressed.connect(_on_start)
@@ -37,20 +40,29 @@ func _ready() -> void:
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
 	start_button.disabled = false
-	if main_buttons.visible:
+	if not _user_interacted and main_buttons.visible:
 		start_button.grab_focus()
 
 func _sync_options_ui() -> void:
+	GameState.sync_fullscreen_from_display()
 	volume_slider.set_value_no_signal(GameState.music_volume)
 	sfx_slider.set_value_no_signal(GameState.sfx_volume)
 	fullscreen_check.set_pressed_no_signal(GameState.is_fullscreen)
+	if volume_pct:
+		volume_pct.text = "%d%%" % roundi(GameState.music_volume)
+	if sfx_pct:
+		sfx_pct.text = "%d%%" % roundi(GameState.sfx_volume)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey or event is InputEventMouseButton:
+		if event.is_pressed():
+			_user_interacted = true
 	if options_panel.visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_on_back()
 
 func _on_start() -> void:
+	_user_interacted = true
 	if starting:
 		return
 	starting = true
@@ -61,12 +73,14 @@ func _on_start() -> void:
 		starting = false
 
 func _on_options() -> void:
+	_user_interacted = true
 	_sync_options_ui()
 	main_buttons.visible = false
 	options_panel.visible = true
 	volume_slider.grab_focus()
 
 func _on_back() -> void:
+	_user_interacted = true
 	options_panel.visible = false
 	main_buttons.visible = true
 	options_button.grab_focus()
@@ -76,9 +90,13 @@ func _on_quit() -> void:
 
 func _on_music_volume_changed(value: float) -> void:
 	GameState.set_music_volume(value)
+	if volume_pct:
+		volume_pct.text = "%d%%" % roundi(GameState.music_volume)
 
 func _on_sfx_volume_changed(value: float) -> void:
-	GameState.set_sfx_volume(value)
+	GameState.set_sfx_volume(value, true)
+	if sfx_pct:
+		sfx_pct.text = "%d%%" % roundi(GameState.sfx_volume)
 
 func _on_fullscreen_toggled(on: bool) -> void:
 	GameState.set_fullscreen(on)

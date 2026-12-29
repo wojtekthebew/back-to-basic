@@ -667,6 +667,7 @@ z_index = -1
 position = Vector2(36, 358)
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
 target_spawn_id = "marker_ceo"
+display_name = "Floor 15 Stairs"
 stair_text = "Back down to Floor 15"
 
 [node name="DoorVisual" type="ColorRect" parent="StairsDown" unique_id=45822794]
@@ -678,15 +679,15 @@ mouse_filter = 2
 color = Color(0.2, 0.6, 0.3, 1)
 
 [node name="StairsLabel" type="Label" parent="." unique_id=69288928]
-visible = false
-offset_left = 30.0
-offset_top = 290.0
-offset_right = 30.0
-offset_bottom = 290.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 10
-text = "STAIRS
-(to 15)"
+offset_left = 24.0
+offset_top = 286.0
+offset_right = 92.0
+offset_bottom = 308.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+text = "FLOOR 15"
 
 [node name="Player" parent="." unique_id=870569959 instance=ExtResource("7_qa7lu")]
 position = Vector2(110, 358)

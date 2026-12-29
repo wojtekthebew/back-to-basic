@@ -286,7 +286,7 @@ defeat_dialogue_spicy = Array[String](["TAKE IT! TAKE WHATEVER YOU WANT! AND UNI
 coffee_reaction = "IS THAT BREAKROOM COFFEE?! DRINKING THAT IS AN UNSCHEDULED ACTION ITEM!"
 player_loss_dialogue = Array[String](["Get out of my office!"])
 stay_after_defeat = true
-post_defeat_dialogue = Array[String](["I'm rescheduling all my 1-on-1s..."])
+post_defeat_dialogue = Array[String](["I'm rescheduling all my 1-on-1s... Check the floor before you go."])
 drops = Array[String](["keycard"])
 
 [node name="Sprite2D" parent="Manager" index="0" unique_id=1610261413]
@@ -359,6 +359,7 @@ position = Vector2(569, 408)
 scale = Vector2(3.2, 0.72)
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
 target_spawn_id = "marker_manager"
+display_name = "Cubicles"
 
 [node name="CollisionShape2D" parent="DoorToCubicles" index="0" unique_id=667905612]
 position = Vector2(2.5, -9.722221)

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dhmiaib2wtj0d"]
 
 [ext_resource type="Script" uid="uid://bintexypd17ww" path="res://scripts/GameState.gd" id="1_73xnn"]
+[ext_resource type="FontFile" path="res://assets/fonts/Early GameBoy.ttf" id="2_gb"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
 content_margin_left = 12.0
@@ -72,7 +73,7 @@ theme_override_constants/separation = 4
 [node name="BadgeHeader" type="Label" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001030]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.76, 0.92, 0.95)
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 11
 text = "B.A.S.I.C. // VISITOR PASS"
 
 [node name="HPLabel" type="Label" parent="OverworldLayer/OverworldHUD/VBox" unique_id=1427001004]
@@ -107,10 +108,10 @@ visible = false
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -296.0
+offset_left = -276.0
 offset_top = 14.0
 offset_right = -14.0
-offset_bottom = 96.0
+offset_bottom = 80.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
@@ -122,7 +123,7 @@ theme_override_constants/separation = 4
 [node name="QuestHeader" type="Label" parent="OverworldLayer/QuestHUD/VBox" unique_id=1427001042]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.84, 0.38, 0.95)
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 11
 text = "CURRENT OBJECTIVE"
 
 [node name="QuestLabel" type="Label" parent="OverworldLayer/QuestHUD/VBox" unique_id=1427001043]
@@ -150,7 +151,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="OverworldLayer/PauseMenu/Center" unique_id=1427001008]
-custom_minimum_size = Vector2(300, 0)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pause")
 
@@ -172,7 +173,7 @@ text = "Resume"
 layout_mode = 2
 
 [node name="VolumeLabel" type="Label" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow" unique_id=1427001013]
-custom_minimum_size = Vector2(72, 0)
+custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "Music"
 
@@ -181,11 +182,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 value = 100.0
 
+[node name="VolumePct" type="Label" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow" unique_id=1427001053]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
 [node name="SFXRow" type="HBoxContainer" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001050]
 layout_mode = 2
 
 [node name="SFXLabel" type="Label" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/SFXRow" unique_id=1427001051]
-custom_minimum_size = Vector2(72, 0)
+custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "SFX"
 
@@ -193,6 +200,12 @@ text = "SFX"
 layout_mode = 2
 size_flags_horizontal = 3
 value = 100.0
+
+[node name="SFXPct" type="Label" parent="OverworldLayer/PauseMenu/Center/Panel/VBox/SFXRow" unique_id=1427001054]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
 
 [node name="FullscreenCheck" type="CheckButton" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001015]
 layout_mode = 2
@@ -206,8 +219,9 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_controls")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.89, 0.96, 0.95)
 theme_override_font_sizes/font_size = 12
-text = "WASD: Move / Dodge
-SPACE: Interact / Slap / Next"
+text = "WASD / Arrows: Move / Dodge
+Space / Enter: Interact / Slap / Next
+ESC: Pause / Resume / Back"
 
 [node name="MenuButton" type="Button" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001016]
 layout_mode = 2
@@ -243,6 +257,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.82, 1)
+theme_override_fonts/font = ExtResource("2_gb")
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 vertical_alignment = 1
 

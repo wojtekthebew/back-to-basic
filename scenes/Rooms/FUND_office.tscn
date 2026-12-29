@@ -459,10 +459,10 @@ safe_talk_labels = Array[String](["Where does the revenue come from?", "Those mo
 spicy_talk_labels = Array[String](["This is just Excel theater.", "You're shorting your own hype.", "Fourteen screens, zero shipping.", "Your Q4 is completely fake."])
 spicy_talk_responses = Array[String](["You: All fourteen of your monitors are just Microsoft Excel with neon filters! | Finance Guy: IT'S PROPRIETARY ANALYTICS!! LIQUIDATE HIM!!", "You: Even your 'Bull Run' is down 42% since Tuesday! | Finance Guy: THAT'S JUST A HEALTHY CORRECTION!! HOLD MY PORTFOLIO!!", "You: We shipped real software in a garage—you ship spreadsheets about spreadsheets! | Finance Guy: SYNERGY HAS HIGHER MARGINS!! WATCH THE CHART!!", "You: Tell me one real customer who bought a BitCoin. | Finance Guy: WE COUNT AS OUR OWN CUSTOMERS!! AUDIT THIS!!"])
 defeat_dialogue = Array[String](["Stop, stop! My Q4 projections are ruined! Take the tape gun and keycard and get out!"])
-defeat_dialogue_spicy = Array[String](["FINE! YOU WIN! IT'S A BUBBLE!! Take the keycard before HR hears you!!"])
+defeat_dialogue_spicy = Array[String](["FINE! YOU WIN! IT'S A BUBBLE!! Take the tape gun and keycard before HR hears you!!"])
 coffee_reaction = "Chugging burnt breakroom coffee mid-audit? Bullish on cortisol!"
 stay_after_defeat = true
-post_defeat_dialogue = Array[String](["Take the tape gun and keycard... my portfolio is ruined anyway."])
+post_defeat_dialogue = Array[String](["I'm staying out of it. Check the floor if you still haven't grabbed everything."])
 drops = Array[String](["tape_gun", "keycard"])
 drop_offset = Vector2(0, -48)
 
@@ -478,6 +478,7 @@ position = Vector2(575.00006, 79)
 scale = Vector2(6.360001, 1)
 target_scene = "uid://dri0p3s6o2y0g"
 target_spawn_id = "marker_fund"
+display_name = "Cubicles"
 
 [editable path="CharacterBody2D"]
 [editable path="FUND boss Ambush"]

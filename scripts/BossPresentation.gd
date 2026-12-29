@@ -22,7 +22,7 @@ static func apply_theme(battle: Control) -> void:
 		"finance":
 			border_color = Color(0.25, 0.9, 0.45)
 			right_title = "LIVE TICKER"
-			right_text = "BASIC  ▼ -42.0%\nHYPE   ▲ +900%\nCOFFEE ▲ +999%\nAUDIT  [LOCKED]"
+			right_text = "BASIC  v -42.0%\nHYPE   ^ +900%\nCOFFEE ^ +999%\nAUDIT  [LOCKED]"
 		"manager":
 			border_color = Color(0.95, 0.28, 0.28)
 			right_title = "CALENDAR (URGENT)"
@@ -38,7 +38,7 @@ static func apply_theme(battle: Control) -> void:
 			battle.banter_bubble.add_theme_stylebox_override("panel", bubble_sb)
 		"ceo":
 			border_color = Color(0.32, 0.68, 1.0)
-			right_title = "ZOOM CALL  ● REC"
+			right_title = "ZOOM CALL  * REC"
 			right_text = "Participants (4):\n- C.E.O. (Beach)\n- Cardboard (Desk)\n- HR (AFK)\n- You (Uninvited)"
 
 	var box_sb := StyleBoxFlat.new()
@@ -60,7 +60,7 @@ static func apply_theme(battle: Control) -> void:
 		battle.enemy_top_sprite.add_child(battle.muted_badge)
 	var ctrl_lbl: Label = battle.get_node_or_null("UndertaleView/LeftSidePanel/VBox/ControlsLabel")
 	if ctrl_lbl:
-		ctrl_lbl.text = "WASD: Dodge\nSPACE: Select / Next\nESC: Back"
+		ctrl_lbl.text = "WASD/Arrows: Dodge\nSpace/Enter: Select / Next\nESC: Pause / Back"
 
 static func update_side_status(battle: Control) -> void:
 	if not battle.left_side_status:
@@ -155,7 +155,7 @@ static func show_banter_and_wait(battle: Control, text: String) -> void:
 	battle.enemy_top_sprite.pivot_offset = Vector2(battle.enemy_top_sprite.size.x * 0.5, battle.enemy_top_sprite.size.y)
 	pop.tween_property(battle.enemy_top_sprite, "scale", Vector2(1.08, 0.94), 0.08)
 	pop.tween_property(battle.enemy_top_sprite, "scale", Vector2.ONE, 0.1)
-	await battle.get_tree().create_timer(type_dur + 0.68, false).timeout
+	await battle.get_tree().create_timer(type_dur + 0.60, false).timeout
 
 static func play_hit_effect(battle: Control, target: TextureRect) -> void:
 	var orig_pos := target.position
@@ -359,7 +359,7 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 			var w: float = box.size.x
 			var h: float = box.size.y
 			_spawn_demo_tag(holder, Vector2(28.0, 10.0), "MARGIN CALL: DODGE WALL SPIKES + CYAN/ORANGE!", Color(1.0, 0.95, 0.65), 13)
-			var arrow_lbl := _spawn_demo_tag(holder, Vector2(w * 0.5 - 14.0, h * 0.5 - 16.0), "→", Color(1.0, 0.85, 0.2), 28)
+			var arrow_lbl := _spawn_demo_tag(holder, Vector2(w * 0.5 - 14.0, h * 0.5 - 16.0), "->", Color(1.0, 0.85, 0.2), 28)
 			var wall_warn := ColorRect.new()
 			wall_warn.size = Vector2(22.0, h)
 			wall_warn.position = Vector2(w - 22.0, 0.0)

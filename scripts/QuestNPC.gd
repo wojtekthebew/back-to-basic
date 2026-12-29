@@ -11,6 +11,7 @@ extends StaticBody2D
 
 @export_group("Quest & Reward")
 @export var gives_reward_directly: bool = true
+@export var start_notification: String = ""
 @export_multiline var quest_dialogue: Array[String] = ["Here, take this BitCoin—go crash the F.U.N.D."]
 @export_multiline var in_progress_dialogue: Array[String] = ["Check the Lobby downstairs—that display case won't crack itself!"]
 @export var reward_unique_id: String = "physical_bitcoin"
@@ -37,6 +38,9 @@ func interact(player: CharacterBody2D) -> void:
 
 	# 3. Already started quest, waiting for completion
 	if quest_id != "" and quest_id in GameState.started_quests and not has_reward:
+		if quest_id == "quest_bitcoin" and ("lobby_bitcoin_rock" in GameState.collected_items):
+			await DialogueBox.start_dialogue([{"speaker": speaker_name, "text": "You already cracked the case? Pick up that BitCoin on the Lobby floor!"}], player)
+			return
 		await DialogueBox.start_dialogue(_format(in_progress_dialogue), player)
 		return
 
@@ -44,13 +48,21 @@ func interact(player: CharacterBody2D) -> void:
 	await DialogueBox.start_dialogue(_format(quest_dialogue), player)
 	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 		return
+	var newly_started: bool = false
 	if quest_id != "" and not (quest_id in GameState.started_quests):
 		GameState.started_quests.append(quest_id)
 		GameState.play_sfx(GameState.pickup_sfx)
+		newly_started = true
 	if gives_reward_directly:
 		var item_msg := GameState.collect_item(reward_unique_id, reward_type)
 		if item_msg != "":
 			await DialogueBox.start_dialogue([{"speaker": "", "text": item_msg}], player)
+			if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+				return
+	elif newly_started:
+		var note: String = start_notification if start_notification != "" else ("Obtained Spare Pickaxe!" if quest_id == "quest_bitcoin" else "")
+		if note != "":
+			await DialogueBox.start_dialogue([{"speaker": "", "text": note}], player)
 			if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 				return
 
