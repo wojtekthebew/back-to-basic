@@ -148,6 +148,8 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				await H._wait(0.55 / maxf(speed_mult, 0.1))
 
 		_: # "horizontal_wave" default
+			if pattern != "horizontal_wave":
+				push_warning("BossAttacks: unknown pattern '%s'" % pattern)
 			for i in range(8):
 				if H._dead(battle): break
 				var y_pos := randf_range(20.0, box.size.y - 20.0)

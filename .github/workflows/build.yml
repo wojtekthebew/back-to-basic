@@ -2,7 +2,7 @@ name: Build & Smoke Test
 
 on:
   push:
-    branches: [master, "polish/**"]
+    branches: [master, "polish/**", "feat/**"]
   pull_request:
   workflow_dispatch:
 
@@ -61,8 +61,14 @@ jobs:
 
       - name: Run headless smoke gate
         run: |
+          set -euo pipefail
           timeout 180 "${{ runner.temp }}/godot/Godot_v${GODOT_RELEASE}_linux.x86_64" \
-            --headless --audio-driver Dummy --path . res://tests/HeadlessSmoke.tscn
+            --headless --audio-driver Dummy --path . res://tests/HeadlessSmoke.tscn \
+            2>&1 | tee /tmp/smoke.log
+          if grep -Eq "(SCRIPT ERROR:|Parse Error:)" /tmp/smoke.log; then
+            echo "ERROR: SCRIPT ERROR or Parse Error detected in /tmp/smoke.log"
+            exit 1
+          fi
 
       - name: Export Windows Desktop (Release)
         run: |

@@ -4,6 +4,8 @@ const BossAttacks = preload("res://scripts/BossAttacks.gd")
 const BossPresentation = preload("res://scripts/BossPresentation.gd")
 const FX = preload("res://scripts/BossFX.gd")
 const DodgeArena = preload("res://scripts/DodgeArena.gd")
+const MetaStore = preload("res://scripts/MetaStore.gd")
+const StakeholderAttacks = preload("res://scripts/attacks/stakeholder_attacks.gd")
 
 # --- UI & View References ---
 @onready var enemy_hp_label: Label = $HUD/EnemyBox/EnemyHPLabel
@@ -221,7 +223,7 @@ func _get_default_boss_music() -> AudioStream:
 	var eid: String = str(enemy_data.get("id", "")).to_lower()
 	var style: String = str(enemy_data.get("personality_style", "")).to_lower()
 	var path: String = BOSS_MUSIC_1
-	if eid in ["accountant", "finance", "manager", "ceo"] or style in ["finance", "manager", "ceo"]:
+	if eid in ["accountant", "finance", "manager", "ceo", "stakeholder"] or style in ["finance", "manager", "ceo", "stakeholder"]:
 		path = BOSS_MUSIC_2
 	if ResourceLoader.exists(path):
 		return load(path) as AudioStream
@@ -749,7 +751,11 @@ func _start_enemy_turn() -> void:
 	for p_i in range(sub_patterns.size()):
 		if is_turn_ended():
 			break
-		await BossAttacks.run_pattern(self, sub_patterns[p_i].strip_edges(), debuffed, speed_override)
+		var sub_pat: String = sub_patterns[p_i].strip_edges()
+		if sub_pat.begins_with("stakeholder_"):
+			await StakeholderAttacks.run_pattern(self, sub_pat, debuffed, speed_override)
+		else:
+			await BossAttacks.run_pattern(self, sub_pat, debuffed, speed_override)
 		if _leaving or not is_inside_tree() or battle_over:
 			return
 		if p_i < sub_patterns.size() - 1 and not is_turn_ended():
@@ -1087,7 +1093,7 @@ func is_turn_ended() -> bool:
 	return battle_over or phase_2_slapped or turn_hit_cap_reached or not in_dodge_phase
 
 func damage_player(amount: int) -> void:
-	if invuln_timer > 0.0 or battle_over or turn_hit_cap_reached:
+	if invuln_timer > 0.0 or battle_over or turn_hit_cap_reached or (phase_2_slapped and enemy_hp <= 0):
 		return
 	hits_this_turn += 1
 	invuln_timer = 0.5
@@ -1143,6 +1149,8 @@ func _enable_phase_2_sprite_target(enabled: bool) -> void:
 	phase_2_touch_area.body_entered.connect(func(body: Node2D):
 		if body == soul_player and not phase_2_slapped and not battle_over:
 			phase_2_slapped = true
+			invuln_timer = 1.0
+			in_dodge_phase = false
 			enemy_hp -= SLAP_DAMAGE # Matches C.E.O. phase_3_hp_threshold = 20; update if threshold rises.
 			_play_sfx(slap_sfx)
 			_update_hud()
@@ -1339,6 +1347,9 @@ func _check_phase_transitions() -> void:
 			"ceo":
 				sub_p2 = "Q3 RESTRUCTURING"
 				acc_p2 = Color(0.35, 0.78, 1.0)
+			"stakeholder":
+				sub_p2 = "Q5 BOARD REVIEW"
+				acc_p2 = Color(0.96, 0.78, 0.24)
 		undertale_view.visible = true
 		pokemon_view.visible = false
 		FX.sfx("res://assets/audio/sfx/Hit_Critical.wav", -2.0)
@@ -1642,9 +1653,14 @@ func _finish_win_cleanup() -> void:
 	if not bool(enemy_data.get("undodgeable", false)) and not bool(enemy_data.get("forfeit_immediately", false)):
 		GameState.record_boss_talks(str(enemy_data.get("id", "")), safe_talks_used, spicy_talks_used)
 
+	if str(enemy_data.get("id", "")) == "stakeholder":
+		MetaStore.mark_stakeholder_defeated()
+		GameState.selected_ending = "stakeholder"
+
 	var victory_scene: String = enemy_data.get("victory_scene", "")
 	if victory_scene != "":
 		GameState.has_return_position = false
+		get_tree().paused = false
 		GameState.change_room(victory_scene, "default")
 		return
 
@@ -1663,6 +1679,7 @@ func _finish_win_cleanup() -> void:
 				fr.color.a = 0.0
 				fr.visible = false
 			return
+	get_tree().paused = false
 	var err: Error = get_tree().change_scene_to_file(return_path)
 	if err != OK:
 		if is_instance_valid(fr):

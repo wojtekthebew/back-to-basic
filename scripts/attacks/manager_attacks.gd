@@ -309,6 +309,8 @@ static func _run_office_maze(battle: Control, box: Panel, container: Node2D, spe
 	proximity.add_child(sensor)
 	card.add_child(proximity)
 	proximity.body_entered.connect(func(body: Node2D):
+		if not is_instance_valid(battle) or not is_instance_valid(card):
+			return
 		if body == battle.soul_player and not H._dead(battle) and not state["keycard_got"]:
 			FX.ping(card, Vector2.ZERO, gold, 40.0, 0.45 / speed_mult)
 	)
@@ -319,6 +321,8 @@ static func _run_office_maze(battle: Control, box: Panel, container: Node2D, spe
 	container.add_child(card)
 
 	card.body_entered.connect(func(body: Node2D):
+		if not is_instance_valid(battle) or not is_instance_valid(container):
+			return
 		if body == battle.soul_player and not H._dead(battle) and not state["keycard_got"]:
 			state["keycard_got"] = true
 			if is_instance_valid(card): card.queue_free()
@@ -335,6 +339,8 @@ static func _run_office_maze(battle: Control, box: Panel, container: Node2D, spe
 			FX.pop_text(container, card_pos, "KEYCARD!", Color(1.0, 0.92, 0.4), 16)
 	)
 	goal.body_entered.connect(func(body: Node2D):
+		if not is_instance_valid(battle) or not is_instance_valid(goal):
+			return
 		if body == battle.soul_player and state["keycard_got"] and not battle.maze_cleared:
 			FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev5.wav", -6.0, 1.1)
 			battle.maze_cleared = true

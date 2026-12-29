@@ -14,7 +14,8 @@ const PIX_FONT: FontFile = preload("res://assets/fonts/PixAntiqua.ttf")
 @onready var body_label: RichTextLabel = $UIRoot/Panel/MarginContainer/VBoxContainer/BodyLabel
 @onready var continue_hint: Label = get_node_or_null("UIRoot/Panel/MarginContainer/VBoxContainer/ContinueHint")
 @onready var choice_panel: PanelContainer = get_node_or_null("UIRoot/ChoicePanel")
-@onready var choice_buttons_box: VBoxContainer = get_node_or_null("UIRoot/ChoicePanel/ChoiceButtons")
+@onready var choice_scroll: ScrollContainer = get_node_or_null("UIRoot/ChoicePanel/ChoiceScroll")
+@onready var choice_buttons_box: VBoxContainer = get_node_or_null("UIRoot/ChoicePanel/ChoiceScroll/ChoiceButtons")
 @onready var image_popup_overlay: ColorRect = get_node_or_null("UIRoot/ImagePopupOverlay")
 @onready var popup_image: TextureRect = get_node_or_null("UIRoot/ImagePopupOverlay/Center/PopupPanel/VBox/PopupImage")
 @onready var popup_caption: Label = get_node_or_null("UIRoot/ImagePopupOverlay/Center/PopupPanel/VBox/PopupCaption")
@@ -114,8 +115,10 @@ func ask_choice(prompt_lines: Array[Dictionary], options: Array[String], player:
 	for i: int in range(options.size()):
 		var btn := Button.new()
 		btn.text = options[i]
-		btn.custom_minimum_size = Vector2(0, 30)
+		btn.custom_minimum_size = Vector2(0, 26)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		btn.focus_mode = Control.FOCUS_ALL
 		btn.add_theme_font_override("font", PIX_FONT)
 		btn.add_theme_font_size_override("font_size", 14)
@@ -124,6 +127,11 @@ func ask_choice(prompt_lines: Array[Dictionary], options: Array[String], player:
 		btn.pressed.connect(func() -> void: _resolve_choice(idx))
 		choice_buttons_box.add_child(btn)
 		_choice_buttons.append(btn)
+
+	if choice_scroll != null:
+		var est_height: float = float(options.size()) * 26.0 + float(maxi(0, options.size() - 1)) * 4.0
+		choice_scroll.custom_minimum_size = Vector2(0.0, minf(est_height, 216.0))
+		choice_scroll.scroll_vertical = 0
 
 	for i: int in range(_choice_buttons.size()):
 		var prev_idx: int = (i - 1 + _choice_buttons.size()) % _choice_buttons.size()
@@ -305,6 +313,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if is_choosing:
 		if Engine.get_process_frames() == _choice_opened_frame:
+			return
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_resolve_choice(-1)
 			return
 		if event.is_action_pressed("interact") and not event.is_action_pressed("ui_accept"):
 			var focused := get_viewport().gui_get_focus_owner()

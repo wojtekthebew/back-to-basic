@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bgyd04xwakk34" path="res://scripts/main_menu.gd" id="1_yqorp"]
 [ext_resource type="Texture2D" uid="uid://btbxiq51ao6yk" path="res://assets/window 32.png" id="2_window"]
 [ext_resource type="FontFile" path="res://assets/fonts/Early GameBoy.ttf" id="3_gb"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixAntiqua.ttf" id="4_pix"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 bg_color = Color(0.06, 0.07, 0.1, 0.96)
@@ -55,6 +56,22 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.32, 0.38, 0.5, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gallery_card"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.08, 0.095, 0.135, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.56, 0.12, 0.65)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="MainMenu" type="Control" unique_id=1231280720]
 layout_mode = 3
@@ -378,6 +395,36 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
 theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
 text = "START GAME"
 
+[node name="Floor31Button" type="Button" parent="Center/MainButtons"]
+visible = false
+custom_minimum_size = Vector2(240, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.84, 0.36, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_fonts/font = ExtResource("3_gb")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "FLOOR 31"
+
+[node name="GalleryButton" type="Button" parent="Center/MainButtons"]
+visible = false
+custom_minimum_size = Vector2(240, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_fonts/font = ExtResource("3_gb")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "ENDINGS"
+
 [node name="OptionsButton" type="Button" parent="Center/MainButtons" unique_id=1336960247]
 custom_minimum_size = Vector2(240, 46)
 layout_mode = 2
@@ -492,6 +539,145 @@ size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
 theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "BACK"
+
+[node name="GalleryPanel" type="PanelContainer" parent="Center"]
+visible = false
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Center/GalleryPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="Center/GalleryPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="GalleryTitle" type="Label" parent="Center/GalleryPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
+theme_override_fonts/font = ExtResource("4_pix")
+theme_override_font_sizes/font_size = 24
+text = "ENDINGS GALLERY"
+horizontal_alignment = 1
+
+[node name="CardRebuild" type="PanelContainer" parent="Center/GalleryPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gallery_card")
+
+[node name="Row" type="HBoxContainer" parent="Center/GalleryPanel/Margin/VBox/CardRebuild"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/GalleryPanel/Margin/VBox/CardRebuild/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.96, 0.99, 1)
+theme_override_fonts/font = ExtResource("4_pix")
+theme_override_font_sizes/font_size = 16
+text = "BACK TO B.A.S.I.C."
+
+[node name="Status" type="Label" parent="Center/GalleryPanel/Margin/VBox/CardRebuild/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.74, 0.85)
+theme_override_fonts/font = ExtResource("4_pix")
+theme_override_font_sizes/font_size = 14
+text = "[LOCKED]"
+horizontal_alignment = 2
+
+[node name="CardRebrand" type="PanelContainer" parent="Center/GalleryPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gallery_card")
+
+[node name="Row" type="HBoxContainer" parent="Center/GalleryPanel/Margin/VBox/CardRebrand"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/GalleryPanel/Margin/VBox/CardRebrand/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.96, 0.99, 1)
+theme_override_fonts/font = ExtResource("4_pix")
+theme_override_font_sizes/font_size = 16
+text = "HOSTILE REBRAND"
+
+[node name="Status" type="Label" parent="Center/GalleryPanel/Margin/VBox/CardRebrand/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.74, 0.85)
+theme_override_fonts/font = ExtResource("4_pix")
+theme_override_font_sizes/font_size = 14
+text = "[LOCKED]"
+horizontal_alignment = 2
+
+[node name="CardCardboard" type="PanelContainer" parent="Center/GalleryPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gallery_card")
+
+[node name="Row" type="HBoxContainer" parent="Center/GalleryPanel/Margin/VBox/CardCardboard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/GalleryPanel/Margin/VBox/CardCardboard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.96, 0.99, 1)
+theme_override_fonts/font = ExtResource("4_pix")
+theme_override_font_sizes/font_size = 16
+text = "THE NEW CARDBOARD"
+
+[node name="Status" type="Label" parent="Center/GalleryPanel/Margin/VBox/CardCardboard/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.74, 0.85)
+theme_override_fonts/font = ExtResource("4_pix")
+theme_override_font_sizes/font_size = 14
+text = "[LOCKED]"
+horizontal_alignment = 2
+
+[node name="CardStakeholder" type="PanelContainer" parent="Center/GalleryPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gallery_card")
+
+[node name="Row" type="HBoxContainer" parent="Center/GalleryPanel/Margin/VBox/CardStakeholder"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/GalleryPanel/Margin/VBox/CardStakeholder/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
+theme_override_fonts/font = ExtResource("4_pix")
+theme_override_font_sizes/font_size = 16
+text = "FLOOR 31: THE STAKEHOLDER"
+
+[node name="Status" type="Label" parent="Center/GalleryPanel/Margin/VBox/CardStakeholder/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.74, 0.85)
+theme_override_fonts/font = ExtResource("4_pix")
+theme_override_font_sizes/font_size = 14
+text = "[LOCKED]"
+horizontal_alignment = 2
+
+[node name="Spacer" type="Control" parent="Center/GalleryPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Center/GalleryPanel/Margin/VBox"]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_fonts/font = ExtResource("4_pix")
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
 theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")

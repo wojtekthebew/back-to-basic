@@ -286,6 +286,8 @@ static func _run_hotel_wifi(battle: Control, box: Panel, speed_mult: float, debu
 			wifi_cue.position = Vector2(clampf(wifi.position.x - 95.0, 4.0, w - 205.0), wifi.position.y + (22.0 if wifi.position.y < h * 0.5 else -34.0))
 			battle.bullet_container.add_child(wifi_cue)
 		wifi.body_entered.connect(func(body: Node2D):
+			if not is_instance_valid(battle) or not is_instance_valid(wifi):
+				return
 			if body == battle.soul_player and not state["cancelled"]:
 				state["cancelled"] = true
 				if is_instance_valid(pivot):

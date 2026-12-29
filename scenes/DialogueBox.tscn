@@ -136,9 +136,15 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_choice")
 
-[node name="ChoiceButtons" type="VBoxContainer" parent="UIRoot/ChoicePanel"]
+[node name="ChoiceScroll" type="ScrollContainer" parent="UIRoot/ChoicePanel"]
 layout_mode = 2
-theme_override_constants/separation = 5
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="ChoiceButtons" type="VBoxContainer" parent="UIRoot/ChoicePanel/ChoiceScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
 
 [node name="ImagePopupOverlay" type="ColorRect" parent="UIRoot"]
 visible = false
