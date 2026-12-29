@@ -60,7 +60,6 @@ var talk_index: int = 0
 var debuff_applied: bool = false
 var next_turn_debuffed: bool = false
 var is_muted: bool = false
-var failed_slap_count: int = 0
 var dodged_first_slap: bool = false
 var low_hp_played: bool = false
 var current_phase: int = 1
@@ -68,6 +67,8 @@ var in_phase_2: bool = false
 var phase_2_box_open: bool = false
 var phase_2_slapped: bool = false
 var maze_cleared: bool = false
+var maze_retry_pending: bool = false
+var coffee_used_this_turn: bool = false
 var use_slap_meter: bool = true
 var is_tutorial_fight: bool = false
 var tutorial_active: bool = false
@@ -654,6 +655,8 @@ func _start_enemy_turn() -> void:
 	hits_this_turn = 0
 	turn_hit_cap_reached = false
 	phase_2_slapped = false
+	coffee_used_this_turn = false
+	maze_retry_pending = false
 
 	var active_attacks: Array = _get_active_attacks()
 	if active_attacks.is_empty():
@@ -731,7 +734,7 @@ func _start_enemy_turn() -> void:
 	if is_maze_turn:
 		ramp = minf(ramp, 1.0) # the maze's overtime wall stays fair
 	if not is_equal_approx(ramp, 1.0):
-		var base_speed: float = speed_override if speed_override > 0.0 else (0.75 if debuffed else 1.0)
+		var base_speed: float = speed_override if speed_override > 0.0 else (0.80 if debuffed else 1.0)
 		speed_override = clampf(base_speed * ramp, 0.6, 1.35)
 	var sub_patterns: PackedStringArray = current_attack.split("+", false)
 	for p_i in range(sub_patterns.size()):
@@ -742,9 +745,14 @@ func _start_enemy_turn() -> void:
 			return
 		if p_i < sub_patterns.size() - 1 and not is_turn_ended():
 			_clear_bullets()
-			await get_tree().create_timer(0.22, false).timeout
-			if _leaving or not is_inside_tree() or battle_over:
-				return
+			if not phase_2_box_open:
+				await reset_dodge_box(0.22)
+				if _leaving or not is_inside_tree() or battle_over or is_turn_ended():
+					break
+			else:
+				await get_tree().create_timer(0.22, false).timeout
+				if _leaving or not is_inside_tree() or battle_over:
+					return
 
 	is_first_tutorial_dodge = false
 	_enable_phase_2_sprite_target(false)
@@ -774,10 +782,11 @@ func _start_enemy_turn() -> void:
 		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
 			return
 
-	if use_slap_meter and not phase_2_box_open and hits_this_turn == 0 and slap_meter < 100 and not enemy_data.get("undodgeable", false):
+	if use_slap_meter and not phase_2_box_open and hits_this_turn == 0 and slap_meter < 100 and not enemy_data.get("undodgeable", false) and not (is_maze_turn and not maze_cleared):
 		_add_slap_meter(20, "CLEAN DODGE +20%!", Color(0.45, 0.95, 0.65))
 
 	if is_maze_turn and not maze_cleared and not phase_2_slapped:
+		maze_retry_pending = true
 		phase_turn_index = max(phase_turn_index - 1, 0)
 		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Manager"), "text": "You didn't finish the Mandatory All-Hands! Back into the maze!"}])
 		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
@@ -823,8 +832,9 @@ func _update_slap_meter_ui(animate: bool = true) -> void:
 		slap_meter_label.modulate = Color(1.0, 0.714, 0.153) # gold/amber = power, not health
 
 func _add_slap_meter(delta_pct: int, toast_text: String, toast_color: Color, target_view: Control = null, toast_pos: Vector2 = Vector2.ZERO) -> void:
-	slap_meter = clampi(slap_meter + delta_pct, 0, 100)
-	_update_slap_meter_ui(true)
+	if not phase_2_box_open:
+		slap_meter = clampi(slap_meter + delta_pct, 0, 100)
+		_update_slap_meter_ui(true)
 	BossPresentation.update_side_status(self)
 	if toast_text != "":
 		var final_toast: String = toast_text
@@ -849,6 +859,8 @@ func _start_slap_pulse() -> void:
 
 func _open_attack_menu() -> void:
 	_menu_action_locked = false
+	undertale_view.visible = true
+	pokemon_view.visible = false
 	BossPresentation.update_side_status(self)
 	banter_bubble.visible = false
 	soul_player.visible = false
@@ -861,7 +873,7 @@ func _open_attack_menu() -> void:
 	if coffee_button:
 		coffee_button.visible = thermos_available
 		coffee_button.text = "COFFEE (%d)" % coffee_sips_left
-		coffee_button.disabled = coffee_sips_left <= 0 or GameState.player_hp >= GameState.player_max_hp
+		coffee_button.disabled = coffee_sips_left <= 0 or coffee_used_this_turn or GameState.player_hp >= GameState.player_max_hp
 	attack_menu.visible = true
 	if phase_2_box_open:
 		_stop_slap_pulse()
@@ -869,6 +881,12 @@ func _open_attack_menu() -> void:
 		slap_button.text = "WALK TO HIM!"
 		talk_button.grab_focus()
 		_show_tutorial_note("* [color=#60a5fa]FULL SCREEN BREAKOUT![/color]\n* Hit [color=#ffd84d]TALK[/color], then steer into C.E.O.'s bust to land the final SLAP!")
+	elif maze_retry_pending:
+		_stop_slap_pulse()
+		slap_button.disabled = true
+		slap_button.text = "MAZE FIRST!"
+		talk_button.grab_focus()
+		_show_tutorial_note("* Mandatory All-Hands not cleared!\n* Drink [color=#4ade80]COFFEE[/color] if needed, then [color=#ffd84d]TALK[/color] to re-enter the maze.")
 	elif use_slap_meter:
 		if slap_meter >= 100:
 			slap_button.disabled = false
@@ -901,7 +919,11 @@ func _open_attack_menu() -> void:
 
 func _pick_turn_callout(attack_idx: int, attack_name: String) -> String:
 	var attack_banter: Array = enemy_data.get("attack_banter", [])
-	if current_phase == 1 and attack_idx < attack_banter.size() and str(attack_banter[attack_idx]) != "":
+	if attack_name == "tutorial_cone" and turn_index > 1:
+		var fs_idx: int = enemy_data.get("attacks", []).find("flashlight_sweep")
+		if fs_idx >= 0 and fs_idx < attack_banter.size() and str(attack_banter[fs_idx]) != "":
+			return str(attack_banter[fs_idx])
+	elif current_phase == 1 and attack_idx < attack_banter.size() and str(attack_banter[attack_idx]) != "":
 		return str(attack_banter[attack_idx])
 	var first_move := attack_name.split("+")[0].strip_edges()
 	match first_move:
@@ -1012,6 +1034,8 @@ func register_color_bullet(area: Area2D) -> void:
 	color_bullets.append(area)
 
 func is_bullet_hit_valid(bullet: Area2D) -> bool:
+	if bool(bullet.get_meta("grace", false)):
+		return false
 	var mode: String = str(bullet.get_meta("color_mode", "red"))
 	if mode == "cyan":
 		return soul_player.velocity.length() > 12.0
@@ -1216,7 +1240,7 @@ func _enable_phase_2_sprite_target(enabled: bool) -> void:
 	phase_2_touch_area.body_entered.connect(func(body: Node2D):
 		if body == soul_player and not phase_2_slapped and not battle_over:
 			phase_2_slapped = true
-			enemy_hp -= SLAP_DAMAGE
+			enemy_hp -= SLAP_DAMAGE # Matches C.E.O. phase_3_hp_threshold = 20; update if threshold rises.
 			_play_sfx(slap_sfx)
 			_update_hud()
 			_show_floating_toast("-%d" % SLAP_DAMAGE, enemy_top_sprite.position + Vector2(enemy_top_sprite.size.x * 0.5, 24.0), Color(1.0, 0.3, 0.3), 0.85, undertale_view, 22)
@@ -1257,17 +1281,6 @@ func _on_slap_pressed() -> void:
 			GameState.seen_tutorials.append(eid)
 	if enemy_data.get("undodgeable", false):
 		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "Janitor"), "text": "I just waxed this floor."}])
-		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
-			return
-		_start_enemy_turn()
-		return
-
-	if is_muted:
-		failed_slap_count += 1
-		var msg := "Sorry, you're on mute."
-		if failed_slap_count >= 2:
-			msg += " (Try TALKING to get him to unmute!)"
-		await DialogueBox.start_dialogue([{"speaker": enemy_data.get("name", "C.E.O."), "text": msg}])
 		if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
 			return
 		_start_enemy_turn()
@@ -1465,9 +1478,10 @@ func _check_phase_transitions() -> void:
 				return
 
 func _on_coffee_pressed() -> void:
-	if _menu_action_locked or battle_over or outcome_played or coffee_sips_left <= 0:
+	if _menu_action_locked or battle_over or outcome_played or coffee_sips_left <= 0 or coffee_used_this_turn:
 		return
 	_menu_action_locked = true
+	coffee_used_this_turn = true
 	FX.sfx("res://assets/audio/sfx/SFX_RetroSinglev5.wav", -4.0)
 	attack_menu.visible = false
 	if talk_choice_menu:
@@ -1475,22 +1489,23 @@ func _on_coffee_pressed() -> void:
 	_hide_tutorial_note()
 	_stop_slap_pulse()
 	coffee_sips_left = max(coffee_sips_left - 1, 0)
-	GameState.player_hp = min(GameState.player_hp + COFFEE_HEAL, GameState.player_max_hp)
+	var healed: int = mini(COFFEE_HEAL, GameState.player_max_hp - GameState.player_hp)
+	GameState.player_hp += healed
 	_update_hud()
 	BossPresentation.update_side_status(self)
 
 	undertale_view.visible = false
 	pokemon_view.visible = true
-	_show_floating_toast("+%d HP" % COFFEE_HEAL, Vector2(310.0, 390.0), Color(0.35, 1.0, 0.55), 0.9, pokemon_view, 20)
+	_show_floating_toast("+%d HP" % healed, Vector2(310.0, 390.0), Color(0.35, 1.0, 0.55), 0.9, pokemon_view, 20)
 
-	var lines: Array[Dictionary] = [{"speaker": "", "text": "You chug burnt coffee from your Breakroom Thermos. (+30 HP)"}]
+	var lines: Array[Dictionary] = [{"speaker": "", "text": "You chug burnt coffee from your Breakroom Thermos. (+%d HP)" % healed}]
 	var reaction: String = str(enemy_data.get("coffee_reaction", ""))
 	if reaction != "":
 		lines.append({"speaker": str(enemy_data.get("name", "Enemy")), "text": reaction})
 	await DialogueBox.start_dialogue(lines)
 	if _leaving or not is_inside_tree() or battle_over or DialogueBox.last_closed_by_force:
 		return
-	_start_enemy_turn()
+	_open_attack_menu()
 
 func _on_talk_pressed() -> void:
 	if _menu_action_locked or battle_over or outcome_played:
@@ -1510,7 +1525,7 @@ func _on_talk_pressed() -> void:
 				talk_choice_header.text = "LINE BLOCKED — UNMUTE FIRST"
 			elif tutorial_active and not ("tut_talk_choices" in GameState.seen_tutorials):
 				GameState.seen_tutorials.append("tut_talk_choices")
-				talk_choice_header.text = "SAFE (+50% meter, calmer)  vs  SPICY (+100%, 1.28x faster!)"
+				talk_choice_header.text = "SAFE (+40% meter, calmer)  vs  SPICY (+100%, faster attack!)"
 			else:
 				talk_choice_header.text = "CHOOSE YOUR LINE"
 		if is_muted:
@@ -1526,10 +1541,16 @@ func _on_talk_pressed() -> void:
 		var spicy_labels: Array = enemy_data.get("spicy_talk_labels", [])
 		var safe_quote: String = str(safe_labels[clampi(talk_index, 0, safe_labels.size() - 1)]) if not safe_labels.is_empty() else "Reason with him"
 		var spicy_quote: String = str(spicy_labels[clampi(spicy_talk_index, 0, spicy_labels.size() - 1)]) if not spicy_labels.is_empty() else "Provoke him"
-		if safe_talk_button:
-			safe_talk_button.text = "[SAFE  •  +50%%]\n\"%s\"\nCalmer enemy attack" % safe_quote
-		if spicy_talk_button:
-			spicy_talk_button.text = "[SPICY  •  +100%%]\n\"%s\"\n1.28x faster attack!" % spicy_quote
+		if phase_2_box_open:
+			if safe_talk_button:
+				safe_talk_button.text = "[CALM  •  0.80x]\n\"%s\"\nCalmer enemy attack" % safe_quote
+			if spicy_talk_button:
+				spicy_talk_button.text = "[PROVOKE  •  1.28x]\n\"%s\"\nFaster enemy attack!" % spicy_quote
+		else:
+			if safe_talk_button:
+				safe_talk_button.text = "[SAFE  •  +40%%]\n\"%s\"\nCalmer enemy attack" % safe_quote
+			if spicy_talk_button:
+				spicy_talk_button.text = "[SPICY  •  +100%%]\n\"%s\"\nFaster attack!" % spicy_quote
 		if safe_talk_button:
 			safe_talk_button.grab_focus()
 		return
@@ -1610,7 +1631,7 @@ func _on_safe_talk_pressed() -> void:
 	debuff_applied = true
 	next_turn_debuffed = true
 	next_turn_speed_mult = 0.80
-	_add_slap_meter(50, "+50% RATTLED!", Color(0.45, 0.92, 1.0), pokemon_view, Vector2(520.0, 445.0))
+	_add_slap_meter(40, "+40% RATTLED!", Color(0.45, 0.92, 1.0), pokemon_view, Vector2(520.0, 445.0))
 	await get_tree().create_timer(0.38, false).timeout
 	if _leaving or not is_inside_tree() or battle_over:
 		return

@@ -53,13 +53,13 @@ const MOVES: Array[String] = [
 # Which character uses which attack (copied from the room scenes' EnemyNPC settings).
 # "a+b" = the game plays a, then b, in the same turn. Update this if a boss's attacks change.
 const GROUPS: Array = [
-	{"name": "Security Guard (Outside)", "boss": "security", "style": "guard", "moves": ["tutorial_cone", "flashlight_sweep", "spinning_baton", "baton_sweep", "spinning_baton+baton_sweep"]},
+	{"name": "Security Guard (Outside)", "boss": "security", "style": "guard", "moves": ["tutorial_cone", "baton_sweep", "spinning_baton+baton_sweep", "flashlight_sweep", "spinning_baton"]},
 	{"name": "Hallway Janitor (Lobby)", "boss": "janitor", "style": "default", "moves": ["janitor_wipe"]},
-	{"name": "Intern Sara (Cubicles)", "boss": "intern1", "style": "intern", "moves": ["blame_game", "paper_jam", "coffee_orders", "blame_game+paper_pile"]},
+	{"name": "Intern Sara (Cubicles)", "boss": "intern1", "style": "intern", "moves": ["blame_game", "paper_jam", "blame_game+paper_pile", "coffee_orders"]},
 	{"name": "Intern Sam", "boss": "intern2", "style": "intern", "moves": ["paper_pile"]},
-	{"name": "Manager", "boss": "manager", "style": "manager", "moves": ["calendar_blocks", "coffee_orders", "scope_creep", "rush_orders", "double_booked", "P2: calendar_blocks+rush_orders", "P2: scope_creep", "P2: double_booked+coffee_orders", "P2: micromanage_shrink", "P2: office_maze"]},
-	{"name": "Accountant (Fund Office)", "boss": "finance", "style": "finance", "moves": ["stock_line", "bear_and_bull", "market_crash", "bear_and_bull+spreadsheet_rain", "P2: margin_call", "P2: insider_trading", "P2: audit_waves", "P2: spreadsheet_rain+audit_waves", "P2: candlestick_waves+insider_trading"]},
-	{"name": "C.E.O.", "boss": "CEO", "style": "ceo", "moves": ["hotel_wifi", "mute_all", "round_of_layoffs", "P2: screen_share_crop", "P2: cursor_drag", "P2: ceo_synergy", "P2: double_infinity", "P3: executive_review"]},
+	{"name": "Manager", "boss": "manager", "style": "manager", "moves": ["calendar_blocks", "coffee_orders", "scope_creep", "rush_orders", "double_booked", "P2: micromanage_shrink", "P2: office_maze", "P2: calendar_blocks+rush_orders", "P2: scope_creep", "P2: double_booked+coffee_orders"]},
+	{"name": "Accountant (Fund Office)", "boss": "finance", "style": "finance", "moves": ["stock_line", "bear_and_bull", "market_crash", "bear_and_bull+spreadsheet_rain", "P2: margin_call", "P2: candlestick_waves+insider_trading", "P2: audit_waves", "P2: insider_trading", "P2: spreadsheet_rain+audit_waves"]},
+	{"name": "C.E.O.", "boss": "CEO", "style": "ceo", "moves": ["hotel_wifi", "mute_all", "round_of_layoffs", "P2: ceo_synergy", "P2: double_infinity", "P2: screen_share_crop", "P2: cursor_drag", "P3: executive_review"]},
 ]
 
 # Talk modes from the real battle: Safe talk = debuffed next turn, Spicy talk = 1.28x speed.
@@ -255,6 +255,8 @@ func register_color_bullet(area: Area2D) -> void:
 	color_bullets.append(area)
 
 func is_bullet_hit_valid(bullet: Area2D) -> bool:
+	if bool(bullet.get_meta("grace", false)):
+		return false
 	var mode: String = str(bullet.get_meta("color_mode", "red"))
 	if mode == "cyan":
 		return soul_player.velocity.length() > 12.0
@@ -283,7 +285,7 @@ func _clamp_soul() -> void:
 	var vp := get_viewport_rect().size
 	var pos := soul_player.position
 	pos.x = clampf(pos.x, 290.0 + SOUL_RADIUS, vp.x - SOUL_RADIUS - 8.0)
-	pos.y = clampf(pos.y, 64.0 + SOUL_RADIUS, vp.y - 24.0 - SOUL_RADIUS)
+	pos.y = clampf(pos.y, 64.0 + SOUL_RADIUS, vp.y - 84.0 - SOUL_RADIUS)
 	if not no_box_mode:
 		var bx := dodge_box.position
 		var bsz := dodge_box.size
@@ -430,7 +432,12 @@ func _execute_move(move_name: String, my_token: int) -> void:
 		await BossAttacks.run_pattern(self, parts[p_i].strip_edges(), debuffed, speed)
 		if p_i < parts.size() - 1 and not is_turn_ended():
 			_clear_bullets()
-			await get_tree().create_timer(0.22).timeout
+			if not phase_2_box_open:
+				await reset_dodge_box(0.22)
+				if my_token != run_token or is_turn_ended():
+					break
+			else:
+				await get_tree().create_timer(0.22).timeout
 	if running_move_token == my_token:
 		running_move_token = -1
 	if my_token != run_token:

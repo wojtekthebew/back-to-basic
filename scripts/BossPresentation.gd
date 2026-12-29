@@ -72,7 +72,7 @@ static func update_side_status(battle: Control) -> void:
 		tags.append("PHASE 3: FULL SCREEN" if battle.phase_2_box_open else "PHASE 3")
 	elif battle.current_phase == 2:
 		tags.append("PHASE 2: FULL SCREEN" if battle.phase_2_box_open else "PHASE 2")
-	if battle.use_slap_meter:
+	if battle.use_slap_meter and not battle.phase_2_box_open:
 		var meter_val: int = int(battle.get("slap_meter"))
 		tags.append("S.L.A.P.: READY!" if meter_val >= 100 else "S.L.A.P. METER: %d%%" % meter_val)
 		if GameState.has_baton:

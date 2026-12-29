@@ -26,7 +26,7 @@ static func _wait(dur: float) -> Signal:
 static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom_speed_mult: float = -1.0) -> void:
 	var box: Panel = battle.dodge_box
 	var container: Node2D = battle.bullet_container
-	var speed_mult: float = custom_speed_mult if custom_speed_mult > 0.0 else (0.75 if debuffed else 1.0)
+	var speed_mult: float = custom_speed_mult if custom_speed_mult > 0.0 else (0.80 if debuffed else 1.0)
 	boss_act(battle, "taunt")
 
 	match pattern:
@@ -68,11 +68,11 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 					var from_left := (i + n) % 2 == 1
 					var start_x: float = -80.0 if from_left else box.size.x + 80.0
 					var end_x: float = box.size.x + 80.0 if from_left else -80.0
-					_spawn_coffee_order(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), 2.0 / speed_mult, orders[(i + n) % orders.size()])
+					_spawn_coffee_order(battle, Vector2(start_x, y_pos), Vector2(end_x, y_pos), 2.0 / speed_mult, orders[(i + n) % orders.size()], lane_h)
 				FX.sfx("res://assets/audio/sfx/Manager_Coffee-attacks.wav", -5.0)
 				if rush_mode and (i == 1 or i == 3):
 					var is_cyan := i == 1
-					var sweep_dur := (2.0 if debuffed else 1.55) / speed_mult
+					var sweep_dur := 1.55 / speed_mult
 					var col := Color(0.18, 0.90, 1.0, 0.86) if is_cyan else Color(1.0, 0.56, 0.14, 0.86)
 					var sx := -22.0 if is_cyan else box.size.x + 22.0
 					var ex := box.size.x + 22.0 if is_cyan else -22.0
@@ -129,7 +129,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				if is_bull:
 					# BULL: owns the top or bottom half, charges sideways
 					var half_y: float = box.size.y * (0.25 if randf() < 0.5 else 0.75)
-					var sz := Vector2(118.0, 104.0)
+					var sz := Vector2(96.0, 86.0)
 					var from_left := randf() < 0.5
 					var start := Vector2(-sz.x * 0.5 - 12.0 if from_left else box.size.x + sz.x * 0.5 + 12.0, half_y)
 					var finish := Vector2(box.size.x + sz.x if from_left else -sz.x, half_y)
@@ -137,7 +137,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				else:
 					# BEAR: owns the left or right half, slams down
 					var half_x: float = box.size.x * (0.25 if randf() < 0.5 else 0.75)
-					var sz := Vector2(108.0, 112.0)
+					var sz := Vector2(84.0, 96.0)
 					var start := Vector2(half_x, -sz.y * 0.5 - 12.0)
 					var finish := Vector2(half_x, box.size.y + sz.y)
 					await _telegraph_charge(battle, Vector2(half_x, box.size.y * 0.5), Vector2(sz.x, box.size.y), start, finish, sz, tint, 0.32 / speed_mult, kind, speed_mult)
@@ -194,7 +194,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 			var pockets: Array[Vector2] = [Vector2(-38.0, -22.0), Vector2(38.0, 22.0), Vector2(-30.0, 24.0)]
 			var block_tags := ["SYNC", "RETRO", "1-on-1", "ALIGN"]
 			var waves := (2 if debuffed else 3) if labeled_blocks else 2
-			var push_dur := (1.5 if debuffed else 1.22) / speed_mult
+			var push_dur := 1.22 / speed_mult
 			for wave_idx in range(waves):
 				if _dead(battle): break
 				var pc: Vector2 = Vector2(w * 0.5, h * 0.5) + pockets[wave_idx % pockets.size()]
@@ -279,7 +279,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 			if _dead(battle): return
 
 		"infinity":
-			await _run_infinity(battle, box, 0.25 if randf() < 0.5 else 0.75)
+			await _run_infinity(battle, box, 0.25 if randf() < 0.5 else 0.75, speed_mult)
 
 		"infinity_top":
 			await _run_infinity(battle, box, 0.25, speed_mult, true)
@@ -304,7 +304,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				_boss_cue(battle, Vector2(x_pos, -10), "throw")
 				var item := _spawn_rect_bullet(battle, Vector2(x_pos, -10), Vector2(0, 190 * speed_mult), Vector2(18, 18), 2.0, Color(1.0, 0.35, 0.35))
 				_office_item_skin(item)
-				await _wait(0.55)
+				await _wait(0.55 / maxf(speed_mult, 0.1))
 
 		_: # "horizontal_wave" default
 			for i in range(8):
@@ -314,9 +314,10 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 				var start_x := -10.0 if from_left else box.size.x + 10.0
 				var vel_x := (180.0 if from_left else -180.0) * speed_mult
 				_boss_cue(battle, Vector2(start_x, y_pos), "throw")
-				var note := _spawn_rect_bullet(battle, Vector2(start_x, y_pos), Vector2(vel_x, 0), Vector2(24, 14), 2.2, Color(1.0, 0.35, 0.35))
+				var life := (box.size.x + 40.0) / maxf(absf(vel_x), 1.0)
+				var note := _spawn_rect_bullet(battle, Vector2(start_x, y_pos), Vector2(vel_x, 0), Vector2(24, 14), life, Color(1.0, 0.35, 0.35))
 				FX.skin(note, ["res://assets/sprites/sticky_note_yellow.png", "res://assets/sprites/sticky_note_red.png", "res://assets/sprites/sticky_note_green.png"][i % 3], Vector2(28, 18), "stretch")
-				await _wait(0.65)
+				await _wait(0.65 / maxf(speed_mult, 0.1))
 
 # ==============================================================================
 # HELPERS & NEW REWORKED PATTERNS
@@ -324,7 +325,7 @@ static func run_pattern(battle: Control, pattern: String, debuffed: bool, custom
 static func _micromanage_strike(battle: Control, aim: Node2D, index: int, debuffed: bool, speed_mult: float, block_label: String = "") -> void:
 	var box_size: Vector2 = battle.dodge_box.size
 	var horizontal := index % 2 == 0
-	var lane_sz := Vector2(box_size.x, 44.0) if horizontal else Vector2(44.0, box_size.y)
+	var lane_sz := Vector2(box_size.x, 34.0) if horizontal else Vector2(34.0, box_size.y)
 	var half_lane := lane_sz * 0.5
 	var tint := Color(1.0, 0.3, 0.35)
 	var dot := FX.circle(9.0, Color(1.0, 0.12, 0.18))
@@ -342,7 +343,7 @@ static func _micromanage_strike(battle: Control, aim: Node2D, index: int, debuff
 	)
 	aim.add_child(outline)
 	outline.position = dot.position.clamp(half_lane, box_size - half_lane) - half_lane
-	var track_left := (0.75 if debuffed else 0.6) / speed_mult
+	var track_left := 0.6 / speed_mult
 	while track_left > 0.0:
 		await _tree().process_frame
 		if _dead(battle) or not is_instance_valid(aim) or aim.is_queued_for_deletion(): return
@@ -426,7 +427,7 @@ static func _run_spinning_baton(battle: Control, box: Panel, speed_mult: float) 
 
 static func _baton_sweep_pass(battle: Control, box: Panel, speed_mult: float, from_left: bool) -> void:
 	var aim := Node2D.new()
-	var lane := Rect2(0.0, -14.0, box.size.x, 28.0)
+	var lane := Rect2(0.0, -9.0, box.size.x, 18.0)
 	var gold := Color(1.0, 0.83, 0.3)
 	aim.draw.connect(func():
 		for y: float in [lane.position.y, lane.end.y]:
@@ -460,7 +461,7 @@ static func _baton_sweep_pass(battle: Control, box: Panel, speed_mult: float, fr
 	lock.queue_free()
 	var start := Vector2(-55.0 if from_left else box.size.x + 55.0, y_pos)
 	var finish := Vector2(box.size.x - start.x, y_pos)
-	var baton_size := Vector2(104, 28)
+	var baton_size := Vector2(104, 18)
 	var baton := _spawn_rect_bullet_to(battle, start, finish, baton_size, 0.75 / speed_mult, red)
 	_skin_bullet_as_baton(baton, baton_size, not from_left)
 	FX.trail(baton, Color(1.0, 0.55, 0.5, 0.5), 22, 4.0, 0.22, 10.0)
@@ -501,7 +502,7 @@ static func _run_flashlight_sweep(battle: Control, box: Panel, speed_mult: float
 		# "FREEZE!" (Undertale's Doggo): the guard only notices movement. Standing still in
 		# the light is safe (cyan, same rule the Accountant's Audit Waves use later).
 		_set_cone_mode(battle, beam, "cyan")
-		var sweep_dur := (0.95 if debuffed else 0.8) / speed_mult # slower: you have time to choose to stop
+		var sweep_dur := 0.8 / speed_mult # slower: you have time to choose to stop
 		var tw := pivot.create_tween()
 		tw.tween_property(pivot, "rotation", end_a, sweep_dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		var state := {"puzzled": false}
@@ -512,11 +513,20 @@ static func _run_flashlight_sweep(battle: Control, box: Panel, speed_mult: float
 			await _watch_still_player(battle, beam, sweep_dur * 0.4, state)
 			if is_instance_valid(beam) and not _dead(battle):
 				tw.pause()
+				beam.set_meta("grace", true)
+				beam.set_deferred("monitoring", false)
 				await _flashlight_low_battery(battle, beam, pivot_pos, w)
-				if is_instance_valid(beam) and not _dead(battle):
-					_set_cone_mode(battle, beam, "orange")
-					FX.pop_text(battle.bullet_container, Vector2(clampf(pivot_pos.x, 60.0, w - 60.0), pivot_pos.y + 60.0), "MOVE!", Color(1.0, 0.6, 0.2), 20, 18.0, 0.8)
-					await _wait(0.35) # read the colour change first
+				if _dead(battle) or not is_instance_valid(beam):
+					if is_instance_valid(pivot): pivot.queue_free()
+					return
+				_set_cone_mode(battle, beam, "orange")
+				FX.pop_text(battle.bullet_container, Vector2(clampf(pivot_pos.x, 60.0, w - 60.0), pivot_pos.y + 60.0), "MOVE!", Color(1.0, 0.6, 0.2), 20, 18.0, 0.8)
+				await _wait(0.35) # read the colour change first
+				if _dead(battle) or not is_instance_valid(beam):
+					if is_instance_valid(pivot): pivot.queue_free()
+					return
+				beam.remove_meta("grace")
+				beam.set_deferred("monitoring", true)
 				if is_instance_valid(pivot):
 					tw.play()
 			# Use timers, not tw.finished: if the turn ends and the pivot is freed, the tween dies and would never finish.
@@ -542,7 +552,6 @@ static func _run_tutorial_cone(battle: Control, box: Panel, speed_mult: float, d
 	var left_a: float = PI * 0.5 + 0.62
 	var right_a: float = PI * 0.5 - 0.62
 	var label_pos := Vector2(w * 0.5, h * 0.5 - 40.0)
-	var slow: float = 1.25 if debuffed else 1.0
 	var steps := [
 		{"mode": "cyan", "text": "BLUE = FREEZE", "from": left_a, "to": right_a, "time": 2.6},
 		{"mode": "orange", "text": "ORANGE = MOVE", "from": right_a, "to": left_a, "time": 2.6},
@@ -569,7 +578,7 @@ static func _run_tutorial_cone(battle: Control, box: Panel, speed_mult: float, d
 		battle.bullet_container.add_child(pivot)
 		var beam := _create_cone_bullet(battle, pivot, beam_len, 16.0, tip_width, Color(col.r, col.g, col.b, 0.75))
 		_set_cone_mode(battle, beam, mode)
-		var sweep: float = float(step["time"]) * slow / speed_mult
+		var sweep: float = float(step["time"]) / speed_mult
 		var tw := pivot.create_tween()
 		tw.tween_property(pivot, "rotation", float(step["to"]), sweep).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		var state := {"puzzled": false}
@@ -578,10 +587,17 @@ static func _run_tutorial_cone(battle: Control, box: Panel, speed_mult: float, d
 			await _watch_still_player(battle, beam, sweep * 0.45, state)
 			if is_instance_valid(beam) and not _dead(battle):
 				tw.pause()
+				beam.set_meta("grace", true)
+				beam.set_deferred("monitoring", false)
 				_set_cone_mode(battle, beam, "orange")
 				FX.pop_text(battle.bullet_container, label_pos, "ORANGE! MOVE!", Color(1.0, 0.6, 0.2), 26, 20.0, 0.9)
 				boss_act(battle, "taunt")
-				await _wait(0.6 / speed_mult)
+				await _wait(0.45)
+				if _dead(battle) or not is_instance_valid(beam):
+					if is_instance_valid(pivot): pivot.queue_free()
+					return
+				beam.remove_meta("grace")
+				beam.set_deferred("monitoring", true)
 				if is_instance_valid(pivot):
 					tw.play()
 			await _wait(sweep * 0.55)
@@ -761,7 +777,6 @@ static func _flashlight_low_battery(battle: Control, beam: Area2D, pivot_pos: Ve
 		lbl.text = "*smack* ...ok it works"
 	if is_instance_valid(beam) and not _dead(battle):
 		beam.visible = true
-		beam.set_deferred("monitoring", true)
 	await _wait(0.15)
 	if is_instance_valid(lbl):
 		var tw := lbl.create_tween()
@@ -953,8 +968,19 @@ static func _run_paper_printer(battle: Control, box: Panel, speed_mult: float, p
 	var interval := 0.66 if pile else 0.48
 	var duration := (count - 1) * interval + 2.8
 	var elapsed := 0.0
+	var telegraphing := false
+	var telegraph_t := 0.0
 	while elapsed < duration:
-		if sheets.size() < count and elapsed >= sheets.size() * interval:
+		if not telegraphing and sheets.size() < count and elapsed >= sheets.size() * interval:
+			if is_instance_valid(printer):
+				var shake := printer.create_tween().set_loops(3)
+				shake.tween_property(printer, "position:x", printer_pos.x - 7.0, 0.03)
+				shake.tween_property(printer, "position:x", printer_pos.x + 7.0, 0.03)
+				shake.tween_property(printer, "position:x", printer_pos.x, 0.023)
+			telegraphing = true
+			telegraph_t = 0.25
+		elif telegraphing and telegraph_t <= 0.0:
+			telegraphing = false
 			var target: Vector2 = battle.view_to_box(battle.soul_player.position)
 			var dir := nozzle.direction_to(target)
 			if dir == Vector2.ZERO: dir = Vector2.DOWN
@@ -962,15 +988,12 @@ static func _run_paper_printer(battle: Control, box: Panel, speed_mult: float, p
 			var sheet := _create_bullet_area(battle, nozzle, paper_size, Color(0.96, 0.96, 0.92))
 			FX.skin(sheet, "res://assets/sprites/document_%d.png" % (1 + sheets.size() % 2), paper_size + Vector2(4, 4))
 			sheets.append({"node": sheet, "vel": dir * randf_range(180.0, 240.0) * speed_mult, "spin": randf_range(-3.0, 3.0), "settled": false})
-			if printer:
-				var shake := printer.create_tween().set_loops(3)
-				shake.tween_property(printer, "position:x", printer_pos.x - 7.0, 0.035 / speed_mult)
-				shake.tween_property(printer, "position:x", printer_pos.x + 7.0, 0.035 / speed_mult)
-				shake.tween_property(printer, "position:x", printer_pos.x, 0.03 / speed_mult)
 		await _tree().physics_frame
 		if _dead(battle): return
 		var dt: float = battle.get_physics_process_delta_time()
 		elapsed += dt * speed_mult
+		if telegraphing:
+			telegraph_t -= dt
 		for paper in sheets:
 			var sheet: Area2D = paper["node"]
 			var vel: Vector2 = paper["vel"]
@@ -1095,10 +1118,10 @@ static func _run_blame_game(battle: Control, box: Panel, speed_mult: float, debu
 		var read_time := 1.75
 		if r == 0:
 			msg = "I haven't touched the %s all day!" % zones[hit_idx]
-			read_time = 2.9 if debuffed else 2.5
+			read_time = 2.5
 		elif r == 1:
 			msg = "Wasn't %s, and %s is literally on fire!" % [zones[hit_idx], zones[other_idx]]
-			read_time = 3.3 if debuffed else 2.9
+			read_time = 2.9
 		else:
 			if randf() < 0.5:
 				msg = "STAY OUT OF %s! Definitely DON'T stand there!!" % zones[other_idx]
@@ -1106,7 +1129,7 @@ static func _run_blame_game(battle: Control, box: Panel, speed_mult: float, debu
 			else:
 				msg = "I swear %s is safe! Trust me!" % zones[hit_idx]
 				shake = false
-			read_time = 3.6 if debuffed else 3.2
+			read_time = 3.2
 
 		_set_blame_text(battle, msg, shake, clue_lbl)
 		var center := Vector2((hit_idx + 0.5) * col_w, h * 0.5)
@@ -1128,7 +1151,7 @@ static func _run_blame_game(battle: Control, box: Panel, speed_mult: float, debu
 		var soul_pos: Vector2 = battle.view_to_box(battle.soul_player.position)
 		if clampi(int(soul_pos.x / col_w), 0, 2) == hit_idx:
 			_set_blame_text(battle, "BUSTED! BLAME INCOMING!", false, clue_lbl)
-		var warn_dur := (0.95 if debuffed else 0.75) / speed_mult
+		var warn_dur := 0.75 / speed_mult
 		var icon := icons[hit_idx]
 		if icon:
 			icon.modulate.a = 1.0
@@ -1234,7 +1257,7 @@ static func _run_audit_blasters(battle: Control, box: Panel, speed_mult: float, 
 			tag_lbl.position = (target + anchor) * 0.5 - Vector2(24, 22)
 			battle.bullet_container.add_child(tag_lbl)
 
-		var lock_t := (0.95 if debuffed else 0.8) / speed_mult
+		var lock_t := 0.8 / speed_mult
 		await _wait(lock_t * 0.7)
 		# LOCKED: last moment to step out, band turns red (or bright cyan) and the gun shakes
 		if is_instance_valid(aim): aim.default_color = Color(0.18, 0.90, 1.0, 0.34) if is_cyan else Color(1.0, 0.3, 0.3, 0.28)
@@ -1443,7 +1466,7 @@ static func _run_wall_slam(battle: Control, box: Panel, speed_mult: float, debuf
 				warn_sz = Vector2(w, 20)
 
 		_flash_edge_arrow(battle, Vector2(w * 0.5, h * 0.5), arrows[wall], Color(1.0, 0.85, 0.2), 0.36 / speed_mult)
-		await _flash_warning_lane(battle, warn_pos, warn_sz, (0.44 if debuffed else 0.34) / speed_mult, Color(1.0, 0.85, 0.2))
+		await _flash_warning_lane(battle, warn_pos, warn_sz, maxf(0.40 / speed_mult, 0.30), Color(1.0, 0.85, 0.2))
 		if _dead(battle): break
 
 		var cur: Vector2 = battle.view_to_box(battle.soul_player.position)
@@ -1473,7 +1496,7 @@ static func _run_wall_slam(battle: Control, box: Panel, speed_mult: float, debuf
 		var step_dir := -1 if soul_seg == segs - 1 else (1 if soul_seg == 0 else (-1 if randf() < 0.5 else 1))
 		var safe_a := soul_seg
 		var safe_b := clampi(safe_a + step_dir, 0, segs - 1)
-		var warn_wait := (1.05 if debuffed else 0.88) / speed_mult
+		var warn_wait := 0.88 / speed_mult
 		var reach := 0.40 * (w if wall < 2 else h)
 		var strike_specs: Array[Dictionary] = []
 
@@ -1508,7 +1531,7 @@ static func _run_wall_slam(battle: Control, box: Panel, speed_mult: float, debuf
 		if _dead(battle): return
 		if add_color_sweep:
 			var is_cyan := s % 2 == 0
-			var sweep_dur := (1.95 if debuffed else 1.55) / speed_mult
+			var sweep_dur := 1.55 / speed_mult
 			var col := Color(0.18, 0.90, 1.0, 0.88) if is_cyan else Color(1.0, 0.56, 0.14, 0.88)
 			var from_right: bool = true if wall == 0 else (false if wall == 1 else not is_cyan)
 			var sx := w + 22.0 if from_right else -22.0
@@ -1529,7 +1552,7 @@ static func _run_audit_waves(battle: Control, box: Panel, speed_mult: float, deb
 	var waves := 3 if debuffed else 4
 	var w: float = box.size.x
 	var h: float = box.size.y
-	var sweep_spd: float = (165.0 if debuffed else 210.0) * speed_mult
+	var sweep_spd: float = 210.0 * speed_mult
 	var crossing := (w + 48.0) / sweep_spd
 
 	for i in range(waves):
@@ -1570,7 +1593,7 @@ static func _run_audit_waves(battle: Control, box: Panel, speed_mult: float, deb
 			FX.trail(beam, Color(col.r, col.g, col.b, 0.5), 30, 4.0, 0.3, 15.0)
 
 		# Let the reminder and any reversing scan clear before the next rule.
-		var gap := (1.12 if debuffed else 0.92) / speed_mult
+		var gap := 0.92 / speed_mult
 		var wait_t := dur if i == 0 or i % 2 == 1 or i == waves - 1 else gap
 		await _wait(wait_t)
 		if _dead(battle): return
@@ -1584,7 +1607,7 @@ static func _run_candlestick_waves(battle: Control, box: Panel, speed_mult: floa
 	var w: float = box.size.x
 	var h: float = box.size.y
 	var count := 8 if debuffed else 10
-	var scroll: float = (130.0 if debuffed else 160.0) * speed_mult
+	var scroll: float = 160.0 * speed_mult
 	var interval: float = 82.0 / scroll # candles ~82px apart
 	var lane_half := 36.0 if debuffed else 30.0
 	var body_w := 24.0
@@ -1849,8 +1872,8 @@ static func _run_office_maze(battle: Control, box: Panel, container: Node2D, spe
 			cues.queue_free()
 		if _dead(battle): return
 
-	var delay := 1.9 if debuffed else 1.5
-	var spd := (34.0 if debuffed else 42.0) * speed_mult
+	var delay := 1.5
+	var spd := 42.0 * speed_mult
 	if wall_dir == "bottom":
 		spd *= box.size.y / maxf(box.size.x, 1.0)
 	await _run_death_wall(battle, box, spd, delay / speed_mult, 10.5 / speed_mult, wall_dir)
@@ -1891,19 +1914,28 @@ static func _run_scope_creep(battle: Control, box: Panel, speed_mult: float, deb
 			if is_instance_valid(dock) and not dock.is_queued_for_deletion():
 				dock.modulate.a = 0.45
 				for ch in dock.get_children():
-					if ch is Area2D:
+					if is_instance_valid(ch) and not ch.is_queued_for_deletion() and ch is Area2D:
+						ch.set_meta("grace", true)
 						ch.set_deferred("monitoring", false)
 		battle.set_dodge_box(starts[phase], shapes[phase], resize_t)
 		await _wait(resize_t)
 		if _dead(battle): return
-		for dock in docks:
-			if is_instance_valid(dock) and not dock.is_queued_for_deletion():
-				dock.modulate.a = 1.0
-				for ch in dock.get_children():
-					if ch is Area2D:
-						ch.set_deferred("monitoring", true)
+		if not docks.is_empty():
+			for dock in docks:
+				if is_instance_valid(dock) and not dock.is_queued_for_deletion():
+					var pulse := dock.create_tween()
+					pulse.tween_property(dock, "modulate:a", 0.85, 0.35)
+			await _wait(0.35)
+			if _dead(battle): return
+			for dock in docks:
+				if is_instance_valid(dock) and not dock.is_queued_for_deletion():
+					dock.modulate.a = 1.0
+					for ch in dock.get_children():
+						if is_instance_valid(ch) and not ch.is_queued_for_deletion() and ch is Area2D:
+							ch.remove_meta("grace")
+							ch.set_deferred("monitoring", true)
 		var count := 2 if debuffed or phase >= 2 else 3
-		battle.set_dodge_box(ends[phase], shapes[phase], count * 0.86 / speed_mult)
+		battle.set_dodge_box(ends[phase], shapes[phase], maxf(count * 0.86 / speed_mult, 1.55))
 		for i in range(count):
 			# Five slots per edge, at most 22% deep. Slides never cross the aisle.
 			var dock := TaskDock.new()
@@ -1976,7 +2008,7 @@ static func _run_restructuring(battle: Control, box: Panel, speed_mult: float, d
 		var soul: Vector2 = battle.view_to_box(battle.soul_player.position)
 		var warn_t := (0.45 + absf(soul.x - safe_x) / 135.0) / speed_mult
 		var row_gap := 0.11 / speed_mult
-		var fall_t := (box.size.y + 50.0) / ((260.0 if debuffed else 300.0) * speed_mult)
+		var fall_t := (box.size.y + 50.0) / (300.0 * speed_mult)
 		var rows := 5
 		for c in range(count):
 			var pos := Vector2((c + 0.5) * col_w, box.size.y * 0.5)
@@ -2043,8 +2075,8 @@ static func _rain_layoff_banks(battle: Control, box_size: Vector2, safe: int, sp
 	banks.shuffle()
 	var col_w := box_size.x / 3.0
 	var lane_size := Vector2(col_w - 6.0, box_size.y)
-	var warn_t := (0.9 if debuffed else 0.72) / speed_mult
-	var fall_t := (0.66 if debuffed else 0.52) / speed_mult
+	var warn_t := 0.72 / speed_mult
+	var fall_t := 0.52 / speed_mult
 	var row_gap := 0.08 / speed_mult
 	var bank_gap := 0.45 / speed_mult
 	var pink := Color(1.0, 0.4, 0.65)
@@ -2156,7 +2188,7 @@ static func _run_hotel_wifi(battle: Control, box: Panel, speed_mult: float, debu
 			d.create_tween().tween_property(d, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			dots.append(d)
 		var spin_dir := 1.0 if wave % 2 == 0 else -1.0
-		var freeze_t := ((2.0 if debuffed else 1.6) + (0.55 if (wave == 0 and show_wifi_cue) else 0.0)) / speed_mult
+		var freeze_t := (1.6 + (0.55 if (wave == 0 and show_wifi_cue) else 0.0)) / speed_mult
 		var spin := pivot.create_tween() # short pause, then the spinner turns
 		spin.tween_interval(0.5)
 		spin.tween_property(pivot, "rotation", spin_dir * TAU * 0.4, freeze_t + 0.4).as_relative()
@@ -2279,7 +2311,7 @@ static func _run_executive_review(battle: Control, box: Panel, speed_mult: float
 	# always be dodged.
 	var boss_center: Vector2 = _exec_boss_center(battle, box)
 	var base_ang: float = (battle.soul_player.position - boss_center).angle() + PI * 0.5
-	var warm_up := (1.25 if debuffed else 1.0) / speed_mult
+	var warm_up := 1.0 / speed_mult
 	var beams: Array[Area2D] = []
 	var looks: Array[Node2D] = []
 	for b in range(2):
@@ -2299,7 +2331,7 @@ static func _run_executive_review(battle: Control, box: Panel, speed_mult: float
 	var elapsed := 0.0
 	var next_drop := warm_up + 0.3 / speed_mult
 	var duration := 6.8 / speed_mult + warm_up
-	var drop_gap := (0.95 if debuffed else 0.72) / speed_mult
+	var drop_gap := 0.72 / speed_mult
 	var live := false
 
 	while (endless_finale or elapsed < duration) and not _dead(battle) and is_instance_valid(holder):
@@ -2323,12 +2355,12 @@ static func _run_executive_review(battle: Control, box: Panel, speed_mult: float
 				if is_instance_valid(looks[k]):
 					looks[k].modulate.a = 0.14 + 0.16 * absf(sin(elapsed * 11.0))
 
-		# Beams start 94px outside the boss so a clear Slap Window stays open around his enlarged bust
+		# Beams start 120px outside the boss to clear the 112.5px touch-slap hitbox half-width
 		var spin_t: float = maxf(elapsed - warm_up, 0.0)
 		for b in range(2):
 			var ang := base_ang + spin_t * (1.85 if b == 0 else -1.5) * speed_mult + float(b) * PI
 			var dir := Vector2.from_angle(ang)
-			beams[b].position = boss_center + dir * (94.0 + 140.0)
+			beams[b].position = boss_center + dir * (120.0 + 140.0)
 			beams[b].rotation = ang
 
 		if elapsed >= next_drop:
@@ -2528,7 +2560,7 @@ static func _run_stock_line(battle: Control, box: Panel, speed_mult: float, wave
 				)
 				holder.add_child(guide)
 				pen_sparks.emitting = false
-				await _wait(0.35 / speed_mult)
+				await _wait(maxf(0.40 / speed_mult, 0.30))
 				if _dead(battle) or not is_instance_valid(holder) or holder.is_queued_for_deletion(): return
 				guide.queue_free()
 				pen_sparks.position = a
@@ -2753,7 +2785,7 @@ static func _run_infinity(battle: Control, box: Panel, y_frac: float, speed_mult
 			tw.tween_property(glow, "scale", Vector2.ONE * 1.45, 0.4 / speed_mult)
 			tw.tween_callback(glow.queue_free)
 		else:
-			tw.tween_interval(0.25 / speed_mult)
+			tw.tween_interval(maxf(0.32 / speed_mult, 0.28))
 		tw.tween_callback(func():
 			orb.monitoring = true
 			orb.modulate.a = 1.0
@@ -3100,14 +3132,15 @@ static func _skin_bullet_as_baton(area: Area2D, box_size: Vector2, moving_left: 
 # order shouted above it. Falls back to plain brown blocks if the sprite is missing.
 # A coffee order: ONE big cup (the team's assets/Coffee 32.png at 3x) with the order
 # shouted above it. The hitbox is a bit smaller than the cup. Falls back to a brown block.
-static func _spawn_coffee_order(battle: Control, start_pos: Vector2, end_pos: Vector2, duration: float, order_text: String) -> void:
+static func _spawn_coffee_order(battle: Control, start_pos: Vector2, end_pos: Vector2, duration: float, order_text: String, lane_h: float = 65.0) -> void:
 	var holder := Node2D.new()
 	holder.position = start_pos
 	battle.bullet_container.add_child(holder)
-	var cup := _create_bullet_area(battle, Vector2.ZERO, Vector2(42, 50), Color(0.42, 0.27, 0.16), holder)
+	var cup_h: float = maxf(minf(50.0, lane_h - 6.0), 12.0)
+	var cup := _create_bullet_area(battle, Vector2.ZERO, Vector2(42, cup_h), Color(0.42, 0.27, 0.16), holder)
 	var spr := FX.skin(cup, "res://assets/Coffee 32.png", Vector2(96, 96))
 	if spr:
-		spr.position = Vector2(6.0, -6.0) # the cup isn't centred in its 32x32 canvas
+		spr.position = Vector2(6.0, 3.0) # centers opaque cup art over hitbox
 	var bob := cup.create_tween().set_loops(10) # the cup sloshes as it flies
 	bob.tween_property(cup, "rotation", 0.13, 0.15).set_trans(Tween.TRANS_SINE)
 	bob.tween_property(cup, "rotation", -0.13, 0.15).set_trans(Tween.TRANS_SINE)
@@ -3209,7 +3242,7 @@ static func _run_mute_all(battle: Control, box: Panel, speed_mult: float, debuff
 	var waves := 2 if debuffed else 3
 	for wave in range(waves):
 		if _dead(battle): break
-		var sweep_dur := (1.95 if debuffed else 1.55) / speed_mult
+		var sweep_dur := 1.55 / speed_mult
 		var from_left := wave % 2 == 0
 		var bar := _create_bullet_area(battle, Vector2(-24.0 if from_left else w + 24.0, h * 0.5), Vector2(38.0, h), Color(0.18, 0.90, 1.0, 0.88))
 		bar.set_meta("color_mode", "cyan")
@@ -3220,11 +3253,11 @@ static func _run_mute_all(battle: Control, box: Panel, speed_mult: float, debuff
 		bar.add_child(mlbl)
 		await _telegraph_and_sweep(battle, bar, Vector2(w + 24.0 if from_left else -24.0, h * 0.5), sweep_dur)
 		if _dead(battle): return
-		await _wait(sweep_dur * 0.65)
+		await _wait(sweep_dur)
 		if _dead(battle): return
 
 		var target: Vector2 = battle.view_to_box(battle.soul_player.position).clamp(Vector2(24, 24), box.size - Vector2(24, 24))
-		var warn_t := (0.85 if debuffed else 0.70) / speed_mult
+		var warn_t := 0.70 / speed_mult
 		_flash_warning_lane(battle, Vector2(w * 0.5, target.y), Vector2(w, 34.0), warn_t, Color(1.0, 0.3, 0.3))
 		_flash_warning_lane(battle, Vector2(target.x, h * 0.5), Vector2(34.0, h), warn_t, Color(1.0, 0.3, 0.3))
 		await _wait(warn_t)
@@ -3263,7 +3296,7 @@ static func _run_cursor_drag(battle: Control, _box: Panel, speed_mult: float, de
 		for p in range(2):
 			if _dead(battle): break
 			var x_pos := randf_range(44.0, sz.x - 44.0)
-			var warn_t := (0.62 if debuffed else 0.5) / speed_mult
+			var warn_t := maxf(0.55 / speed_mult, 0.45)
 			_flash_warning_lane(battle, Vector2(x_pos, sz.y * 0.5), Vector2(78.0, sz.y), warn_t, Color(1.0, 0.85, 0.25))
 			await _wait(warn_t)
 			if _dead(battle): break

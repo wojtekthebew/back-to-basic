@@ -158,8 +158,8 @@ fight_texture = ExtResource("8_intern")
 fight_hurt_texture = ExtResource("9_intern_hurt")
 max_hp = 80
 personality_style = "intern"
-attacks = Array[String](["blame_game", "paper_jam", "coffee_orders", "blame_game+paper_pile"])
-attack_banter = Array[String](["DON'T BLAME ME! PICK A SAFE SPOT!", "THE PRINTER IS JAMMED AGAIN!", "ORDER UP! WHO WANTED OAT MILK?!", "IT'S NOT MY FAULT AND IT'S NOT MY PAPER!"])
+attacks = Array[String](["blame_game", "paper_jam", "blame_game+paper_pile", "coffee_orders"])
+attack_banter = Array[String](["DON'T BLAME ME! PICK A SAFE SPOT!", "THE PRINTER IS JAMMED AGAIN!", "IT'S NOT MY FAULT AND IT'S NOT MY PAPER!", "ORDER UP! WHO WANTED OAT MILK?!"])
 starter_dialogue = Array[String](["Hey you!", "You can't be here!"])
 slap_story_dialogue = Array[String](["Intern Sara: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern Sara: Yeah well, the new execs replaced equity with 'experience'!", "Intern Sara: The Manager's been screaming for her oat latte all morning—nobody else will even go near her office! | You: What could she be guarding in there that's worth all that yelling?"])
 hit_cap_dialogue = Array[String](["Intern Sara: Ugh, stop getting hit and let me finish these coffee orders!"])
@@ -170,6 +170,7 @@ spicy_talk_responses = Array[String](["You: 'Founder proximity' isn't legal tend
 defeat_dialogue = Array[String](["Man, I'm not paid enough for this.", "I still have to rush up to the Manager's office without her coffee..."])
 defeat_dialogue_spicy = Array[String](["Fine!! YOU deal with her coffee order—I'm updating my resume!!"])
 coffee_reaction = "Wait—is that the breakroom pot?! Don't let the Manager see you with that!"
+player_loss_dialogue = Array[String](["I'm so sorry! I didn't mean to panic—take a breather and try again!"])
 
 [node name="Sprite2D" parent="Intern" index="0" unique_id=1610261413]
 position = Vector2(1.0000007, 3.0000043)
