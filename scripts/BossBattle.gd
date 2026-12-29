@@ -169,7 +169,7 @@ func _ready() -> void:
 	var eid: String = str(enemy_data.get("id", ""))
 	tutorial_active = is_tutorial_fight and not (eid in GameState.seen_tutorials)
 	thermos_available = GameState.has_coffee_thermos and not bool(enemy_data.get("undodgeable", false)) and not bool(enemy_data.get("forfeit_immediately", false))
-	coffee_sips_left = 2 if thermos_available else 0
+	coffee_sips_left = (3 if GameState.has_flag("srv_extra_espresso") else 2) if thermos_available else 0
 
 	var tex: Texture2D = enemy_data.get("fight_texture")
 	var hurt_tex: Texture2D = enemy_data.get("fight_hurt_texture")
@@ -1639,6 +1639,8 @@ func _finish_win_cleanup() -> void:
 	GameState.player_hp = GameState.player_max_hp
 	GameState.defeated_enemies.append(enemy_data.get("id", ""))
 	GameState.just_defeated = enemy_data.get("id", "")
+	if not bool(enemy_data.get("undodgeable", false)) and not bool(enemy_data.get("forfeit_immediately", false)):
+		GameState.record_boss_talks(str(enemy_data.get("id", "")), safe_talks_used, spicy_talks_used)
 
 	var victory_scene: String = enemy_data.get("victory_scene", "")
 	if victory_scene != "":
