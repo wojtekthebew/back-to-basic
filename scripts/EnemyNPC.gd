@@ -47,7 +47,7 @@ extends StaticBody2D
 @export_multiline var pre_fight_dialogue: Array[String] = [] # Plays in the room before the flash & battle transition
 @export_multiline var starter_dialogue: Array[String] = ["Halt! Show your badge!"]
 @export_multiline var slap_story_dialogue: Array[String] = [] # Story lines played after each SLAP (so SLAP-only players still get the story!)
-@export_multiline var hit_cap_dialogue: Array[String] = [] # Spoken if the player hits the 2-hit turn cap and the attack cuts short
+@export_multiline var hit_cap_dialogue: Array[String] = [] # Spoken if the player hits the 4-hit turn cap and the attack cuts short
 @export_multiline var mid_fight_banter: Array[String] = ["Not bad...", "Stop slapping me!"]
 @export_multiline var low_hp_dialogue: Array[String] = [] # Plays once when boss drops <= 50% HP
 # Separate multi-line TALK exchanges with " | " (e.g. "You: Hey! | Guard: What? | : Narration")
@@ -94,6 +94,7 @@ func _ready() -> void:
 	if overworld_texture:
 		sprite.texture = overworld_texture
 	if enemy_id in GameState.defeated_enemies:
+		GameState.bypassed_ambushes.erase(enemy_id)
 		# Beaten: leave the drops behind (uncollected ones only).
 		# They pop out with a hop only right after the fight; on later visits they're just lying there.
 		var fresh_win: bool = GameState.just_defeated == enemy_id
@@ -105,6 +106,8 @@ func _ready() -> void:
 			queue_free()
 
 func interact(player: CharacterBody2D) -> void:
+	if triggered or GameState.is_transitioning or GameState.in_cutscene or DialogueBox.is_active:
+		return
 	if enemy_id in GameState.defeated_enemies and stay_after_defeat:
 		var post_lines: Array[Dictionary] = []
 		for line in post_defeat_dialogue:
@@ -114,8 +117,6 @@ func interact(player: CharacterBody2D) -> void:
 	var should_skip := skip_next_pre_dialogue
 	skip_next_pre_dialogue = false
 
-	if triggered:
-		return
 	triggered = true
 	player.can_move = false
 	if player.has_method("update_movement_visuals"):
@@ -126,11 +127,20 @@ func interact(player: CharacterBody2D) -> void:
 		for line in pre_fight_dialogue:
 			pre_lines.append({"speaker": display_name, "text": line})
 		await DialogueBox.start_dialogue(pre_lines)
-		if not is_instance_valid(self) or not is_inside_tree():
+		if DialogueBox.last_closed_by_force or not is_instance_valid(self) or not is_inside_tree() or not is_instance_valid(player):
+			triggered = false
+			if is_instance_valid(player) and not DialogueBox.last_closed_by_force and not GameState.is_transitioning and not GameState.in_cutscene:
+				player.can_move = true
 			return
 
 	# Save current room + where the player stands, so BossBattle can put them back exactly there
-	GameState.return_scene_path = get_tree().current_scene.scene_file_path
+	var cur := get_tree().current_scene
+	if cur == null:
+		triggered = false
+		if is_instance_valid(player):
+			player.can_move = true
+		return
+	GameState.return_scene_path = cur.scene_file_path
 	GameState.return_position = player.global_position
 	GameState.has_return_position = true
 	GameState.active_enemy = {

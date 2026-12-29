@@ -223,12 +223,17 @@ static func player_hit(screen: Control, view: Control, soul: Node2D, amount: int
 	# 4. Tiny freeze-frame so the hit registers
 	hitstop(screen, 0.07)
 
+static var _hitstop_id: int = 0
+
 static func hitstop(node: Node, seconds: float) -> void:
-	if not node.is_inside_tree():
+	if node == null or not is_instance_valid(node) or not node.is_inside_tree():
 		return
+	_hitstop_id += 1
+	var my_id: int = _hitstop_id
 	Engine.time_scale = 0.05
 	await node.get_tree().create_timer(seconds, true, false, true).timeout
-	Engine.time_scale = 1.0
+	if _hitstop_id == my_id:
+		Engine.time_scale = 1.0
 
 # ------------------------------------------------------------------------------
 # LASER (layered additive glow, white-hot core, flare at the source, sparks, shimmer)

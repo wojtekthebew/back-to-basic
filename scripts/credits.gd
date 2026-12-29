@@ -14,6 +14,7 @@ var returning: bool = false
 
 func _ready() -> void:
 	menu_button.pressed.connect(_return_to_menu)
+	GameState.wire_ui_sfx(menu_button, false)
 	var vp: Vector2 = get_viewport_rect().size
 	scroll_root.position.y = vp.y + 36.0
 	await get_tree().process_frame
@@ -31,7 +32,8 @@ func _process(delta: float) -> void:
 	if scroll_root.position.y <= stop_y + 0.5:
 		scroll_root.position.y = stop_y
 		finished_scroll = true
-		hint_label.text = "SPACE / ENTER: Main Menu"
+		hint_label.text = "SPACE / ENTER: Select   |   ESC: Main Menu"
+		GameState.suppress_ui_sfx_for(90)
 		menu_button.grab_focus()
 
 func _unhandled_input(event: InputEvent) -> void:

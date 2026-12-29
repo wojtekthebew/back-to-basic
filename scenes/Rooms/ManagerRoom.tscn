@@ -48,14 +48,17 @@ size = Vector2(32.969704, 30.222233)
 size = Vector2(30, 42)
 
 [node name="ManagerRoom" type="Node2D" unique_id=1972666435]
+y_sort_enabled = true
 
 [node name="Floor" type="ColorRect" parent="." unique_id=500460962]
+z_index = -3
 offset_right = 640.0
 offset_bottom = 400.0
 mouse_filter = 2
 color = Color(0.36, 0.3, 0.32, 1)
 
 [node name="Tile1343" type="Sprite2D" parent="." unique_id=2014311569]
+z_index = -3
 modulate = Color(1, 1, 1, 0.31764707)
 position = Vector2(320.5, 198)
 scale = Vector2(19.90625, 12.25)
@@ -89,6 +92,7 @@ position = Vector2(650, 200)
 shape = SubResource("RectangleShape2D_2oae2")
 
 [node name="WallLines" type="Node2D" parent="." unique_id=636706865]
+z_index = -2
 
 [node name="ColorRect" type="ColorRect" parent="WallLines" unique_id=1548996964]
 offset_left = 2.0
@@ -135,28 +139,34 @@ mouse_filter = 2
 color = Color(0.45, 0.3, 0.2, 1)
 
 [node name="RoomDecor" type="Node2D" parent="." unique_id=1444001001]
+y_sort_enabled = true
 
 [node name="CircularCarpet" type="Sprite2D" parent="RoomDecor" unique_id=1485123058]
+z_index = -1
 position = Vector2(318, 209)
 scale = Vector2(3.2226563, 2.9687498)
 texture = ExtResource("1_n20fp")
 
 [node name="WindowLeft" type="Sprite2D" parent="RoomDecor" unique_id=1444001005]
+z_index = -1
 position = Vector2(72, -10)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("11_window")
 
 [node name="WindowRight" type="Sprite2D" parent="RoomDecor" unique_id=1444001006]
+z_index = -1
 position = Vector2(583, -10)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("11_window")
 
 [node name="Whiteboard" type="Sprite2D" parent="RoomDecor" unique_id=1444001007]
+z_index = -1
 position = Vector2(320, -10)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("12_whiteboard")
 
 [node name="ReceptionistDesk32" type="Sprite2D" parent="RoomDecor" unique_id=1108701871]
+z_index = -1
 position = Vector2(317.75, 87)
 scale = Vector2(5.6406255, 1)
 texture = ExtResource("3_odvbg")
@@ -189,37 +199,42 @@ scale = Vector2(1.173, 1.414)
 texture = ExtResource("6_qc105")
 
 [node name="OfficePrinter" type="StaticBody2D" parent="RoomDecor" unique_id=1444001015]
-position = Vector2(273, 68)
+position = Vector2(273, 77)
 script = ExtResource("16_hint")
 npc_name = ""
 dialogue_lines = Array[String](["Loaded with 500 sheets of performance review templates."])
 
 [node name="Sprite2D" type="Sprite2D" parent="RoomDecor/OfficePrinter" unique_id=1444001016]
+position = Vector2(0, -9)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("14_printer")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDecor/OfficePrinter" unique_id=1444001017]
-position = Vector2(-1, -4)
+position = Vector2(-1, -13)
 shape = SubResource("RectangleShape2D_printer")
 
 [node name="CoffeeByTable" parent="RoomDecor" unique_id=7351866 instance=ExtResource("10_2oae2")]
-position = Vector2(375, 69)
+position = Vector2(375, 77)
+npc_name = ""
+dialogue_lines = Array[String](["An empty mug that says 'THIS MEETING COULD NOT HAVE BEEN AN EMAIL.'"])
 
 [node name="Sprite2D" parent="RoomDecor/CoffeeByTable" index="0" unique_id=1249184647]
-position = Vector2(1.9999914, 2.999998)
+position = Vector2(1.9999914, -5.000002)
 scale = Vector2(2.3671854, 2.7042408)
 texture = ExtResource("11_odvbg")
 
 [node name="CollisionShape2D" parent="RoomDecor/CoffeeByTable" index="1" unique_id=671593013]
-position = Vector2(5, 4)
+position = Vector2(5, -4)
 shape = SubResource("RectangleShape2D_odvbg")
 
 [node name="WindowLeft2" type="Sprite2D" parent="RoomDecor" unique_id=785877595]
+z_index = -1
 position = Vector2(243, -10)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("11_window")
 
 [node name="WindowLeft3" type="Sprite2D" parent="RoomDecor" unique_id=829744024]
+z_index = -1
 position = Vector2(397, -10)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("11_window")
@@ -229,7 +244,7 @@ position = Vector2(156, 42)
 scale = Vector2(3.0937498, 2.25)
 script = ExtResource("16_hint")
 npc_name = ""
-dialogue_lines = Array[String](["A comically large beanbag.", "The manager must be really tired."])
+dialogue_lines = Array[String](["A comically large beanbag.", "Billed as 'wellness infrastructure.' Still has the tag on."])
 
 [node name="Beanbag32" type="Sprite2D" parent="RoomDecor/ComicallyLargeBeanbag" unique_id=150469264]
 position = Vector2(0.6161814, -0.44443512)
@@ -255,24 +270,24 @@ fight_hurt_texture = ExtResource("7_mgr_hurt")
 max_hp = 120
 personality_style = "manager"
 attacks = Array[String](["calendar_blocks", "coffee_orders", "scope_creep", "rush_orders", "double_booked"])
-attack_banter = Array[String](["KEEP IT TIGHT! I'M MOVING THIS MEETING!", "COFFEE RUN! OAT MILK, NO FOAM, EXTRA HOT—DODGE!", "SCOPE CREEP! ADJUST TO THE NEW BANDWIDTH!", "RUSH ORDERS! CYAN IS ON HOLD, ORANGE IS STAND-UP!", "DOUBLE-BOOKED! FIND THE FREE SLOT!"])
+attack_banter = Array[String](["KEEP IT TIGHT! I'M MOVING THIS MEETING!", "COFFEE RUN! OAT MILK, NO FOAM, EXTRA HOT - DODGE!", "SCOPE CREEP! ADJUST TO THE NEW BANDWIDTH!", "RUSH ORDERS! CYAN IS ON HOLD, ORANGE IS STAND-UP!", "DOUBLE-BOOKED! FIND THE FREE SLOT!"])
 phase_2_hp_threshold = 60
-phase_2_attacks = Array[String](["calendar_blocks+rush_orders", "scope_creep", "double_booked+coffee_orders", "micromanage_shrink", "office_maze"])
-phase_2_dialogue = Array[String](["FINE. NO MORE 15-MINUTE SYNCS—WE'RE GOING BACK-TO-BACK!"])
+phase_2_attacks = Array[String](["micromanage_shrink", "office_maze", "calendar_blocks+rush_orders", "scope_creep", "double_booked+coffee_orders"])
+phase_2_dialogue = Array[String](["FINE. NO MORE 15-MINUTE SYNCS - WE'RE GOING BACK-TO-BACK!"])
 phase_2_dialogue_spicy = Array[String](["'COULD HAVE BEEN AN EMAIL'?! I'M CANCELLING YOUR LUNCH BREAK!!"])
 starter_dialogue = Array[String](["Are you even allowed to wear that in the office?"])
-slap_story_dialogue = Array[String](["Manager: OW! Excuse me?! You're violating at least six onboarding policies! | You: You buried our whole engineering team under useless meetings!", "Manager: You founders wanted 'agility'—I gave this company STRUCTURE! Endless, inescapable structure! | You: Nobody's shipped a single feature since you got hired!", "Manager: Stop!! If you reach the 30th floor, you'll see why the C.E.O. never leaves his office!"])
-hit_cap_dialogue = Array[String](["Manager: THAT'S TWO STRIKES! Consider that a formal performance review!"])
-talk_responses = Array[String](["You: You scheduled six recurring meetings just to block my product launches. | Manager: ALIGNMENT IS EVERYTHING! WITHOUT PROCESS, YOU'RE JUST BUILDING THINGS!", "You: Nobody has shipped a single line of code since HR promoted you. | Manager: VELOCITY IS A VANITY METRIC! WE MEASURED ENGAGEMENT INSTEAD!", "You: Why are you so terrified of letting anyone up to the 30th floor? | Manager: THE C.E.O. LIKES UNINTERRUPTED STRATEGIC FOCUS! STOP ASKING!", "You: You don't even know what's on the 30th floor, do you? | Manager: HIS DOOR HASN'T OPENED IN MONTHS—MY CALENDAR KEEPS PEOPLE BUSY DOWN HERE!"])
+slap_story_dialogue = Array[String](["Manager: OW! Excuse me?! You're violating at least six onboarding policies! | You: You buried our whole engineering team under useless meetings!", "Manager: You founders wanted 'agility' - I gave this company STRUCTURE! Endless, inescapable structure! | You: Nobody's shipped a single feature since you got hired!", "Manager: Stop!! If you reach the 30th floor, you'll see why the C.E.O. never leaves his office!"])
+hit_cap_dialogue = Array[String](["Manager: THAT'S FOUR STRIKES! Consider that a formal performance review!"])
+talk_responses = Array[String](["You: You scheduled six recurring meetings just to block my product launches. | Manager: ALIGNMENT IS EVERYTHING! WITHOUT PROCESS, YOU'RE JUST BUILDING THINGS!", "You: Nobody has shipped a single line of code since HR promoted you. | Manager: VELOCITY IS A VANITY METRIC! WE MEASURED ENGAGEMENT INSTEAD!", "You: Why are you so terrified of letting anyone up to the 30th floor? | Manager: THE C.E.O. LIKES UNINTERRUPTED STRATEGIC FOCUS! STOP ASKING!", "You: You don't even know what's on the 30th floor, do you? | Manager: HIS DOOR HASN'T OPENED IN MONTHS - MY CALENDAR KEEPS PEOPLE BUSY DOWN HERE!"])
 safe_talk_labels = Array[String](["Why block our launches?", "Nobody ships anymore.", "Why guard the 30th floor?", "Have you seen the C.E.O.?"])
 spicy_talk_labels = Array[String](["This fight could've been an email.", "Oat milk tyrant.", "Your whiteboard is empty.", "Stop dodging behind buzzwords."])
-spicy_talk_responses = Array[String](["You: Couldn't this entire boss fight have been an email?! | Manager: PER MY LAST ATTACK—NO!!", "You: Screaming at unpaid interns over oat milk doesn't count as leadership! | Manager: IT'S HIGH-PRESSURE MENTORSHIP!! CHECK YOUR INVITES!!", "You: Your giant whiteboard literally just says 'SYNC' four times! | Manager: IT'S AN EXECUTIVE DASHBOARD!!", "You: You built a maze of meetings so nobody would notice the company's empty! | Manager: MEETING NOT ADJOURNED!!"])
+spicy_talk_responses = Array[String](["You: Couldn't this entire boss fight have been an email?! | Manager: PER MY LAST ATTACK - NO!!", "You: Screaming at unpaid interns over oat milk doesn't count as leadership! | Manager: IT'S HIGH-PRESSURE MENTORSHIP!! CHECK YOUR INVITES!!", "You: Your giant whiteboard literally just says 'SYNC' four times! | Manager: IT'S AN EXECUTIVE DASHBOARD!!", "You: You built a maze of meetings so nobody would notice the company's empty! | Manager: MEETING NOT ADJOURNED!!"])
 defeat_dialogue = Array[String](["Ugh... fine. Take whatever you came for and leave my calendar alone."])
 defeat_dialogue_spicy = Array[String](["TAKE IT! TAKE WHATEVER YOU WANT! AND UNINVITE ME FROM YOUR NEXT STAND-UP!!"])
 coffee_reaction = "IS THAT BREAKROOM COFFEE?! DRINKING THAT IS AN UNSCHEDULED ACTION ITEM!"
 player_loss_dialogue = Array[String](["Get out of my office!"])
 stay_after_defeat = true
-post_defeat_dialogue = Array[String](["I'm rescheduling all my 1-on-1s..."])
+post_defeat_dialogue = Array[String](["I'm rescheduling all my 1-on-1s... Check the floor before you go."])
 drops = Array[String](["keycard"])
 
 [node name="Sprite2D" parent="Manager" index="0" unique_id=1610261413]
@@ -309,6 +324,7 @@ script = ExtResource("40_saratalk")
 
 [node name="CarpetLine" type="Node2D" parent="." unique_id=848683161]
 visible = false
+z_index = -1
 
 [node name="Carpet0" type="Sprite2D" parent="CarpetLine" unique_id=1444001002]
 position = Vector2(319.8, 125.8)
@@ -339,10 +355,12 @@ texture = ExtResource("14_f0rf0")
 position = Vector2(571, 355)
 
 [node name="DoorToCubicles" parent="." unique_id=1001734089 instance=ExtResource("5_47sg7")]
+z_index = -1
 position = Vector2(569, 408)
 scale = Vector2(3.2, 0.72)
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
 target_spawn_id = "marker_manager"
+display_name = "Cubicles"
 
 [node name="CollisionShape2D" parent="DoorToCubicles" index="0" unique_id=667905612]
 position = Vector2(2.5, -9.722221)

@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://coxfsji10y42r" path="res://assets/door.png" id="14_fjet7"]
 [ext_resource type="Texture2D" uid="uid://b6pexg8jio1q0" path="res://assets/carpet hori 32.png" id="15_fjet7"]
 [ext_resource type="Script" uid="uid://dr7voxsdigit5" path="res://scripts/LobbyWaterCutscene.gd" id="20_water"]
+[ext_resource type="Texture2D" uid="uid://bf4tc7utwg3f" path="res://assets/door3.png" id="21_door3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(10.676825, 14.406761)
@@ -44,48 +45,46 @@ size = Vector2(64, 58)
 size = Vector2(149, 21)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lift"]
-size = Vector2(96, 36)
+size = Vector2(128, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_top"]
+size = Vector2(399, 29)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_left"]
+size = Vector2(24.4, 686.3)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_right"]
+size = Vector2(20.5, 685.9)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_bottom"]
+size = Vector2(406.3, 24.1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_janitor_tripwire"]
+size = Vector2(409, 13)
 
 [node name="Lobby" type="Node2D" unique_id=159663435]
-
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1996890789]
-offset_right = 40.0
-offset_bottom = 40.0
+y_sort_enabled = true
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=2017982976]
-position = Vector2(683, 1)
-scale = Vector2(0.051044643, 23.889864)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=111109289]
-position = Vector2(-3790.8008, 0.6066504)
-rotation = -3.1415925
-scale = Vector2(732.1174, -0.084219284)
-skew = -3.2901764e-05
-shape = SubResource("RectangleShape2D_6xxx0")
+position = Vector2(489.5, 15.5)
+shape = SubResource("RectangleShape2D_wall_top")
 
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=866046235]
-position = Vector2(-7478.85, 14.393164)
-scale = Vector2(2.5672793, 1.0267897)
-shape = SubResource("RectangleShape2D_8qhen")
+position = Vector2(301.2, 344.9)
+shape = SubResource("RectangleShape2D_wall_left")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=933764359]
-position = Vector2(195.90723, 14.527112)
-shape = SubResource("RectangleShape2D_agub3")
+position = Vector2(693, 348.1)
+shape = SubResource("RectangleShape2D_wall_right")
 
 [node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=254147561]
-position = Vector2(-3666.539, 28.568607)
-rotation = 1.5708019
-scale = Vector2(0.18727271, 194.5635)
-shape = SubResource("RectangleShape2D_8iprt")
-
-[node name="CollisionShape2D5" type="CollisionShape2D" parent="StaticBody2D" unique_id=712188993]
-position = Vector2(-3800.595, 29.04998)
-rotation = -3.1415925
-scale = Vector2(732.1174, -0.084219284)
-skew = -3.2901764e-05
-shape = SubResource("RectangleShape2D_6xxx0")
+position = Vector2(495.8, 683.5)
+shape = SubResource("RectangleShape2D_wall_bottom")
 
 [node name="Wall" type="ColorRect" parent="." unique_id=1862989327]
+z_index = -2
 offset_left = 288.0
 offset_top = -27.999998
 offset_right = 705.0
@@ -119,6 +118,7 @@ scale = Vector2(0.96, 1.8727968)
 color = Color(0.65012825, 0.6501283, 0.65012825, 1)
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=644212757]
+z_index = -2
 offset_left = 309.0
 offset_top = 33.0
 offset_right = 349.0
@@ -391,6 +391,7 @@ scale = Vector2(0.32051283, 0.11956456)
 texture = ExtResource("1_vig7l")
 
 [node name="CarpetRunner" type="Node2D" parent="." unique_id=1441001001]
+z_index = -1
 
 [node name="Carpet0" type="Sprite2D" parent="CarpetRunner" unique_id=1441001002]
 position = Vector2(498, 240)
@@ -446,12 +447,10 @@ texture = ExtResource("9_carpet_v")
 script = ExtResource("20_water")
 
 [node name="Props" type="Node2D" parent="." unique_id=1441001010]
+y_sort_enabled = true
 
 [node name="ReceptionDesk" type="StaticBody2D" parent="Props" unique_id=1441001011]
 position = Vector2(643, 243)
-script = ExtResource("8_hint")
-npc_name = ""
-dialogue_lines = Array[String]([])
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/ReceptionDesk" unique_id=1441001012]
 scale = Vector2(2.5, 2.5)
@@ -506,27 +505,13 @@ position = Vector2(419, 35)
 scale = Vector2(0.90361, 0.49819872)
 script = ExtResource("8_hint")
 npc_name = ""
-dialogue_lines = Array[String](["A lobby sofa that costs more than your first salary."])
+dialogue_lines = Array[String](["Zero lumbar support. Maximum investor prestige."])
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/LobbySofa2" unique_id=243420806]
 scale = Vector2(2.2, 2.2)
 texture = ExtResource("11_sofa")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LobbySofa2" unique_id=802252522]
-shape = SubResource("RectangleShape2D_sofa")
-
-[node name="LobbySofa3" type="StaticBody2D" parent="Props" unique_id=704135337]
-position = Vector2(419, 35)
-scale = Vector2(0.90361, 0.49819872)
-script = ExtResource("8_hint")
-npc_name = ""
-dialogue_lines = Array[String](["A lobby sofa that costs more than your first salary."])
-
-[node name="Sprite2D" type="Sprite2D" parent="Props/LobbySofa3" unique_id=1592116056]
-scale = Vector2(2.2, 2.2)
-texture = ExtResource("11_sofa")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/LobbySofa3" unique_id=279690885]
 shape = SubResource("RectangleShape2D_sofa")
 
 [node name="LobbySofa4" type="StaticBody2D" parent="Props" unique_id=151357988]
@@ -548,7 +533,7 @@ position = Vector2(658, 35)
 scale = Vector2(0.90361, 0.49819872)
 script = ExtResource("8_hint")
 npc_name = ""
-dialogue_lines = Array[String](["A lobby sofa that costs more than your first salary."])
+dialogue_lines = Array[String](["Reserved for 'VIP synergy guests.'"])
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/LobbySofa5" unique_id=119112923]
 scale = Vector2(2.2, 2.2)
@@ -599,9 +584,9 @@ max_hp = 100
 attack_damage = 100
 undodgeable_wipe = true
 use_slap_meter = false
-starter_dialogue = Array[String](["You cant be here man"])
-talk_responses = Array[String](["You: Look, I co-founded this place—can I just take the elevator? | Janitor: Floor's wet, boss. Stairs are around back."])
-player_loss_dialogue = Array[String](["Take the stairs dude."])
+starter_dialogue = Array[String](["Whoa, hold up, man. Floor's off-limits."])
+talk_responses = Array[String](["You: Look, I co-founded this place - can I just take the elevator? | Janitor: Floor's wet, boss. Stairs are around back."])
+player_loss_dialogue = Array[String](["Take the stairs, dude."])
 stay_after_defeat = true
 post_defeat_dialogue = Array[String](["Floor's still wet, boss. Stairs are around back."])
 loss_counts_as_cleared = true
@@ -612,24 +597,27 @@ texture = ExtResource("12_g8iik")
 
 [node name="JanitorAmbush" parent="." unique_id=905653954 node_paths=PackedStringArray("target_enemy") instance=ExtResource("3_4fywh")]
 position = Vector2(499, 182)
-rotation = 1.5707964
-scale = Vector2(-0.2783272, 2.9401534)
 ambush_id = "janitor_ambush"
 target_enemy = NodePath("../Janitor")
 speaker_name = "Janitor"
 ambush_dialogue = Array[String](["Hey you!", "Get over here right now!"])
 
+[node name="TripwireShape" parent="JanitorAmbush" index="0" unique_id=1696043443]
+scale = Vector2(1, 1)
+shape = SubResource("RectangleShape2D_janitor_tripwire")
+
 [node name="Point1" parent="JanitorAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
-position = Vector2(244.31677, 9.536743e-07)
+position = Vector2(0, -68)
 
 [node name="Point2" type="Marker2D" parent="JanitorAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="1" unique_id=1681997218]
-position = Vector2(240.72383, 44.5555)
+position = Vector2(-131, -67)
 
 [node name="BitcoinRock" parent="." unique_id=1421003001 instance=ExtResource("5_rock")]
 position = Vector2(355, 342)
 scale = Vector2(1.7666184, 1.7985767)
 
 [node name="Lift" type="StaticBody2D" parent="." unique_id=1421003010]
+z_index = -1
 position = Vector2(499, 20)
 script = ExtResource("8_hint")
 npc_name = ""
@@ -665,6 +653,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Lift" unique_id=1421003014]
+position = Vector2(3, 18)
 shape = SubResource("RectangleShape2D_lift")
 
 [node name="Door" type="Sprite2D" parent="Lift" unique_id=2013775753]
@@ -679,26 +668,59 @@ position = Vector2(498, 632)
 position = Vector2(640, 99)
 
 [node name="OutsideDoor" parent="." unique_id=1421003002 instance=ExtResource("4_d31rk")]
+z_index = -1
 position = Vector2(496, 685)
 scale = Vector2(3, 1)
 target_scene = "res://scenes/Rooms/Outside.tscn"
 target_spawn_id = "from_lobby"
+display_name = "Outside"
 
 [node name="Sprite2D" type="Sprite2D" parent="OutsideDoor" unique_id=388593749]
 texture = ExtResource("15_fjet7")
 
 [node name="Stairs" parent="." unique_id=1001734089 instance=ExtResource("4_d31rk")]
+z_index = -1
 position = Vector2(686, 99)
 scale = Vector2(1, 3.04)
 target_scene = "uid://dri0p3s6o2y0g"
 target_spawn_id = "marker_stairs"
+display_name = "Floor 15 Stairs"
+start_floor = 2
+end_floor = 15
 
 [node name="ColorRect" type="ColorRect" parent="Stairs" unique_id=1401578107]
+visible = false
 offset_left = -2.0
 offset_top = -17.105263
 offset_right = 38.0
 offset_bottom = 22.894737
 scale = Vector2(0.52, 0.85526234)
+
+[node name="StairsDoor" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(692, 99)
+rotation = -1.5707964
+scale = Vector2(3.5, 4)
+texture = ExtResource("21_door3")
+
+[node name="StairsPlaque" type="ColorRect" parent="."]
+z_index = -1
+offset_left = 626.0
+offset_top = 60.0
+offset_right = 682.0
+offset_bottom = 78.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="StairsPlaque"]
+layout_mode = 0
+offset_right = 56.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "FL 15"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [editable path="Janitor"]
 [editable path="JanitorAmbush"]

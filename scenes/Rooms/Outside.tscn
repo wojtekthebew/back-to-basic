@@ -58,7 +58,14 @@ size = Vector2(16, 246)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(30.545456, 34.28572)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_planter_l3"]
+size = Vector2(112, 39.3)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_planter_r3"]
+size = Vector2(112, 49.2)
+
 [node name="Outside" type="Node2D" unique_id=984264480]
+y_sort_enabled = true
 
 [node name="RoomBounds" type="StaticBody2D" parent="." unique_id=39505016]
 
@@ -87,6 +94,7 @@ position = Vector2(1155, 323.5)
 shape = SubResource("RectangleShape2D_g14qc")
 
 [node name="Background" type="Node2D" parent="." unique_id=332305767]
+z_index = -2
 
 [node name="Sidewalk2" type="ColorRect" parent="Background" unique_id=263507002]
 offset_left = -558.0
@@ -560,6 +568,7 @@ mouse_filter = 2
 color = Color(0.9, 0.85, 0.4, 1)
 
 [node name="Props" type="Node2D" parent="." unique_id=691193787]
+y_sort_enabled = true
 
 [node name="PlanterLeft" type="StaticBody2D" parent="Props" unique_id=1381709728]
 position = Vector2(85, 237)
@@ -610,7 +619,7 @@ shape = SubResource("RectangleShape2D_e5dtu")
 position = Vector2(1065, 237)
 script = ExtResource("1_627xb")
 npc_name = ""
-dialogue_lines = Array[String](["More corporate shrubs."])
+dialogue_lines = Array[String](["Shrubs on a quarterly pruning subscription."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/PlanterRight" unique_id=624077644]
 visible = false
@@ -732,8 +741,8 @@ scale = Vector2(3, 3)
 texture = ExtResource("12_bush")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterLeft3" unique_id=475738475]
-position = Vector2(-55, -2)
-shape = SubResource("RectangleShape2D_e5dtu")
+position = Vector2(-26, -2)
+shape = SubResource("RectangleShape2D_planter_l3")
 
 [node name="NoExEmployeesSign" type="StaticBody2D" parent="Props" unique_id=534844616]
 visible = false
@@ -768,12 +777,13 @@ vertical_alignment = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/NoExEmployeesSign" unique_id=1366338718]
 visible = false
 shape = SubResource("RectangleShape2D_j4vgv")
+disabled = true
 
 [node name="PlanterRight2" type="StaticBody2D" parent="Props" unique_id=593902122]
 position = Vector2(905, 237)
 script = ExtResource("1_627xb")
 npc_name = ""
-dialogue_lines = Array[String](["More corporate shrubs."])
+dialogue_lines = Array[String](["Shrubs on a quarterly pruning subscription."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/PlanterRight2" unique_id=1736740789]
 visible = false
@@ -817,7 +827,7 @@ shape = SubResource("RectangleShape2D_igkey")
 position = Vector2(750, 237)
 script = ExtResource("1_627xb")
 npc_name = ""
-dialogue_lines = Array[String](["More corporate shrubs."])
+dialogue_lines = Array[String](["Shrubs on a quarterly pruning subscription."])
 
 [node name="Placeholder" type="ColorRect" parent="Props/PlanterRight3" unique_id=2021430815]
 visible = false
@@ -850,8 +860,8 @@ scale = Vector2(3, 3)
 texture = ExtResource("12_bush")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlanterRight3" unique_id=78158066]
-position = Vector2(60, 0)
-shape = SubResource("RectangleShape2D_igkey")
+position = Vector2(26, 0)
+shape = SubResource("RectangleShape2D_planter_r3")
 
 [node name="SecurityBooth" type="StaticBody2D" parent="Props" unique_id=943893227]
 position = Vector2(817.9, 274.3)
@@ -956,9 +966,11 @@ scale = Vector2(3, 3)
 texture = ExtResource("12_bush")
 
 [node name="RevolvingDoor" parent="." unique_id=1001734089 instance=ExtResource("2_3hn4u")]
+z_index = -1
 position = Vector2(576, 175.9)
 target_scene = "res://scenes/Rooms/Lobby.tscn"
 target_spawn_id = "from_outside"
+display_name = "B.A.S.I.C. Tower"
 
 [node name="CollisionShape2D" parent="RevolvingDoor" index="0" unique_id=667905612]
 shape = SubResource("RectangleShape2D_f7sod")
@@ -972,25 +984,25 @@ texture = ExtResource("6_7b6eg")
 position = Vector2(576, 233.3)
 fight_texture = ExtResource("10_sec")
 fight_hurt_texture = ExtResource("11_sec_hurt")
-max_hp = 80
+max_hp = 60
 attack_damage = 10
 is_tutorial_fight = true
 personality_style = "guard"
-attacks = Array[String](["tutorial_cone", "flashlight_sweep", "spinning_baton", "baton_sweep", "spinning_baton+baton_sweep"])
-attack_banter = Array[String](["BLUE = FREEZE. ORANGE = MOVE. Learn it, rookie!", "Hold still! Checking the perimeter!", "Standard-issue baton spin!", "Watch the lane—SWEEP INCOMING!", "Double shift! Spin AND sweep!"])
+attacks = Array[String](["tutorial_cone", "baton_sweep", "spinning_baton+baton_sweep", "flashlight_sweep", "spinning_baton"])
+attack_banter = Array[String](["CYAN = FREEZE. ORANGE = MOVE. Learn it, rookie!", "Watch the lane - SWEEP INCOMING!", "Double shift! Spin AND sweep!", "Hold still! Checking the perimeter!", "Standard-issue baton spin!"])
 pre_fight_dialogue = Array[String](["Hold it! Building's closed to ex-employees!"])
 starter_dialogue = Array[String](["Whoa, whoa, whoa. You don't work here anymore, pal.", "Badge, please. ...That's a cardboard box."])
-slap_story_dialogue = Array[String](["Security Guard: Ow! Look, I'm just following the memo! | You: Memo? I co-founded B.A.S.I.C. in a garage! | Security Guard: Tell that to the new board—they scrubbed your keycard this morning!", "Security Guard: Ever since they kicked you out, they've been locking every floor behind weird corporate hoops! | You: Good. Then you won't mind me taking the stairs."])
+slap_story_dialogue = Array[String](["Security Guard: Ow! Look, I'm just following the memo! | You: Memo? I co-founded B.A.S.I.C. in a garage! | Security Guard: Tell that to the new board - they scrubbed your keycard this morning!", "Security Guard: Ever since they kicked you out, they've been locking every floor behind weird corporate hoops! | You: Good. Then you won't mind me taking the stairs."])
 hit_cap_dialogue = Array[String](["Security Guard: Ha! Caught you slipping! Stay behind the yellow line!"])
 mid_fight_banter = Array[String](["I've been trained for this! (He hasn't.)", "Not the face!"])
 low_hp_dialogue = Array[String](["Okay, ow! Not the face! I'm on break anyway!"])
-talk_responses = Array[String](["You: You let me into this building every morning for three years, Carl! | Security Guard: D-Don't use my first name! Orders are orders!", "You: They didn't even tell you why they revoked my badge, did they? | Security Guard: Memo just said 'Code Red: Unapproved Common Sense.'", "You: Step aside, man—your donut's getting cold in the booth. | Security Guard: My donut is strictly off-the-record! Stay back!"])
+talk_responses = Array[String](["You: You let me into this building every morning for three years, Carl! | Security Guard: D-Don't use my first name! Orders are orders!", "You: They didn't even tell you why they revoked my badge, did they? | Security Guard: Memo just said 'Code Red: Unapproved Common Sense.'", "You: Step aside, man - your donut's getting cold in the booth. | Security Guard: My donut is strictly off-the-record! Stay back!"])
 safe_talk_labels = Array[String](["You know me, Carl!", "Why did they lock me out?", "Your donut is getting cold."])
 spicy_talk_labels = Array[String](["Gas-station flashlight?", "Skipping leg day?", "Your name isn't even on the memo!"])
-spicy_talk_responses = Array[String](["You: Is that a regulation flashlight or did HR buy it at a gas station?! | Security Guard: IT'S TACTICAL GRADE! HOLD STILL!", "You: Step aside and I won't tell HR you're skipping leg day! | Security Guard: MY UNIFORM IS REGULATION! WATCH THE BATON!", "You: You're guarding a lobby for suits who didn't even put your name on the memo! | Security Guard: HEY—I'M EMPLOYEE OF THE MONTH! INCOMING!"])
-defeat_dialogue = Array[String](["Fine! Go in! I'm on break anyway."])
-defeat_dialogue_spicy = Array[String](["Okay, okay, lay off the flashlight jokes! Go in—I'm on break!"])
-coffee_reaction = "Wait, where'd you get coffee? The lobby machine's been broken for months!"
+spicy_talk_responses = Array[String](["You: Is that a regulation flashlight or did HR buy it at a gas station?! | Security Guard: IT'S TACTICAL GRADE! HOLD STILL!", "You: Step aside and I won't tell HR you're skipping leg day! | Security Guard: MY UNIFORM IS REGULATION! WATCH THE BATON!", "You: You're guarding a lobby for suits who didn't even put your name on the memo! | Security Guard: HEY - I'M EMPLOYEE OF THE MONTH! INCOMING!"])
+defeat_dialogue = Array[String](["Fine! Go in! I'm on break anyway. Grab my baton off the ground if you want."])
+defeat_dialogue_spicy = Array[String](["Okay, okay, lay off the flashlight jokes! Go in - I'm on break! Take my baton off the ground."])
+coffee_reaction = ""
 player_loss_dialogue = Array[String](["And STAY out!"])
 drops = Array[String](["baton"])
 drop_offset = Vector2(0, 0)

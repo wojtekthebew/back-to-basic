@@ -52,27 +52,38 @@ size = Vector2(4, 381)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p8gv5"]
 size = Vector2(92, 4)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cubicle_desk"]
+size = Vector2(34, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_intern_tripwire"]
+size = Vector2(45, 556)
+
 [node name="OfficeCubicles" type="Node2D" unique_id=980430730]
+y_sort_enabled = true
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1867812846]
+z_index = -3
 offset_right = 40.0
 offset_bottom = 40.0
 scale = Vector2(28.781786, 13.401809)
 color = Color(0.3180198, 0.31801978, 0.31801975, 1)
 
 [node name="Tile1348" type="Sprite2D" parent="." unique_id=56943593]
+z_index = -3
 modulate = Color(1, 1, 1, 0.29411766)
 position = Vector2(578.50006, 148.5)
 scale = Vector2(34.906254, 8.34375)
 texture = ExtResource("1_7enss")
 
 [node name="Tile1349" type="Sprite2D" parent="." unique_id=36867910]
+z_index = -3
 modulate = Color(1, 1, 1, 0.29411766)
 position = Vector2(580.5, 409)
 scale = Vector2(34.906254, 8.4375)
 texture = ExtResource("1_7enss")
 
 [node name="Wall4" type="ColorRect" parent="." unique_id=1995013927]
+z_index = -2
 offset_left = 1.0
 offset_top = -26.0
 offset_right = 418.00006
@@ -81,6 +92,7 @@ scale = Vector2(2.76, 0.57)
 color = Color(0.3647059, 0.44705883, 0.45882353, 1)
 
 [node name="Wall7" type="ColorRect" parent="." unique_id=2118427347]
+z_index = -2
 offset_left = 1.0
 offset_top = -15.0
 offset_right = 418.0
@@ -89,6 +101,7 @@ scale = Vector2(2.76, 0.57)
 color = Color(1, 1, 1, 0.16862746)
 
 [node name="Wall3" type="ColorRect" parent="." unique_id=2022262434]
+z_index = -2
 offset_left = 1132.0
 offset_top = -17.000002
 offset_right = 1549.0
@@ -97,6 +110,7 @@ scale = Vector2(0.049, 18.079996)
 color = Color(0.3647059, 0.44705883, 0.45882353, 1)
 
 [node name="Wall5" type="ColorRect" parent="." unique_id=632049079]
+z_index = -2
 offset_left = 1.0
 offset_top = 533.0
 offset_right = 418.00006
@@ -105,6 +119,7 @@ scale = Vector2(2.76, 0.57)
 color = Color(0.3647059, 0.44705883, 0.45882353, 1)
 
 [node name="Wall6" type="ColorRect" parent="." unique_id=736977533]
+z_index = -2
 offset_left = 2.0000005
 offset_top = -23.999998
 offset_right = 419.0
@@ -146,18 +161,19 @@ fight_texture = ExtResource("8_intern")
 fight_hurt_texture = ExtResource("9_intern_hurt")
 max_hp = 80
 personality_style = "intern"
-attacks = Array[String](["blame_game", "paper_jam", "coffee_orders", "blame_game+paper_pile"])
-attack_banter = Array[String](["DON'T BLAME ME! PICK A SAFE SPOT!", "THE PRINTER IS JAMMED AGAIN!", "ORDER UP! WHO WANTED OAT MILK?!", "IT'S NOT MY FAULT AND IT'S NOT MY PAPER!"])
+attacks = Array[String](["blame_game", "paper_jam", "blame_game+paper_pile", "coffee_orders"])
+attack_banter = Array[String](["DON'T BLAME ME! PICK A SAFE SPOT!", "THE PRINTER IS JAMMED AGAIN!", "IT'S NOT MY FAULT AND IT'S NOT MY PAPER!", "ORDER UP! WHO WANTED OAT MILK?!"])
 starter_dialogue = Array[String](["Hey you!", "You can't be here!"])
-slap_story_dialogue = Array[String](["Intern Sara: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern Sara: Yeah well, the new execs replaced equity with 'experience'!", "Intern Sara: The Manager's been screaming for her oat latte all morning—nobody else will even go near her office! | You: What could she be guarding in there that's worth all that yelling?"])
+slap_story_dialogue = Array[String](["Intern Sara: Ow! Look, I'm just trying to survive my unpaid internship! | You: Unpaid? We promised everyone equity back when we started! | Intern Sara: Yeah well, the new execs replaced equity with 'experience'!", "Intern Sara: The Manager's been screaming for her oat latte all morning - nobody else will even go near her office! | You: What could she be guarding in there that's worth all that yelling?"])
 hit_cap_dialogue = Array[String](["Intern Sara: Ugh, stop getting hit and let me finish these coffee orders!"])
-talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern Sara: Pay?! They said 'founder proximity' counts as compensation!", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern Sara: Wait—you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern Sara: I can't! If I miss the Manager's oat latte run, I'm dead!"])
+talk_responses = Array[String](["You: Seriously, how much are they even paying you for this? | Intern Sara: Pay?! They said 'founder proximity' counts as compensation!", "You: I'm one of the founders, and I'm telling you that's a scam. | Intern Sara: Wait - you're the guy they scrubbed from the 'About Us' page?!", "You: Take a break. You look like you haven't slept since Tuesday. | Intern Sara: I can't! If I miss the Manager's oat latte run, I'm dead!"])
 safe_talk_labels = Array[String](["Are they even paying you?", "They erased me from About Us.", "Take a breather, Sara."])
 spicy_talk_labels = Array[String](["'Founder proximity' is a scam.", "Doing exec coffee runs?", "That printer is winning."])
 spicy_talk_responses = Array[String](["You: 'Founder proximity' isn't legal tender, Sara! They're exploiting you! | Intern Sara: I NEED THE LINKEDIN ENDORSEMENT, OKAY?!", "You: Four years of college just to fetch oat lattes for middle management? | Intern Sara: IT BUILDS CHARACTER!! DON'T LOOK AT ME!!", "You: Even the jammed printer has better boundaries than you right now! | Intern Sara: SHUT UP!! PC LOAD LETTER!!"])
 defeat_dialogue = Array[String](["Man, I'm not paid enough for this.", "I still have to rush up to the Manager's office without her coffee..."])
-defeat_dialogue_spicy = Array[String](["Fine!! YOU deal with her coffee order—I'm updating my resume!!"])
-coffee_reaction = "Wait—is that the breakroom pot?! Don't let the Manager see you with that!"
+defeat_dialogue_spicy = Array[String](["Fine!! YOU deal with her coffee order - I'm updating my resume!!"])
+coffee_reaction = "Wait - is that the breakroom pot?! Don't let the Manager see you with that!"
+player_loss_dialogue = Array[String](["Wait - I actually won?! HR didn't train me for this...", "Get up before the Manager sees you on the carpet!! I'm still getting blamed either way!"])
 
 [node name="Sprite2D" parent="Intern" index="0" unique_id=1610261413]
 position = Vector2(1.0000007, 3.0000043)
@@ -170,40 +186,48 @@ target_enemy = NodePath("..")
 walk_straight_to_target = true
 
 [node name="TripwireShape" parent="Intern/InternAmbush" index="0" unique_id=1696043443]
-position = Vector2(0, 71)
-scale = Vector2(2, 4.1200004)
+position = Vector2(0, 186)
+scale = Vector2(1, 1)
+shape = SubResource("RectangleShape2D_intern_tripwire")
 
 [node name="Point1" parent="Intern/InternAmbush/PathPoints" parent_id_path=PackedInt32Array(905653954, 197179124) index="0" unique_id=1328900311]
 position = Vector2(53, 293)
 
 [node name="OfficeDecor" type="Node2D" parent="." unique_id=1442001001]
+y_sort_enabled = true
 
 [node name="Table2" type="Sprite2D" parent="OfficeDecor" unique_id=1414692725]
+z_index = -1
 position = Vector2(159, 513)
 scale = Vector2(3.0937505, 1.3437504)
 texture = ExtResource("2_i2u12")
 
 [node name="Carpet0" type="Sprite2D" parent="OfficeDecor" unique_id=1442001002]
+z_index = -1
 position = Vector2(1000, 249)
 scale = Vector2(2, 2)
 texture = ExtResource("16_carpet_h")
 
 [node name="Carpet1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001003]
+z_index = -1
 position = Vector2(1064, 249)
 scale = Vector2(2, 2)
 texture = ExtResource("16_carpet_h")
 
 [node name="Window1" type="Sprite2D" parent="OfficeDecor" unique_id=1442001005]
+z_index = -1
 position = Vector2(356, 4.000002)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("11_window")
 
 [node name="Window2" type="Sprite2D" parent="OfficeDecor" unique_id=1442001006]
+z_index = -1
 position = Vector2(653.00006, 5.000002)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("11_window")
 
 [node name="Window3" type="Sprite2D" parent="OfficeDecor" unique_id=1442001007]
+z_index = -1
 position = Vector2(960.00006, 4.000002)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("11_window")
@@ -255,21 +279,25 @@ position = Vector2(3, 10.25)
 shape = SubResource("RectangleShape2D_printer")
 
 [node name="Carpet2" type="Sprite2D" parent="OfficeDecor" unique_id=393333592]
+z_index = -1
 position = Vector2(1115.5, 249)
 scale = Vector2(1.21875, 2)
 texture = ExtResource("16_carpet_h")
 
 [node name="Carpet3" type="Sprite2D" parent="OfficeDecor" unique_id=1147043906]
+z_index = -1
 position = Vector2(936, 249)
 scale = Vector2(2, 2)
 texture = ExtResource("16_carpet_h")
 
 [node name="Table3" type="Sprite2D" parent="OfficeDecor" unique_id=1371347799]
+z_index = -1
 position = Vector2(232, 513)
 scale = Vector2(3.0937505, 1.3437504)
 texture = ExtResource("2_i2u12")
 
 [node name="Table4" type="Sprite2D" parent="OfficeDecor" unique_id=1184702462]
+z_index = -1
 position = Vector2(306, 513)
 scale = Vector2(3.0937505, 1.3437504)
 texture = ExtResource("2_i2u12")
@@ -292,7 +320,7 @@ shape = SubResource("RectangleShape2D_printer")
 position = Vector2(309, 492)
 script = ExtResource("10_hint")
 npc_name = ""
-dialogue_lines = Array[String](["A normal and working printer. Finally one that isn't broken"])
+dialogue_lines = Array[String](["A working printer. Suspicious. Don't make eye contact or it'll jam."])
 
 [node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficePrinter3" unique_id=1285698016]
 scale = Vector2(2, 2)
@@ -303,6 +331,7 @@ position = Vector2(0, 9)
 shape = SubResource("RectangleShape2D_printer")
 
 [node name="Window4" type="Sprite2D" parent="OfficeDecor" unique_id=694368141]
+z_index = -1
 position = Vector2(90.00001, 5)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("11_window")
@@ -311,7 +340,7 @@ texture = ExtResource("11_window")
 position = Vector2(90, 502)
 script = ExtResource("10_hint")
 npc_name = ""
-dialogue_lines = Array[String](["Its a shredder. It shreds all documents."])
+dialogue_lines = Array[String](["Industrial shredder. Still warm. Smells like Q3 HR complaints."])
 
 [node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficeShredder" unique_id=1831323850]
 scale = Vector2(2, 2)
@@ -325,7 +354,7 @@ shape = SubResource("RectangleShape2D_printer")
 position = Vector2(226, 14)
 script = ExtResource("10_hint")
 npc_name = ""
-dialogue_lines = Array[String](["Its a vending machine.", "You try to buy something but you realize you have no moeny..."])
+dialogue_lines = Array[String](["7 bucks for sparkling water. Your severance doesn't cover the tap."])
 
 [node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficeShredder2" unique_id=10317258]
 scale = Vector2(2, 2)
@@ -336,8 +365,10 @@ position = Vector2(0, -0.5)
 shape = SubResource("RectangleShape2D_printer")
 
 [node name="Cubicles Placeholder" type="Node2D" parent="." unique_id=1605259507]
+y_sort_enabled = true
 
 [node name="Cubicle Placeholder" type="ColorRect" parent="Cubicles Placeholder" unique_id=1450903389]
+z_index = -2
 offset_left = 390.0
 offset_top = 60.0
 offset_right = 430.0
@@ -346,6 +377,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder2" type="ColorRect" parent="Cubicles Placeholder" unique_id=939466354]
+z_index = -2
 offset_left = 390.0
 offset_top = 155.0
 offset_right = 430.0
@@ -354,6 +386,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder3" type="ColorRect" parent="Cubicles Placeholder" unique_id=1886329057]
+z_index = -2
 offset_left = 390.0
 offset_top = 250.0
 offset_right = 430.0
@@ -362,6 +395,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder4" type="ColorRect" parent="Cubicles Placeholder" unique_id=287452678]
+z_index = -2
 offset_left = 390.0
 offset_top = 345.0
 offset_right = 430.0
@@ -370,6 +404,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder5" type="ColorRect" parent="Cubicles Placeholder" unique_id=558573048]
+z_index = -2
 offset_left = 530.0
 offset_top = 60.0
 offset_right = 570.0
@@ -378,6 +413,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder6" type="ColorRect" parent="Cubicles Placeholder" unique_id=1494362215]
+z_index = -2
 offset_left = 530.0
 offset_top = 155.0
 offset_right = 570.0
@@ -386,6 +422,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder7" type="ColorRect" parent="Cubicles Placeholder" unique_id=367029591]
+z_index = -2
 offset_left = 530.0
 offset_top = 250.0
 offset_right = 570.0
@@ -394,6 +431,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder8" type="ColorRect" parent="Cubicles Placeholder" unique_id=2116462585]
+z_index = -2
 offset_left = 530.0
 offset_top = 345.0
 offset_right = 570.0
@@ -402,6 +440,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder9" type="ColorRect" parent="Cubicles Placeholder" unique_id=1216750876]
+z_index = -2
 offset_left = 690.0
 offset_top = 60.0
 offset_right = 730.0
@@ -410,6 +449,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder10" type="ColorRect" parent="Cubicles Placeholder" unique_id=432530613]
+z_index = -2
 offset_left = 690.0
 offset_top = 155.0
 offset_right = 730.0
@@ -418,6 +458,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder11" type="ColorRect" parent="Cubicles Placeholder" unique_id=627422791]
+z_index = -2
 offset_left = 690.0
 offset_top = 250.0
 offset_right = 730.0
@@ -426,6 +467,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder12" type="ColorRect" parent="Cubicles Placeholder" unique_id=1225818674]
+z_index = -2
 offset_left = 690.0
 offset_top = 345.0
 offset_right = 730.0
@@ -434,6 +476,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder13" type="ColorRect" parent="Cubicles Placeholder" unique_id=939091910]
+z_index = -2
 offset_left = 830.0
 offset_top = 60.0
 offset_right = 870.0
@@ -442,6 +485,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder14" type="ColorRect" parent="Cubicles Placeholder" unique_id=1307738339]
+z_index = -2
 offset_left = 830.0
 offset_top = 155.0
 offset_right = 870.0
@@ -450,6 +494,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder15" type="ColorRect" parent="Cubicles Placeholder" unique_id=1956469319]
+z_index = -2
 offset_left = 830.0
 offset_top = 250.0
 offset_right = 870.0
@@ -458,6 +503,7 @@ scale = Vector2(2.3, 2.3)
 color = Color(1, 1, 1, 0.6862745)
 
 [node name="Cubicle Placeholder16" type="ColorRect" parent="Cubicles Placeholder" unique_id=1864840636]
+z_index = -2
 offset_left = 830.0
 offset_top = 345.0
 offset_right = 870.0
@@ -564,6 +610,7 @@ position = Vector2(876, 437)
 shape = SubResource("RectangleShape2D_p8gv5")
 
 [node name="CubicleWallLines" type="Node2D" parent="Cubicles Placeholder" unique_id=1941474919]
+z_index = -1
 
 [node name="Line1_BackWall" type="ColorRect" parent="Cubicles Placeholder/CubicleWallLines" unique_id=1636433677]
 offset_left = 388.0
@@ -746,6 +793,11 @@ scale = Vector2(0.8110269, -1.0537342)
 skew = 0.0036901236
 texture = ExtResource("16_gbdq6")
 
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks" unique_id=1460001001]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks/DeskCollider" unique_id=1460001002]
+shape = SubResource("RectangleShape2D_cubicle_desk")
+
 [node name="CubicleDesks2" type="Sprite2D" parent="Cubicles Placeholder" unique_id=893764749]
 position = Vector2(410, 201)
 rotation = -1.5707964
@@ -758,6 +810,11 @@ rotation = -1.5980308
 scale = Vector2(0.8110269, -1.0537342)
 skew = 0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks2" unique_id=1460001003]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks2/DeskCollider" unique_id=1460001004]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="CubicleDesks3" type="Sprite2D" parent="Cubicles Placeholder" unique_id=331957169]
 position = Vector2(410, 296)
@@ -772,6 +829,11 @@ scale = Vector2(0.8110269, -1.0537342)
 skew = 0.0036901236
 texture = ExtResource("16_gbdq6")
 
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks3" unique_id=1460001005]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks3/DeskCollider" unique_id=1460001006]
+shape = SubResource("RectangleShape2D_cubicle_desk")
+
 [node name="CubicleDesks4" type="Sprite2D" parent="Cubicles Placeholder" unique_id=2052611771]
 position = Vector2(410.00003, 392)
 rotation = -1.5707964
@@ -784,6 +846,11 @@ rotation = -1.5980308
 scale = Vector2(0.8110269, -1.0537342)
 skew = 0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks4" unique_id=1460001007]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks4/DeskCollider" unique_id=1460001008]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="CubicleDesks5" type="Sprite2D" parent="Cubicles Placeholder" unique_id=282589372]
 position = Vector2(712.29486, 107.7358)
@@ -798,6 +865,11 @@ scale = Vector2(0.8110269, -1.0537342)
 skew = 0.0036901236
 texture = ExtResource("16_gbdq6")
 
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks5" unique_id=1460001009]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks5/DeskCollider" unique_id=1460001010]
+shape = SubResource("RectangleShape2D_cubicle_desk")
+
 [node name="CubicleDesks6" type="Sprite2D" parent="Cubicles Placeholder" unique_id=267368234]
 position = Vector2(712.2462, 201.19568)
 rotation = -1.5707964
@@ -810,6 +882,11 @@ rotation = -1.5980308
 scale = Vector2(0.8110269, -1.0537342)
 skew = 0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks6" unique_id=1460001011]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks6/DeskCollider" unique_id=1460001012]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="CubicleDesks7" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1894715484]
 position = Vector2(712.2462, 296.19568)
@@ -824,6 +901,11 @@ scale = Vector2(0.8110269, -1.0537342)
 skew = 0.0036901236
 texture = ExtResource("16_gbdq6")
 
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks7" unique_id=1460001013]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks7/DeskCollider" unique_id=1460001014]
+shape = SubResource("RectangleShape2D_cubicle_desk")
+
 [node name="CubicleDesks8" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1826348886]
 position = Vector2(712.2462, 392.19568)
 rotation = -1.5707964
@@ -837,109 +919,162 @@ scale = Vector2(0.8110269, -1.0537342)
 skew = 0.0036901236
 texture = ExtResource("16_gbdq6")
 
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks8" unique_id=1460001015]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks8/DeskCollider" unique_id=1460001016]
+shape = SubResource("RectangleShape2D_cubicle_desk")
+
 [node name="CubicleDesks9" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1586954749]
 position = Vector2(602, 107)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks9" unique_id=296192216]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks9" unique_id=1460001017]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks9/DeskCollider" unique_id=1460001018]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="CubicleDesks10" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1030617772]
 position = Vector2(602, 201)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks10" unique_id=2147051007]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks10" unique_id=1460001019]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks10/DeskCollider" unique_id=1460001020]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="CubicleDesks11" type="Sprite2D" parent="Cubicles Placeholder" unique_id=588237583]
 position = Vector2(602, 296)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks11" unique_id=1685628559]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks11" unique_id=1460001021]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks11/DeskCollider" unique_id=1460001022]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="CubicleDesks12" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1806141541]
 position = Vector2(602, 390)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks12" unique_id=784807140]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks12" unique_id=1460001023]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks12/DeskCollider" unique_id=1460001024]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="CubicleDesks13" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1618248705]
 position = Vector2(901.1829, 106.897995)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks13" unique_id=1075660115]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks13" unique_id=1460001025]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks13/DeskCollider" unique_id=1460001026]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="CubicleDesks14" type="Sprite2D" parent="Cubicles Placeholder" unique_id=952173805]
 position = Vector2(901.1829, 200.898)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks14" unique_id=672154117]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks14" unique_id=1460001027]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks14/DeskCollider" unique_id=1460001028]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="CubicleDesks15" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1602514935]
 position = Vector2(901.1829, 295.898)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks15" unique_id=761606983]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks15" unique_id=1460001029]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks15/DeskCollider" unique_id=1460001030]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="CubicleDesks16" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1842948470]
 position = Vector2(901.1829, 389.898)
 rotation = -1.5707964
-scale = Vector2(2.2949, -2.3978631)
+scale = Vector2(2.2949, 2.3978631)
 texture = ExtResource("15_v4sg4")
+flip_v = true
 
 [node name="PC" type="Sprite2D" parent="Cubicles Placeholder/CubicleDesks16" unique_id=1824505676]
-position = Vector2(2.029747, -1.2672272)
-rotation = -1.5980308
-scale = Vector2(0.8110269, -1.0537342)
-skew = 0.0036901236
+position = Vector2(2.029747, 1.2672272)
+rotation = 1.5980308
+scale = Vector2(0.8110269, 1.0537342)
+skew = -0.0036901236
 texture = ExtResource("16_gbdq6")
+
+[node name="DeskCollider" type="StaticBody2D" parent="Cubicles Placeholder/CubicleDesks16" unique_id=1460001031]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cubicles Placeholder/CubicleDesks16/DeskCollider" unique_id=1460001032]
+shape = SubResource("RectangleShape2D_cubicle_desk")
 
 [node name="OfficeChair" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1750486578]
 position = Vector2(562, 107.00001)
@@ -997,6 +1132,7 @@ scale = Vector2(-2.106297, 1.4284513)
 texture = ExtResource("17_cm67x")
 
 [node name="OfficeChair12" type="Sprite2D" parent="Cubicles Placeholder" unique_id=1370546440]
+z_index = -1
 position = Vector2(564.99994, 202.00002)
 scale = Vector2(2.049271, 1.4284512)
 texture = ExtResource("17_cm67x")
@@ -1017,6 +1153,7 @@ rotation = 3.1415927
 scale = Vector2(1, 3.04)
 target_scene = "uid://clocrvd6rc7ht"
 target_spawn_id = "from_cubicles"
+display_name = "Lobby Stairs"
 
 [node name="ColorRect" type="ColorRect" parent="Stairs" unique_id=1739572112]
 visible = false
@@ -1028,16 +1165,19 @@ scale = Vector2(0.52, 0.85526234)
 color = Color(0.59717613, 0.59717613, 0.5971761, 1)
 
 [node name="Door3" type="Sprite2D" parent="." unique_id=461489146]
+z_index = -1
 position = Vector2(13, 75)
 rotation = 1.5707964
 scale = Vector2(5.363781, 5.848611)
 texture = ExtResource("19_cp6aj")
 
 [node name="FUND office door" parent="." unique_id=193465185 instance=ExtResource("5_ihlaw")]
+z_index = -1
 position = Vector2(652, 538)
 scale = Vector2(3.36, 0.9200011)
 target_scene = "uid://dv4roy38ucofo"
 target_spawn_id = "marker1"
+display_name = "F.U.N.D. Office"
 required_item = "physical_bitcoin"
 locked_message = "F... U... N... D... Financial Unit of Nonstop Dividends. The door has a suspiciously coin-slot-shaped lock."
 
@@ -1082,59 +1222,51 @@ texture = ExtResource("20_teigh")
 
 [node name="CollisionShape2D" parent="BitCoin Guy" index="1" unique_id=671593013]
 position = Vector2(-5.3764243, 16.129013)
-scale = Vector2(0.747248, -0.49077392)
 
 [node name="RegularDude" parent="." unique_id=1108527326 instance=ExtResource("7_s6u8t")]
 position = Vector2(569.00006, 192.00002)
 scale = Vector2(0.372, 0.372)
-dialogue_lines = Array[String](["Man I HATE work.", "I wish I can be home with my cats..."])
+dialogue_lines = Array[String](["Man, I HATE work.", "I wish I could be home with my cats... they don't schedule 4pm syncs."])
 
 [node name="Sprite2D" parent="RegularDude" index="0" unique_id=1249184647]
 position = Vector2(-2.4795532e-05, -2.670288e-05)
 scale = Vector2(4, 3.5)
 texture = ExtResource("22_ooc8j")
 
-[node name="CollisionShape2D" parent="RegularDude" index="1" unique_id=671593013]
-scale = Vector2(0.6840459, -0.5723504)
-
 [node name="RegularDude2" parent="." unique_id=2096225354 instance=ExtResource("7_s6u8t")]
 position = Vector2(335, 249)
 scale = Vector2(0.372, 0.372)
-dialogue_lines = Array[String](["The Manager locked herself in with Intern Sara until someone brings her an oat latte from the Coffee Machine."])
+dialogue_lines = Array[String](["The Manager is losing it in her office with Intern Sara until someone brings her an oat latte from the Coffee Machine."])
+sets_flag = "coffee_rumor_heard"
+after_flag = "manager_coffee_delivered"
+after_flag_lines = Array[String](["Wait, you actually got her the oat latte? And lived? Teach me your ways."])
 
 [node name="Sprite2D" parent="RegularDude2" index="0" unique_id=1249184647]
 position = Vector2(-0.000164073, -2.193451e-05)
 scale = Vector2(4, 3.5)
 texture = ExtResource("23_cp6aj")
 
-[node name="CollisionShape2D" parent="RegularDude2" index="1" unique_id=671593013]
-scale = Vector2(0.683122, -0.5715772)
-
 [node name="RegularDude3" parent="." unique_id=160411345 instance=ExtResource("7_s6u8t")]
 position = Vector2(540, 416)
 scale = Vector2(0.372, 0.372)
-dialogue_lines = Array[String](["Psst... the CEO stairs need a keycard nobody has anymore.", "I heard the Manager and the Accountant each have a piece of it..."])
+dialogue_lines = Array[String](["Psst... the C.E.O. stairs need a keycard nobody has anymore.", "I heard it's in three pieces between the Manager, Finance Guy, and this floor - and Finance Guy has a tape gun to patch it back together."])
+after_flag = "has_fixed_keycard"
+after_flag_lines = Array[String](["You taped the whole keycard back together?! Go kick the C.E.O. off his Zoom call."])
 
 [node name="Sprite2D" parent="RegularDude3" index="0" unique_id=1249184647]
 position = Vector2(0, -0.0001039505)
 scale = Vector2(-4, 3.5)
 texture = ExtResource("24_ahv0p")
 
-[node name="CollisionShape2D" parent="RegularDude3" index="1" unique_id=671593013]
-scale = Vector2(0.6778312, -0.56714725)
-
 [node name="RegularDude4" parent="." unique_id=1537277390 instance=ExtResource("7_s6u8t")]
 position = Vector2(751.00006, 107.00001)
 scale = Vector2(0.372, 0.372)
-dialogue_lines = Array[String](["Pro tip: grab a refill at the Coffee Machine before the execs—a Breakroom Thermos gives you 2 heals every fight!"])
+dialogue_lines = Array[String](["Pro tip: grab a refill at the Coffee Machine before the execs - a Breakroom Thermos gives you 2 heals every fight!"])
 
 [node name="Sprite2D" parent="RegularDude4" index="0" unique_id=1249184647]
 position = Vector2(0, -1.9073486e-06)
 scale = Vector2(-4, 3.5)
 texture = ExtResource("25_30eko")
-
-[node name="CollisionShape2D" parent="RegularDude4" index="1" unique_id=671593013]
-scale = Vector2(0.74384373, -0.6223719)
 
 [node name="Intern2" parent="." unique_id=1453001001 instance=ExtResource("17_intern2")]
 position = Vector2(205, 360)
@@ -1150,12 +1282,16 @@ position = Vector2(0, 3)
 texture = ExtResource("30_7enss")
 
 [node name="CEO Stairs" parent="." unique_id=1869397606 instance=ExtResource("5_ihlaw")]
+z_index = -1
 position = Vector2(1118, 246)
 scale = Vector2(1, 5.16)
 target_scene = "res://scenes/Rooms/CEORoom.tscn"
 target_spawn_id = "from_stairs"
+display_name = "C.E.O. Stairs"
 required_item = "fixed_keycard"
-locked_message = "The keycard reader blinks red: EXECUTIVE ACCESS ONLY. Your old badge is in three pieces... maybe if you stuck them back together."
+locked_message = "The keycard reader blinks red: EXECUTIVE ACCESS ONLY. Your old badge is in three pieces... maybe if you taped them back together."
+start_floor = 16
+end_floor = 30
 
 [node name="ColorRect" type="ColorRect" parent="CEO Stairs" unique_id=1834947508]
 visible = false
@@ -1183,11 +1319,13 @@ scale = Vector2(1.6494889, 7.864193)
 texture = ExtResource("19_cp6aj")
 
 [node name="Manager office door" parent="." unique_id=459327796 instance=ExtResource("5_ihlaw")]
+z_index = -1
 position = Vector2(1068, 13.999999)
 rotation = 3.1415927
 scale = Vector2(3.36, 0.9200011)
 target_scene = "res://scenes/Rooms/ManagerRoom.tscn"
 target_spawn_id = "from_cubicles"
+display_name = "M.G.M.T. Office"
 
 [node name="ManagerDoor" type="ColorRect" parent="Manager office door" unique_id=1793971755]
 visible = false
@@ -1235,6 +1373,80 @@ position = Vector2(56, 76)
 [node name="SaraLanyardScene" type="Node2D" parent="." unique_id=1455001001]
 script = ExtResource("40_saralanyard")
 sara_texture = ExtResource("6_30eko")
+
+[node name="DoorPlaques" type="Node2D" parent="."]
+
+[node name="StairsPlaque" type="ColorRect" parent="DoorPlaques"]
+offset_left = 18.0
+offset_top = 26.0
+offset_right = 76.0
+offset_bottom = 44.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="DoorPlaques/StairsPlaque"]
+layout_mode = 0
+offset_right = 58.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "STAIRS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FundPlaque" type="ColorRect" parent="DoorPlaques"]
+offset_left = 616.0
+offset_top = 512.0
+offset_right = 688.0
+offset_bottom = 530.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="DoorPlaques/FundPlaque"]
+layout_mode = 0
+offset_right = 72.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "F.U.N.D."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CEOPlaque" type="ColorRect" parent="DoorPlaques"]
+offset_left = 1072.0
+offset_top = 196.0
+offset_right = 1130.0
+offset_bottom = 214.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="DoorPlaques/CEOPlaque"]
+layout_mode = 0
+offset_right = 58.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "C.E.O."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ManagerPlaque" type="ColorRect" parent="DoorPlaques"]
+offset_left = 1028.0
+offset_top = 6.0
+offset_right = 1104.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.06, 0.07, 0.1, 0.92)
+
+[node name="Label" type="Label" parent="DoorPlaques/ManagerPlaque"]
+layout_mode = 0
+offset_right = 76.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "M.G.M.T."
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [editable path="CoffeeStation"]
 [editable path="Intern"]

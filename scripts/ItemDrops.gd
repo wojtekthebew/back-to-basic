@@ -44,6 +44,7 @@ static func spawn_drop(parent: Node, origin: Vector2, land_pos: Vector2, unique_
 	# Deferred so this is safe to call from _ready() while the room is still being built
 	var place := func() -> void:
 		if not is_instance_valid(parent):
+			pickup.queue_free()
 			return
 		parent.add_child(pickup)
 		pickup.global_position = land_pos

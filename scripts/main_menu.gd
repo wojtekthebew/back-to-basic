@@ -11,51 +11,99 @@ extends Control
 
 @onready var options_panel: PanelContainer = $Center/OptionsPanel
 @onready var volume_slider: HSlider = $Center/OptionsPanel/Margin/VBox/VolumeRow/VolumeSlider
+@onready var sfx_slider: HSlider = $Center/OptionsPanel/Margin/VBox/SFXRow/SFXSlider
 @onready var fullscreen_check: CheckButton = $Center/OptionsPanel/Margin/VBox/FullscreenCheck
 @onready var back_button: Button = $Center/OptionsPanel/Margin/VBox/BackButton
+@onready var volume_pct: Label = get_node_or_null("Center/OptionsPanel/Margin/VBox/VolumeRow/VolumePct")
+@onready var sfx_pct: Label = get_node_or_null("Center/OptionsPanel/Margin/VBox/SFXRow/SFXPct")
+
+var starting: bool = false
+var _user_interacted: bool = false
 
 func _ready() -> void:
 	start_button.pressed.connect(_on_start)
 	options_button.pressed.connect(_on_options)
 	quit_button.pressed.connect(_on_quit)
 	back_button.pressed.connect(_on_back)
-	volume_slider.value_changed.connect(_on_volume_changed)
+	GameState.wire_ui_sfx(start_button)
+	GameState.wire_ui_sfx(options_button)
+	GameState.wire_ui_sfx(quit_button)
+	GameState.wire_ui_sfx(back_button)
+	volume_slider.value_changed.connect(_on_music_volume_changed)
+	sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 
-	# Show current settings
-	volume_slider.value = db_to_linear(AudioServer.get_bus_volume_db(0)) * 100.0
-	fullscreen_check.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	_sync_options_ui()
 
 	# Quit does nothing in a web build, so hide it there
 	quit_button.visible = not OS.has_feature("web")
 
 	options_panel.visible = false
 	start_button.disabled = true
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.4, false).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	start_button.disabled = false
-	start_button.grab_focus()
+	if not _user_interacted and main_buttons.visible:
+		GameState.suppress_ui_sfx_for(90)
+		start_button.grab_focus()
+
+func _sync_options_ui() -> void:
+	GameState.sync_fullscreen_from_display()
+	volume_slider.set_value_no_signal(GameState.music_volume)
+	sfx_slider.set_value_no_signal(GameState.sfx_volume)
+	fullscreen_check.set_pressed_no_signal(GameState.is_fullscreen)
+	if volume_pct:
+		volume_pct.text = "%d%%" % roundi(GameState.music_volume)
+	if sfx_pct:
+		sfx_pct.text = "%d%%" % roundi(GameState.sfx_volume)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey or event is InputEventMouseButton:
+		if event.is_pressed():
+			_user_interacted = true
+	if options_panel.visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_back()
 
 func _on_start() -> void:
+	_user_interacted = true
+	if starting:
+		return
+	starting = true
 	GameState.reset()
-	get_tree().change_scene_to_file(start_scene)
+	var err := get_tree().change_scene_to_file(start_scene)
+	if err != OK:
+		push_error("MainMenu: failed to load %s (%d)" % [start_scene, err])
+		starting = false
 
 func _on_options() -> void:
+	_user_interacted = true
+	_sync_options_ui()
 	main_buttons.visible = false
 	options_panel.visible = true
+	GameState.suppress_ui_sfx_for(90)
 	volume_slider.grab_focus()
 
 func _on_back() -> void:
+	_user_interacted = true
 	options_panel.visible = false
 	main_buttons.visible = true
+	GameState.suppress_ui_sfx_for(90)
 	options_button.grab_focus()
 
 func _on_quit() -> void:
 	get_tree().quit()
 
-func _on_volume_changed(value: float) -> void:
-	# Bus 0 = Master. 0 on the slider = silent.
-	AudioServer.set_bus_volume_db(0, linear_to_db(max(value / 100.0, 0.0001)))
-	AudioServer.set_bus_mute(0, value <= 0.0)
+func _on_music_volume_changed(value: float) -> void:
+	GameState.set_music_volume(value)
+	if volume_pct:
+		volume_pct.text = "%d%%" % roundi(GameState.music_volume)
+
+func _on_sfx_volume_changed(value: float) -> void:
+	GameState.set_sfx_volume(value, true)
+	if sfx_pct:
+		sfx_pct.text = "%d%%" % roundi(GameState.sfx_volume)
 
 func _on_fullscreen_toggled(on: bool) -> void:
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+	GameState.set_fullscreen(on)

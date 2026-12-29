@@ -5,6 +5,7 @@ extends Control
 const BossAttacks = preload("res://scripts/BossAttacks.gd")
 const FX = preload("res://scripts/BossFX.gd")
 const BossPresentation = preload("res://scripts/BossPresentation.gd")
+const DodgeArena = preload("res://scripts/DodgeArena.gd")
 
 const MOVES: Array[String] = [
 	"tutorial_cone",
@@ -53,13 +54,13 @@ const MOVES: Array[String] = [
 # Which character uses which attack (copied from the room scenes' EnemyNPC settings).
 # "a+b" = the game plays a, then b, in the same turn. Update this if a boss's attacks change.
 const GROUPS: Array = [
-	{"name": "Security Guard (Outside)", "boss": "security", "style": "guard", "moves": ["tutorial_cone", "flashlight_sweep", "spinning_baton", "baton_sweep", "spinning_baton+baton_sweep"]},
+	{"name": "Security Guard (Outside)", "boss": "security", "style": "guard", "moves": ["tutorial_cone", "baton_sweep", "spinning_baton+baton_sweep", "flashlight_sweep", "spinning_baton"]},
 	{"name": "Hallway Janitor (Lobby)", "boss": "janitor", "style": "default", "moves": ["janitor_wipe"]},
-	{"name": "Intern Sara (Cubicles)", "boss": "intern1", "style": "intern", "moves": ["blame_game", "paper_jam", "coffee_orders", "blame_game+paper_pile"]},
+	{"name": "Intern Sara (Cubicles)", "boss": "intern1", "style": "intern", "moves": ["blame_game", "paper_jam", "blame_game+paper_pile", "coffee_orders"]},
 	{"name": "Intern Sam", "boss": "intern2", "style": "intern", "moves": ["paper_pile"]},
-	{"name": "Manager", "boss": "manager", "style": "manager", "moves": ["calendar_blocks", "coffee_orders", "scope_creep", "rush_orders", "double_booked", "P2: calendar_blocks+rush_orders", "P2: scope_creep", "P2: double_booked+coffee_orders", "P2: micromanage_shrink", "P2: office_maze"]},
-	{"name": "Accountant (Fund Office)", "boss": "finance", "style": "finance", "moves": ["stock_line", "bear_and_bull", "market_crash", "bear_and_bull+spreadsheet_rain", "P2: margin_call", "P2: insider_trading", "P2: audit_waves", "P2: spreadsheet_rain+audit_waves", "P2: candlestick_waves+insider_trading"]},
-	{"name": "C.E.O.", "boss": "CEO", "style": "ceo", "moves": ["hotel_wifi", "mute_all", "round_of_layoffs", "P2: screen_share_crop", "P2: cursor_drag", "P2: ceo_synergy", "P2: double_infinity", "P3: executive_review"]},
+	{"name": "Manager", "boss": "manager", "style": "manager", "moves": ["calendar_blocks", "coffee_orders", "scope_creep", "rush_orders", "double_booked", "P2: micromanage_shrink", "P2: office_maze", "P2: calendar_blocks+rush_orders", "P2: scope_creep", "P2: double_booked+coffee_orders"]},
+	{"name": "Accountant (Fund Office)", "boss": "finance", "style": "finance", "moves": ["stock_line", "bear_and_bull", "market_crash", "bear_and_bull+spreadsheet_rain", "P2: margin_call", "P2: candlestick_waves+insider_trading", "P2: audit_waves", "P2: insider_trading", "P2: spreadsheet_rain+audit_waves"]},
+	{"name": "C.E.O.", "boss": "CEO", "style": "ceo", "moves": ["hotel_wifi", "mute_all", "round_of_layoffs", "P2: ceo_synergy", "P2: double_infinity", "P2: screen_share_crop", "P2: cursor_drag", "P3: executive_review"]},
 ]
 
 # Talk modes from the real battle: Safe talk = debuffed next turn, Spicy talk = 1.28x speed.
@@ -91,7 +92,11 @@ var run_token: int = 0
 var color_bullets: Array[Area2D] = []
 var box_sides: Dictionary = {"left": true, "right": true, "top": true, "bottom": true}
 var no_box_mode: bool = false
+signal _box_tween_resolved(id: int)
 var box_tween: Tween = null
+var _box_tween_id: int = 0
+var _shake_tween: Tween = null
+var box_home_center: Vector2 = Vector2(0.0, BOX_CENTER_Y)
 var talk_mode: int = TalkMode.NORMAL
 var mode_select: OptionButton = null
 var running_move_token: int = -1 # run_token of the move whose script is still playing, -1 = none
@@ -207,65 +212,22 @@ func _on_stop() -> void:
 
 func _physics_process(delta: float) -> void:
 	box_bullets.position = dodge_box.position
-	if invuln_timer > 0.0:
-		invuln_timer -= delta
-		soul_player.modulate.a = 0.4 if fmod(invuln_timer, 0.12) > 0.06 else 1.0
-	else:
-		soul_player.modulate.a = 1.0
-
-	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	soul_player.velocity = dir * SOUL_SPEED
-	soul_player.move_and_slide()
+	invuln_timer = DodgeArena.step_soul(soul_player, invuln_timer, delta, SOUL_SPEED, 0.4)
 	_clamp_soul()
-	_update_soul_anim(dir)
-
-	var i := color_bullets.size() - 1
-	while i >= 0:
-		var b: Area2D = color_bullets[i]
-		if not is_instance_valid(b):
-			color_bullets.remove_at(i)
-		elif b.monitoring and b.overlaps_body(soul_player) and is_bullet_hit_valid(b):
-			damage_player(enemy_data.get("damage", 15))
-		i -= 1
+	_update_soul_anim(Input.get_vector("move_left", "move_right", "move_up", "move_down"))
+	DodgeArena.check_color_bullets(color_bullets, soul_player, enemy_data.get("damage", 15), self)
 
 func _update_soul_anim(dir: Vector2) -> void:
-	var anim := soul_player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
-	if not anim or not anim.sprite_frames:
-		return
-	if dir != Vector2.ZERO:
-		if absf(dir.x) > absf(dir.y):
-			soul_facing = Vector2.RIGHT if dir.x > 0.0 else Vector2.LEFT
-		else:
-			soul_facing = Vector2.DOWN if dir.y > 0.0 else Vector2.UP
-	var suffix: String = "side"
-	if soul_facing == Vector2.UP:
-		suffix = "up"
-	elif soul_facing == Vector2.DOWN:
-		suffix = "down"
-	var anim_name: String = ("walk_" if dir != Vector2.ZERO else "idle_") + suffix
-	anim.flip_h = soul_facing == Vector2.RIGHT # side frames face left
-	if anim.sprite_frames.has_animation(anim_name) and (anim.animation != anim_name or not anim.is_playing()):
-		anim.play(anim_name)
+	soul_facing = DodgeArena.update_soul_anim(soul_player, dir, soul_facing)
 
 func register_color_bullet(area: Area2D) -> void:
 	color_bullets.append(area)
 
 func is_bullet_hit_valid(bullet: Area2D) -> bool:
-	var mode: String = str(bullet.get_meta("color_mode", "red"))
-	if mode == "cyan":
-		return soul_player.velocity.length() > 12.0
-	if mode == "orange":
-		return soul_player.velocity.length() <= 12.0
-	return true
+	return DodgeArena.is_bullet_hit_valid(bullet, soul_player)
 
 func shake_box(strength: float = 5.0, duration: float = 0.14) -> void:
-	var orig := position
-	var tw := create_tween()
-	var step := duration / 4.0
-	tw.tween_property(self, "position", orig + Vector2(strength, -strength * 0.5), step)
-	tw.tween_property(self, "position", orig + Vector2(-strength, strength * 0.5), step)
-	tw.tween_property(self, "position", orig + Vector2(strength * 0.5, 0.0), step)
-	tw.tween_property(self, "position", orig, step)
+	_shake_tween = DodgeArena.shake_target(self, _shake_tween, strength, duration)
 
 func box_to_view(local_pos: Vector2) -> Vector2:
 	return dodge_box.position + local_pos
@@ -274,22 +236,7 @@ func view_to_box(view_pos: Vector2) -> Vector2:
 	return view_pos - dodge_box.position
 
 func _clamp_soul() -> void:
-	var vp := get_viewport_rect().size
-	var pos := soul_player.position
-	pos.x = clampf(pos.x, 290.0 + SOUL_RADIUS, vp.x - SOUL_RADIUS - 8.0)
-	pos.y = clampf(pos.y, 64.0 + SOUL_RADIUS, vp.y - 24.0 - SOUL_RADIUS)
-	if not no_box_mode:
-		var bx := dodge_box.position
-		var bsz := dodge_box.size
-		if box_sides.get("left", true):
-			pos.x = maxf(pos.x, bx.x + SOUL_RADIUS)
-		if box_sides.get("right", true):
-			pos.x = minf(pos.x, bx.x + bsz.x - SOUL_RADIUS)
-		if box_sides.get("top", true):
-			pos.y = maxf(pos.y, bx.y + SOUL_RADIUS)
-		if box_sides.get("bottom", true):
-			pos.y = minf(pos.y, bx.y + bsz.y - SOUL_RADIUS)
-	soul_player.position = pos
+	DodgeArena.clamp_soul(soul_player, get_viewport_rect().size, dodge_box, no_box_mode, box_sides, SOUL_RADIUS, 290.0)
 
 func set_no_box_mode(enabled: bool) -> void:
 	no_box_mode = enabled
@@ -356,9 +303,13 @@ func _box_top() -> float:
 	var h: float = size.y if size.y > 0.0 else 648.0
 	return h + BOX_CENTER_Y - DEFAULT_BOX_SIZE.y * 0.5
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+	DodgeArena.cancel_box_tween(self)
+
 func _process(delta: float) -> void:
+	box_home_center = Vector2(0.0, BOX_CENTER_Y)
 	idle_time += delta
-	phase_2_box_open = no_box_mode
 	if enemy_top_sprite and enemy_top_sprite.visible:
 		BossPresentation.update_idle(self, idle_time)
 
@@ -415,7 +366,12 @@ func _execute_move(move_name: String, my_token: int) -> void:
 		await BossAttacks.run_pattern(self, parts[p_i].strip_edges(), debuffed, speed)
 		if p_i < parts.size() - 1 and not is_turn_ended():
 			_clear_bullets()
-			await get_tree().create_timer(0.22).timeout
+			if not phase_2_box_open:
+				await reset_dodge_box(0.22)
+				if my_token != run_token or is_turn_ended():
+					break
+			else:
+				await get_tree().create_timer(0.22).timeout
 	if running_move_token == my_token:
 		running_move_token = -1
 	if my_token != run_token:
@@ -435,35 +391,8 @@ func _execute_move(move_name: String, my_token: int) -> void:
 func set_dodge_box_size(target_size: Vector2, duration: float = 0.3) -> void:
 	await set_dodge_box(Vector2.ZERO, target_size, duration)
 
-func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float = 0.3) -> void:
-	if is_instance_valid(box_tween):
-		box_tween.kill()
-		box_tween = null
-	var half_w := target_size.x * 0.5
-	var half_h := target_size.y * 0.5
-	var target_l := center_offset.x - half_w
-	var target_r := center_offset.x + half_w
-	var target_t := BOX_CENTER_Y + center_offset.y - half_h
-	var target_b := BOX_CENTER_Y + center_offset.y + half_h
-	if duration <= 0.0:
-		dodge_box.offset_left = target_l
-		dodge_box.offset_right = target_r
-		dodge_box.offset_top = target_t
-		dodge_box.offset_bottom = target_b
-		box_bullets.position = dodge_box.position
-		_clamp_soul()
-		return
-	box_tween = create_tween().set_parallel(true)
-	box_tween.tween_property(dodge_box, "offset_left", target_l, duration)
-	box_tween.tween_property(dodge_box, "offset_right", target_r, duration)
-	box_tween.tween_property(dodge_box, "offset_top", target_t, duration)
-	box_tween.tween_property(dodge_box, "offset_bottom", target_b, duration)
-	box_tween.tween_method(func(_v: float):
-		box_bullets.position = dodge_box.position
-		_clamp_soul()
-	, 0.0, 1.0, duration)
-	await box_tween.finished
-	box_tween = null
+func set_dodge_box(center_offset: Vector2, target_size: Vector2, duration: float = 0.3, carry_soul: bool = false) -> void:
+	await DodgeArena.set_dodge_box(self, center_offset, target_size, duration, carry_soul)
 
 func reset_dodge_box(duration: float = 0.2) -> void:
 	set_no_box_mode(false)
@@ -482,11 +411,7 @@ func damage_player(_amount: int) -> void:
 	_update_status("HIT!  |  Total Hits: %d" % hits_taken)
 
 func _clear_bullets() -> void:
-	color_bullets.clear()
-	for child in box_bullets.get_children():
-		child.queue_free()
-	for child in arena_bullets.get_children():
-		child.queue_free()
+	DodgeArena.clear_bullets(color_bullets, box_bullets, arena_bullets)
 
 func _update_status(text: String) -> void:
 	status_label.text = text

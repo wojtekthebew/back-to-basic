@@ -32,23 +32,45 @@ var _dir: Vector2 = Vector2.RIGHT
 var _t: float = 0.0
 var _player_from: Vector2
 var _ride: Polygon2D # the splash of water under the player while being carried
+var _owns_cutscene: bool = false
+
+func _exit_tree() -> void:
+	if _owns_cutscene:
+		_owns_cutscene = false
+		GameState.in_cutscene = false
 
 func _ready() -> void:
-	var lost_to_janitor: bool = ("Janitor" in GameState.defeated_enemies) or ("janitor_ambush" in GameState.defeated_enemies)
-	if not lost_to_janitor or DONE_FLAG in GameState.collected_items:
+	var lost_to_janitor: bool = ("Janitor" in GameState.defeated_enemies) or GameState.has_event("janitor_ambush")
+	if not lost_to_janitor or GameState.has_flag(DONE_FLAG):
 		queue_free()
 		return
 	await get_tree().process_frame
-	await get_tree().create_timer(0.5).timeout # let the room fade in
+	if not is_inside_tree():
+		return
 	_player = get_tree().get_first_node_in_group("player") as CharacterBody2D
-	var janitor := get_node_or_null(janitor_path) as Node2D
 	if _player == null:
 		queue_free()
 		return
-	GameState.collected_items.append(DONE_FLAG)
 	_player.can_move = false
+	GameState.in_cutscene = true
+	_owns_cutscene = true
 	if _player.has_method("update_movement_visuals"):
 		_player.update_movement_visuals(Vector2.ZERO)
+
+	while GameState.is_transitioning:
+		await get_tree().process_frame
+		if not is_inside_tree() or not is_instance_valid(_player):
+			_owns_cutscene = false
+			GameState.in_cutscene = false
+			return
+	await get_tree().create_timer(0.15, false).timeout # let the room settle after fade-in
+	if not is_inside_tree() or not is_instance_valid(_player):
+		_owns_cutscene = false
+		GameState.in_cutscene = false
+		return
+
+	var janitor := get_node_or_null(janitor_path) as Node2D
+	GameState.set_flag(DONE_FLAG)
 	_player_sprite = _player.get_node_or_null("AnimatedSprite2D") as Node2D
 	if _player_sprite:
 		_sprite_home = _player_sprite.position
@@ -60,18 +82,30 @@ func _ready() -> void:
 		jt.tween_property(janitor, "scale", Vector2(0.9, 1.15), 0.18).set_trans(Tween.TRANS_QUAD)
 		jt.tween_property(janitor, "scale", Vector2(1.2, 0.8), 0.07)
 		jt.tween_property(janitor, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		await get_tree().create_timer(0.25).timeout
+		await get_tree().create_timer(0.25, false).timeout
+		if not is_inside_tree() or not is_instance_valid(_player):
+			_owns_cutscene = false
+			GameState.in_cutscene = false
+			return
 	_build(start)
 	_burst(start, 14, 0.5)
 	_ripple(start, 34.0)
 	_shake(3.0, 0.2)
 	_pop("*SPLOOOSH*", start + Vector2(-50, -60), Color(0.8, 0.96, 1.0))
-	await get_tree().create_timer(0.35).timeout
+	await get_tree().create_timer(0.35, false).timeout
+	if not is_inside_tree() or not is_instance_valid(_player):
+		_owns_cutscene = false
+		GameState.in_cutscene = false
+		return
 
 	# 2. One wave goes from him all the way to the Stairs and sweeps you along with it
 	_player_from = _player.global_position
 	_build_ride()
 	await _travel(push_target + Vector2(14, 6), carry_speed, true)
+	if not is_inside_tree() or not is_instance_valid(_player):
+		_owns_cutscene = false
+		GameState.in_cutscene = false
+		return
 
 	# 3. It crashes into the doorframe and drops you right at the Stairs
 	_burst(_front_pos, 16, 0.55)
@@ -143,6 +177,11 @@ func _build_ride() -> void:
 func _travel(to: Vector2, speed: float, carry: bool) -> void:
 	var total: float = maxf(_front_pos.distance_to(to), 1.0)
 	while _front_pos.distance_to(to) > 2.0:
+		if not is_inside_tree():
+			return
+		if get_tree().paused:
+			await get_tree().process_frame
+			continue
 		var dt: float = get_process_delta_time()
 		_t += dt
 		var step: Vector2 = _front_pos.move_toward(to, speed * dt) - _front_pos
@@ -204,7 +243,7 @@ func _burst(pos: Vector2, amount: int, power: float) -> void:
 	b.direction = Vector2.UP
 	b.position = pos
 	b.emitting = true
-	get_tree().create_timer(1.2).timeout.connect(b.queue_free)
+	get_tree().create_timer(1.2, false).timeout.connect(b.queue_free)
 
 # Expanding ring on the floor (grows by moving its points, so the line stays thin)
 func _ripple(pos: Vector2, radius: float, delay: float = 0.0) -> void:
@@ -277,8 +316,16 @@ func _finish() -> void:
 	tw.tween_property(_foam, "modulate:a", 0.0, 0.5)
 	if _ride:
 		tw.tween_property(_ride, "modulate:a", 0.0, 0.4)
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.6, false).timeout
+	if not is_inside_tree():
+		_owns_cutscene = false
+		GameState.in_cutscene = false
+		return
 	await DialogueBox.start_dialogue([{"speaker": "You", "text": "...Guess I'm taking the stairs."}], _player)
+	_owns_cutscene = false
+	GameState.in_cutscene = false
+	if DialogueBox.last_closed_by_force or not is_inside_tree():
+		return
 	if is_instance_valid(_player):
 		_player.can_move = true
 	queue_free()

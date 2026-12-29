@@ -22,7 +22,7 @@ static func apply_theme(battle: Control) -> void:
 		"finance":
 			border_color = Color(0.25, 0.9, 0.45)
 			right_title = "LIVE TICKER"
-			right_text = "BASIC  ▼ -42.0%\nHYPE   ▲ +900%\nCOFFEE ▲ +999%\nAUDIT  [LOCKED]"
+			right_text = "BASIC  v -42.0%\nHYPE   ^ +900%\nCOFFEE ^ +999%\nAUDIT  [LOCKED]"
 		"manager":
 			border_color = Color(0.95, 0.28, 0.28)
 			right_title = "CALENDAR (URGENT)"
@@ -38,7 +38,7 @@ static func apply_theme(battle: Control) -> void:
 			battle.banter_bubble.add_theme_stylebox_override("panel", bubble_sb)
 		"ceo":
 			border_color = Color(0.32, 0.68, 1.0)
-			right_title = "ZOOM CALL  ● REC"
+			right_title = "ZOOM CALL  * REC"
 			right_text = "Participants (4):\n- C.E.O. (Beach)\n- Cardboard (Desk)\n- HR (AFK)\n- You (Uninvited)"
 
 	var box_sb := StyleBoxFlat.new()
@@ -60,7 +60,7 @@ static func apply_theme(battle: Control) -> void:
 		battle.enemy_top_sprite.add_child(battle.muted_badge)
 	var ctrl_lbl: Label = battle.get_node_or_null("UndertaleView/LeftSidePanel/VBox/ControlsLabel")
 	if ctrl_lbl:
-		ctrl_lbl.text = "WASD: Dodge\nSPACE: Select / Next\nESC: Back"
+		ctrl_lbl.text = "WASD/Arrows: Dodge\nSpace/Enter: Select / Next\nESC: Pause / Back"
 
 static func update_side_status(battle: Control) -> void:
 	if not battle.left_side_status:
@@ -72,7 +72,7 @@ static func update_side_status(battle: Control) -> void:
 		tags.append("PHASE 3: FULL SCREEN" if battle.phase_2_box_open else "PHASE 3")
 	elif battle.current_phase == 2:
 		tags.append("PHASE 2: FULL SCREEN" if battle.phase_2_box_open else "PHASE 2")
-	if battle.use_slap_meter:
+	if battle.use_slap_meter and not battle.phase_2_box_open:
 		var meter_val: int = int(battle.get("slap_meter"))
 		tags.append("S.L.A.P.: READY!" if meter_val >= 100 else "S.L.A.P. METER: %d%%" % meter_val)
 		if GameState.has_baton:
@@ -155,7 +155,7 @@ static func show_banter_and_wait(battle: Control, text: String) -> void:
 	battle.enemy_top_sprite.pivot_offset = Vector2(battle.enemy_top_sprite.size.x * 0.5, battle.enemy_top_sprite.size.y)
 	pop.tween_property(battle.enemy_top_sprite, "scale", Vector2(1.08, 0.94), 0.08)
 	pop.tween_property(battle.enemy_top_sprite, "scale", Vector2.ONE, 0.1)
-	await battle.get_tree().create_timer(type_dur + 0.68).timeout
+	await battle.get_tree().create_timer(type_dur + 0.60, false).timeout
 
 static func play_hit_effect(battle: Control, target: TextureRect) -> void:
 	var orig_pos := target.position
@@ -172,11 +172,15 @@ static func play_hit_effect(battle: Control, target: TextureRect) -> void:
 	shake.tween_property(target, "position:x", orig_pos.x, 0.05)
 	await shake.finished
 
+	if not is_instance_valid(battle) or not battle.is_inside_tree() or battle.battle_over or not is_instance_valid(target):
+		return
 	target.modulate = Color.WHITE
 	if battle.enemy_hp > 0 and normal_tex:
 		target.texture = normal_tex
 
 static func play_ceo_slap_payoff(battle: Control) -> void:
+	battle.undertale_view.visible = true
+	battle.pokemon_view.visible = false
 	# Freeze-frame impact + screen shake + pointer flying off
 	var hurt_tex: Texture2D = battle.enemy_data.get("fight_hurt_texture")
 	var top_hurt: Texture2D = battle.get_top_texture(true) if battle.has_method("get_top_texture") else hurt_tex
@@ -185,9 +189,11 @@ static func play_ceo_slap_payoff(battle: Control) -> void:
 	if hurt_tex:
 		battle.enemy_far_sprite.texture = hurt_tex
 	battle.enemy_top_sprite.modulate = Color(1.0, 0.35, 0.35)
-	await battle.get_tree().create_timer(0.12).timeout
-	if not is_instance_valid(battle):
+	await battle.get_tree().create_timer(0.12, false).timeout
+	if not is_instance_valid(battle) or not battle.is_inside_tree():
 		return
+	GameState.play_sfx_path("res://assets/audio/sfx/Slap.wav", -6.0)
+	GameState.play_sfx_path("res://assets/audio/sfx/Hit_Critical.wav", -7.0)
 	battle.position = Vector2.ZERO
 	var sh := battle.create_tween()
 	for _i in range(4):
@@ -205,7 +211,11 @@ static func play_ceo_slap_payoff(battle: Control) -> void:
 	fly.tween_property(ptr, "rotation", TAU * 2.5, 0.45)
 	fly.tween_property(ptr, "modulate:a", 0.0, 0.45)
 	await sh.finished
-	await battle.get_tree().create_timer(0.32).timeout
+	if not is_instance_valid(battle) or not battle.is_inside_tree():
+		if is_instance_valid(ptr):
+			ptr.queue_free()
+		return
+	await battle.get_tree().create_timer(0.32, false).timeout
 	if is_instance_valid(ptr):
 		ptr.queue_free()
 
@@ -300,15 +310,21 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 			_spawn_demo_tag(holder, Vector2(46.0, 18.0), "GREEN = SAFE", Color(0.35, 0.98, 0.5))
 			ptr.rotation = (g_b - g_a).angle()
 			var t := 0.0
-			while t < 0.55 and not battle.battle_over and is_instance_valid(holder):
+			while t < 0.55 and is_instance_valid(battle) and battle.is_inside_tree() and is_instance_valid(holder) and not battle.battle_over:
 				await battle.get_tree().physics_frame
+				if not is_instance_valid(battle) or not battle.is_inside_tree() or not is_instance_valid(holder) or battle.battle_over:
+					if is_instance_valid(holder): holder.queue_free()
+					return
 				t += battle.get_physics_process_delta_time()
 				var tip := g_a.lerp(g_b, minf(t / 0.55, 1.0))
 				green_line.set_point_position(1, tip)
 				ptr.position = tip
 
-			await battle.get_tree().create_timer(0.45).timeout
-			if not is_instance_valid(holder) or battle.battle_over:
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or not is_instance_valid(holder) or battle.battle_over:
+				if is_instance_valid(holder): holder.queue_free()
+				return
+			await battle.get_tree().create_timer(0.45, false).timeout
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or not is_instance_valid(holder) or battle.battle_over:
 				if is_instance_valid(holder): holder.queue_free()
 				return
 
@@ -322,14 +338,20 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 			_spawn_demo_tag(holder, Vector2(w * 0.58, h * 0.68), "RED = HURTS!", Color(1.0, 0.42, 0.42))
 			ptr.rotation = (r_b - r_a).angle()
 			t = 0.0
-			while t < 0.5 and not battle.battle_over and is_instance_valid(holder):
+			while t < 0.5 and is_instance_valid(battle) and battle.is_inside_tree() and is_instance_valid(holder) and not battle.battle_over:
 				await battle.get_tree().physics_frame
+				if not is_instance_valid(battle) or not battle.is_inside_tree() or not is_instance_valid(holder) or battle.battle_over:
+					if is_instance_valid(holder): holder.queue_free()
+					return
 				t += battle.get_physics_process_delta_time()
 				var tip := r_a.lerp(r_b, minf(t / 0.5, 1.0))
 				red_line.set_point_position(1, tip)
 				ptr.position = tip
 
-			await battle.get_tree().create_timer(0.75).timeout
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or not is_instance_valid(holder) or battle.battle_over:
+				if is_instance_valid(holder): holder.queue_free()
+				return
+			await battle.get_tree().create_timer(0.75, false).timeout
 			if is_instance_valid(holder):
 				holder.queue_free()
 
@@ -339,15 +361,15 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 			var w: float = box.size.x
 			var h: float = box.size.y
 			_spawn_demo_tag(holder, Vector2(28.0, 10.0), "MARGIN CALL: DODGE WALL SPIKES + CYAN/ORANGE!", Color(1.0, 0.95, 0.65), 13)
-			var arrow_lbl := _spawn_demo_tag(holder, Vector2(w * 0.5 - 14.0, h * 0.5 - 16.0), "→", Color(1.0, 0.85, 0.2), 28)
+			var arrow_lbl := _spawn_demo_tag(holder, Vector2(w * 0.5 - 14.0, h * 0.5 - 16.0), "->", Color(1.0, 0.85, 0.2), 28)
 			var wall_warn := ColorRect.new()
 			wall_warn.size = Vector2(22.0, h)
 			wall_warn.position = Vector2(w - 22.0, 0.0)
 			wall_warn.color = Color(1.0, 0.25, 0.25, 0.55)
 			wall_warn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			holder.add_child(wall_warn)
-			await battle.get_tree().create_timer(0.75).timeout
-			if not is_instance_valid(holder) or battle.battle_over:
+			await battle.get_tree().create_timer(0.75, false).timeout
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or not is_instance_valid(holder) or battle.battle_over:
 				if is_instance_valid(holder): holder.queue_free()
 				return
 			arrow_lbl.queue_free()
@@ -363,8 +385,8 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 			c_lbl.z_index = 23
 			var ctw := cyan_bar.create_tween()
 			ctw.tween_property(cyan_bar, "position:x", w + 10.0, 0.82)
-			await ctw.finished
-			if not is_instance_valid(holder) or battle.battle_over:
+			await battle.get_tree().create_timer(0.82, false).timeout
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or not is_instance_valid(holder) or battle.battle_over:
 				if is_instance_valid(holder): holder.queue_free()
 				return
 
@@ -378,19 +400,31 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 			o_lbl.z_index = 23
 			var otw := org_bar.create_tween()
 			otw.tween_property(org_bar, "position:x", -40.0, 0.82)
-			await otw.finished
+			await battle.get_tree().create_timer(0.82, false).timeout
 			if is_instance_valid(holder):
 				holder.queue_free()
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or battle.battle_over:
+				return
 
 		"demo_manager_p1":
 			var tag := _spawn_demo_tag(battle.undertale_view, battle.box_to_view(Vector2(65.0, -34.0)), "MY CALENDAR. MY MARGINS.", Color(1.0, 0.42, 0.42), 16)
 			await battle.set_dodge_box(Vector2(-95.0, -16.0), Vector2(270.0, 185.0), 0.35)
-			await battle.get_tree().create_timer(0.4).timeout
-			if not battle.battle_over:
-				await battle.set_dodge_box(Vector2(95.0, 16.0), Vector2(270.0, 185.0), 0.35)
-				await battle.get_tree().create_timer(0.35).timeout
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or battle.battle_over:
+				if is_instance_valid(tag): tag.queue_free()
+				return
+			await battle.get_tree().create_timer(0.4, false).timeout
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or battle.battle_over:
+				if is_instance_valid(tag): tag.queue_free()
+				return
+			await battle.set_dodge_box(Vector2(95.0, 16.0), Vector2(270.0, 185.0), 0.35)
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or battle.battle_over:
+				if is_instance_valid(tag): tag.queue_free()
+				return
+			await battle.get_tree().create_timer(0.35, false).timeout
 			if is_instance_valid(tag):
 				tag.queue_free()
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or battle.battle_over:
+				return
 			await battle.reset_dodge_box(0.24)
 
 		"demo_ceo_p2":
@@ -413,21 +447,29 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 			holder.add_child(ptr)
 			var tw := ptr.create_tween()
 			tw.tween_property(ptr, "position:y", h + 6.0, 0.48)
-			await tw.finished
+			await battle.get_tree().create_timer(0.48, false).timeout
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or battle.battle_over:
+				if is_instance_valid(holder): holder.queue_free()
+				return
 			if battle.has_method("shake_box"):
 				battle.shake_box(6.0, 0.16)
 			await battle.set_dodge_box(Vector2(-32.0, 0.0), Vector2(w - 64.0, h), 0.24)
-			await battle.get_tree().create_timer(0.45).timeout
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or battle.battle_over:
+				if is_instance_valid(holder): holder.queue_free()
+				return
+			await battle.get_tree().create_timer(0.45, false).timeout
 			if is_instance_valid(holder):
 				holder.queue_free()
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or battle.battle_over:
+				return
 			await battle.reset_dodge_box(0.2)
 
 		"demo_ceo_p3":
 			var icon_lbl := _spawn_demo_tag(battle.undertale_view, battle.box_to_view(Vector2(box.size.x - 125.0, -28.0)), "[  ] FULL SCREEN", Color(0.45, 0.92, 1.0), 14)
-			await battle.get_tree().create_timer(0.45).timeout
+			await battle.get_tree().create_timer(0.45, false).timeout
 			if is_instance_valid(icon_lbl):
 				icon_lbl.queue_free()
-			if battle.battle_over:
+			if not is_instance_valid(battle) or not battle.is_inside_tree() or battle.battle_over:
 				return
 			var bx := box.position
 			var bsz := box.size
@@ -453,6 +495,6 @@ static func play_gimmick_demo(battle: Control, demo_id: String) -> void:
 				stw.tween_property(shard, "modulate:a", 0.0, 0.45)
 				stw.chain().tween_callback(shard.queue_free)
 			var cue := _spawn_demo_tag(battle.undertale_view, battle.enemy_top_sprite.position + Vector2(-30.0, battle.enemy_top_sprite.size.y + 8.0), "^ WALK UP & SLAP HIS LAPTOP! ^", Color(1.0, 0.92, 0.35), 16)
-			await battle.get_tree().create_timer(1.15).timeout
+			await battle.get_tree().create_timer(1.15, false).timeout
 			if is_instance_valid(cue):
 				cue.queue_free()

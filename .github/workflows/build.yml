@@ -1,0 +1,102 @@
+name: Build & Smoke Test
+
+on:
+  push:
+    branches: [master, "polish/**"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_RELEASE: "4.7.2-stable"
+  GODOT_TEMPLATE_DIR: "4.7.2.stable"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot 4.7.2 editor & export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/godot
+            ~/.local/share/godot/export_templates/${{ env.GODOT_TEMPLATE_DIR }}
+          key: godot-${{ env.GODOT_RELEASE }}-linux-x86_64-templates
+
+      - name: Install Godot 4.7.2 & export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "${{ runner.temp }}/godot" ~/.local/share/godot/export_templates/"${GODOT_TEMPLATE_DIR}"
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}"
+          curl -fSL "${BASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip" -o "${{ runner.temp }}/godot.zip"
+          unzip -q "${{ runner.temp }}/godot.zip" -d "${{ runner.temp }}/godot"
+          chmod +x "${{ runner.temp }}/godot/Godot_v${GODOT_RELEASE}_linux.x86_64"
+          curl -fSL "${BASE}/Godot_v${GODOT_RELEASE}_export_templates.tpz" -o "${{ runner.temp }}/templates.tpz"
+          unzip -q "${{ runner.temp }}/templates.tpz" -d "${{ runner.temp }}/templates_unpack"
+          mv "${{ runner.temp }}/templates_unpack/templates/"* ~/.local/share/godot/export_templates/"${GODOT_TEMPLATE_DIR}/"
+          rm -rf "${{ runner.temp }}/godot.zip" "${{ runner.temp }}/templates.tpz" "${{ runner.temp }}/templates_unpack"
+
+      - name: Verify Godot binary & templates
+        run: |
+          set -euo pipefail
+          GODOT="${{ runner.temp }}/godot/Godot_v${GODOT_RELEASE}_linux.x86_64"
+          "$GODOT" --version
+          test -f ~/.local/share/godot/export_templates/"${GODOT_TEMPLATE_DIR}/windows_release_x86_64.exe"
+          test -f ~/.local/share/godot/export_templates/"${GODOT_TEMPLATE_DIR}/web_nothreads_release.zip"
+
+      - name: Prepare build dir (.gdignore prevents .import leaks in build/web)
+        run: |
+          mkdir -p build/windows build/web
+          touch build/.gdignore
+
+      - name: Import resources
+        run: |
+          "${{ runner.temp }}/godot/Godot_v${GODOT_RELEASE}_linux.x86_64" \
+            --headless --audio-driver Dummy --path . --import
+
+      - name: Run headless smoke gate
+        run: |
+          timeout 180 "${{ runner.temp }}/godot/Godot_v${GODOT_RELEASE}_linux.x86_64" \
+            --headless --audio-driver Dummy --path . res://tests/HeadlessSmoke.tscn
+
+      - name: Export Windows Desktop (Release)
+        run: |
+          set -euo pipefail
+          "${{ runner.temp }}/godot/Godot_v${GODOT_RELEASE}_linux.x86_64" \
+            --headless --audio-driver Dummy --path . \
+            --export-release "Windows Desktop" build/windows/BackToBASIC.exe
+          test -s build/windows/BackToBASIC.exe
+          test -s build/windows/BackToBASIC.pck
+          ! ls build/windows/*console*.exe 2>/dev/null
+          (cd build/windows && zip -r ../BackToBASIC-windows.zip . -x "*.import")
+
+      - name: Export Web HTML5 (Release, single-threaded)
+        run: |
+          set -euo pipefail
+          "${{ runner.temp }}/godot/Godot_v${GODOT_RELEASE}_linux.x86_64" \
+            --headless --audio-driver Dummy --path . \
+            --export-release "Web" build/web/index.html
+          test -s build/web/index.html
+          test -s build/web/index.wasm
+          test -s build/web/index.pck
+          ! grep -qE 'GODOT_THREADS_ENABLED[[:space:]]*=[[:space:]]*true|"threadsEnabled"[[:space:]]*:[[:space:]]*true' build/web/index.html
+          (cd build/web && zip -r ../BackToBASIC-web.zip . -x "*.import")
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BackToBASIC-windows
+          path: build/BackToBASIC-windows.zip
+          if-no-files-found: error
+
+      - name: Upload Web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BackToBASIC-web
+          path: build/BackToBASIC-web.zip
+          if-no-files-found: error

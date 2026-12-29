@@ -29,12 +29,12 @@ func interact(player: CharacterBody2D) -> void:
 			{"speaker": "Intern Sara", "text": "Is that... the oat latte?! Quick, give it to her before she schedules my funeral!"},
 		], player)
 		return
-	if HINT_FLAG in GameState.collected_items:
+	if GameState.has_flag(HINT_FLAG):
 		await DialogueBox.start_dialogue([
 			{"speaker": "Intern Sara", "text": "Please. The oat latte. The breakroom machine is out by the cubicles. I'm begging you."},
 		], player)
 		return
-	GameState.collected_items.append(HINT_FLAG)
+	GameState.set_flag(HINT_FLAG)
 	await DialogueBox.start_dialogue([
 		{"speaker": "Intern Sara", "text": "*whispering* Don't make eye contact. She hasn't had her latte yet."},
 		{"speaker": "Intern Sara", "text": "Welcome to M.G.M.T. Missed Goals, Moved Timelines. She had it printed on the door."},

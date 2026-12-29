@@ -74,18 +74,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not can_move:
 		return
 	if event.is_action_pressed("interact"):
-		_try_interact()
+		if _try_interact():
+			get_viewport().set_input_as_handled()
 
-func _try_interact() -> void:
+func _try_interact() -> bool:
 	var target := _get_closest_interactable()
 	if target:
 		_nudge_npc(target)
 		target.interact(self)
+		return true
+	return false
 
 # NPCs you talk to hop up a little and flash a "!" over their head.
 func _nudge_npc(target: Node2D) -> void:
 	var script_path: String = str(target.get_script().resource_path) if target.get_script() else ""
 	if not (script_path.ends_with("HintNPC.gd") or script_path.ends_with("QuestNPC.gd")):
+		return
+	if "npc_name" in target and str(target.npc_name) == "":
 		return
 	var spr := target.get_node_or_null("Sprite2D") as Node2D
 	if spr == null:
@@ -147,7 +152,7 @@ func _get_closest_interactable() -> Node2D:
 # "[SPACE] Intern Sara" instead of just "[SPACE]", so you always know who you're about to talk to.
 var _prompt_target: Node = null
 func _update_prompt_text(target: Node) -> void:
-	if target == _prompt_target:
+	if is_instance_valid(_prompt_target) and target == _prompt_target:
 		return
 	_prompt_target = target
 	var label := interact_prompt.get_node_or_null("Label") as Label

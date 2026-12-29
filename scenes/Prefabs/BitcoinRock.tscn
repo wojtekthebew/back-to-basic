@@ -20,6 +20,7 @@ scale = Vector2(2.03125, 1)
 texture = ExtResource("2_dr0up")
 
 [node name="Placeholder" type="ColorRect" parent="." unique_id=1945499789]
+visible = false
 offset_left = -17.0
 offset_top = -11.0
 offset_right = 16.0

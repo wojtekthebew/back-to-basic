@@ -29,6 +29,7 @@
 [ext_resource type="Texture2D" uid="uid://cexjf3ju3vx08" path="res://assets/sprites/flag_usa.png" id="25_sa4h6"]
 [ext_resource type="Texture2D" uid="uid://i3et8iseg2xe" path="res://assets/sprites/flag_india.png" id="26_dkgq0"]
 [ext_resource type="Texture2D" uid="uid://xplyh3v18xeq" path="res://assets/sprites/flag_uk.png" id="27_1s8a3"]
+[ext_resource type="Texture2D" uid="uid://bf4tc7utwg3f" path="res://assets/door3.png" id="28_door3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3dj3j"]
 size = Vector2(1120, 10)
@@ -61,7 +62,7 @@ size = Vector2(68, 68)
 size = Vector2(68, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sofa"]
-size = Vector2(64, 56)
+size = Vector2(108, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_73mpm"]
 size = Vector2(184, 20)
@@ -70,14 +71,16 @@ size = Vector2(184, 20)
 size = Vector2(34, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wxf4u"]
-size = Vector2(16, 420)
+size = Vector2(24, 560)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(195, 53)
 
 [node name="CEORoom" type="Node2D" unique_id=1520463811]
+y_sort_enabled = true
 
 [node name="Background" type="Node2D" parent="." unique_id=1226543644]
+z_index = -2
 
 [node name="OuterVoid" type="ColorRect" parent="Background" unique_id=125874685]
 offset_right = 1152.0
@@ -118,6 +121,7 @@ scale = Vector2(34.609375, 17.09375)
 texture = ExtResource("1_u5dep")
 
 [node name="SkylineWindow" type="Node2D" parent="." unique_id=1810294226]
+z_index = -1
 
 [node name="Placeholder" type="ColorRect" parent="SkylineWindow" unique_id=717552506]
 offset_left = 18.0
@@ -205,6 +209,7 @@ shape = SubResource("RectangleShape2D_e8oww")
 
 [node name="RedCarpet" type="ColorRect" parent="." unique_id=837590033]
 visible = false
+z_index = -1
 offset_left = 40.0
 offset_top = 334.0
 offset_right = 530.0
@@ -213,6 +218,7 @@ mouse_filter = 2
 color = Color(0.62, 0.15, 0.18, 1)
 
 [node name="CarpetRunner" type="Node2D" parent="." unique_id=1445001010]
+z_index = -1
 
 [node name="Carpet0" type="Sprite2D" parent="CarpetRunner" unique_id=1445001011]
 position = Vector2(68, 358)
@@ -259,11 +265,6 @@ position = Vector2(529, 358)
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("12_carpet_h")
 
-[node name="Carpet9" type="Sprite2D" parent="CarpetRunner" unique_id=307310051]
-position = Vector2(529, 358)
-scale = Vector2(1.8, 1.8)
-texture = ExtResource("12_carpet_h")
-
 [node name="Carpet10" type="Sprite2D" parent="CarpetRunner" unique_id=138074137]
 position = Vector2(586, 358)
 scale = Vector2(1.8, 1.8)
@@ -285,6 +286,7 @@ scale = Vector2(1.8, 1.8)
 texture = ExtResource("12_carpet_h")
 
 [node name="PuttingGreen" type="Node2D" parent="." unique_id=1119747929]
+z_index = -1
 
 [node name="Placeholder" type="ColorRect" parent="PuttingGreen" unique_id=543126988]
 visible = false
@@ -321,6 +323,7 @@ scale = Vector2(11.020661, 12.286154)
 texture = ExtResource("3_7iq77")
 
 [node name="Props" type="Node2D" parent="." unique_id=653678557]
+y_sort_enabled = true
 
 [node name="Desk" type="StaticBody2D" parent="Props" unique_id=1098614041]
 position = Vector2(784, 344)
@@ -390,6 +393,7 @@ vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/SelfPortrait" unique_id=200030309]
 shape = SubResource("RectangleShape2D_ucfvo")
+disabled = true
 
 [node name="TrophyShelf" type="StaticBody2D" parent="Props" unique_id=240038027]
 visible = false
@@ -419,8 +423,10 @@ vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/TrophyShelf" unique_id=689433531]
 shape = SubResource("RectangleShape2D_7juiw")
+disabled = true
 
 [node name="SmallPainting" type="StaticBody2D" parent="Props" unique_id=1640154393]
+z_index = -1
 position = Vector2(410, 60)
 script = ExtResource("1_kyq6j")
 npc_name = ""
@@ -490,14 +496,13 @@ texture = ExtResource("18_aquarium")
 shape = SubResource("RectangleShape2D_aq")
 
 [node name="CEOSofa" type="StaticBody2D" parent="Props" unique_id=1445001028]
-position = Vector2(118, 97)
-scale = Vector2(2.319506, 1.3686435)
+position = Vector2(128, 124)
 script = ExtResource("1_kyq6j")
 npc_name = ""
-dialogue_lines = Array[String](["Really big sofa. Never sat on once."])
+dialogue_lines = Array[String](["Bought for 'spontaneous collaboration.' Zero creases."])
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/CEOSofa" unique_id=1445001029]
-scale = Vector2(2.3, 2.3)
+scale = Vector2(4, 3)
 texture = ExtResource("9_04p40")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CEOSofa" unique_id=1445001030]
@@ -531,9 +536,9 @@ vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CEOLift" unique_id=1975269242]
 shape = SubResource("RectangleShape2D_73mpm")
+disabled = true
 
 [node name="CardboardCEO" type="StaticBody2D" parent="Props" unique_id=1328234143]
-z_index = 2
 position = Vector2(784.6, 232)
 script = ExtResource("1_kyq6j")
 npc_name = ""
@@ -581,9 +586,9 @@ attack_damage = 20
 requires_talk_to_damage = true
 personality_style = "ceo"
 attacks = Array[String](["hotel_wifi", "mute_all", "round_of_layoffs"])
-attack_banter = Array[String](["Sorry—hotel Wi-Fi! Hold on while I buffer...", "MUTED! STAY PERFECTLY STILL!", "Time for a quick round of layoffs!"])
+attack_banter = Array[String](["Sorry - hotel Wi-Fi! Hold on while I buffer...", "MUTED! STAY PERFECTLY STILL!", "Time for a quick round of layoffs!"])
 phase_2_hp_threshold = 100
-phase_2_attacks = Array[String](["screen_share_crop", "cursor_drag", "ceo_synergy", "double_infinity"])
+phase_2_attacks = Array[String](["ceo_synergy", "double_infinity", "screen_share_crop", "cursor_drag"])
 phase_2_dialogue = Array[String](["Q3 RESTRUCTURING! TIME TO CROP YOUR SCREEN!"])
 phase_2_dialogue_spicy = Array[String](["YOU WANT TO QUESTION MY BEACH SYNERGY?! Q3 RESTRUCTURING!!"])
 phase_3_hp_threshold = 20
@@ -591,15 +596,15 @@ phase_3_attacks = Array[String](["executive_review"])
 phase_3_dialogue = Array[String](["NO MORE SCREEN-SHARING! LET'S TAKE THIS FULL SCREEN!"])
 break_box_in_phase_3 = true
 starter_dialogue = Array[String](["Can you hear me? I think you're on mute."])
-slap_story_dialogue = Array[String](["C.E.O.: Ow! You seriously climbed 30 floors just to interrupt my beach call?! | You: You put a cardboard cutout in your chair and ran our company from a laptop!", "C.E.O.: We didn't fire you out of malice—you just kept asking 'what does B.A.S.I.C. actually do?'! | You: Because we used to actually build things!", "C.E.O.: Wait—are you actually trying to take back the company?! We pivoted to synergy! | You: You pivoted to buzzwords and hotel Wi-Fi!", "C.E.O.: Fine! No more screen-sharing—let's see you walk up and say that to my face!"])
-hit_cap_dialogue = Array[String](["C.E.O.: Ouch! Looks like your connection is dropping—let's pause there!"])
+slap_story_dialogue = Array[String](["C.E.O.: Ow! You seriously climbed 30 floors just to interrupt my beach call?! | You: You put a cardboard cutout in your chair and ran our company from a laptop!", "C.E.O.: We didn't fire you out of malice - you just kept asking 'what does B.A.S.I.C. actually do?'! | You: Because we used to actually build things!", "C.E.O.: Wait - are you actually trying to take back the company?! We pivoted to synergy! | You: You pivoted to buzzwords and hotel Wi-Fi!", "C.E.O.: Do you have ANY idea what my lawyers bill per minute?! Stop touching my monitor!"])
+hit_cap_dialogue = Array[String](["C.E.O.: Ouch! Looks like your connection is dropping - let's pause there!"])
 mid_fight_banter = Array[String](["Sorry, you cut out there.", "Let's circle back on that."])
-talk_responses = Array[String](["You: A cardboard cutout?! You replaced yourself with cardboard and left an open laptop! | C.E.O.: It's called 'Lean Executive Presence'! Keeps overhead at zero!", "You: Every floor below us is chaos—unpaid interns, fake charts, and an exhausted janitor! | C.E.O.: AND OUR VALUATION HAS NEVER BEEN HIGHER!", "You: We started B.A.S.I.C. in a garage to build real tools for people! | C.E.O.: Tools don't scale, buddy! Vibe-driven roadmaps scale!", "You: Log off. I'm taking the company back. | C.E.O.: YOUR CONNECTION IS BREAKING UP—LET'S TABLE THAT FOR Q5!"])
+talk_responses = Array[String](["You: A cardboard cutout?! You replaced yourself with cardboard and left an open laptop! | C.E.O.: It's called 'Lean Executive Presence'! Keeps overhead at zero!", "You: Every floor below us is chaos - unpaid interns, fake charts, and an exhausted janitor! | C.E.O.: AND OUR VALUATION HAS NEVER BEEN HIGHER!", "You: We started B.A.S.I.C. in a garage to build real tools for people! | C.E.O.: Tools don't scale, buddy! Vibe-driven roadmaps scale!", "You: Log off. I'm taking the company back. | C.E.O.: YOUR CONNECTION IS BREAKING UP - LET'S TABLE THAT FOR Q5!"])
 safe_talk_labels = Array[String](["Cardboard in your own chair?!", "Look at what you did to Floor 15.", "Remember our garage days?", "Log off. Give it back."])
 spicy_talk_labels = Array[String](["Calling in from a resort?!", "Your Zoom filter is glitching.", "Zero users, infinite slides.", "I'm closing your laptop."])
 spicy_talk_responses = Array[String](["You: Is that a palm tree behind your blurred Zoom background?! | C.E.O.: I'M SYNERGIZING FROM AN OFF-SITE SANCTUARY!!", "You: Even your own Finance Guy hasn't seen your face in six months! | C.E.O.: MYSTIQUE DRIVES INVESTOR CONFIDENCE!! WATCH YOUR SCREEN!!", "You: You pivoted an engineering company into a screenshare deck! | C.E.O.: IT'S A CATEGORY-DEFINING DECK!! FULL PIVOT!!", "You: When I walk up to that desk, I'm slamming your webcam shut! | C.E.O.: TOUCH MY TRACKPAD AND YOU'RE OUT OF THE CAP TABLE!!"])
-defeat_dialogue = Array[String](["...the call has ended. Wait—MY MOUSE— *CLICK*"])
-defeat_dialogue_spicy = Array[String](["NO—NOT MY TRACKPAD!! *CRACK* ...host has left the meeting."])
+defeat_dialogue = Array[String](["...the call has ended. Wait - MY MOUSE - *CLICK*"])
+defeat_dialogue_spicy = Array[String](["NO - NOT MY TRACKPAD!! *CRACK* ...host has left the meeting."])
 coffee_reaction = "Are you seriously drinking breakroom coffee on an executive Zoom call?!"
 player_loss_dialogue = Array[String](["Let's take this offline."])
 victory_scene = "res://scenes/Credits.tscn"
@@ -652,12 +657,15 @@ shape = SubResource("RectangleShape2D_wxf4u")
 position = Vector2(110, 358)
 
 [node name="StairsDown" parent="." unique_id=1001734089 instance=ExtResource("5_ijyoy")]
+z_index = -1
 position = Vector2(36, 358)
 target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
 target_spawn_id = "marker_ceo"
+display_name = "Floor 15 Stairs"
 stair_text = "Back down to Floor 15"
 
 [node name="DoorVisual" type="ColorRect" parent="StairsDown" unique_id=45822794]
+visible = false
 offset_left = -12.0
 offset_top = -50.0
 offset_right = 4.0
@@ -665,76 +673,85 @@ offset_bottom = 50.0
 mouse_filter = 2
 color = Color(0.2, 0.6, 0.3, 1)
 
+[node name="StairsDoor" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(24, 358)
+rotation = 1.5707964
+scale = Vector2(3.5, 4)
+texture = ExtResource("28_door3")
+
 [node name="StairsLabel" type="Label" parent="." unique_id=69288928]
-visible = false
-offset_left = 30.0
-offset_top = 290.0
-offset_right = 30.0
-offset_bottom = 290.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 10
-text = "STAIRS
-(to 15)"
+offset_left = 24.0
+offset_top = 286.0
+offset_right = 92.0
+offset_bottom = 308.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+text = "FLOOR 15"
 
 [node name="Player" parent="." unique_id=870569959 instance=ExtResource("7_qa7lu")]
 position = Vector2(110, 358)
 
 [node name="CalendarBoard" type="Sprite2D" parent="." unique_id=1653860058]
+z_index = -1
 position = Vector2(752.99994, 57)
 scale = Vector2(2.5588236, 2.1363637)
 texture = ExtResource("18_2uypc")
 
-[node name="BinderBlue" type="Sprite2D" parent="." unique_id=1853507995]
-position = Vector2(631, 330)
+[node name="BinderBlue" type="Sprite2D" parent="Props/Desk" unique_id=1853507995]
+position = Vector2(-153, -14)
 scale = Vector2(2.590909, 2.75)
 texture = ExtResource("19_hmeky")
 
-[node name="BinderGreen" type="Sprite2D" parent="." unique_id=909727937]
-position = Vector2(630.75, 324)
+[node name="BinderGreen" type="Sprite2D" parent="Props/Desk" unique_id=909727937]
+position = Vector2(-153.25, -20)
 scale = Vector2(2.590909, 2.2500014)
 texture = ExtResource("20_u5dep")
 
-[node name="BinderRed" type="Sprite2D" parent="." unique_id=48285658]
-position = Vector2(630.75, 317.5)
+[node name="BinderRed" type="Sprite2D" parent="Props/Desk" unique_id=48285658]
+position = Vector2(-153.25, -26.5)
 scale = Vector2(2.590909, 2.1249988)
 texture = ExtResource("21_xiggh")
 
-[node name="Document2" type="Sprite2D" parent="." unique_id=2101380618]
-position = Vector2(631, 363)
+[node name="Document2" type="Sprite2D" parent="Props/Desk" unique_id=2101380618]
+position = Vector2(-153, 19)
 scale = Vector2(3.7500114, 3.6944487)
 texture = ExtResource("22_5enuj")
 
-[node name="Document1" type="Sprite2D" parent="Document2" unique_id=1645628998]
+[node name="Document1" type="Sprite2D" parent="Props/Desk/Document2" unique_id=1645628998]
 position = Vector2(1.4241585e-05, -1.0827034)
 scale = Vector2(0.9777748, 1.1503747)
 texture = ExtResource("23_41mw8")
 
-[node name="DigitalClock" type="Sprite2D" parent="." unique_id=2056049224]
-position = Vector2(937, 302)
+[node name="DigitalClock" type="Sprite2D" parent="Props/Desk" unique_id=2056049224]
+position = Vector2(153, -42)
 scale = Vector2(1.6578947, 2.8333333)
 texture = ExtResource("24_kmo8k")
 
-[node name="SmallPainting" type="StaticBody2D" parent="." unique_id=2020664355]
+[node name="ExecutiveFlags" type="StaticBody2D" parent="." unique_id=2020664355]
+z_index = -1
 position = Vector2(577, 58)
 script = ExtResource("1_kyq6j")
 npc_name = ""
-dialogue_lines = Array[String](["The flags of the countries the CEO has visited.", "Possibly using company's money for personal gain."])
+dialogue_lines = Array[String](["The flags of the countries the CEO has visited.", "Definitely expensed as 'market research.'"])
 
-[node name="FlagUsa" type="Sprite2D" parent="SmallPainting" unique_id=1948883184]
+[node name="FlagUsa" type="Sprite2D" parent="ExecutiveFlags" unique_id=1948883184]
 position = Vector2(-0.5, -2.125)
 scale = Vector2(4.8333335, 3.638889)
 texture = ExtResource("25_sa4h6")
 
-[node name="FlagIndia2" type="Sprite2D" parent="SmallPainting" unique_id=992309544]
+[node name="FlagIndia2" type="Sprite2D" parent="ExecutiveFlags" unique_id=992309544]
 position = Vector2(65.50018, -2.125)
 scale = Vector2(4.874999, 3.7500002)
 texture = ExtResource("26_dkgq0")
 
-[node name="FlagUk" type="Sprite2D" parent="SmallPainting" unique_id=453399721]
+[node name="FlagUk" type="Sprite2D" parent="ExecutiveFlags" unique_id=453399721]
 position = Vector2(-66.49997, -2.125)
 scale = Vector2(4.7500033, 3.6111116)
 texture = ExtResource("27_1s8a3")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SmallPainting" unique_id=1717839009]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExecutiveFlags" unique_id=1717839009]
 position = Vector2(-0.5, 7.5)
 shape = SubResource("RectangleShape2D_6xxx0")

@@ -8,9 +8,15 @@ extends Node2D
 @export var sara_texture: Texture2D
 @export var sara_offset: Vector2 = Vector2(44, 6) # Where Sara stands, relative to the player
 const DONE_FLAG := "sara_lanyard_done"
+var _owns_cutscene: bool = false
+
+func _exit_tree() -> void:
+	if _owns_cutscene:
+		_owns_cutscene = false
+		GameState.in_cutscene = false
 
 func _ready() -> void:
-	if DONE_FLAG in GameState.collected_items or not ("manager" in GameState.defeated_enemies):
+	if GameState.has_flag(DONE_FLAG) or not ("manager" in GameState.defeated_enemies):
 		queue_free()
 		return
 	if GameState.next_spawn_id != arrive_spawn_id:
@@ -19,16 +25,24 @@ func _ready() -> void:
 
 func _play() -> void:
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody2D
 	if player == null:
 		return
+	player.can_move = false
+	GameState.in_cutscene = true
+	_owns_cutscene = true
+	if player.has_method("update_movement_visuals"):
+		player.update_movement_visuals(Vector2.ZERO)
+
 	# Wait for the room fade-in to finish so the scene isn't hidden behind black
 	while GameState.is_transitioning:
 		await get_tree().process_frame
-	GameState.collected_items.append(DONE_FLAG)
-	player.can_move = false
-	if player.has_method("update_movement_visuals"):
-		player.update_movement_visuals(Vector2.ZERO)
+		if not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
+			GameState.in_cutscene = false
+			return
 
 	# Sara pops in next to the door
 	var sara := Sprite2D.new()
@@ -42,6 +56,10 @@ func _play() -> void:
 	tw.tween_property(sara, "global_position", stand, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(sara, "modulate:a", 1.0, 0.25)
 	await tw.finished
+	if not is_inside_tree() or not is_instance_valid(player):
+		_owns_cutscene = false
+		GameState.in_cutscene = false
+		return
 
 	await DialogueBox.start_dialogue([
 		{"speaker": "Intern Sara", "text": "Psst! Over here! I heard EVERYTHING through the door."},
@@ -51,21 +69,46 @@ func _play() -> void:
 		{"speaker": "Intern Sara", "text": "Our 'wellness program' is a stress ball with the company logo on it. It's already cracked."},
 		{"speaker": "Intern Sara", "text": "Anyway... thank you. Really. Here, take my lanyard. I'm clocking out FOREVER."},
 	])
+	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+		_owns_cutscene = false
+		GameState.in_cutscene = false
+		return
 	await DialogueBox.start_dialogue([
 		{"speaker": "", "text": "You inspect Intern Sara's lanyard..."},
 		{"speaker": "", "text": "There's a snapped piece of keycard tucked behind the ID sleeve!"},
 	])
+	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+		_owns_cutscene = false
+		GameState.in_cutscene = false
+		return
+	GameState.set_flag(DONE_FLAG)
 	var piece_msg := GameState.collect_item("keycard_2", "keycard")
 	if piece_msg != "":
 		await DialogueBox.start_dialogue([{"speaker": "", "text": piece_msg}])
+		if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
+			GameState.in_cutscene = false
+			return
 	await DialogueBox.start_dialogue([
 		{"speaker": "Intern Sara", "text": "Thanks again, founder. Go get 'em. Slap one for me!"},
 	])
+	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
+		_owns_cutscene = false
+		GameState.in_cutscene = false
+		return
 
-	var out := sara.create_tween()
-	out.tween_property(sara, "global_position:y", sara.global_position.y + 40.0, 0.4)
-	out.parallel().tween_property(sara, "modulate:a", 0.0, 0.4)
-	await out.finished
-	sara.queue_free()
+	if is_instance_valid(sara):
+		var out := sara.create_tween()
+		out.tween_property(sara, "global_position:y", sara.global_position.y + 40.0, 0.4)
+		out.parallel().tween_property(sara, "modulate:a", 0.0, 0.4)
+		await out.finished
+		if not is_inside_tree() or not is_instance_valid(player):
+			_owns_cutscene = false
+			GameState.in_cutscene = false
+			return
+		if is_instance_valid(sara):
+			sara.queue_free()
+	_owns_cutscene = false
+	GameState.in_cutscene = false
 	if is_instance_valid(player):
 		player.can_move = true
