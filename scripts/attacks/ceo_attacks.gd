@@ -115,9 +115,8 @@ static func _run_restructuring(battle: Control, box: Panel, speed_mult: float, d
 			FX.sfx("res://assets/audio/sfx/Finance_Block-attack.wav", -7.0)
 			FX.pop_text(battle.bullet_container, box.size * 0.5, "CROPPED!" if show_crop_cursor else "RESTRUCTURED!", Color(1.0, 0.6, 0.8), 18)
 			var cut_t := 0.24 / speed_mult
-			battle.set_dodge_box(Vector2(offset_x, 0.0), box.size - Vector2(col_w, 0), cut_t)
-			await H._wait(cut_t)
-			if H._dead(battle): return
+			await battle.set_dodge_box(Vector2(offset_x, 0.0), box.size - Vector2(col_w, 0), cut_t)
+			if H._dead(battle) or not is_instance_valid(box): return
 			safe_left = not safe_left
 
 static func _rain_layoff_banks(battle: Control, box_size: Vector2, safe: int, speed_mult: float, debuffed: bool) -> void:
@@ -454,9 +453,8 @@ static func _exec_boss_center(battle: Control, box: Panel) -> Vector2:
 
 static func _run_stock_shrink(battle: Control, box: Panel, speed_mult: float, debuffed: bool) -> void:
 	var shrink_t := 0.3 / speed_mult
-	battle.set_dodge_box_size(box.size * 0.75, shrink_t)
-	await H._wait(shrink_t)
-	if H._dead(battle): return
+	await battle.set_dodge_box_size(box.size * 0.75, shrink_t)
+	if H._dead(battle) or not is_instance_valid(box): return
 
 	# Both nibs share a clock. The red line falls and the gold line rises.
 	var upper := PackedFloat32Array([0.08, 0.20, 0.22, 0.39, 0.41, 0.55])

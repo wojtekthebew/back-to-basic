@@ -38,11 +38,9 @@ func interact(player: CharacterBody2D) -> void:
 		_delivering_coffee = true
 		GameState.in_cutscene = true
 		_owns_cutscene = true
-		GameState.has_manager_coffee = false
 		player.can_move = false
 		if player.has_method("update_movement_visuals"):
 			player.update_movement_visuals(Vector2.ZERO)
-		GameState.set_flag("manager_coffee_delivered")
 		await DialogueBox.start_dialogue([
 			{"speaker": display_name, "text": "Oat milk. Extra hot. FINALLY, someone competent. Intern, get out of my sight."},
 			{"speaker": "Intern Sara", "text": "Thank you, thank you, THANK YOU! I owe you my whole unpaid life!"}
@@ -51,6 +49,8 @@ func interact(player: CharacterBody2D) -> void:
 			_delivering_coffee = false
 			_owns_cutscene = false
 			GameState.in_cutscene = false
+			if DialogueBox.last_closed_by_force and is_instance_valid(player) and not GameState.is_transitioning:
+				player.can_move = true
 			return
 
 		if is_instance_valid(intern_prop):
@@ -78,8 +78,12 @@ func interact(player: CharacterBody2D) -> void:
 			_delivering_coffee = false
 			_owns_cutscene = false
 			GameState.in_cutscene = false
+			if DialogueBox.last_closed_by_force and is_instance_valid(player) and not GameState.is_transitioning:
+				player.can_move = true
 			return
 
+		GameState.has_manager_coffee = false
+		GameState.set_flag("manager_coffee_delivered")
 		_delivering_coffee = false
 		_owns_cutscene = false
 		GameState.in_cutscene = false

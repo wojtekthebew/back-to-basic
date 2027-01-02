@@ -59,6 +59,16 @@ func interact(player: CharacterBody2D) -> void:
 		var chosen_lines: Array[String] = first_use_lines if use_custom_first else repeat_use_lines
 		for txt: String in chosen_lines:
 			lines.append({"speaker": "", "text": txt})
+		if unlocked_thermos:
+			var already_mentions_thermos: bool = false
+			for entry: Dictionary in lines:
+				var entry_low: String = str(entry.get("text", "")).to_lower()
+				if "thermos" in entry_low or "3 sips" in entry_low:
+					already_mentions_thermos = true
+					break
+			if not already_mentions_thermos:
+				var sips: int = 3 if GameState.has_flag("srv_extra_espresso") else 2
+				lines.append({"speaker": "", "text": "You also filled a Breakroom Thermos! (Unlocks COFFEE in battle: +30 HP, %d sips per fight!)" % sips})
 		if is_first_story:
 			GameState.set_flag(story_seen_flag)
 	else:

@@ -325,6 +325,8 @@ func _finish() -> void:
 	_owns_cutscene = false
 	GameState.in_cutscene = false
 	if DialogueBox.last_closed_by_force or not is_inside_tree():
+		if DialogueBox.last_closed_by_force and is_instance_valid(_player) and not GameState.is_transitioning:
+			_player.can_move = true
 		return
 	if is_instance_valid(_player):
 		_player.can_move = true

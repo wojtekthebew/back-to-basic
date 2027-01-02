@@ -57,26 +57,43 @@ static func _boss_color(battle: Control) -> Color:
 		"ceo": return Color(0.4, 0.75, 1.0)
 	return Color(0.6, 0.9, 1.0)
 
+static func clear_boss_act(battle: Control, reset_modulate: bool = true) -> void:
+	if not is_instance_valid(battle):
+		return
+	var uses_offset: bool = "enemy_act_offset" in battle
+	var s: Variant = battle.get("enemy_top_sprite")
+	if s is TextureRect and is_instance_valid(s):
+		var spr: TextureRect = s as TextureRect
+		if spr.has_meta("act_tw"):
+			var old: Variant = spr.get_meta("act_tw")
+			if old is Tween and (old as Tween).is_valid():
+				(old as Tween).kill()
+			spr.remove_meta("act_tw")
+			if not uses_offset and spr.has_meta("act_home"):
+				battle.set("base_enemy_top_pos", spr.get_meta("act_home"))
+		spr.scale = Vector2.ONE
+		spr.rotation = 0.0
+		if reset_modulate:
+			spr.modulate = Color.WHITE
+	if uses_offset:
+		battle.set("enemy_act_offset", Vector2.ZERO)
+
 # kind: "windup" (crouch + glow), "throw", "lunge", "slam", "point", "taunt" (little hops)
 static func boss_act(battle: Control, kind: String, dur: float = 0.3, point_x: float = 0.0, shake_on_slam: bool = true, slam_strength: float = 1.0) -> void:
 	var spr := _boss_sprite(battle)
 	if spr == null or not (battle.get("base_enemy_top_pos") is Vector2):
 		return
 	var uses_offset: bool = "enemy_act_offset" in battle
-	var old = spr.get_meta("act_tw") if spr.has_meta("act_tw") else null
-	if old is Tween and (old as Tween).is_valid():
-		(old as Tween).kill()
-		if not uses_offset and spr.has_meta("act_home"):
-			battle.set("base_enemy_top_pos", spr.get_meta("act_home"))
-	if uses_offset:
-		battle.set("enemy_act_offset", Vector2.ZERO)
-	else:
+	clear_boss_act(battle, false)
+	if not uses_offset:
 		var home: Vector2 = battle.get("base_enemy_top_pos")
 		spr.set_meta("act_home", home)
 	spr.pivot_offset = Vector2(spr.size.x * 0.5, spr.size.y) # squash from the feet
 	spr.scale = Vector2.ONE
 	spr.rotation = 0.0
-	var move := func(v: Vector2):
+	var move := func(v: Vector2) -> void:
+		if not is_instance_valid(battle) or not is_instance_valid(spr):
+			return
 		if uses_offset:
 			battle.set("enemy_act_offset", v)
 		else:
@@ -108,8 +125,8 @@ static func boss_act(battle: Control, kind: String, dur: float = 0.3, point_x: f
 			tw.parallel().tween_property(spr, "scale", Vector2(0.94, 1.08), 0.12)
 			tw.tween_method(move, Vector2(0, -24 * slam_strength), Vector2(0, 6 * slam_strength), 0.07).set_ease(Tween.EASE_IN)
 			tw.parallel().tween_property(spr, "scale", Vector2(1.16, 0.84), 0.07)
-			tw.tween_callback(func():
-				if shake_on_slam and battle.has_method("shake_box"):
+			tw.tween_callback(func() -> void:
+				if shake_on_slam and is_instance_valid(battle) and battle.has_method("shake_box"):
 					battle.shake_box(3.0 * slam_strength, 0.1)
 			)
 			tw.tween_method(move, Vector2(0, 6 * slam_strength), Vector2.ZERO, 0.18)

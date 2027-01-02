@@ -22,10 +22,15 @@ func _ready() -> void:
 		return
 	GameState.has_return_position = false
 
+	var found_spawn: bool = false
 	for marker in get_tree().get_nodes_in_group("spawn_points"):
 		if marker.name == GameState.next_spawn_id:
 			global_position = marker.global_position
+			found_spawn = true
 			break
+	if not found_spawn and GameState.next_spawn_id != "" and GameState.next_spawn_id != "default":
+		var scene_path: String = get_tree().current_scene.scene_file_path if get_tree().current_scene else "<unknown>"
+		push_warning("Player: spawn marker '%s' not found in %s" % [GameState.next_spawn_id, scene_path])
 
 func _physics_process(_delta: float) -> void:
 	if not can_move:
@@ -151,21 +156,24 @@ func _get_closest_interactable() -> Node2D:
 
 # "[SPACE] Intern Sara" instead of just "[SPACE]", so you always know who you're about to talk to.
 var _prompt_target: Node = null
+var _prompt_text: String = ""
 func _update_prompt_text(target: Node) -> void:
-	if is_instance_valid(_prompt_target) and target == _prompt_target:
-		return
-	_prompt_target = target
-	var label := interact_prompt.get_node_or_null("Label") as Label
-	if label == null:
-		return
 	var who: String = ""
-	for prop in ["display_name", "npc_name", "speaker_name"]:
+	for prop: String in ["display_name", "npc_name", "speaker_name"]:
 		if prop in target and str(target.get(prop)) != "":
 			who = str(target.get(prop))
 			break
 	if who == "" and "item_type" in target:
 		who = GameState.get_item_name(str(target.item_type))
-	label.text = "[SPACE] " + who if who != "" else "[SPACE]"
+	var next_text: String = "[SPACE] " + who if who != "" else "[SPACE]"
+	if is_instance_valid(_prompt_target) and target == _prompt_target and next_text == _prompt_text:
+		return
+	_prompt_target = target
+	_prompt_text = next_text
+	var label := interact_prompt.get_node_or_null("Label") as Label
+	if label == null:
+		return
+	label.text = next_text
 	# Keep the prompt centred over the player as its width changes
 	interact_prompt.reset_size()
 	interact_prompt.position.x = -interact_prompt.size.x * 0.5

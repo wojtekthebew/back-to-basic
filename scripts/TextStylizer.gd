@@ -93,16 +93,18 @@ static func stylize(raw: String, is_narration: bool = false) -> String:
 	for rule in RULES:
 		var phrase: String = str(rule[0])
 		if phrase in text:
-			var rx := _get_phrase_regex(phrase)
+			var rx: RegEx = _get_phrase_regex(phrase)
 			if rx.search(text) != null:
 				var idx: int = tokens.size()
-				var marker := "__T%d__" % idx
-				var tag := "[color=%s]%s[/color]" % [str(rule[1]), phrase]
+				var marker: String = "__T%d__" % idx
+				var safe_phrase: String = phrase.replace("[", "[lb]")
+				var tag: String = "[color=%s]%s[/color]" % [str(rule[1]), safe_phrase]
 				if rule.size() > 2 and rule[2] == true: # third value true = bold too
 					tag = "[b]%s[/b]" % tag
 				tokens.append(tag)
 				text = rx.sub(text, marker, true)
-	for i in range(tokens.size()):
+	text = text.replace("[", "[lb]")
+	for i: int in range(tokens.size()):
 		text = text.replace("__T%d__" % i, tokens[i])
 	if is_narration:
 		return "[color=#cbd5e1]%s[/color]" % text
@@ -155,7 +157,7 @@ static func get_char_delay(speaker: String, plain_text: String, char_idx: int, l
 
 	if ch == "." or ch == "!" or ch == "?":
 		delay += 0.10
-	elif ch == "," or ch == ";" or ch == ":" or ch == "—":
+	elif ch == "," or ch == ";" or ch == ":" or (ch == "-" and char_idx > 0 and char_idx + 1 < plain_text.length() and plain_text.substr(char_idx - 1, 3) == " - "):
 		delay += 0.05
 	return delay
 

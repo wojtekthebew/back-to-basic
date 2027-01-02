@@ -369,6 +369,15 @@ func load_game(path: String = SAVE_PATH, transition: bool = true) -> bool:
 					"safe": maxi(0, _read_int(entry, "safe", 0)),
 					"spicy": maxi(0, _read_int(entry, "spicy", 0)),
 				}
+	if not boss_talk_style.is_empty():
+		var recomputed_safe: int = 0
+		var recomputed_spicy: int = 0
+		for boss_id: Variant in boss_talk_style:
+			var style_entry: Dictionary = boss_talk_style[boss_id] as Dictionary
+			recomputed_safe += int(style_entry["safe"])
+			recomputed_spicy += int(style_entry["spicy"])
+		total_safe_talks = recomputed_safe
+		total_spicy_talks = recomputed_spicy
 	visited_floors = _to_string_array(data.get("visited_floors", []))
 	var ending_raw: Variant = data.get("selected_ending", "")
 	selected_ending = str(ending_raw) if typeof(ending_raw) == TYPE_STRING else ""

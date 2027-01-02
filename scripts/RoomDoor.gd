@@ -58,6 +58,10 @@ func _attempt_transition(player: CharacterBody2D) -> void:
 	player.can_move = false
 	GameState.play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev2.wav", -12.0, 1.0)
 	GameState.change_room(target_scene, target_spawn_id, stair_text, start_floor, end_floor)
+	if not GameState.is_transitioning:
+		transitioning = false
+		if is_instance_valid(player):
+			player.can_move = true
 
 func _has_required_key() -> bool:
 	if required_item == "none" or required_item == "":

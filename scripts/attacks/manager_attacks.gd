@@ -51,15 +51,13 @@ static func run_micromanage_shrink(battle: Control, box: Panel, container: Node2
 	var small_sz := Vector2(420, 260) * (0.74 if debuffed else 0.56)
 	var offsets := [Vector2(-105, -24), Vector2(105, 22), Vector2(-90, 26), Vector2(95, -22)]
 	var cur_sz := base_sz
-	battle.set_dodge_box(offsets[0], cur_sz, 0.3)
-	await H._wait(0.3)
+	await battle.set_dodge_box(offsets[0], cur_sz, 0.3)
 	if H._dead(battle): return
 	var checks := (4 if debuffed else 5) if is_calendar else 6
 	for i in range(checks):
 		if i == 3:
 			cur_sz = small_sz
-		battle.set_dodge_box(offsets[i % offsets.size()], cur_sz, 0.28)
-		await H._wait(0.28)
+		await battle.set_dodge_box(offsets[i % offsets.size()], cur_sz, 0.28)
 		if H._dead(battle): return
 		var aim := Node2D.new()
 		container.add_child(aim)
@@ -157,6 +155,9 @@ static func _micromanage_strike(battle: Control, aim: Node2D, index: int, debuff
 		var change_target := can_override and lock_index == 0
 		# Give the first click a beat before the Manager takes it back.
 		var warning_time := (0.1 if change_target else 0.45) / speed_mult
+		box_size = battle.dodge_box.size
+		lane_sz = Vector2(box_size.x, 34.0) if horizontal else Vector2(34.0, box_size.y)
+		half_lane = lane_sz * 0.5
 		lane_pos = dot.position.clamp(half_lane, box_size - half_lane)
 		H.boss_act(battle, "point")
 		dot.modulate.a = 1.0
@@ -166,6 +167,7 @@ static func _micromanage_strike(battle: Control, aim: Node2D, index: int, debuff
 		await H._flash_warning_lane(battle, lane_pos, lane_sz, warning_time, tint)
 		if H._dead(battle) or not is_instance_valid(aim) or aim.is_queued_for_deletion(): return
 		if change_target:
+			box_size = battle.dodge_box.size
 			H.boss_act(battle, "windup")
 			FX.pop_text(battle.bullet_container, Vector2(box_size.x * 0.5, -24), "Actually... THIS one.", tint.lightened(0.5), 16, 12.0, 0.6 / speed_mult)
 			var new_target: Vector2 = battle.view_to_box(battle.soul_player.position)
@@ -178,6 +180,10 @@ static func _micromanage_strike(battle: Control, aim: Node2D, index: int, debuff
 			if H._dead(battle) or not is_instance_valid(aim) or aim.is_queued_for_deletion(): return
 			dot.position = new_target
 
+	box_size = battle.dodge_box.size
+	lane_sz = Vector2(box_size.x, 34.0) if horizontal else Vector2(34.0, box_size.y)
+	half_lane = lane_sz * 0.5
+	lane_pos = lane_pos.clamp(half_lane, box_size - half_lane)
 	var strike := H._create_bullet_area(battle, lane_pos, lane_sz, Color(1.0, 0.35, 0.35))
 	var half_len: float = half_lane.x if horizontal else half_lane.y
 	var la := Vector2(-half_len, 0) if horizontal else Vector2(0, -half_len)
@@ -379,6 +385,8 @@ class TaskDock extends Node2D:
 	var card_size: Vector2
 
 	func fit_box() -> void:
+		if not is_instance_valid(battle) or not is_instance_valid(battle.dodge_box):
+			return
 		var size: Vector2 = battle.dodge_box.size
 		var max_height := minf(size.y * 0.22, maxf(0.0, (size.y - 60.0) * 0.5))
 		var fit := minf(size.x / 5.0 / card_size.x, max_height / card_size.y)
@@ -439,7 +447,12 @@ static func _run_scope_creep(battle: Control, box: Panel, speed_mult: float, deb
 			index += 1
 			battle.bullet_container.add_child(dock)
 			docks.append(dock)
-			box.resized.connect(dock.fit_box)
+			if is_instance_valid(box):
+				box.resized.connect(dock.fit_box)
+				dock.tree_exiting.connect(func() -> void:
+					if is_instance_valid(box) and is_instance_valid(dock) and box.resized.is_connected(dock.fit_box):
+						box.resized.disconnect(dock.fit_box)
+				, CONNECT_ONE_SHOT)
 			dock.fit_box()
 			var warn_t := 0.38 / speed_mult
 			H._flash_warning_lane(battle, dock.position, dock.card_size * dock.scale, warn_t)

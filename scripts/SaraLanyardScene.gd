@@ -72,6 +72,8 @@ func _play() -> void:
 	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 		_owns_cutscene = false
 		GameState.in_cutscene = false
+		if DialogueBox.last_closed_by_force and is_instance_valid(player) and not GameState.is_transitioning:
+			player.can_move = true
 		return
 	await DialogueBox.start_dialogue([
 		{"speaker": "", "text": "You inspect Intern Sara's lanyard..."},
@@ -80,6 +82,8 @@ func _play() -> void:
 	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 		_owns_cutscene = false
 		GameState.in_cutscene = false
+		if DialogueBox.last_closed_by_force and is_instance_valid(player) and not GameState.is_transitioning:
+			player.can_move = true
 		return
 	GameState.set_flag(DONE_FLAG)
 	var piece_msg := GameState.collect_item("keycard_2", "keycard")
@@ -88,6 +92,8 @@ func _play() -> void:
 		if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 			_owns_cutscene = false
 			GameState.in_cutscene = false
+			if DialogueBox.last_closed_by_force and is_instance_valid(player) and not GameState.is_transitioning:
+				player.can_move = true
 			return
 	await DialogueBox.start_dialogue([
 		{"speaker": "Intern Sara", "text": "Thanks again, founder. Go get 'em. Slap one for me!"},
@@ -95,6 +101,8 @@ func _play() -> void:
 	if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 		_owns_cutscene = false
 		GameState.in_cutscene = false
+		if DialogueBox.last_closed_by_force and is_instance_valid(player) and not GameState.is_transitioning:
+			player.can_move = true
 		return
 
 	if is_instance_valid(sara):

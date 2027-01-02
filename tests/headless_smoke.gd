@@ -6,6 +6,8 @@ extends Node
 const BossAttacks = preload("res://scripts/BossAttacks.gd")
 const StakeholderAttacks = preload("res://scripts/attacks/stakeholder_attacks.gd")
 const MetaStore = preload("res://scripts/MetaStore.gd")
+const TextStylizer = preload("res://scripts/TextStylizer.gd")
+const DodgeArena = preload("res://scripts/DodgeArena.gd")
 
 class MockPlayer:
 	extends Node
@@ -34,6 +36,7 @@ func _ready() -> void:
 	MetaStore.delete_meta(meta_backup_path)
 	await _test_story_expansion_wave3()
 	await _test_floor31_and_hardening()
+	_test_phase3_regressions()
 	if had_meta:
 		_write_text_file(meta_backup_path, meta_backup)
 	else:
@@ -1470,6 +1473,88 @@ func _test_floor31_and_hardening() -> void:
 		_ok("MainMenu new nodes (Floor31Button, GalleryButton, GalleryPanel), Credits 'stakeholder' subtitle, AudioServer buses (Master/Music/SFX)")
 	else:
 		_fail("MainMenu/Credits/AudioServer", "; ".join(ui_issues))
+
+func _test_phase3_regressions() -> void:
+	print("\n--- (g) Phase 3 Hardening Regressions ---")
+	var gs: Node = get_node("/root/GameState")
+
+	# 1. bug-2 #9: load_game() recomputes total_safe_talks/total_spicy_talks from boss_talk_style
+	var rep_path: String = "user://smoke_save_rep_test.json"
+	gs.delete_save(rep_path)
+	var tampered_json: String = JSON.stringify({
+		"version": 1,
+		"scene_path": "res://scenes/Rooms/Lobby.tscn",
+		"total_safe_talks": 99,
+		"total_spicy_talks": 88,
+		"boss_talk_style": {"accountant": {"safe": 2, "spicy": 1}},
+	})
+	var rep_written: bool = _write_text_file(rep_path, tampered_json)
+	gs.reset()
+	var rep_loaded: bool = gs.load_game(rep_path, false) if rep_written else false
+	var rep_ok: bool = rep_loaded and gs.total_safe_talks == 2 and gs.total_spicy_talks == 1
+	var rep_detail: String = "written=%s loaded=%s safe=%d spicy=%d" % [str(rep_written), str(rep_loaded), gs.total_safe_talks, gs.total_spicy_talks]
+	gs.delete_save(rep_path)
+	var rep_cleaned: bool = not FileAccess.file_exists(rep_path)
+	gs.reset()
+	if rep_ok and rep_cleaned:
+		_ok("bug-2 #9: load_game() recomputes talk totals from boss_talk_style (99/88 -> 2/1)")
+	else:
+		_fail("bug-2 #9: load_game() rep recompute", rep_detail + " cleaned=" + str(rep_cleaned))
+
+	# 2. bug-1 #4 & #5: TextStylizer BBCode escaping + 0 non-ASCII bytes
+	var ts_expected: String = "[lb]b]Hi[lb]/b] press [color=#ffd84d][lb]SPACE][/color]"
+	var ts_actual: String = TextStylizer.stylize("[b]Hi[/b] press [SPACE]")
+	var ts_bytes: PackedByteArray = FileAccess.get_file_as_bytes("res://scripts/TextStylizer.gd")
+	var ts_non_ascii: String = ""
+	for bi: int in range(ts_bytes.size()):
+		if ts_bytes[bi] > 127:
+			ts_non_ascii = "byte[%d]=0x%02x" % [bi, ts_bytes[bi]]
+			break
+	if ts_bytes.size() > 0 and ts_actual == ts_expected and ts_non_ascii == "":
+		_ok("bug-1 #4/#5: TextStylizer escapes raw BBCode brackets and has 0 non-ASCII bytes")
+	else:
+		_fail("bug-1 #4/#5: TextStylizer", "actual='%s' expected='%s' bytes=%d non_ascii='%s'" % [ts_actual, ts_expected, ts_bytes.size(), ts_non_ascii])
+
+	# 3. bug-3 #15: DodgeArena.is_bullet_hit_valid() honors soul real_speed meta
+	var test_bullet := Area2D.new()
+	var test_soul := CharacterBody2D.new()
+	test_soul.velocity = Vector2(180.0, 0.0)
+	test_soul.set_meta("real_speed", 0.0)
+	test_bullet.set_meta("color_mode", "cyan")
+	var cyan_hit: bool = DodgeArena.is_bullet_hit_valid(test_bullet, test_soul)
+	test_bullet.set_meta("color_mode", "orange")
+	var orange_hit: bool = DodgeArena.is_bullet_hit_valid(test_bullet, test_soul)
+	test_bullet.free()
+	test_soul.free()
+	if (not cyan_hit) and orange_hit:
+		_ok("bug-3 #15: DodgeArena.is_bullet_hit_valid() honors real_speed meta (cyan=false, orange=true when real_speed=0)")
+	else:
+		_fail("bug-3 #15: DodgeArena.is_bullet_hit_valid()", "cyan_hit=%s orange_hit=%s" % [str(cyan_hit), str(orange_hit)])
+
+	# 4. bug-5 #5: export_presets.cfg hygiene
+	var ep_raw: String = FileAccess.get_file_as_string("res://export_presets.cfg")
+	var ep_cfg := ConfigFile.new()
+	var ep_err: Error = ep_cfg.load("res://export_presets.cfg")
+	var ep_issues: Array[String] = []
+	if ep_err != OK or ep_raw == "":
+		ep_issues.append("failed to load export_presets.cfg (err=%d)" % ep_err)
+	else:
+		if "TestRoom.tscn" in ep_raw:
+			ep_issues.append("stale TestRoom.tscn reference present")
+		for section: String in ["preset.0", "preset.1"]:
+			var excl: String = str(ep_cfg.get_value(section, "exclude_filter", ""))
+			if not ("tests/*" in excl):
+				ep_issues.append("%s exclude_filter missing tests/*" % section)
+		var thread_sup: Variant = ep_cfg.get_value("preset.1.options", "variant/thread_support", true)
+		if typeof(thread_sup) != TYPE_BOOL or bool(thread_sup) != false:
+			ep_issues.append("variant/thread_support=%s expected false" % str(thread_sup))
+		var coep: Variant = ep_cfg.get_value("preset.1.options", "progressive_web_app/ensure_cross_origin_isolation_headers", true)
+		if typeof(coep) != TYPE_BOOL or bool(coep) != false:
+			ep_issues.append("ensure_cross_origin_isolation_headers=%s expected false" % str(coep))
+	if ep_issues.is_empty():
+		_ok("bug-5 #5: export_presets.cfg excludes tests/*, drops TestRoom.tscn, disables Web threads & COEP headers")
+	else:
+		_fail("bug-5 #5: export_presets.cfg", "; ".join(ep_issues))
 
 func _check_res_paths() -> void:
 	print("\n--- (d) res:// Asset Path Validity ---")

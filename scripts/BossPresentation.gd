@@ -235,11 +235,19 @@ static func play_ceo_slap_payoff(battle: Control) -> void:
 static func play_phase_cut_in(battle: Control, phase_num: int, subtitle: String, accent: Color) -> void:
 	var flash: ColorRect = battle.get("screen_flash")
 	if flash:
+		if flash.has_meta("flash_tw"):
+			var old_ftw: Variant = flash.get_meta("flash_tw")
+			if old_ftw is Tween and (old_ftw as Tween).is_valid():
+				(old_ftw as Tween).kill()
 		flash.color = Color(accent.r, accent.g, accent.b, 0.38)
 		flash.visible = true
 		var ftw := flash.create_tween()
+		flash.set_meta("flash_tw", ftw)
 		ftw.tween_property(flash, "color:a", 0.0, 0.28)
-		ftw.tween_callback(func(): flash.visible = false)
+		ftw.tween_callback(func() -> void:
+			if is_instance_valid(flash) and flash.has_meta("flash_tw") and flash.get_meta("flash_tw") == ftw:
+				flash.visible = false
+		)
 
 	if battle.has_method("shake_box"):
 		battle.shake_box(8.0, 0.22)
@@ -261,6 +269,10 @@ static func play_phase_cut_in(battle: Control, phase_num: int, subtitle: String,
 	if b_sb:
 		b_sb.border_color = accent
 
+	if banner.has_meta("banner_tw"):
+		var old_tw: Variant = banner.get_meta("banner_tw")
+		if old_tw is Tween and (old_tw as Tween).is_valid():
+			(old_tw as Tween).kill()
 	title_lbl.text = "PHASE %d" % phase_num
 	title_lbl.modulate = accent
 	sub_lbl.text = subtitle
@@ -268,11 +280,12 @@ static func play_phase_cut_in(battle: Control, phase_num: int, subtitle: String,
 	banner.visible = true
 
 	var tw := banner.create_tween()
+	banner.set_meta("banner_tw", tw)
 	tw.tween_property(banner, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(1.05)
 	tw.tween_property(banner, "modulate:a", 0.0, 0.25)
 	await tw.finished
-	if is_instance_valid(banner):
+	if is_instance_valid(banner) and banner.has_meta("banner_tw") and banner.get_meta("banner_tw") == tw:
 		banner.visible = false
 
 static func _spawn_demo_tag(parent_node: Node, pos: Vector2, text: String, col: Color, font_sz: int = 15) -> Label:

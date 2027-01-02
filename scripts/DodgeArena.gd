@@ -37,10 +37,11 @@ static func is_bullet_hit_valid(bullet: Area2D, soul_player: CharacterBody2D) ->
 	if bool(bullet.get_meta("grace", false)):
 		return false
 	var mode: String = str(bullet.get_meta("color_mode", "red"))
+	var speed: float = float(soul_player.get_meta("real_speed", soul_player.velocity.length()))
 	if mode == "cyan":
-		return soul_player.velocity.length() > 12.0
+		return speed > 12.0
 	if mode == "orange":
-		return soul_player.velocity.length() <= 12.0
+		return speed <= 12.0
 	return true
 
 static func check_color_bullets(color_bullets: Array[Area2D], soul_player: CharacterBody2D, damage: int, arena: Object) -> void:
@@ -121,7 +122,7 @@ static func set_dodge_box(host: Control, center_offset: Vector2, target_size: Ve
 		host._clamp_soul()
 		return
 	var prev_box_pos_ref := [box.position]
-	var tw := host.create_tween().set_parallel(true)
+	var tw: Tween = host.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_parallel(true)
 	host.box_tween = tw
 	tw.tween_property(box, "offset_left", target_l, duration)
 	tw.tween_property(box, "offset_right", target_r, duration)
