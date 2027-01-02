@@ -3,6 +3,7 @@
 extends Control
 
 const BossAttacks = preload("res://scripts/BossAttacks.gd")
+const AttackHelpers = preload("res://scripts/attacks/attack_helpers.gd")
 const FX = preload("res://scripts/BossFX.gd")
 const BossPresentation = preload("res://scripts/BossPresentation.gd")
 const DodgeArena = preload("res://scripts/DodgeArena.gd")
@@ -205,15 +206,19 @@ func _strip_phase(entry: String) -> String:
 
 func _on_stop() -> void:
 	run_token += 1 # cancels Run All / any running move
+	var my_token: int = run_token
 	in_dodge_phase = false
 	_clear_bullets()
 	await reset_dodge_box(0.15)
-	_update_status("Stopped.  |  Hits: %d" % hits_taken)
+	if my_token == run_token:
+		_update_status("Stopped.  |  Hits: %d" % hits_taken)
 
 func _physics_process(delta: float) -> void:
 	box_bullets.position = dodge_box.position
+	var prev_pos: Vector2 = soul_player.position
 	invuln_timer = DodgeArena.step_soul(soul_player, invuln_timer, delta, SOUL_SPEED, 0.4)
 	_clamp_soul()
+	soul_player.set_meta("real_speed", (soul_player.position - prev_pos).length() / maxf(delta, 0.0001))
 	_update_soul_anim(Input.get_vector("move_left", "move_right", "move_up", "move_down"))
 	DodgeArena.check_color_bullets(color_bullets, soul_player, enemy_data.get("damage", 15), self)
 
@@ -269,6 +274,7 @@ func _show_boss(group: Dictionary) -> void:
 	if key == current_boss:
 		return
 	current_boss = key
+	AttackHelpers.clear_boss_act(self)
 	var style: String = str(group.get("style", "default"))
 	enemy_data["personality_style"] = style
 	var sb := StyleBoxFlat.new()
@@ -364,7 +370,9 @@ func _execute_move(move_name: String, my_token: int) -> void:
 		if is_turn_ended() or my_token != run_token:
 			break
 		await BossAttacks.run_pattern(self, parts[p_i].strip_edges(), debuffed, speed)
-		if p_i < parts.size() - 1 and not is_turn_ended():
+		if my_token != run_token or is_turn_ended():
+			break
+		if p_i < parts.size() - 1:
 			_clear_bullets()
 			if not phase_2_box_open:
 				await reset_dodge_box(0.22)
@@ -372,6 +380,8 @@ func _execute_move(move_name: String, my_token: int) -> void:
 					break
 			else:
 				await get_tree().create_timer(0.22).timeout
+				if my_token != run_token or is_turn_ended():
+					break
 	if running_move_token == my_token:
 		running_move_token = -1
 	if my_token != run_token:
@@ -381,6 +391,8 @@ func _execute_move(move_name: String, my_token: int) -> void:
 	_clear_bullets()
 	var was_no_box := no_box_mode
 	await reset_dodge_box(0.2)
+	if my_token != run_token:
+		return
 	if was_no_box:
 		var tw := create_tween()
 		tw.tween_property(soul_player, "position", box_to_view(dodge_box.size * 0.5), 0.2)

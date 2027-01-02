@@ -94,6 +94,8 @@ func _on_return_pressed() -> void:
 			int(data.get("loss_start_floor", 0)),
 			int(data.get("loss_end_floor", 0))
 		)
+		if not GameState.is_transitioning:
+			returning = false
 		return
 	var enemy_id: String = str(data.get("id", ""))
 	if enemy_id != "" and not (enemy_id in GameState.bypassed_ambushes):

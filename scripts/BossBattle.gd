@@ -122,9 +122,14 @@ var box_hp_fill: ColorRect = null
 var box_hp_ghost: ColorRect = null
 var box_hp_label: Label = null
 var box_hp_shown: int = -1
+var _box_hp_ghost_tween: Tween = null
+var _box_hp_color_tween: Tween = null
 var enemy_hp_ghost: ColorRect = null
 var enemy_hp_fill: ColorRect = null
 var enemy_hp_shown: int = -1
+var _enemy_hp_fill_tween: Tween = null
+var _enemy_hp_color_tween: Tween = null
+var _enemy_hp_ghost_tween: Tween = null
 var low_hp_fx: Array[ColorRect] = []
 var low_hp_tween: Tween = null
 static var _bust_cache: Dictionary = {}
@@ -162,7 +167,7 @@ func _ready() -> void:
 		slap_sfx = load("res://assets/audio/sfx/Slap.wav") as AudioStream
 	if hurt_sfx == null and ResourceLoader.exists("res://assets/audio/sfx/Hit.wav"):
 		hurt_sfx = load("res://assets/audio/sfx/Hit.wav") as AudioStream
-	enemy_data = GameState.active_enemy
+	enemy_data = GameState.active_enemy.duplicate()
 	enemy_max_hp = enemy_data.get("max_hp", 60)
 	enemy_hp = enemy_max_hp
 	is_muted = enemy_data.get("requires_talk_to_damage", false)
@@ -175,6 +180,11 @@ func _ready() -> void:
 
 	var tex: Texture2D = enemy_data.get("fight_texture")
 	var hurt_tex: Texture2D = enemy_data.get("fight_hurt_texture")
+	if str(enemy_data.get("personality_style", "")).to_lower() == "stakeholder":
+		tex = _build_stakeholder_texture(tex, false)
+		hurt_tex = _build_stakeholder_texture(hurt_tex, true)
+		enemy_data["fight_texture"] = tex
+		enemy_data["fight_hurt_texture"] = hurt_tex
 	if tex:
 		_top_bust_tex = _to_bust_texture(tex)
 		enemy_top_sprite.texture = _top_bust_tex
@@ -310,23 +320,37 @@ func _build_enemy_hp_fx() -> void:
 			tick.z_index = 2
 			enemy_hp_bar.add_child(tick)
 
+func _kill_tween(tw: Tween) -> void:
+	if is_instance_valid(tw):
+		tw.kill()
+
 func _update_enemy_hp_fx() -> void:
 	if enemy_hp_fill == null or enemy_hp_ghost == null:
 		return
 	var clamped_hp: int = clampi(enemy_hp, 0, maxi(enemy_max_hp, 1))
 	var frac: float = clampf(float(clamped_hp) / float(maxi(enemy_max_hp, 1)), 0.0, 1.0)
 	if enemy_hp_shown == -1 or clamped_hp > enemy_hp_shown:
+		_kill_tween(_enemy_hp_fill_tween)
+		_kill_tween(_enemy_hp_color_tween)
+		_kill_tween(_enemy_hp_ghost_tween)
+		_enemy_hp_fill_tween = null
+		_enemy_hp_color_tween = null
+		_enemy_hp_ghost_tween = null
 		enemy_hp_fill.anchor_right = frac
 		enemy_hp_ghost.anchor_right = frac
+		enemy_hp_fill.color = HP_RED
 	elif clamped_hp < enemy_hp_shown:
-		var ftw := create_tween()
-		ftw.tween_property(enemy_hp_fill, "anchor_right", frac, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_kill_tween(_enemy_hp_fill_tween)
+		_kill_tween(_enemy_hp_color_tween)
+		_kill_tween(_enemy_hp_ghost_tween)
+		_enemy_hp_fill_tween = create_tween()
+		_enemy_hp_fill_tween.tween_property(enemy_hp_fill, "anchor_right", frac, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		enemy_hp_fill.color = Color.WHITE
-		var ctw := create_tween()
-		ctw.tween_property(enemy_hp_fill, "color", HP_RED, 0.24)
-		var gtw := create_tween()
-		gtw.tween_interval(0.26)
-		gtw.tween_property(enemy_hp_ghost, "anchor_right", frac, 0.42).set_ease(Tween.EASE_OUT)
+		_enemy_hp_color_tween = create_tween()
+		_enemy_hp_color_tween.tween_property(enemy_hp_fill, "color", HP_RED, 0.24)
+		_enemy_hp_ghost_tween = create_tween()
+		_enemy_hp_ghost_tween.tween_interval(0.26)
+		_enemy_hp_ghost_tween.tween_property(enemy_hp_ghost, "anchor_right", frac, 0.42).set_ease(Tween.EASE_OUT)
 		if enemy_hp_bar:
 			if not enemy_hp_bar.has_meta("home_x"):
 				enemy_hp_bar.set_meta("home_x", enemy_hp_bar.position.x)
@@ -371,6 +395,106 @@ func _to_bust_texture(tex: Texture2D) -> Texture2D:
 	at.region = Rect2(float(rx), float(ry), float(maxi(rw, 1)), float(maxi(rh, 1)))
 	_bust_cache[tid] = at
 	return at
+
+func _build_stakeholder_texture(base_tex: Texture2D, is_hurt: bool) -> Texture2D:
+	if base_tex == null:
+		return null
+	var img: Image = base_tex.get_image()
+	if img == null or img.is_empty():
+		return base_tex
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	# Overwrite the inner laptop screen region (covering Devon's beach photo inside CEO.png)
+	var sx: int = 190
+	var sy: int = 203
+	var sw: int = 132
+	var sh: int = 84
+	var obsidian := Color(0.051, 0.059, 0.090, 1.0)
+	var scanline := Color(0.078, 0.094, 0.149, 1.0)
+	var accent := Color(0.98, 0.26, 0.26, 1.0) if is_hurt else Color(0.96, 0.78, 0.24, 1.0)
+	var inner_bg := Color(0.09, 0.10, 0.15, 1.0)
+	var fig_col := Color(1.0, 0.44, 0.36, 1.0) if is_hurt else Color(0.92, 0.74, 0.26, 1.0)
+	var bright_gold := Color(1.0, 0.56, 0.44, 1.0) if is_hurt else Color(1.0, 0.88, 0.36, 1.0)
+	var cam_dot := Color(0.95, 0.28, 0.28, 1.0)
+	var muted_bar := Color(0.55, 0.58, 0.68, 0.9)
+
+	img.fill_rect(Rect2i(sx, sy, sw, sh), obsidian)
+	for ly in range(205, 285, 4):
+		img.fill_rect(Rect2i(sx, ly, sw, 1), scanline)
+
+	# 2px inner frame border
+	img.fill_rect(Rect2i(sx, sy, sw, 2), accent)
+	img.fill_rect(Rect2i(sx, sy + sh - 2, sw, 2), accent)
+	img.fill_rect(Rect2i(sx, sy, 2, sh), accent)
+	img.fill_rect(Rect2i(sx + sw - 2, sy, 2, sh), accent)
+
+	# Centered "Camera Off" executive avatar emblem (fully above y=278 for bust crop)
+	var cx: float = 256.0
+	var cy: float = 240.0
+	for py in range(215, 266):
+		for px in range(231, 282):
+			var dx: float = float(px) - cx
+			var dy: float = float(py) - cy
+			var dist: float = sqrt(dx * dx + dy * dy)
+			if dist >= 21.0 and dist <= 24.0:
+				img.set_pixel(px, py, accent)
+			elif dist < 21.0:
+				img.set_pixel(px, py, inner_bg)
+				var hdx: float = float(px) - cx
+				var hdy: float = float(py) - 232.0
+				var in_head: bool = (hdx * hdx + hdy * hdy) <= 49.0
+				var in_shoulders: bool = false
+				if py >= 242 and py <= 260 and dist < 20.0:
+					var sdx: float = (float(px) - cx) / 16.0
+					var sdy: float = (float(py) - 258.0) / 16.0
+					in_shoulders = (sdx * sdx + sdy * sdy) <= 1.0
+				if in_head or in_shoulders:
+					img.set_pixel(px, py, fig_col)
+				if in_shoulders and py >= 242 and py <= 252:
+					var half_v: float = (52.0 - float(py)) * 0.42
+					if absf(float(px) - cx) <= half_v:
+						img.set_pixel(px, py, inner_bg)
+				if py >= 243 and py <= 256 and px >= 255 and px <= 257 and dist < 20.0:
+					img.set_pixel(px, py, bright_gold)
+
+	# Top-left "CAM OFF" indicator
+	img.fill_rect(Rect2i(197, 209, 6, 6), cam_dot)
+	img.fill_rect(Rect2i(206, 211, 18, 2), muted_bar)
+
+	# Top-right crisp pixel "51%" glyph (3x5 bitmap at 2x scale)
+	var glyphs: Array[Array] = [
+		["111", "100", "111", "001", "111"],
+		["010", "110", "010", "010", "111"],
+		["101", "001", "010", "100", "101"],
+	]
+	var gx: int = 290
+	var gy: int = 208
+	for g in glyphs:
+		_draw_pixel_glyph_3x5(img, gx, gy, g, 2, bright_gold)
+		gx += 8
+
+	if is_hurt:
+		var bar_colors: Array[Color] = [
+			Color(0.98, 0.24, 0.24, 1.0),
+			Color(0.96, 0.94, 0.92, 1.0),
+			Color(0.96, 0.78, 0.24, 1.0),
+			Color(0.98, 0.24, 0.24, 1.0),
+		]
+		var bar_ys: Array[int] = [216, 232, 249, 266]
+		for bi in range(bar_ys.size()):
+			img.fill_rect(Rect2i(sx + 2, bar_ys[bi], sw - 4, 2), bar_colors[bi])
+
+	return ImageTexture.create_from_image(img)
+
+func _draw_pixel_glyph_3x5(img: Image, ox: int, oy: int, rows: Array, px_scale: int, col: Color) -> void:
+	for r in range(rows.size()):
+		var row_str: String = str(rows[r])
+		for c in range(row_str.length()):
+			if row_str[c] == "1":
+				img.fill_rect(Rect2i(ox + c * px_scale, oy + r * px_scale, px_scale, px_scale), col)
 
 func get_top_texture(hurt: bool = false) -> Texture2D:
 	if hurt:
@@ -512,15 +636,20 @@ func _update_box_hp() -> void:
 	var frac: float = clampf(float(hp) / max_hp, 0.0, 1.0)
 	box_hp_label.text = "HP %d/%d" % [hp, max_hp]
 	var low: bool = frac <= 0.25
+	_kill_tween(_box_hp_color_tween)
+	_box_hp_color_tween = null
 	box_hp_fill.color = HP_RED if low else HP_PLAYER_GOLD
 	box_hp_label.modulate = Color(1.0, 0.4, 0.4) if low else Color(1, 1, 1)
 	box_hp_fill.size.x = BOX_HP_W * frac
 	if box_hp_shown == -1 or hp > box_hp_shown:
+		_kill_tween(_box_hp_ghost_tween)
+		_box_hp_ghost_tween = null
 		box_hp_ghost.size.x = BOX_HP_W * frac # first show or healed: no drain
-	else:
-		var gt := box_hp_ghost.create_tween()
-		gt.tween_interval(0.35)
-		gt.tween_property(box_hp_ghost, "size:x", BOX_HP_W * frac, 0.45).set_ease(Tween.EASE_OUT)
+	elif hp < box_hp_shown:
+		_kill_tween(_box_hp_ghost_tween)
+		_box_hp_ghost_tween = box_hp_ghost.create_tween()
+		_box_hp_ghost_tween.tween_interval(0.35)
+		_box_hp_ghost_tween.tween_property(box_hp_ghost, "size:x", BOX_HP_W * frac, 0.45).set_ease(Tween.EASE_OUT)
 	box_hp_shown = hp
 	_set_low_hp_warning(low and hp > 0)
 
@@ -747,6 +876,8 @@ func _start_enemy_turn() -> void:
 	if not is_equal_approx(ramp, 1.0):
 		var base_speed: float = speed_override if speed_override > 0.0 else (0.80 if debuffed else 1.0)
 		speed_override = clampf(base_speed * ramp, 0.6, 1.35)
+	if is_maze_turn and speed_override > 0.0:
+		speed_override = minf(speed_override, 1.0)
 	var sub_patterns: PackedStringArray = current_attack.split("+", false)
 	for p_i in range(sub_patterns.size()):
 		if is_turn_ended():
@@ -932,7 +1063,8 @@ func _open_attack_menu() -> void:
 				_hide_tutorial_note()
 		elif thermos_available and not ("tut_thermos_battle" in GameState.seen_tutorials):
 			GameState.seen_tutorials.append("tut_thermos_battle")
-			_show_tutorial_note("* [color=#4ade80]Breakroom Thermos[/color] equipped!\n\n* Use [color=#ffd84d]COFFEE[/color] anytime to heal +30 HP (auto-refills 2 sips every fight).")
+			var refill_sips: int = 3 if GameState.has_flag("srv_extra_espresso") else 2
+			_show_tutorial_note("* [color=#4ade80]Breakroom Thermos[/color] equipped!\n\n* Use [color=#ffd84d]COFFEE[/color] anytime to heal +30 HP (auto-refills %d sips every fight)." % refill_sips)
 		else:
 			_hide_tutorial_note()
 	else:
@@ -1009,11 +1141,14 @@ func _physics_process(delta: float) -> void:
 	box_bullets.position = dodge_box.position
 	_place_box_hp()
 	if not in_dodge_phase:
+		soul_player.set_meta("real_speed", 0.0)
 		_update_soul_anim(Vector2.ZERO)
 		return
 
+	var prev_pos: Vector2 = soul_player.position
 	invuln_timer = DodgeArena.step_soul(soul_player, invuln_timer, delta, SOUL_SPEED, 0.25)
 	_clamp_soul()
+	soul_player.set_meta("real_speed", (soul_player.position - prev_pos).length() / maxf(delta, 0.0001))
 	_update_soul_anim(Input.get_vector("move_left", "move_right", "move_up", "move_down"))
 	# Continuous check for Cyan (stand still) / Orange (keep moving) beams
 	DodgeArena.check_color_bullets(color_bullets, soul_player, enemy_data.get("damage", 15), self)
@@ -1107,8 +1242,10 @@ func damage_player(amount: int) -> void:
 		# HP bar reacts: white flash, pop and a sideways shake (the lost chunk drains after)
 		box_hp_root.scale = Vector2(1.12, 1.35)
 		box_hp_root.create_tween().tween_property(box_hp_root, "scale", Vector2.ONE, 0.25)
+		_kill_tween(_box_hp_color_tween)
 		box_hp_fill.color = Color(1, 1, 1)
-		box_hp_fill.create_tween().tween_property(box_hp_fill, "color", HP_RED, 0.25)
+		_box_hp_color_tween = box_hp_fill.create_tween()
+		_box_hp_color_tween.tween_property(box_hp_fill, "color", HP_RED, 0.25)
 		var home: Vector2 = box_hp_root.get_meta("home", box_hp_root.position)
 		var st := box_hp_root.create_tween()
 		for i in range(4):
@@ -1330,6 +1467,7 @@ func _check_phase_transitions() -> void:
 		return
 	var style: String = str(enemy_data.get("personality_style", ""))
 	var p2_thresh: int = enemy_data.get("phase_2_hp_threshold", 0)
+	var p3_thresh: int = enemy_data.get("phase_3_hp_threshold", 0)
 	if p2_thresh > 0 and current_phase < 2 and enemy_hp <= p2_thresh:
 		current_phase = 2
 		phase_turn_index = 0
@@ -1375,9 +1513,7 @@ func _check_phase_transitions() -> void:
 			await BossPresentation.play_gimmick_demo(self, "demo_ceo_p2")
 		if _leaving or not is_inside_tree() or battle_over:
 			return
-
-	var p3_thresh: int = enemy_data.get("phase_3_hp_threshold", 0)
-	if p3_thresh > 0 and current_phase < 3 and enemy_hp <= p3_thresh:
+	elif p3_thresh > 0 and current_phase < 3 and enemy_hp <= p3_thresh:
 		current_phase = 3
 		phase_turn_index = 0
 		in_phase_2 = true

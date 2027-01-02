@@ -195,3 +195,7 @@ func interact(player: CharacterBody2D) -> void:
 	}
 
 	GameState.start_battle_transition(battle_scene_path)
+	if not GameState.is_transitioning:
+		triggered = false
+		if is_instance_valid(player):
+			player.can_move = true

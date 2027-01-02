@@ -49,7 +49,8 @@ static func _run_paper_printer(battle: Control, box: Panel, speed_mult: float, p
 		if telegraphing:
 			telegraph_t -= dt
 		for paper in sheets:
-			var sheet: Area2D = paper["node"]
+			if not is_instance_valid(paper["node"]): continue
+			var sheet: Area2D = paper["node"] as Area2D
 			var vel: Vector2 = paper["vel"]
 			if paper["settled"]: continue
 			if pile:
@@ -72,8 +73,9 @@ static func _run_paper_printer(battle: Control, box: Panel, speed_mult: float, p
 				_bounce_paper_pair(battle, sheets[i], sheets[j], radius)
 
 static func _bounce_paper_pair(battle: Control, a: Dictionary, b: Dictionary, radius: float) -> void:
-	var first: Area2D = a["node"]
-	var second: Area2D = b["node"]
+	if not is_instance_valid(a["node"]) or not is_instance_valid(b["node"]): return
+	var first: Area2D = a["node"] as Area2D
+	var second: Area2D = b["node"] as Area2D
 	var offset := second.position - first.position
 	var distance := offset.length()
 	if distance >= 2.0 * radius: return

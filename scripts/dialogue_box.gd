@@ -129,8 +129,8 @@ func ask_choice(prompt_lines: Array[Dictionary], options: Array[String], player:
 		_choice_buttons.append(btn)
 
 	if choice_scroll != null:
-		var est_height: float = float(options.size()) * 26.0 + float(maxi(0, options.size() - 1)) * 4.0
-		choice_scroll.custom_minimum_size = Vector2(0.0, minf(est_height, 216.0))
+		var est_height: float = float(options.size()) * 30.0 + float(maxi(0, options.size() - 1)) * 4.0
+		choice_scroll.custom_minimum_size = Vector2(0.0, minf(est_height, 244.0))
 		choice_scroll.scroll_vertical = 0
 
 	for i: int in range(_choice_buttons.size()):

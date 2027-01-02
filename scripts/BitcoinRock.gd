@@ -78,6 +78,9 @@ func interact(player: CharacterBody2D) -> void:
 		{"speaker": "", "text": "*CRASH!* The display case shatters and the BitCoin rolls out!"}
 	], player)
 	if DialogueBox.last_closed_by_force or not is_inside_tree():
+		if DialogueBox.last_closed_by_force and is_inside_tree() and get_parent() != null:
+			ItemDrops.spawn_drop(get_parent(), global_position, global_position + drop_offset, drop_unique_id, drop_type, false)
+			queue_free()
 		return
 
 	ItemDrops.spawn_drop(get_parent(), global_position, global_position + drop_offset, drop_unique_id, drop_type, true)

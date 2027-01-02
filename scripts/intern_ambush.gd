@@ -95,6 +95,10 @@ func _on_body_entered(body: Node2D) -> void:
 		if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 			_owns_cutscene = false
 			GameState.in_cutscene = false
+			if DialogueBox.last_closed_by_force and is_instance_valid(player) and not GameState.is_transitioning:
+				player.can_move = true
+				if is_instance_valid(cam):
+					cam.position = cam_home
 			return
 
 	if walk_straight_to_target and is_instance_valid(target_enemy):

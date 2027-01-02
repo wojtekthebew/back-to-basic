@@ -12,6 +12,7 @@ var facing_dir: Vector2 = Vector2.DOWN
 
 func _ready() -> void:
 	add_to_group("player") # Lets cutscene scripts (e.g. Intern Sam) find the player
+	_apply_room_camera_limits()
 	interact_pivot.rotation = facing_dir.angle()
 	update_movement_visuals(Vector2.ZERO)
 
@@ -22,10 +23,41 @@ func _ready() -> void:
 		return
 	GameState.has_return_position = false
 
+	var found_spawn: bool = false
 	for marker in get_tree().get_nodes_in_group("spawn_points"):
 		if marker.name == GameState.next_spawn_id:
 			global_position = marker.global_position
+			found_spawn = true
 			break
+	if not found_spawn and GameState.next_spawn_id != "" and GameState.next_spawn_id != "default":
+		var scene_path: String = get_tree().current_scene.scene_file_path if get_tree().current_scene else "<unknown>"
+		push_warning("Player: spawn marker '%s' not found in %s" % [GameState.next_spawn_id, scene_path])
+
+func _apply_room_camera_limits() -> void:
+	var cam := get_node_or_null("Camera2D") as Camera2D
+	var room := get_tree().current_scene
+	if cam == null or room == null:
+		return
+	var border := room.get_node_or_null("Background/WallBorder") as Control
+	if border == null:
+		return
+	var top_bound: float = border.position.y - 64.0
+	var sky := room.get_node_or_null("SkylineGlass/SkyBand") as Control
+	if sky != null:
+		top_bound = minf(top_bound, sky.position.y - 24.0)
+	var left_l: int = maxi(0, int(floor(border.position.x - 16.0)))
+	var right_l: int = mini(1152, int(ceil(border.position.x + border.size.x + 16.0)))
+	var top_l: int = maxi(0, int(floor(top_bound)))
+	var bottom_l: int = mini(648, int(ceil(border.position.y + border.size.y + 16.0)))
+	var raw_vp: Vector2 = get_viewport_rect().size
+	var zoom_vec: Vector2 = cam.zoom if (cam.zoom.x > 0.0 and cam.zoom.y > 0.0) else Vector2(2.0, 2.0)
+	var vp_size: Vector2 = (raw_vp / zoom_vec) if (raw_vp.x > 0.0 and raw_vp.y > 0.0) else Vector2(576.0, 324.0)
+	if float(right_l - left_l) >= vp_size.x:
+		cam.limit_left = left_l
+		cam.limit_right = right_l
+	if float(bottom_l - top_l) >= vp_size.y:
+		cam.limit_top = top_l
+		cam.limit_bottom = bottom_l
 
 func _physics_process(_delta: float) -> void:
 	if not can_move:
@@ -151,21 +183,24 @@ func _get_closest_interactable() -> Node2D:
 
 # "[SPACE] Intern Sara" instead of just "[SPACE]", so you always know who you're about to talk to.
 var _prompt_target: Node = null
+var _prompt_text: String = ""
 func _update_prompt_text(target: Node) -> void:
-	if is_instance_valid(_prompt_target) and target == _prompt_target:
-		return
-	_prompt_target = target
-	var label := interact_prompt.get_node_or_null("Label") as Label
-	if label == null:
-		return
 	var who: String = ""
-	for prop in ["display_name", "npc_name", "speaker_name"]:
+	for prop: String in ["display_name", "npc_name", "speaker_name"]:
 		if prop in target and str(target.get(prop)) != "":
 			who = str(target.get(prop))
 			break
 	if who == "" and "item_type" in target:
 		who = GameState.get_item_name(str(target.item_type))
-	label.text = "[SPACE] " + who if who != "" else "[SPACE]"
+	var next_text: String = "[SPACE] " + who if who != "" else "[SPACE]"
+	if is_instance_valid(_prompt_target) and target == _prompt_target and next_text == _prompt_text:
+		return
+	_prompt_target = target
+	_prompt_text = next_text
+	var label := interact_prompt.get_node_or_null("Label") as Label
+	if label == null:
+		return
+	label.text = next_text
 	# Keep the prompt centred over the player as its width changes
 	interact_prompt.reset_size()
 	interact_prompt.position.x = -interact_prompt.size.x * 0.5

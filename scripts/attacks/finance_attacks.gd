@@ -506,8 +506,8 @@ static func _run_candlestick_waves(battle: Control, box: Panel, speed_mult: floa
 			var approach := (w + 30.0 - edge) / scroll
 			var halt_t := 0.5 / speed_mult
 			tw.tween_property(candle, "position:x", edge, approach)
-			tw.tween_callback(func():
-				if not H._dead(battle):
+			tw.tween_callback(func() -> void:
+				if not H._dead(battle) and is_instance_valid(holder) and is_instance_valid(candle):
 					FX.sfx("res://assets/audio/sfx/Finance_Graph-Attack.wav", -7.0)
 					FX.pop_text(holder, Vector2(edge - 22.0, candle.position.y), "HALTED", Color(1.0, 0.87, 0.32), 15, 10.0, halt_t)
 			)

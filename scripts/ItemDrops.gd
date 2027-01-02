@@ -43,9 +43,15 @@ static func spawn_drop(parent: Node, origin: Vector2, land_pos: Vector2, unique_
 	pickup.item_type = item_type
 	# Deferred so this is safe to call from _ready() while the room is still being built
 	var place := func() -> void:
-		if not is_instance_valid(parent):
+		if not is_instance_valid(parent) or unique_id in GameState.collected_items:
 			pickup.queue_free()
 			return
+		for sibling: Node in parent.get_children():
+			if is_instance_valid(sibling) and not sibling.is_queued_for_deletion():
+				if (sibling.has_meta("drop_unique_id") and str(sibling.get_meta("drop_unique_id")) == unique_id) or ("unique_id" in sibling and str(sibling.get("unique_id")) == unique_id):
+					pickup.queue_free()
+					return
+		pickup.set_meta("drop_unique_id", unique_id)
 		parent.add_child(pickup)
 		pickup.global_position = land_pos
 		if animate:

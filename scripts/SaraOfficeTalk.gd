@@ -24,6 +24,8 @@ func _ready() -> void:
 	add_child(body)
 
 func interact(player: CharacterBody2D) -> void:
+	if GameState.is_transitioning or GameState.in_cutscene or DialogueBox.is_active:
+		return
 	if GameState.has_manager_coffee:
 		await DialogueBox.start_dialogue([
 			{"speaker": "Intern Sara", "text": "Is that... the oat latte?! Quick, give it to her before she schedules my funeral!"},

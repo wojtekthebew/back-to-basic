@@ -78,7 +78,6 @@ func _on_body_entered(body: Node2D) -> void:
 	if player == null:
 		return
 	triggered = true
-	GameState.mark_event(trigger_id)
 
 	player.can_move = false
 	GameState.in_cutscene = true
@@ -107,6 +106,10 @@ func _on_body_entered(body: Node2D) -> void:
 		if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 			_owns_cutscene = false
 			GameState.in_cutscene = false
+			if DialogueBox.last_closed_by_force and is_instance_valid(player) and not GameState.is_transitioning:
+				player.can_move = true
+				if is_instance_valid(cam):
+					cam.position = cam_home
 			return
 		if GameState.fade_rect:
 			_owns_blackout = true
@@ -120,6 +123,7 @@ func _on_body_entered(body: Node2D) -> void:
 			GameState.in_cutscene = false
 			return
 		_apply_fallen_cardboard()
+		GameState.mark_event(trigger_id)
 		if GameState.fade_rect:
 			_fade_tw = GameState.fade_rect.create_tween()
 			_fade_tw.tween_property(GameState.fade_rect, "color:a", 0.0, 0.25)
@@ -138,12 +142,20 @@ func _on_body_entered(body: Node2D) -> void:
 			if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 				_owns_cutscene = false
 				GameState.in_cutscene = false
+				if DialogueBox.last_closed_by_force and is_instance_valid(player) and not GameState.is_transitioning:
+					player.can_move = true
+					if is_instance_valid(cam):
+						cam.position = cam_home
 				return
 	else:
 		await DialogueBox.start_dialogue(formatted)
 		if DialogueBox.last_closed_by_force or not is_inside_tree() or not is_instance_valid(player):
 			_owns_cutscene = false
 			GameState.in_cutscene = false
+			if DialogueBox.last_closed_by_force and is_instance_valid(player) and not GameState.is_transitioning:
+				player.can_move = true
+				if is_instance_valid(cam):
+					cam.position = cam_home
 			return
 
 	if is_instance_valid(cam):
@@ -155,6 +167,8 @@ func _on_body_entered(body: Node2D) -> void:
 			GameState.in_cutscene = false
 			return
 
+	if not GameState.has_event(trigger_id):
+		GameState.mark_event(trigger_id)
 	_owns_cutscene = false
 	GameState.in_cutscene = false
 	player.can_move = true
