@@ -6,6 +6,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 env:
   GODOT_VERSION: "4.7.2"
   GODOT_RELEASE: "4.7.2-stable"
@@ -90,8 +99,15 @@ jobs:
           test -s build/web/index.html
           test -s build/web/index.wasm
           test -s build/web/index.pck
+          touch build/web/.nojekyll
           ! grep -qE 'GODOT_THREADS_ENABLED[[:space:]]*=[[:space:]]*true|"threadsEnabled"[[:space:]]*:[[:space:]]*true' build/web/index.html
           (cd build/web && zip -r ../BackToBASIC-web.zip . -x "*.import")
+
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
@@ -106,3 +122,15 @@ jobs:
           name: BackToBASIC-web
           path: build/BackToBASIC-web.zip
           if-no-files-found: error
+
+  deploy_pages:
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

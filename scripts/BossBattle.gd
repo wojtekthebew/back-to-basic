@@ -2005,7 +2005,7 @@ func _add_admin_hint() -> void:
 func _input(event: InputEvent) -> void:
 	if not _baton_active or battle_over or outcome_played or get_tree().paused:
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.echo:
+	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.echo) or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed):
 		_baton_clicked = true
 
 func _unhandled_input(event: InputEvent) -> void:

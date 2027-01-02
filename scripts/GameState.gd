@@ -38,7 +38,9 @@ var ending_used_usb: bool = false
 
 const SAVE_PATH := "user://save.json"
 const MetaStore = preload("res://scripts/MetaStore.gd")
+const TouchControlsScript = preload("res://scripts/TouchControls.gd")
 const PIX_FONT: FontFile = preload("res://assets/fonts/PixAntiqua.ttf")
+var touch_controls: CanvasLayer = null
 
 const MEMO_ORDER: Array[String] = [
 	"memo_carl_code_red",
@@ -507,6 +509,9 @@ func _ready() -> void:
 		battle_flash_sfx = load("res://assets/audio/sfx/SFX_RetroSinglev4.wav") as AudioStream
 	if pickup_sfx == null and ResourceLoader.exists("res://assets/audio/sfx/SFX_RetroSinglev3.wav"):
 		pickup_sfx = load("res://assets/audio/sfx/SFX_RetroSinglev3.wav") as AudioStream
+	touch_controls = TouchControlsScript.new()
+	touch_controls.name = "TouchControls"
+	add_child(touch_controls)
 	pause_resume.pressed.connect(func(): _set_paused(false))
 	if inbox_button:
 		inbox_button.pressed.connect(_open_inbox)
@@ -1045,6 +1050,8 @@ func _on_quit_to_menu() -> void:
 
 # Wipe all progress for a fresh run (called by the main menu's Start button)
 func reset() -> void:
+	if touch_controls and touch_controls.has_method("release_all_inputs"):
+		touch_controls.release_all_inputs()
 	_transition_id += 1
 	for tw in _active_transition_tweens:
 		if is_instance_valid(tw):

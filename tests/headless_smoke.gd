@@ -1556,6 +1556,34 @@ func _test_phase3_regressions() -> void:
 	else:
 		_fail("bug-5 #5: export_presets.cfg", "; ".join(ep_issues))
 
+	# 5. Mobile TouchControls unit test (deadzone, analog press, clean zero-stuck release)
+	var tc = GameState.get("touch_controls")
+	var tc_issues: Array[String] = []
+	if tc == null:
+		tc_issues.append("GameState.touch_controls is null")
+	else:
+		tc.set_force_enabled(true)
+		if not bool(tc.is_touch_active()):
+			tc_issues.append("is_touch_active() false after set_force_enabled(true)")
+		tc.simulate_stick_vector(Vector2(0.8, 0.0))
+		var right_on: float = Input.get_action_strength("move_right")
+		if right_on <= 0.5:
+			tc_issues.append("move_right strength=%f expected >0.5" % right_on)
+		tc.simulate_stick_vector(Vector2(0.05, 0.0))
+		var right_dz: float = Input.get_action_strength("move_right")
+		if right_dz != 0.0:
+			tc_issues.append("deadzone move_right strength=%f expected 0.0" % right_dz)
+		tc.simulate_stick_vector(Vector2(0.0, -0.9))
+		tc.release_all_inputs()
+		tc.set_force_enabled(false)
+		for act: String in ["move_left", "move_right", "move_up", "move_down", "interact", "ui_cancel"]:
+			if Input.get_action_strength(act) != 0.0:
+				tc_issues.append("stuck action '%s' after release_all_inputs()" % act)
+	if tc_issues.is_empty():
+		_ok("TouchControls: mounted, force-enable, analog press, deadzone release, zero stuck inputs")
+	else:
+		_fail("TouchControls", "; ".join(tc_issues))
+
 func _check_res_paths() -> void:
 	print("\n--- (d) res:// Asset Path Validity ---")
 	var files: Array[String] = []
