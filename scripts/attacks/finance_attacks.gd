@@ -186,6 +186,8 @@ static func _fire_red_tape(battle: Control, from: Vector2, dir: Vector2, length:
 		strip.add_child(t)
 		x += 100.0
 	tape.body_entered.connect(func(body: Node2D):
+		if not is_instance_valid(battle) or not is_instance_valid(tape):
+			return
 		if body == battle.soul_player:
 			if battle.has_method("is_bullet_hit_valid") and not battle.is_bullet_hit_valid(tape):
 				return

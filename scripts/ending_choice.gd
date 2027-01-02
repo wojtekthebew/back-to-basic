@@ -5,6 +5,7 @@ extends Control
 enum Phase { CHOICE, BEATS, ROLL_CALL }
 
 const PIX_FONT: FontFile = preload("res://assets/fonts/PixAntiqua.ttf")
+const MetaStore = preload("res://scripts/MetaStore.gd")
 const CREDITS_SCENE: String = "res://scenes/Credits.tscn"
 const CLICK_SFX: String = "res://assets/audio/sfx/SFX_RetroSinglev2.wav"
 
@@ -83,7 +84,7 @@ const ROLL_CALL_LINES: Dictionary = {
 
 @onready var roll_call_phase: Control = $RollCallPhase
 @onready var roll_meta_label: Label = $RollCallPhase/RollCallPanel/VBox/RollMeta
-@onready var roll_rows: VBoxContainer = $RollCallPhase/RollCallPanel/VBox/Rows
+@onready var roll_rows: VBoxContainer = $RollCallPhase/RollCallPanel/VBox/RowsScroll/Rows
 @onready var credits_button: Button = $RollCallPhase/RollCallPanel/VBox/CreditsButton
 
 var phase: int = Phase.CHOICE
@@ -143,11 +144,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameState.play_sfx_path(CLICK_SFX, -6.0)
 			_enter_roll_call()
 			return
-		var advance_beat: bool = (
-			event.is_action_pressed("interact")
-			or event.is_action_pressed("ui_accept")
-			or (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed())
-		)
+		var key_advance: bool = (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")) and not event.is_echo()
+		var mouse_advance: bool = event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
+		var advance_beat: bool = key_advance or mouse_advance
 		if advance_beat and (Time.get_ticks_msec() - _phase_enter_ms >= 140):
 			get_viewport().set_input_as_handled()
 			GameState.play_sfx_path(CLICK_SFX, -8.0)
@@ -155,14 +154,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if phase == Phase.ROLL_CALL:
-		var advance_credits: bool = (
-			event.is_action_pressed("interact")
-			or event.is_action_pressed("ui_accept")
-			or (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.is_pressed())
-		)
-		if advance_credits and (Time.get_ticks_msec() - _phase_enter_ms >= 180):
-			get_viewport().set_input_as_handled()
-			_go_to_credits()
+		# Advance is restricted to CreditsButton to prevent accidental skip during Roll Call.
+		return
 
 func _pick_ending(ending_key: String) -> void:
 	if phase != Phase.CHOICE or _transitioning:
@@ -174,6 +167,7 @@ func _pick_ending(ending_key: String) -> void:
 	_rep_tier = GameState.get_reputation_tier()
 	GameState.selected_ending = _selected_key
 	GameState.ending_used_usb = _used_usb
+	MetaStore.record_ending(_selected_key)
 	GameState.play_sfx_path(CLICK_SFX, -5.0)
 	_enter_beats_phase()
 

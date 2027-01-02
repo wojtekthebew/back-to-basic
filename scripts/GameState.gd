@@ -37,6 +37,7 @@ var selected_ending: String = ""
 var ending_used_usb: bool = false
 
 const SAVE_PATH := "user://save.json"
+const MetaStore = preload("res://scripts/MetaStore.gd")
 const PIX_FONT: FontFile = preload("res://assets/fonts/PixAntiqua.ttf")
 
 const MEMO_ORDER: Array[String] = [
@@ -62,7 +63,7 @@ const MEMO_DATA: Dictionary = {
 	"memo_sara_equity": {
 		"title": "Re: Re: Intern Pay Typo",
 		"meta": "Day -7 | From: HR Ops",
-		"body": "From: HR Ops | Template v2 accidentally checked 'PAID' on Intern Sam ($0.01/hr + bus pass + iced coffee). Intern Sara remains on 'Founder Proximity.' Fixing the checkbox requires 3 VP approvals, so please pretend Sam is just 'not paid enough for this.'",
+		"body": "From: HR Ops | Template v2 accidentally checked 'PAID' on Intern Sam ($0.01/hr + bus pass + iced coffee). Intern Sara remains on 'Founder Proximity.' Fixing the checkbox requires 3 VP approvals, so please pretend Sara is just 'not paid enough for this.'",
 	},
 	"memo_fund_customers": {
 		"title": "Monday Audit - Real Revenue Check",
@@ -88,6 +89,7 @@ const FLOOR_ORDER: Array[String] = [
 	"legacy",
 	"boardroom",
 	"ceo",
+	"stakeholder",
 ]
 
 const FLOOR_DATA: Dictionary = {
@@ -97,6 +99,7 @@ const FLOOR_DATA: Dictionary = {
 	"legacy": {"label": "Fl 22 - Legacy Systems", "scene": "res://scenes/Rooms/LegacyServerRoom.tscn"},
 	"boardroom": {"label": "Fl 29 - Glass Boardroom", "scene": "res://scenes/Rooms/AbandonedBoardroom.tscn"},
 	"ceo": {"label": "Fl 30 - Executive Suite", "scene": "res://scenes/Rooms/CEORoom.tscn"},
+	"stakeholder": {"key": "stakeholder", "label": "Fl 31 - Q5 Board Review", "scene": "res://scenes/Rooms/StakeholderRoom.tscn", "spawn": "from_elevator"},
 }
 
 func has_flag(flag: String) -> bool:
@@ -119,6 +122,7 @@ func unlock_memo(memo_id: String) -> bool:
 	if has_memo(memo_id):
 		return false
 	set_flag(memo_id)
+	MetaStore.record_memo_ever(memo_id)
 	play_sfx(pickup_sfx)
 	return true
 
@@ -152,6 +156,8 @@ func get_reputation_tier() -> String:
 	return "HR-Neutral"
 
 func floor_key_for_scene(scene_path: String) -> String:
+	if "StakeholderRoom.tscn" in scene_path:
+		return "stakeholder"
 	var file_name: String = scene_path.get_file()
 	if "Lobby" in file_name:
 		return "lobby"
@@ -178,20 +184,28 @@ func get_elevator_destinations(current_scene_path: String) -> Array[Dictionary]:
 	for key: String in FLOOR_ORDER:
 		if key == current_key:
 			continue
-		if not (key in visited_floors):
-			continue
-		if key == "cubicles" and not ("intern" in defeated_enemies):
-			continue
-		if key == "ceo" and not (has_fixed_keycard and has_event("ceo_cardboard_reveal")):
-			continue
+		if key == "stakeholder":
+			if not MetaStore.is_floor31_unlocked():
+				continue
+		else:
+			if not (key in visited_floors):
+				continue
+			if key == "cubicles" and not ("intern" in defeated_enemies):
+				continue
+			if key == "ceo" and not (has_fixed_keycard and has_event("ceo_cardboard_reveal")):
+				continue
 		var info: Dictionary = FLOOR_DATA[key] as Dictionary
 		out.append({
 			"key": key,
 			"label": str(info.get("label", key)),
 			"scene": str(info.get("scene", "")),
-			"spawn": "from_elevator",
+			"spawn": str(info.get("spawn", "from_elevator")),
 		})
 	return out
+
+func _is_numeric_variant(v: Variant) -> bool:
+	var t: int = typeof(v)
+	return t == TYPE_INT or t == TYPE_FLOAT
 
 func _read_save_dict(path: String) -> Dictionary:
 	if path == "" or not FileAccess.file_exists(path):
@@ -204,26 +218,51 @@ func _read_save_dict(path: String) -> Dictionary:
 	var json := JSON.new()
 	if json.parse(text) != OK:
 		return {}
-	if not (json.data is Dictionary):
+	if typeof(json.data) != TYPE_DICTIONARY:
 		return {}
 	var data: Dictionary = json.data as Dictionary
-	var scene_path: String = str(data.get("scene_path", ""))
-	if scene_path == "" or not ResourceLoader.exists(scene_path):
+	var ver_raw: Variant = data.get("version", -1)
+	if not _is_numeric_variant(ver_raw) or int(ver_raw) != 1:
 		return {}
+	var scene_raw: Variant = data.get("scene_path", "")
+	if typeof(scene_raw) != TYPE_STRING:
+		return {}
+	var scene_path: String = str(scene_raw)
+	if scene_path == "" or not ("/Rooms/" in scene_path) or not ResourceLoader.exists(scene_path):
+		return {}
+	for coord_key: String in ["player_x", "player_y"]:
+		if data.has(coord_key):
+			var c_raw: Variant = data[coord_key]
+			if not _is_numeric_variant(c_raw) or not is_finite(float(c_raw)):
+				return {}
 	return data
 
 func _to_string_array(raw: Variant) -> Array[String]:
 	var result: Array[String] = []
-	if raw is Array:
+	if typeof(raw) == TYPE_ARRAY:
 		var arr: Array = raw as Array
 		for item: Variant in arr:
 			result.append(str(item))
 	return result
 
+func _read_bool(data: Dictionary, key: String, fallback: bool = false) -> bool:
+	if not data.has(key):
+		return fallback
+	var v: Variant = data[key]
+	return bool(v) if typeof(v) == TYPE_BOOL else fallback
+
+func _read_int(data: Dictionary, key: String, fallback: int = 0) -> int:
+	if not data.has(key):
+		return fallback
+	var v: Variant = data[key]
+	return int(v) if _is_numeric_variant(v) and is_finite(float(v)) else fallback
+
 func has_save(path: String = SAVE_PATH) -> bool:
 	return not _read_save_dict(path).is_empty()
 
 func save_game(scene_path: String = "", player_pos: Vector2 = Vector2.ZERO, path: String = SAVE_PATH) -> bool:
+	if path == "":
+		return false
 	var target_scene: String = scene_path
 	if target_scene == "":
 		var cur: Node = get_tree().current_scene if get_tree() else null
@@ -239,11 +278,11 @@ func save_game(scene_path: String = "", player_pos: Vector2 = Vector2.ZERO, path
 	var clean_styles: Dictionary = {}
 	for k: Variant in boss_talk_style:
 		var entry_var: Variant = boss_talk_style[k]
-		if entry_var is Dictionary:
+		if typeof(entry_var) == TYPE_DICTIONARY:
 			var entry: Dictionary = entry_var as Dictionary
 			clean_styles[str(k)] = {
-				"safe": int(entry.get("safe", 0)),
-				"spicy": int(entry.get("spicy", 0)),
+				"safe": _read_int(entry, "safe", 0),
+				"spicy": _read_int(entry, "spicy", 0),
 			}
 	var payload: Dictionary = {
 		"version": 1,
@@ -273,11 +312,26 @@ func save_game(scene_path: String = "", player_pos: Vector2 = Vector2.ZERO, path
 		"selected_ending": selected_ending,
 		"ending_used_usb": ending_used_usb,
 	}
-	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	var tmp_path: String = path + ".tmp"
+	var file: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
+		push_warning("GameState.save_game: failed to open temp file %s" % tmp_path)
 		return false
 	file.store_string(JSON.stringify(payload, "\t"))
+	file.flush()
+	var write_err: Error = file.get_error()
 	file.close()
+	if write_err != OK:
+		push_warning("GameState.save_game: write error %d for %s" % [write_err, tmp_path])
+		if FileAccess.file_exists(tmp_path):
+			DirAccess.remove_absolute(tmp_path)
+		return false
+	var rename_err: Error = DirAccess.rename_absolute(tmp_path, path)
+	if rename_err != OK:
+		push_warning("GameState.save_game: rename error %d (%s -> %s)" % [rename_err, tmp_path, path])
+		if FileAccess.file_exists(tmp_path):
+			DirAccess.remove_absolute(tmp_path)
+		return false
 	return true
 
 func load_game(path: String = SAVE_PATH, transition: bool = true) -> bool:
@@ -286,15 +340,15 @@ func load_game(path: String = SAVE_PATH, transition: bool = true) -> bool:
 		return false
 	var scene_path: String = str(data.get("scene_path", ""))
 	reset()
-	player_max_hp = maxi(1, int(data.get("player_max_hp", 100)))
-	player_hp = clampi(int(data.get("player_hp", player_max_hp)), 1, player_max_hp)
-	cracked_keycards = maxi(0, int(data.get("cracked_keycards", 0)))
-	has_tape_gun = bool(data.get("has_tape_gun", false))
-	has_baton = bool(data.get("has_baton", false))
-	has_fixed_keycard = bool(data.get("has_fixed_keycard", false))
-	has_physical_bitcoin = bool(data.get("has_physical_bitcoin", false))
-	has_manager_coffee = bool(data.get("has_manager_coffee", false))
-	has_coffee_thermos = bool(data.get("has_coffee_thermos", false))
+	player_max_hp = maxi(1, _read_int(data, "player_max_hp", 100))
+	player_hp = clampi(_read_int(data, "player_hp", player_max_hp), 1, player_max_hp)
+	cracked_keycards = maxi(0, _read_int(data, "cracked_keycards", 0))
+	has_tape_gun = _read_bool(data, "has_tape_gun", false)
+	has_baton = _read_bool(data, "has_baton", false)
+	has_fixed_keycard = _read_bool(data, "has_fixed_keycard", false)
+	has_physical_bitcoin = _read_bool(data, "has_physical_bitcoin", false)
+	has_manager_coffee = _read_bool(data, "has_manager_coffee", false)
+	has_coffee_thermos = _read_bool(data, "has_coffee_thermos", false)
 	collected_items = _to_string_array(data.get("collected_items", []))
 	story_flags = _to_string_array(data.get("story_flags", []))
 	started_quests = _to_string_array(data.get("started_quests", []))
@@ -302,32 +356,47 @@ func load_game(path: String = SAVE_PATH, transition: bool = true) -> bool:
 	triggered_events = _to_string_array(data.get("triggered_events", []))
 	bypassed_ambushes = _to_string_array(data.get("bypassed_ambushes", []))
 	seen_tutorials = _to_string_array(data.get("seen_tutorials", []))
-	total_safe_talks = maxi(0, int(data.get("total_safe_talks", 0)))
-	total_spicy_talks = maxi(0, int(data.get("total_spicy_talks", 0)))
+	total_safe_talks = maxi(0, _read_int(data, "total_safe_talks", 0))
+	total_spicy_talks = maxi(0, _read_int(data, "total_spicy_talks", 0))
 	var raw_styles: Variant = data.get("boss_talk_style", {})
-	if raw_styles is Dictionary:
+	if typeof(raw_styles) == TYPE_DICTIONARY:
 		var styles_dict: Dictionary = raw_styles as Dictionary
 		for k: Variant in styles_dict:
 			var entry_var: Variant = styles_dict[k]
-			if entry_var is Dictionary:
+			if typeof(entry_var) == TYPE_DICTIONARY:
 				var entry: Dictionary = entry_var as Dictionary
 				boss_talk_style[str(k)] = {
-					"safe": maxi(0, int(entry.get("safe", 0))),
-					"spicy": maxi(0, int(entry.get("spicy", 0))),
+					"safe": maxi(0, _read_int(entry, "safe", 0)),
+					"spicy": maxi(0, _read_int(entry, "spicy", 0)),
 				}
 	visited_floors = _to_string_array(data.get("visited_floors", []))
-	selected_ending = str(data.get("selected_ending", ""))
-	ending_used_usb = bool(data.get("ending_used_usb", false))
+	var ending_raw: Variant = data.get("selected_ending", "")
+	selected_ending = str(ending_raw) if typeof(ending_raw) == TYPE_STRING else ""
+	ending_used_usb = _read_bool(data, "ending_used_usb", false)
 	return_scene_path = scene_path
-	return_position = Vector2(float(data.get("player_x", 0.0)), float(data.get("player_y", 0.0)))
-	has_return_position = true
+	var has_coords: bool = data.has("player_x") and data.has("player_y") and _is_numeric_variant(data["player_x"]) and _is_numeric_variant(data["player_y"])
+	if has_coords:
+		var px: float = float(data["player_x"])
+		var py: float = float(data["player_y"])
+		var pos := Vector2(px, py)
+		if is_finite(px) and is_finite(py) and pos != Vector2.ZERO:
+			return_position = pos
+			has_return_position = true
+		else:
+			return_position = Vector2.ZERO
+			has_return_position = false
+	else:
+		return_position = Vector2.ZERO
+		has_return_position = false
 	if transition:
 		change_room(scene_path, "default")
 	return true
 
 func delete_save(path: String = SAVE_PATH) -> void:
 	if path != "" and FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		var err: Error = DirAccess.remove_absolute(path)
+		if err != OK:
+			push_warning("GameState.delete_save: failed to remove %s (%d)" % [path, err])
 
 # --- Item info: one place for every item's name and icon ---
 # Drop a PNG at the icon path and every pickup/drop of that type uses it automatically.
@@ -482,7 +551,7 @@ func _bgm_path_for_scene(scene_path: String) -> String:
 		return BGM_LOBBY
 	if "Mailroom.tscn" in scene_path or "Office_Cubicles.tscn" in scene_path or "FUND_office.tscn" in scene_path or "ManagerRoom.tscn" in scene_path or "TestRoom.tscn" in scene_path:
 		return BGM_CUBICLES
-	if "AbandonedBoardroom.tscn" in scene_path or "CEORoom.tscn" in scene_path:
+	if "AbandonedBoardroom.tscn" in scene_path or "CEORoom.tscn" in scene_path or "StakeholderRoom.tscn" in scene_path:
 		return BGM_CEO
 	return ""
 
@@ -578,6 +647,10 @@ func _process(_delta: float) -> void:
 func _compute_current_objective() -> String:
 	var scene := get_tree().current_scene
 	var scene_path: String = scene.scene_file_path if scene else ""
+	if "StakeholderRoom.tscn" in scene_path:
+		if "stakeholder" in defeated_enemies:
+			return "The Stakeholder is dismissed."
+		return "Attend the Q5 Board Review."
 	if "Outside.tscn" in scene_path:
 		if not ("security_guard" in defeated_enemies):
 			return "Get back into B.A.S.I.C. Tower."
@@ -701,11 +774,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_inbox()
 			return
 		if inbox_scroll and event.is_action_pressed("ui_down"):
-			inbox_scroll.scroll_vertical += 72
+			var max_scroll: int = int(inbox_scroll.get_v_scroll_bar().max_value)
+			inbox_scroll.scroll_vertical = clampi(inbox_scroll.scroll_vertical + 72, 0, max_scroll)
 			get_viewport().set_input_as_handled()
 			return
 		if inbox_scroll and event.is_action_pressed("ui_up"):
-			inbox_scroll.scroll_vertical = maxi(0, inbox_scroll.scroll_vertical - 72)
+			var max_scroll: int = int(inbox_scroll.get_v_scroll_bar().max_value)
+			inbox_scroll.scroll_vertical = clampi(inbox_scroll.scroll_vertical - 72, 0, max_scroll)
 			get_viewport().set_input_as_handled()
 			return
 		return
@@ -899,7 +974,9 @@ func save_settings() -> void:
 	cfg.set_value("audio", "music_volume", music_volume)
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.set_value("display", "fullscreen", is_fullscreen)
-	cfg.save(SETTINGS_PATH)
+	var err: Error = cfg.save(SETTINGS_PATH)
+	if err != OK:
+		push_warning("GameState.save_settings: failed to save %s (%d)" % [SETTINGS_PATH, err])
 
 func set_music_volume(val: float) -> void:
 	music_volume = clampf(val, 0.0, 100.0)
@@ -920,9 +997,10 @@ func set_sfx_volume(val: float, preview: bool = false) -> void:
 
 func set_fullscreen(on: bool) -> void:
 	is_fullscreen = on
-	var target_mode := DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED
-	if DisplayServer.window_get_mode() != target_mode:
-		DisplayServer.window_set_mode(target_mode)
+	if not OS.has_feature("web"):
+		var target_mode := DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != target_mode:
+			DisplayServer.window_set_mode(target_mode)
 	save_settings()
 
 func _track_transition_tween(tw: Tween) -> Tween:
@@ -967,7 +1045,10 @@ func reset() -> void:
 		if is_instance_valid(node):
 			node.queue_free()
 	_active_shutter_nodes.clear()
+	player_max_hp = 100
 	player_hp = player_max_hp
+	_last_bgm_scene = ""
+	_last_hud_icons.clear()
 	next_spawn_id = "default"
 	return_scene_path = ""
 	cracked_keycards = 0

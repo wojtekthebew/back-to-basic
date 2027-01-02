@@ -1,0 +1,502 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/EnemyNPC.tscn" id="2_enemy"]
+[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="3_hint"]
+[ext_resource type="Script" path="res://scripts/Elevator.gd" id="4_elevator"]
+[ext_resource type="Texture2D" path="res://assets/Tiles/tile1348.png" id="5_tile"]
+[ext_resource type="Texture2D" path="res://assets/carpet hori 32.png" id="6_carpet_h"]
+[ext_resource type="Texture2D" path="res://assets/window 32.png" id="7_window"]
+[ext_resource type="Texture2D" path="res://assets/manager office table.png" id="8_table"]
+[ext_resource type="Texture2D" path="res://assets/chair manager office 32.png" id="9_chair"]
+[ext_resource type="Texture2D" path="res://assets/sprites/double_door_plain.png" id="10_double_door"]
+[ext_resource type="Texture2D" path="res://assets/sprites/door_blue.png" id="11_door_blue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/digital_clock.png" id="12_clock"]
+[ext_resource type="Texture2D" path="res://assets/sprites/calendar_board.png" id="13_calendar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/document_1.png" id="14_doc1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/coffee_mug.png" id="15_mug"]
+[ext_resource type="Texture2D" path="res://assets/sprites/CharacterSprite/CEO.png" id="16_stakeholder_ow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/CEO.png" id="17_stakeholder_fight"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Boss guede/CEO-hurt.png" id="18_stakeholder_hurt"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixAntiqua.ttf" id="19_pix_font"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(900, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(20, 460)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lift"]
+size = Vector2(64, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_table"]
+size = Vector2(318, 44)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_chair"]
+radius = 20.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plaque"]
+size = Vector2(48, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_case"]
+size = Vector2(68, 42)
+
+[node name="StakeholderRoom" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Background" type="Node2D" parent="."]
+z_index = -3
+
+[node name="OuterVoid" type="ColorRect" parent="Background"]
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+color = Color(0.035, 0.035, 0.055, 1)
+
+[node name="WallBorderGold" type="ColorRect" parent="Background"]
+offset_left = 114.0
+offset_top = 64.0
+offset_right = 1038.0
+offset_bottom = 584.0
+mouse_filter = 2
+color = Color(0.68, 0.54, 0.2, 0.9)
+
+[node name="WallBorder" type="ColorRect" parent="Background"]
+offset_left = 118.0
+offset_top = 68.0
+offset_right = 1034.0
+offset_bottom = 580.0
+mouse_filter = 2
+color = Color(0.11, 0.12, 0.16, 1)
+
+[node name="FloorBase" type="ColorRect" parent="Background"]
+offset_left = 136.0
+offset_top = 126.0
+offset_right = 1016.0
+offset_bottom = 562.0
+mouse_filter = 2
+color = Color(0.065, 0.07, 0.095, 1)
+
+[node name="FloorTiles" type="Sprite2D" parent="Background"]
+modulate = Color(0.85, 0.78, 0.55, 0.14)
+texture_repeat = 2
+position = Vector2(136, 126)
+texture = ExtResource("5_tile")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 880, 436)
+
+[node name="SkylineGlass" type="Node2D" parent="."]
+z_index = -2
+
+[node name="SkyBand" type="ColorRect" parent="SkylineGlass"]
+offset_left = 136.0
+offset_top = 34.0
+offset_right = 1016.0
+offset_bottom = 126.0
+mouse_filter = 2
+color = Color(0.05, 0.06, 0.11, 1)
+
+[node name="HorizonGlow" type="ColorRect" parent="SkylineGlass"]
+offset_left = 136.0
+offset_top = 96.0
+offset_right = 1016.0
+offset_bottom = 126.0
+mouse_filter = 2
+color = Color(0.24, 0.18, 0.08, 0.45)
+
+[node name="Win0" type="Sprite2D" parent="SkylineGlass"]
+modulate = Color(0.65, 0.6, 0.55, 0.85)
+position = Vector2(360, 82)
+scale = Vector2(1.6, 2.1)
+texture = ExtResource("7_window")
+
+[node name="Win1" type="Sprite2D" parent="SkylineGlass"]
+modulate = Color(0.75, 0.68, 0.52, 0.9)
+position = Vector2(490, 82)
+scale = Vector2(1.6, 2.1)
+texture = ExtResource("7_window")
+
+[node name="Win2" type="Sprite2D" parent="SkylineGlass"]
+modulate = Color(0.75, 0.68, 0.52, 0.9)
+position = Vector2(662, 82)
+scale = Vector2(1.6, 2.1)
+texture = ExtResource("7_window")
+
+[node name="Win3" type="Sprite2D" parent="SkylineGlass"]
+modulate = Color(0.65, 0.6, 0.55, 0.85)
+position = Vector2(792, 82)
+scale = Vector2(1.6, 2.1)
+texture = ExtResource("7_window")
+
+[node name="GlassSill" type="ColorRect" parent="SkylineGlass"]
+offset_left = 136.0
+offset_top = 116.0
+offset_right = 1016.0
+offset_bottom = 126.0
+mouse_filter = 2
+color = Color(0.55, 0.44, 0.18, 0.85)
+
+[node name="FloorDecor" type="Node2D" parent="."]
+z_index = -2
+
+[node name="TableAreaRugBorder" type="ColorRect" parent="FloorDecor"]
+offset_left = 340.0
+offset_top = 200.0
+offset_right = 812.0
+offset_bottom = 472.0
+mouse_filter = 2
+color = Color(0.72, 0.56, 0.2, 0.55)
+
+[node name="TableAreaRug" type="ColorRect" parent="FloorDecor"]
+offset_left = 344.0
+offset_top = 204.0
+offset_right = 808.0
+offset_bottom = 468.0
+mouse_filter = 2
+color = Color(0.11, 0.1, 0.14, 0.94)
+
+[node name="CarpetW0" type="Sprite2D" parent="FloorDecor"]
+modulate = Color(0.62, 0.5, 0.34, 0.78)
+position = Vector2(190, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="CarpetW1" type="Sprite2D" parent="FloorDecor"]
+modulate = Color(0.62, 0.5, 0.34, 0.78)
+position = Vector2(248, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="CarpetW2" type="Sprite2D" parent="FloorDecor"]
+modulate = Color(0.62, 0.5, 0.34, 0.78)
+position = Vector2(306, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="CarpetE0" type="Sprite2D" parent="FloorDecor"]
+modulate = Color(0.62, 0.5, 0.34, 0.78)
+position = Vector2(846, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="CarpetE1" type="Sprite2D" parent="FloorDecor"]
+modulate = Color(0.62, 0.5, 0.34, 0.78)
+position = Vector2(904, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="CarpetE2" type="Sprite2D" parent="FloorDecor"]
+modulate = Color(0.62, 0.5, 0.34, 0.78)
+position = Vector2(960, 355)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("6_carpet_h")
+
+[node name="RoomBounds" type="StaticBody2D" parent="."]
+
+[node name="TopWall" type="CollisionShape2D" parent="RoomBounds"]
+position = Vector2(576, 116)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="BottomWall" type="CollisionShape2D" parent="RoomBounds"]
+position = Vector2(576, 572)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="LeftWall" type="CollisionShape2D" parent="RoomBounds"]
+position = Vector2(126, 344)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="RightWall" type="CollisionShape2D" parent="RoomBounds"]
+position = Vector2(1026, 344)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="WallDecor" type="Node2D" parent="."]
+z_index = -1
+
+[node name="DigitalClock" type="Sprite2D" parent="WallDecor"]
+modulate = Color(1, 0.84, 0.36, 1)
+position = Vector2(576, 52)
+scale = Vector2(2.3, 2.3)
+texture = ExtResource("12_clock")
+
+[node name="FloorPlaque" type="ColorRect" parent="WallDecor"]
+offset_left = 516.0
+offset_top = 74.0
+offset_right = 636.0
+offset_bottom = 98.0
+mouse_filter = 2
+color = Color(0.05, 0.05, 0.08, 0.95)
+
+[node name="FloorLabel" type="Label" parent="WallDecor/FloorPlaque"]
+layout_mode = 0
+offset_right = 120.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.98, 0.84, 0.32, 1)
+theme_override_fonts/font = ExtResource("19_pix_font")
+theme_override_font_sizes/font_size = 13
+text = "FLOOR 31"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WestDoubleDoor" type="Sprite2D" parent="."]
+z_index = -1
+modulate = Color(0.75, 0.65, 0.45, 0.9)
+position = Vector2(142, 355)
+rotation = 1.5707964
+scale = Vector2(2.8, 2.4)
+texture = ExtResource("10_double_door")
+
+[node name="Lift" type="StaticBody2D" parent="."]
+z_index = -1
+position = Vector2(236, 128)
+script = ExtResource("4_elevator")
+
+[node name="Frame" type="ColorRect" parent="Lift"]
+offset_left = -33.0
+offset_top = -54.0
+offset_right = 33.0
+offset_bottom = 12.0
+mouse_filter = 2
+color = Color(0.28, 0.24, 0.16, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="Lift"]
+modulate = Color(0.72, 0.68, 0.82, 1)
+position = Vector2(0, -21)
+scale = Vector2(3.4, 2.0)
+texture = ExtResource("11_door_blue")
+
+[node name="Plaque" type="ColorRect" parent="Lift"]
+offset_left = -24.0
+offset_top = -74.0
+offset_right = 24.0
+offset_bottom = -58.0
+mouse_filter = 2
+color = Color(0.06, 0.06, 0.09, 0.95)
+
+[node name="Label" type="Label" parent="Lift/Plaque"]
+layout_mode = 0
+offset_right = 48.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
+theme_override_fonts/font = ExtResource("19_pix_font")
+theme_override_font_sizes/font_size = 11
+text = "LIFT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lift"]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_lift")
+
+[node name="Props" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="BoardroomTable" type="StaticBody2D" parent="Props"]
+position = Vector2(576, 366)
+
+[node name="TableLeft" type="Sprite2D" parent="Props/BoardroomTable"]
+modulate = Color(0.45, 0.42, 0.48, 1)
+position = Vector2(-106, 0)
+scale = Vector2(1.1, 1.35)
+texture = ExtResource("8_table")
+
+[node name="TableCenter" type="Sprite2D" parent="Props/BoardroomTable"]
+modulate = Color(0.45, 0.42, 0.48, 1)
+scale = Vector2(1.1, 1.35)
+texture = ExtResource("8_table")
+
+[node name="TableRight" type="Sprite2D" parent="Props/BoardroomTable"]
+modulate = Color(0.45, 0.42, 0.48, 1)
+position = Vector2(106, 0)
+scale = Vector2(1.1, 1.35)
+texture = ExtResource("8_table")
+
+[node name="GoldTrimLine" type="ColorRect" parent="Props/BoardroomTable"]
+offset_left = -158.0
+offset_top = -1.0
+offset_right = 158.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(0.92, 0.76, 0.28, 0.75)
+
+[node name="BallotVote" type="Sprite2D" parent="Props/BoardroomTable"]
+position = Vector2(0, 8)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("14_doc1")
+
+[node name="ExecutiveMug" type="Sprite2D" parent="Props/BoardroomTable"]
+position = Vector2(-124, -4)
+scale = Vector2(2.0, 2.0)
+texture = ExtResource("15_mug")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/BoardroomTable"]
+shape = SubResource("RectangleShape2D_table")
+
+[node name="ChairStakeholder" type="StaticBody2D" parent="Props"]
+position = Vector2(576, 200)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["Solid black leather and brass rivets. Stamped underside: '51% Majority Seat.'"])
+
+[node name="GoldGlow" type="ColorRect" parent="Props/ChairStakeholder"]
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.95, 0.76, 0.24, 0.35)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ChairStakeholder"]
+modulate = Color(0.72, 0.66, 0.8, 1)
+scale = Vector2(1.65, 1.65)
+texture = ExtResource("9_chair")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ChairStakeholder"]
+shape = SubResource("CircleShape2D_chair")
+
+[node name="ChairGuestLeft" type="StaticBody2D" parent="Props"]
+position = Vector2(468, 428)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["Empty. Reserved for '49% Minority Opinion.'"])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ChairGuestLeft"]
+modulate = Color(0.58, 0.56, 0.64, 1)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("9_chair")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ChairGuestLeft"]
+shape = SubResource("CircleShape2D_chair")
+
+[node name="ChairGuestRight" type="StaticBody2D" parent="Props"]
+position = Vector2(684, 428)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["Empty. Bolted slightly lower than the seat at the head of the table."])
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ChairGuestRight"]
+modulate = Color(0.58, 0.56, 0.64, 1)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("9_chair")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ChairGuestRight"]
+shape = SubResource("CircleShape2D_chair")
+
+[node name="CalendarInvitePlaque" type="StaticBody2D" parent="Props"]
+position = Vector2(400, 152)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["Q5 Board Review (Mandatory - Camera ON). Decline button: REMOVED.", "Organizer notes: 'Please bring slides justifying your continued presence.'"])
+
+[node name="Glow" type="ColorRect" parent="Props/CalendarInvitePlaque"]
+offset_left = -26.0
+offset_top = -17.0
+offset_right = 26.0
+offset_bottom = 17.0
+mouse_filter = 2
+color = Color(0.95, 0.36, 0.32, 0.45)
+
+[node name="Backplate" type="ColorRect" parent="Props/CalendarInvitePlaque"]
+offset_left = -22.0
+offset_top = -14.0
+offset_right = 22.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.12, 0.08, 0.1, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/CalendarInvitePlaque"]
+scale = Vector2(2.2, 2.0)
+texture = ExtResource("13_calendar")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CalendarInvitePlaque"]
+shape = SubResource("RectangleShape2D_plaque")
+
+[node name="DisplayCase" type="StaticBody2D" parent="Props"]
+position = Vector2(886, 174)
+script = ExtResource("3_hint")
+npc_name = ""
+dialogue_lines = Array[String](["A velvet-lined glass display case holding a framed wire receipt.", "Total: $400,000. Memo line: 'Vibe alignment and silent majority.'"])
+
+[node name="CaseBorder" type="ColorRect" parent="Props/DisplayCase"]
+offset_left = -36.0
+offset_top = -24.0
+offset_right = 36.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.88, 0.72, 0.26, 0.9)
+
+[node name="CaseGlass" type="ColorRect" parent="Props/DisplayCase"]
+offset_left = -32.0
+offset_top = -20.0
+offset_right = 32.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.1, 0.13, 0.19, 0.95)
+
+[node name="Receipt" type="Sprite2D" parent="Props/DisplayCase"]
+scale = Vector2(3.0, 2.6)
+texture = ExtResource("14_doc1")
+
+[node name="PriceTag" type="Label" parent="Props/DisplayCase"]
+offset_left = -32.0
+offset_top = 24.0
+offset_right = 32.0
+offset_bottom = 39.0
+theme_override_colors/font_color = Color(0.98, 0.84, 0.34, 1)
+theme_override_fonts/font = ExtResource("19_pix_font")
+theme_override_font_sizes/font_size = 11
+text = "$400,000"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/DisplayCase"]
+shape = SubResource("RectangleShape2D_case")
+
+[node name="TheStakeholder" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(576, 260)
+enemy_id = "stakeholder"
+display_name = "The Stakeholder"
+overworld_texture = ExtResource("16_stakeholder_ow")
+fight_texture = ExtResource("17_stakeholder_fight")
+fight_hurt_texture = ExtResource("18_stakeholder_hurt")
+max_hp = 140
+attack_damage = 18
+personality_style = "stakeholder"
+attacks = Array[String](["stakeholder_audit", "stakeholder_majority_vote", "stakeholder_decline_removed"])
+attack_banter = Array[String](["Let's review the line items.", "51% is a very comfortable number.", "There is no Decline button."])
+phase_2_hp_threshold = 70
+phase_2_attacks = Array[String](["stakeholder_q5_review", "stakeholder_majority_vote", "stakeholder_decline_removed"])
+phase_2_dialogue = Array[String](["Moving directly to Q5 Board Review. Cameras ON."])
+phase_2_dialogue_spicy = Array[String](["Bold. Let's put Q5 Board Review on the record. Cameras ON."])
+starter_dialogue = Array[String](["You're late to Q5. Please keep your camera on."])
+slap_story_dialogue = Array[String](["The Stakeholder: An unscheduled motion. Noted in the minutes. | You: You bought the vote and never showed up!", "The Stakeholder: I hold 51% majority. Attendance is optional for majority holders. | You: Then consider this a hostile motion.", "The Stakeholder: That $400,000 display case holds the exact receipt for your leverage. | You: Good. I know what it cost.", "The Stakeholder: Stop tapping the gavel. The agenda is locked."])
+hit_cap_dialogue = Array[String](["The Stakeholder: Time. Moving to the next agenda item."])
+mid_fight_banter = Array[String](["The minutes reflect your tone.", "51% still beats 49%."])
+low_hp_dialogue = Array[String](["Interesting. Nobody ever makes it past item three."])
+talk_responses = Array[String](["You: Who even invited me to Q5? | The Stakeholder: You accepted by walking into the Lift. Decline was removed.", "You: 51% majority doesn't mean you built this company. | The Stakeholder: It means I decide whether the lights stay on.", "You: You left a $400,000 receipt in a glass case? | The Stakeholder: Transparency is a core value. Only the receipt is framed."])
+safe_talk_labels = Array[String](["Why remove Decline?", "51% isn't building.", "Nice $400,000 case."])
+spicy_talk_labels = Array[String](["I'm calling the vote.", "Your majority ends here.", "Keep the receipt."])
+spicy_talk_responses = Array[String](["You: I'm calling a vote right now. | The Stakeholder: Bold move with zero voting shares. Proceed.", "You: Your 51% majority ends on Floor 31. | The Stakeholder: Ambitious. Let's test your runway.", "You: Take the $400,000 receipt and frame a refund. | The Stakeholder: Noted. Adding punitive audit fees."])
+defeat_dialogue = Array[String](["...motion carried. Q5 is adjourned. Decline button restored."])
+defeat_dialogue_spicy = Array[String](["...unbelievable. Minutes closed. Keep your chair. Decline button restored."])
+player_loss_dialogue = Array[String](["Tabled until next quarter. Please see yourself back to the Lift."])
+victory_scene = "res://scenes/Credits.tscn"
+loss_scene = "res://scenes/Rooms/StakeholderRoom.tscn"
+loss_spawn_id = "from_elevator"
+
+[node name="Sprite2D" parent="TheStakeholder"]
+modulate = Color(0.84, 0.72, 0.44, 1)
+scale = Vector2(1.8, 1.8)
+
+[node name="SpawnMarkers" type="Node2D" parent="."]
+
+[node name="default" type="Marker2D" parent="SpawnMarkers" groups=["spawn_points"]]
+position = Vector2(576, 495)
+
+[node name="from_elevator" type="Marker2D" parent="SpawnMarkers" groups=["spawn_points"]]
+position = Vector2(236, 205)
+
+[node name="from_ceo" type="Marker2D" parent="SpawnMarkers" groups=["spawn_points"]]
+position = Vector2(236, 355)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(236, 205)

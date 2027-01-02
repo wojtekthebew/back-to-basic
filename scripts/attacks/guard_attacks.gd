@@ -317,6 +317,8 @@ static func _create_cone_bullet(battle: Control, parent_node: Node2D, length: fl
 	area.add_child(dust)
 	dust.emitting = true
 	area.body_entered.connect(func(body: Node2D):
+		if not is_instance_valid(battle) or not is_instance_valid(area):
+			return
 		if body == battle.soul_player:
 			if battle.has_method("is_bullet_hit_valid") and not battle.is_bullet_hit_valid(area):
 				return

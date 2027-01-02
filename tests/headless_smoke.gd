@@ -4,6 +4,8 @@
 extends Node
 
 const BossAttacks = preload("res://scripts/BossAttacks.gd")
+const StakeholderAttacks = preload("res://scripts/attacks/stakeholder_attacks.gd")
+const MetaStore = preload("res://scripts/MetaStore.gd")
 
 class MockPlayer:
 	extends Node
@@ -26,7 +28,16 @@ func _ready() -> void:
 	_check_all_scenes()
 	await _test_gamestate_and_dialogue()
 	await _test_boss_battle_and_move_tester()
+	var meta_backup_path: String = MetaStore.META_PATH
+	var had_meta: bool = FileAccess.file_exists(meta_backup_path)
+	var meta_backup: String = FileAccess.get_file_as_string(meta_backup_path) if had_meta else ""
+	MetaStore.delete_meta(meta_backup_path)
 	await _test_story_expansion_wave3()
+	await _test_floor31_and_hardening()
+	if had_meta:
+		_write_text_file(meta_backup_path, meta_backup)
+	else:
+		MetaStore.delete_meta(meta_backup_path)
 	_check_res_paths()
 	_print_summary()
 	Engine.time_scale = 1.0
@@ -197,17 +208,15 @@ func _check_all_scenes() -> void:
 			for ch in cur.get_children():
 				stack.append(ch)
 
-		# Verify @onready $... node paths resolve on the instantiated scene (without adding to tree)
-		var root_script = inst.get_script()
-		if root_script is GDScript:
-			var src_text: String = (root_script as GDScript).source_code
-			var onready_re := RegEx.new()
-			onready_re.compile("@onready\\s+var\\s+(\\w+)\\s*[^=]*=\\s*\\$([A-Za-z0-9_/]+)")
-			for m in onready_re.search_all(src_text):
-				var vname := m.get_string(1)
-				var path_str := m.get_string(2)
-				if inst.get_node_or_null(path_str) == null:
-					issues.append("@onready %s -> $%s missing" % [vname, path_str])
+		# Verify @onready $... node paths resolve on root and child scripted nodes (without adding to tree)
+		var onready_re := RegEx.new()
+		onready_re.compile("@onready\\s+var\\s+(\\w+)\\s*[^=]*=\\s*\\$([A-Za-z0-9_/]+)")
+		var check_stack: Array[Node] = [inst]
+		while not check_stack.is_empty():
+			var cnode: Node = check_stack.pop_back()
+			_check_onready_paths_on_node(cnode, onready_re, issues, "" if cnode == inst else str(cnode.name))
+			for ch: Node in cnode.get_children():
+				check_stack.append(ch)
 
 		if issues.is_empty():
 			_ok("Scene %s (%d nodes, %d conns)" % [sp, state.get_node_count(), state.get_connection_count()])
@@ -215,6 +224,18 @@ func _check_all_scenes() -> void:
 			_fail("Scene " + sp, "; ".join(issues))
 
 		inst.free()
+
+func _check_onready_paths_on_node(node: Node, onready_re: RegEx, issues: Array[String], label: String) -> void:
+	var scr: Variant = node.get_script()
+	if not (scr is GDScript):
+		return
+	var src_text: String = (scr as GDScript).source_code
+	for m in onready_re.search_all(src_text):
+		var vname: String = m.get_string(1)
+		var path_str: String = m.get_string(2)
+		if node.get_node_or_null(path_str) == null:
+			var prefix: String = (label + " ") if label != "" else ""
+			issues.append("%s@onready %s -> $%s missing" % [prefix, vname, path_str])
 
 func _test_gamestate_and_dialogue() -> void:
 	print("\n--- (b) GameState & DialogueBox ---")
@@ -524,8 +545,11 @@ func _test_boss_battle_and_move_tester() -> void:
 					if not (pn in room_parts):
 						room_parts.append(pn)
 					if not (pn in patterns):
-						_fail("Room attack pattern missing from BossAttacks/MoveTester", "%s -> %s" % [rf, pn])
-						patterns.append(pn)
+						if pn in StakeholderAttacks.PATTERNS:
+							patterns.append(pn)
+						else:
+							_fail("Room attack pattern missing from BossAttacks/MoveTester", "%s -> %s" % [rf, pn])
+							patterns.append(pn)
 	_ok("Collected %d unique patterns (%d match arms, %d room attack parts)" % [patterns.size(), arm_count, room_parts.size()])
 
 	# Exercise MoveTester single move + stop
@@ -583,7 +607,10 @@ func _test_boss_battle_and_move_tester() -> void:
 
 		var pstate := {"done": false}
 		var run_pat := func():
-			await BossAttacks.run_pattern(bb, pat, false, 1.5)
+			if pat.begins_with("stakeholder_"):
+				await StakeholderAttacks.run_pattern(bb, pat, false, 1.5)
+			else:
+				await BossAttacks.run_pattern(bb, pat, false, 1.5)
 			pstate["done"] = true
 		run_pat.call()
 
@@ -707,7 +734,7 @@ func _has_non_ascii_code(text: String, skip_gd_comments: bool) -> String:
 	return ""
 
 func _check_gameboy_safe(text: String) -> String:
-	var forbidden: String = "/$%&#+@_={}"
+	var forbidden: String = "#$%&+/=@\\^_`{}"
 	var bad: Array[String] = []
 	for i: int in range(text.length()):
 		var ch: String = text.substr(i, 1)
@@ -1019,7 +1046,8 @@ func _test_story_expansion_wave3() -> void:
 	else:
 		_fail("DialogueBox choice/popup force_close", "ch_open=%s ch_close=%s picked=%s pop_open=%s pop_close=%s" % [str(ch_opened), str(ch_closed), str(ch_state["picked"]), str(pop_opened), str(pop_closed)])
 
-	# 7. Elevator destination filtering
+	# 7. Elevator destination filtering (meta is backed up/restored in _ready())
+	MetaStore.delete_meta(MetaStore.META_PATH)
 	gs.reset()
 	gs.mark_floor_visited("res://scenes/Rooms/Lobby.tscn")
 	gs.mark_floor_visited("res://scenes/Rooms/Mailroom.tscn")
@@ -1178,6 +1206,270 @@ func _test_story_expansion_wave3() -> void:
 		_ok("Hard fixed anchors present (intro_cutscene.gd Tuesday/1 WEEK LATER + BossAttacks + 6 attack modules)")
 	else:
 		_fail("Hard fixed anchors check failed")
+
+func _write_text_file(path: String, content: String) -> bool:
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(content)
+	f.flush()
+	f.close()
+	return true
+
+func _test_floor31_and_hardening() -> void:
+	print("\n--- (f) Floor 31 & Hardening Checks ---")
+	var gs: Node = get_node("/root/GameState")
+
+	# 1. MetaStore unit & corruption tests (isolated temp file)
+	var meta_path: String = "user://smoke_meta_test.json"
+	MetaStore.delete_meta(meta_path)
+	var m_def: Dictionary = MetaStore.load_meta(meta_path)
+	var def_ok: bool = int(m_def.get("version", -1)) == 1 \
+		and (m_def.get("unlocked_endings", []) as Array).is_empty() \
+		and (m_def.get("unlocked_memos_ever", []) as Array).is_empty() \
+		and not bool(m_def.get("floor31_unlocked", true)) \
+		and not bool(m_def.get("stakeholder_defeated", true))
+
+	var m_end: Dictionary = MetaStore.record_ending("rebuild", meta_path)
+	var m_end_dup: Dictionary = MetaStore.record_ending("rebuild", meta_path)
+	var end_ok: bool = bool(m_end.get("floor31_unlocked", false)) \
+		and MetaStore.is_floor31_unlocked(meta_path) \
+		and ("rebuild" in (m_end.get("unlocked_endings", []) as Array)) \
+		and (m_end_dup.get("unlocked_endings", []) as Array).size() == 1
+
+	# GameState.reset() must never wipe meta
+	gs.reset()
+	var reset_keeps_meta: bool = MetaStore.is_floor31_unlocked(meta_path)
+
+	# 6 unique memos unlock floor31_unlocked (not 5, not duplicates)
+	MetaStore.delete_meta(meta_path)
+	for i: int in range(5):
+		MetaStore.record_memo_ever("m_%d" % i, meta_path)
+	MetaStore.record_memo_ever("m_0", meta_path)
+	var still_locked_at_5: bool = not MetaStore.is_floor31_unlocked(meta_path)
+	MetaStore.record_memo_ever("m_5", meta_path)
+	var unlocked_at_6: bool = MetaStore.is_floor31_unlocked(meta_path)
+
+	# mark_stakeholder_defeated()
+	var m_boss: Dictionary = MetaStore.mark_stakeholder_defeated(meta_path)
+	var boss_ok: bool = MetaStore.is_stakeholder_defeated(meta_path) \
+		and bool(m_boss.get("stakeholder_defeated", false)) \
+		and bool(m_boss.get("floor31_unlocked", false)) \
+		and ("stakeholder" in (m_boss.get("unlocked_endings", []) as Array))
+
+	# Corrupt/truncated JSON, non-Dict ([] / "str"), wrong version -> defaults
+	var corrupt_cases: Array[String] = [
+		"{bad json",
+		"[]",
+		"\"just a string\"",
+		"{\"version\": 99, \"floor31_unlocked\": true}",
+	]
+	var corrupt_ok: bool = true
+	for raw_case: String in corrupt_cases:
+		if not _write_text_file(meta_path, raw_case):
+			corrupt_ok = false
+			break
+		var m_bad: Dictionary = MetaStore.load_meta(meta_path)
+		if int(m_bad.get("version", -1)) != 1 \
+			or bool(m_bad.get("floor31_unlocked", true)) \
+			or bool(m_bad.get("stakeholder_defeated", true)) \
+			or not (m_bad.get("unlocked_endings", []) as Array).is_empty():
+			corrupt_ok = false
+	MetaStore.delete_meta(meta_path)
+	var meta_cleaned: bool = not FileAccess.file_exists(meta_path)
+
+	if def_ok and end_ok and reset_keeps_meta and still_locked_at_5 and unlocked_at_6 and boss_ok and corrupt_ok and meta_cleaned:
+		_ok("MetaStore unit & corruption tests (defaults, ending unlock, 6-memo unlock, defeated, corrupt/non-Dict/version, reset safety)")
+	else:
+		_fail("MetaStore tests", "def=%s end=%s reset=%s lock5=%s unl6=%s boss=%s corrupt=%s clean=%s" % [str(def_ok), str(end_ok), str(reset_keeps_meta), str(still_locked_at_5), str(unlocked_at_6), str(boss_ok), str(corrupt_ok), str(meta_cleaned)])
+
+	# 2. load_game() negative / hardening tests (bug-2 #2, #3, #4)
+	var neg_path: String = "user://smoke_save_neg_test.json"
+	gs.delete_save(neg_path)
+	var bad_saves: Dictionary = {
+		"truncated": "{\"version\": 1, \"scene_path\":",
+		"non_dict": "[]",
+		"wrong_version": "{\"version\": 99, \"scene_path\": \"res://scenes/Rooms/Lobby.tscn\"}",
+		"non_room_scene": "{\"version\": 1, \"scene_path\": \"res://scenes/Credits.tscn\"}",
+	}
+	var neg_issues: Array[String] = []
+	for label: String in bad_saves:
+		if not _write_text_file(neg_path, str(bad_saves[label])):
+			neg_issues.append("write failed: " + label)
+			continue
+		gs.reset()
+		if gs.load_game(neg_path, false):
+			neg_issues.append("accepted bad save: " + label)
+
+	# Missing coords and (0,0) coords leave has_return_position == false
+	var missing_coords_json: String = "{\"version\": 1, \"scene_path\": \"res://scenes/Rooms/Lobby.tscn\"}"
+	_write_text_file(neg_path, missing_coords_json)
+	gs.reset()
+	var loaded_missing: bool = gs.load_game(neg_path, false)
+	if not loaded_missing or gs.has_return_position:
+		neg_issues.append("missing coords: loaded=%s has_ret=%s" % [str(loaded_missing), str(gs.has_return_position)])
+
+	var zero_coords_json: String = "{\"version\": 1, \"scene_path\": \"res://scenes/Rooms/Lobby.tscn\", \"player_x\": 0.0, \"player_y\": 0.0}"
+	_write_text_file(neg_path, zero_coords_json)
+	gs.reset()
+	var loaded_zero: bool = gs.load_game(neg_path, false)
+	if not loaded_zero or gs.has_return_position:
+		neg_issues.append("zero coords: loaded=%s has_ret=%s" % [str(loaded_zero), str(gs.has_return_position)])
+
+	gs.delete_save(neg_path)
+	if gs.has_save(neg_path):
+		neg_issues.append("delete_save failed on " + neg_path)
+
+	# reset() restores player_max_hp=100, _last_bgm_scene="", _last_hud_icons=[]
+	gs.player_max_hp = 250
+	gs.set("_last_bgm_scene", "res://scenes/Rooms/Lobby.tscn")
+	var dirty_icons: Array[String] = ["keycard"]
+	gs.set("_last_hud_icons", dirty_icons)
+	gs.reset()
+	var last_bgm: String = str(gs.get("_last_bgm_scene"))
+	var last_icons: Array = gs.get("_last_hud_icons") as Array
+	if gs.player_max_hp != 100 or last_bgm != "" or not last_icons.is_empty():
+		neg_issues.append("reset leak: max_hp=%d bgm='%s' icons=%d" % [gs.player_max_hp, last_bgm, last_icons.size()])
+
+	if neg_issues.is_empty():
+		_ok("load_game() hardening (truncated, non-Dict, version, non-room, missing/(0,0) coords, delete_save, reset leaks)")
+	else:
+		_fail("load_game() hardening", "; ".join(neg_issues))
+
+	# 3. Floor 31 StakeholderRoom.tscn + Elevator gating + StakeholderAttacks
+	var f31_issues: Array[String] = []
+	var sr_path: String = "res://scenes/Rooms/StakeholderRoom.tscn"
+	if not ResourceLoader.exists(sr_path):
+		f31_issues.append("StakeholderRoom.tscn missing")
+	else:
+		var sr_raw: String = FileAccess.get_file_as_string(sr_path)
+		if "uid://" in sr_raw:
+			f31_issues.append("StakeholderRoom.tscn contains uid://")
+		if "TileMap" in sr_raw:
+			f31_issues.append("StakeholderRoom.tscn contains TileMap/TileMapLayer")
+		var sr_ps: PackedScene = ResourceLoader.load(sr_path) as PackedScene
+		if sr_ps == null:
+			f31_issues.append("StakeholderRoom.tscn failed to load")
+		else:
+			var sr_inst: Node = sr_ps.instantiate()
+			var sr_bounds: Rect2 = _compute_room_inner_bounds(sr_inst)
+			var sr_spawns: Dictionary = {}
+			var has_lift: bool = false
+			var found_stakeholder: bool = false
+			var sr_stack: Array[Node] = [sr_inst]
+			while not sr_stack.is_empty():
+				var cur: Node = sr_stack.pop_back()
+				if cur.is_in_group("spawn_points") and cur is Node2D:
+					var sname: String = str(cur.name)
+					sr_spawns[sname] = true
+					var spos: Vector2 = _node_pos_in_room(cur as Node2D, sr_inst)
+					if not sr_bounds.has_point(spos):
+						f31_issues.append("spawn '%s' at %s outside %s" % [sname, str(spos), str(sr_bounds)])
+				var scr: Variant = cur.get_script()
+				if cur.name == "Lift" and scr is GDScript and str((scr as GDScript).resource_path).ends_with("Elevator.gd"):
+					has_lift = true
+				if str(cur.get("enemy_id")) == "stakeholder":
+					found_stakeholder = true
+					var ls: String = str(cur.get("loss_scene"))
+					var lsp: String = str(cur.get("loss_spawn_id"))
+					if ls != sr_path:
+						f31_issues.append("loss_scene='%s' expected '%s'" % [ls, sr_path])
+					if lsp != "from_elevator":
+						f31_issues.append("loss_spawn_id='%s' expected 'from_elevator'" % lsp)
+				for ch: Node in cur.get_children():
+					sr_stack.append(ch)
+			for req_sp: String in ["default", "from_elevator", "from_ceo"]:
+				if not sr_spawns.has(req_sp):
+					f31_issues.append("missing spawn '%s'" % req_sp)
+			if not has_lift:
+				f31_issues.append("missing Lift node with Elevator.gd")
+			if not found_stakeholder:
+				f31_issues.append("missing Stakeholder EnemyNPC (enemy_id='stakeholder')")
+			sr_inst.free()
+
+	# Elevator gating for "stakeholder" using backed-up user://meta.json
+	var real_meta_path: String = MetaStore.META_PATH
+	var had_real_meta: bool = FileAccess.file_exists(real_meta_path)
+	var real_meta_backup: String = FileAccess.get_file_as_string(real_meta_path) if had_real_meta else ""
+	MetaStore.delete_meta(real_meta_path)
+	gs.reset()
+	gs.mark_floor_visited("res://scenes/Rooms/Lobby.tscn")
+	var locked_f31: Array[String] = []
+	for d: Dictionary in gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn"):
+		locked_f31.append(str(d["key"]))
+	if "stakeholder" in locked_f31:
+		f31_issues.append("stakeholder offered in elevator while locked")
+	MetaStore.record_ending("rebuild", real_meta_path)
+	var unlocked_f31: Array[String] = []
+	for d: Dictionary in gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn"):
+		unlocked_f31.append(str(d["key"]))
+	if not ("stakeholder" in unlocked_f31):
+		f31_issues.append("stakeholder missing from elevator when unlocked")
+	if had_real_meta:
+		_write_text_file(real_meta_path, real_meta_backup)
+	else:
+		MetaStore.delete_meta(real_meta_path)
+	gs.reset()
+
+	# StakeholderAttacks script + 4 PATTERNS
+	var sa_res: Resource = ResourceLoader.load("res://scripts/attacks/stakeholder_attacks.gd")
+	if not (sa_res is GDScript) or not (sa_res as GDScript).can_instantiate():
+		f31_issues.append("stakeholder_attacks.gd failed to load/compile")
+	else:
+		var sa_gd: GDScript = sa_res as GDScript
+		var sa_consts: Dictionary = sa_gd.get_script_constant_map()
+		if not sa_consts.has("PATTERNS"):
+			f31_issues.append("stakeholder_attacks.gd missing PATTERNS const")
+		else:
+			var pats: Array = sa_consts["PATTERNS"] as Array
+			if pats.size() != 4:
+				f31_issues.append("stakeholder_attacks.gd PATTERNS size=%d expected 4" % pats.size())
+
+	if f31_issues.is_empty():
+		_ok("Floor 31 (StakeholderRoom.tscn hygiene/spawns/Lift/loss_scene, Elevator gate, StakeholderAttacks 4 PATTERNS)")
+	else:
+		_fail("Floor 31 checks", "; ".join(f31_issues))
+
+	# 4. MainMenu new nodes + Credits "stakeholder" subtitle + AudioServer buses
+	var ui_issues: Array[String] = []
+	var mm_ps: PackedScene = ResourceLoader.load("res://scenes/MainMenu.tscn") as PackedScene
+	if mm_ps == null:
+		ui_issues.append("MainMenu.tscn failed to load")
+	else:
+		var mm: Node = mm_ps.instantiate()
+		for node_name: String in ["Floor31Button", "GalleryButton", "GalleryPanel"]:
+			if mm.find_child(node_name, true, false) == null:
+				ui_issues.append("MainMenu.tscn missing node '%s'" % node_name)
+		mm.free()
+
+	var cr_ps: PackedScene = ResourceLoader.load("res://scenes/Credits.tscn") as PackedScene
+	if cr_ps == null:
+		ui_issues.append("Credits.tscn failed to load")
+	else:
+		gs.reset()
+		gs.selected_ending = "stakeholder"
+		var cr: Node = cr_ps.instantiate()
+		add_child(cr)
+		await get_tree().process_frame
+		var sub_lbl: Label = cr.get_node_or_null("ScrollRoot/SubTitle") as Label
+		if sub_lbl == null or sub_lbl.text != "BOARD REVIEW ADJOURNED.":
+			ui_issues.append("Credits stakeholder subtitle='%s'" % (sub_lbl.text if sub_lbl != null else "<null>"))
+		else:
+			var bad_glyphs: String = _check_gameboy_safe(sub_lbl.text)
+			if bad_glyphs != "":
+				ui_issues.append("Credits stakeholder subtitle missing glyphs: " + bad_glyphs)
+		cr.queue_free()
+		await get_tree().process_frame
+		gs.reset()
+
+	for bus_name: String in ["Master", "Music", "SFX"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			ui_issues.append("AudioServer missing bus '%s'" % bus_name)
+
+	if ui_issues.is_empty():
+		_ok("MainMenu new nodes (Floor31Button, GalleryButton, GalleryPanel), Credits 'stakeholder' subtitle, AudioServer buses (Master/Music/SFX)")
+	else:
+		_fail("MainMenu/Credits/AudioServer", "; ".join(ui_issues))
 
 func _check_res_paths() -> void:
 	print("\n--- (d) res:// Asset Path Validity ---")

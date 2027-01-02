@@ -11,6 +11,8 @@ extends StaticBody2D
 @export var inspect_image_caption: String = ""
 
 func interact(player: CharacterBody2D) -> void:
+	if GameState.is_transitioning or GameState.in_cutscene or DialogueBox.is_active:
+		return
 	var use_after: bool = after_flag != "" and not after_flag_lines.is_empty() and (GameState.has_flag(after_flag) or (after_flag == "has_fixed_keycard" and GameState.has_fixed_keycard))
 	var chosen: Array[String] = after_flag_lines if use_after else dialogue_lines
 	var formatted: Array[Dictionary] = []

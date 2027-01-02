@@ -17,7 +17,7 @@ extends StaticBody2D
 @export var player_acts_first: bool = true # Undertale pacing: open AttackMenu before Turn 1
 @export var use_slap_meter: bool = true # ON = TALK fills Slap Meter to unlock SLAP
 @export var is_tutorial_fight: bool = false # ON = Show in-box tutorial cues on first play
-@export_enum("default", "guard", "intern", "finance", "manager", "ceo") var personality_style: String = "default"
+@export_enum("default", "guard", "intern", "finance", "manager", "ceo", "stakeholder") var personality_style: String = "default"
 
 @export_group("Attacks")
 # Supports single patterns or "+"-separated back-to-back combos (e.g. "stock_line+audit_blasters").

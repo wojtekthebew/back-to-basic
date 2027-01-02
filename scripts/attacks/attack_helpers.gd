@@ -300,6 +300,8 @@ static func _create_bullet_area(battle: Control, pos: Vector2, box_size: Vector2
 	FX.style_block(visual, color) # outline + highlight + spawn pop (visual only, hitbox unchanged)
 
 	area.body_entered.connect(func(body: Node2D):
+		if not is_instance_valid(battle) or not is_instance_valid(area):
+			return
 		if body == battle.soul_player:
 			if battle.has_method("is_bullet_hit_valid") and not battle.is_bullet_hit_valid(area):
 				return

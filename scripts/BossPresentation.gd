@@ -40,6 +40,19 @@ static func apply_theme(battle: Control) -> void:
 			border_color = Color(0.32, 0.68, 1.0)
 			right_title = "ZOOM CALL  * REC"
 			right_text = "Participants (4):\n- C.E.O. (Beach)\n- Cardboard (Desk)\n- HR (AFK)\n- You (Uninvited)"
+		"stakeholder":
+			border_color = Color(0.96, 0.78, 0.24)
+			right_title = "BOARD REVIEW"
+			right_text = "[AGENDA: Q5]\n- Vote: PENDING\n- Equity: 51%\n- Decline: OFF"
+			var s_bubble_sb := StyleBoxFlat.new()
+			s_bubble_sb.bg_color = Color(0.08, 0.06, 0.10, 0.96)
+			s_bubble_sb.border_color = Color(0.96, 0.78, 0.24)
+			s_bubble_sb.set_border_width_all(2)
+			s_bubble_sb.content_margin_left = 10
+			s_bubble_sb.content_margin_top = 6
+			s_bubble_sb.content_margin_right = 10
+			s_bubble_sb.content_margin_bottom = 6
+			battle.banter_bubble.add_theme_stylebox_override("panel", s_bubble_sb)
 
 	var box_sb := StyleBoxFlat.new()
 	box_sb.bg_color = Color(0.03, 0.035, 0.05, 0.96)
