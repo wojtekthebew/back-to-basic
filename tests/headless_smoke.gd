@@ -26,6 +26,7 @@ func _ready() -> void:
 	_check_all_scenes()
 	await _test_gamestate_and_dialogue()
 	await _test_boss_battle_and_move_tester()
+	await _test_story_expansion_wave3()
 	_check_res_paths()
 	_print_summary()
 	Engine.time_scale = 1.0
@@ -627,6 +628,556 @@ func _test_boss_battle_and_move_tester() -> void:
 	await get_tree().process_frame
 	Engine.time_scale = 1.0
 	gs.reset()
+
+func _compute_room_inner_bounds(room: Node) -> Rect2:
+	var body: StaticBody2D = null
+	for candidate: String in ["RoomBounds", "Walls", "StaticBody2D"]:
+		var n: Node = room.get_node_or_null(candidate)
+		if n is StaticBody2D:
+			body = n as StaticBody2D
+			break
+	if body == null:
+		return Rect2(0.0, 0.0, 1152.0, 720.0)
+	var left_edge: float = -100000.0
+	var right_edge: float = 100000.0
+	var top_edge: float = -100000.0
+	var bottom_edge: float = 100000.0
+	var body_pos: Vector2 = body.position
+	var body_scale: Vector2 = body.scale
+	for ch: Node in body.get_children():
+		if not (ch is CollisionShape2D):
+			continue
+		var cs := ch as CollisionShape2D
+		if cs.disabled or not (cs.shape is RectangleShape2D):
+			continue
+		var rect_shape := cs.shape as RectangleShape2D
+		var center: Vector2 = body_pos + cs.position * body_scale
+		var half: Vector2 = rect_shape.size * 0.5 * Vector2(absf(cs.scale.x * body_scale.x), absf(cs.scale.y * body_scale.y))
+		var full_w: float = half.x * 2.0
+		var full_h: float = half.y * 2.0
+		if full_w >= full_h:
+			# Horizontal wall segment
+			if center.y < 220.0:
+				top_edge = maxf(top_edge, center.y + half.y)
+			elif center.y > 320.0:
+				bottom_edge = minf(bottom_edge, center.y - half.y)
+		else:
+			# Vertical wall segment
+			if center.x < 480.0:
+				left_edge = maxf(left_edge, center.x + half.x)
+			elif center.x > 640.0:
+				right_edge = minf(right_edge, center.x - half.x)
+	if left_edge < -9999.0:
+		left_edge = 0.0
+	if right_edge > 9999.0:
+		right_edge = 1152.0
+	if top_edge < -9999.0:
+		top_edge = 0.0
+	if bottom_edge > 9999.0:
+		bottom_edge = 720.0
+	return Rect2(Vector2(left_edge, top_edge), Vector2(right_edge - left_edge, bottom_edge - top_edge))
+
+func _node_pos_in_room(node: Node2D, room: Node) -> Vector2:
+	var pos: Vector2 = Vector2.ZERO
+	var cur: Node = node
+	while cur != null and cur != room:
+		if cur is Node2D:
+			var n2 := cur as Node2D
+			pos = n2.transform * pos
+		cur = cur.get_parent()
+	return pos
+
+func _resolve_scene_path(raw_target: String) -> String:
+	if raw_target.begins_with("uid://"):
+		var id: int = ResourceUID.text_to_id(raw_target)
+		if ResourceUID.has_id(id):
+			return ResourceUID.get_id_path(id)
+	return raw_target
+
+func _has_non_ascii_code(text: String, skip_gd_comments: bool) -> String:
+	var line_no: int = 0
+	for line: String in text.split("\n"):
+		line_no += 1
+		if skip_gd_comments and line.strip_edges().begins_with("#"):
+			continue
+		for i: int in range(line.length()):
+			var code: int = line.unicode_at(i)
+			if code > 127:
+				return "L%d code=0x%x" % [line_no, code]
+	return ""
+
+func _check_gameboy_safe(text: String) -> String:
+	var forbidden: String = "/$%&#+@_={}"
+	var bad: Array[String] = []
+	for i: int in range(text.length()):
+		var ch: String = text.substr(i, 1)
+		if ch in forbidden and not (ch in bad):
+			bad.append(ch)
+	return "".join(bad)
+
+func _test_story_expansion_wave3() -> void:
+	print("\n--- (e) Wave 3 Canon v4 Expansion Checks ---")
+	var gs := get_node("/root/GameState")
+	var db := get_node("/root/DialogueBox")
+
+	# 1. RoomDoor graph + spawn_points + RoomBounds containment across all 9 rooms
+	var all_rooms: Array[String] = [
+		"res://scenes/Rooms/Outside.tscn",
+		"res://scenes/Rooms/Lobby.tscn",
+		"res://scenes/Rooms/Mailroom.tscn",
+		"res://scenes/Rooms/Office_Cubicles.tscn",
+		"res://scenes/Rooms/FUND_office.tscn",
+		"res://scenes/Rooms/ManagerRoom.tscn",
+		"res://scenes/Rooms/LegacyServerRoom.tscn",
+		"res://scenes/Rooms/AbandonedBoardroom.tscn",
+		"res://scenes/Rooms/CEORoom.tscn",
+	]
+	var room_spawns: Dictionary = {}
+	var room_doors: Array[Dictionary] = []
+	var bounds_issues: Array[String] = []
+	var room_roots: Dictionary = {}
+	for rp: String in all_rooms:
+		var ps: PackedScene = ResourceLoader.load(rp) as PackedScene
+		if ps == null:
+			bounds_issues.append("Failed to load %s" % rp)
+			continue
+		var inst: Node = ps.instantiate()
+		room_roots[rp] = inst
+		var bounds: Rect2 = _compute_room_inner_bounds(inst)
+		var spawns: Dictionary = {}
+		var stack: Array[Node] = [inst]
+		while not stack.is_empty():
+			var cur: Node = stack.pop_back()
+			if cur.is_in_group("spawn_points") and cur is Node2D:
+				var sname: String = str(cur.name)
+				spawns[sname] = true
+				var spos: Vector2 = _node_pos_in_room(cur as Node2D, inst)
+				if not bounds.has_point(spos):
+					bounds_issues.append("%s spawn '%s' at %s outside %s" % [rp.get_file(), sname, str(spos), str(bounds)])
+			var scr: Variant = cur.get_script()
+			if scr is GDScript and str((scr as GDScript).resource_path).ends_with("RoomDoor.gd"):
+				var tgt: String = _resolve_scene_path(str(cur.get("target_scene")))
+				var tsp: String = str(cur.get("target_spawn_id"))
+				room_doors.append({"from": rp, "door": str(cur.name), "to": tgt, "spawn": tsp})
+			for ch: Node in cur.get_children():
+				stack.append(ch)
+		room_spawns[rp] = spawns
+
+	var door_issues: Array[String] = []
+	for d: Dictionary in room_doors:
+		var to_path: String = str(d["to"])
+		var spawn_id: String = str(d["spawn"])
+		if to_path == "" or not ResourceLoader.exists(to_path):
+			door_issues.append("%s:%s -> missing target %s" % [str(d["from"]).get_file(), str(d["door"]), to_path])
+		elif room_spawns.has(to_path) and spawn_id != "" and not (room_spawns[to_path] as Dictionary).has(spawn_id):
+			door_issues.append("%s:%s -> missing spawn '%s' in %s" % [str(d["from"]).get_file(), str(d["door"]), spawn_id, to_path.get_file()])
+
+	# Verify required elevator & room spawn markers from STORY_SPEC Section 5
+	var req_spawns: Dictionary = {
+		"res://scenes/Rooms/Lobby.tscn": ["from_outside", "from_cubicles", "from_elevator"],
+		"res://scenes/Rooms/Mailroom.tscn": ["default", "from_lobby", "from_cubicles", "from_elevator"],
+		"res://scenes/Rooms/Office_Cubicles.tscn": ["marker_stairs", "marker_ceo", "from_elevator"],
+		"res://scenes/Rooms/LegacyServerRoom.tscn": ["default", "from_cubicles", "from_boardroom", "from_elevator"],
+		"res://scenes/Rooms/AbandonedBoardroom.tscn": ["default", "from_legacy", "from_ceo", "from_elevator"],
+		"res://scenes/Rooms/CEORoom.tscn": ["from_stairs", "from_elevator"],
+	}
+	for rp: String in req_spawns:
+		var have: Dictionary = room_spawns.get(rp, {}) as Dictionary
+		for req_s: String in req_spawns[rp]:
+			if not have.has(req_s):
+				door_issues.append("%s missing required spawn '%s'" % [rp.get_file(), req_s])
+
+	# 5. (piggyback on already instantiated rooms) Verify all 6 memo pickup nodes + OfficeShredder2 trap
+	var memo_node_issues: Array[String] = []
+	var pin_checks: Array[Dictionary] = [
+		{"scene": "res://scenes/Rooms/Outside.tscn", "path": "Props/SecurityBooth", "memo": "memo_carl_code_red"},
+		{"scene": "res://scenes/Rooms/Office_Cubicles.tscn", "path": "OfficeDecor/OfficePrinter3", "memo": "memo_sara_equity"},
+		{"scene": "res://scenes/Rooms/FUND_office.tscn", "path": "Props/PaperShredder", "memo": "memo_fund_customers"},
+		{"scene": "res://scenes/Rooms/ManagerRoom.tscn", "path": "RoomDecor/OfficePrinter", "memo": "memo_mgmt_sync"},
+		{"scene": "res://scenes/Rooms/LegacyServerRoom.tscn", "path": "Props/GaragePC", "memo": "memo_garage_readme"},
+	]
+	for pc: Dictionary in pin_checks:
+		var rroot: Node = room_roots.get(str(pc["scene"]), null)
+		var pnode: Node = rroot.get_node_or_null(str(pc["path"])) if rroot != null else null
+		if pnode == null:
+			memo_node_issues.append("Missing node %s:%s" % [str(pc["scene"]).get_file(), str(pc["path"])])
+		elif str(pnode.get("unlocks_memo_id")) != str(pc["memo"]):
+			memo_node_issues.append("%s:%s unlocks_memo_id='%s' expected '%s'" % [str(pc["scene"]).get_file(), str(pc["path"]), str(pnode.get("unlocks_memo_id")), str(pc["memo"])])
+	var mail_root: Node = room_roots.get("res://scenes/Rooms/Mailroom.tscn", null)
+	var shred_node: Node = mail_root.get_node_or_null("Props/JammedShredder") if mail_root != null else null
+	if shred_node == null or not (shred_node.get_script() is GDScript) or not str((shred_node.get_script() as GDScript).resource_path).ends_with("MailroomShredder.gd"):
+		memo_node_issues.append("Mailroom Props/JammedShredder missing MailroomShredder.gd")
+	else:
+		var ms_src: String = FileAccess.get_file_as_string("res://scripts/MailroomShredder.gd")
+		if not ("memo_tuesday_auto" in ms_src):
+			memo_node_issues.append("MailroomShredder.gd missing memo_tuesday_auto")
+	var cub_root: Node = room_roots.get("res://scenes/Rooms/Office_Cubicles.tscn", null)
+	var trap_node: Node = cub_root.get_node_or_null("OfficeDecor/OfficeShredder2") if cub_root != null else null
+	if trap_node == null:
+		memo_node_issues.append("Office_Cubicles OfficeDecor/OfficeShredder2 missing")
+	elif str(trap_node.get("unlocks_memo_id")) != "":
+		memo_node_issues.append("TRAP HIT: OfficeShredder2 must NOT have unlocks_memo_id")
+
+	# Confirm zero TileMap/TileMapLayer in the 3 new rooms
+	var tilemap_issues: Array[String] = []
+	for new_rp: String in ["res://scenes/Rooms/Mailroom.tscn", "res://scenes/Rooms/LegacyServerRoom.tscn", "res://scenes/Rooms/AbandonedBoardroom.tscn"]:
+		var txt: String = FileAccess.get_file_as_string(new_rp)
+		if "TileMap" in txt:
+			tilemap_issues.append("%s contains TileMap/TileMapLayer" % new_rp.get_file())
+		if "uid://" in txt:
+			tilemap_issues.append("%s contains uid://" % new_rp.get_file())
+	var ec_txt: String = FileAccess.get_file_as_string("res://scenes/EndingChoice.tscn")
+	if "uid://" in ec_txt:
+		tilemap_issues.append("EndingChoice.tscn contains uid://")
+
+	for rp: String in room_roots:
+		var n: Node = room_roots[rp] as Node
+		n.free()
+	room_roots.clear()
+
+	if door_issues.is_empty() and bounds_issues.is_empty():
+		_ok("RoomDoor graph (%d doors), required spawn_points, and RoomBounds across all 9 rooms" % room_doors.size())
+	else:
+		_fail("RoomDoor/spawn/bounds", "; ".join(door_issues + bounds_issues))
+
+	if tilemap_issues.is_empty():
+		_ok("New rooms & EndingChoice.tscn free of TileMap/TileMapLayer and uid:// refs")
+	else:
+		_fail("New scene hygiene", "; ".join(tilemap_issues))
+
+	# 2. _bgm_path_for_scene() & _compute_current_objective() across all 9 rooms + EndingChoice
+	var bgm_map: Dictionary = {
+		"res://scenes/Rooms/Outside.tscn": gs.BGM_LOBBY,
+		"res://scenes/Rooms/Lobby.tscn": gs.BGM_LOBBY,
+		"res://scenes/Rooms/Mailroom.tscn": gs.BGM_CUBICLES,
+		"res://scenes/Rooms/Office_Cubicles.tscn": gs.BGM_CUBICLES,
+		"res://scenes/Rooms/FUND_office.tscn": gs.BGM_CUBICLES,
+		"res://scenes/Rooms/ManagerRoom.tscn": gs.BGM_CUBICLES,
+		"res://scenes/Rooms/LegacyServerRoom.tscn": gs.BGM_LOBBY,
+		"res://scenes/Rooms/AbandonedBoardroom.tscn": gs.BGM_CEO,
+		"res://scenes/Rooms/CEORoom.tscn": gs.BGM_CEO,
+		"res://scenes/EndingChoice.tscn": gs.BGM_MENU,
+	}
+	var bgm_issues: Array[String] = []
+	for sp: String in bgm_map:
+		var got: String = gs._bgm_path_for_scene(sp)
+		if got != str(bgm_map[sp]):
+			bgm_issues.append("%s got '%s' expected '%s'" % [sp.get_file(), got, str(bgm_map[sp])])
+	var orig_scene: Node = get_tree().current_scene
+	var probe := Node.new()
+	get_tree().root.add_child(probe)
+	get_tree().current_scene = probe
+	gs.reset()
+	probe.scene_file_path = "res://scenes/Rooms/Mailroom.tscn"
+	var obj_mail: String = gs._compute_current_objective()
+	probe.scene_file_path = "res://scenes/Rooms/LegacyServerRoom.tscn"
+	var obj_leg: String = gs._compute_current_objective()
+	probe.scene_file_path = "res://scenes/Rooms/AbandonedBoardroom.tscn"
+	var obj_brd: String = gs._compute_current_objective()
+	gs.has_fixed_keycard = true
+	probe.scene_file_path = "res://scenes/Rooms/Office_Cubicles.tscn"
+	var obj_cub_fixed: String = gs._compute_current_objective()
+	probe.scene_file_path = "res://scenes/Rooms/LegacyServerRoom.tscn"
+	var obj_leg_fixed: String = gs._compute_current_objective()
+	probe.scene_file_path = "res://scenes/Rooms/AbandonedBoardroom.tscn"
+	var obj_brd_fixed: String = gs._compute_current_objective()
+	get_tree().current_scene = orig_scene
+	get_tree().root.remove_child(probe)
+	probe.free()
+	gs.reset()
+	if bgm_issues.is_empty() \
+		and ("Toby" in obj_mail) \
+		and ("Maya" in obj_leg) \
+		and ("Boardroom" in obj_brd) \
+		and ("Fl 22" in obj_cub_fixed) \
+		and ("Floor 29" in obj_leg_fixed) \
+		and ("Floor 30" in obj_brd_fixed):
+		_ok("BGM mapping (9 rooms + EndingChoice) and Fl 8/22/29 + Fl 15->22 objectives")
+	else:
+		_fail("BGM/objectives", "bgm=%s mail='%s' leg='%s' brd='%s' cub_f='%s' leg_f='%s' brd_f='%s'" % [", ".join(bgm_issues), obj_mail, obj_leg, obj_brd, obj_cub_fixed, obj_leg_fixed, obj_brd_fixed])
+
+	# 3. Temp save.json round-trip (primitives only, no active_enemy)
+	var save_path: String = "user://smoke_save_test.json"
+	gs.delete_save(save_path)
+	gs.reset()
+	gs.player_hp = 67
+	gs.has_coffee_thermos = true
+	gs.set_flag("srv_extra_espresso")
+	gs.set_flag("srv_maya_usb_taken")
+	gs.unlock_memo("memo_carl_code_red")
+	gs.mark_floor_visited("res://scenes/Rooms/Lobby.tscn")
+	gs.mark_floor_visited("res://scenes/Rooms/LegacyServerRoom.tscn")
+	gs.record_boss_talks("accountant", 3, 1)
+	gs.active_enemy = {"id": "fake"}
+	var saved_ok: bool = gs.save_game("res://scenes/Rooms/LegacyServerRoom.tscn", Vector2(540.0, 445.0), save_path)
+	var has_after_save: bool = gs.has_save(save_path)
+	var raw_json: String = FileAccess.get_file_as_string(save_path) if has_after_save else ""
+	var no_active_enemy: bool = not ("active_enemy" in raw_json)
+	gs.reset()
+	var loaded_ok: bool = gs.load_game(save_path, false)
+	var restored_ok: bool = gs.player_hp == 67 \
+		and gs.has_coffee_thermos \
+		and gs.has_flag("srv_extra_espresso") \
+		and gs.has_flag("srv_maya_usb_taken") \
+		and gs.has_memo("memo_carl_code_red") \
+		and ("lobby" in gs.visited_floors) \
+		and ("legacy" in gs.visited_floors) \
+		and gs.total_safe_talks == 3 \
+		and gs.total_spicy_talks == 1 \
+		and gs.return_scene_path == "res://scenes/Rooms/LegacyServerRoom.tscn" \
+		and gs.has_return_position \
+		and gs.return_position.is_equal_approx(Vector2(540.0, 445.0)) \
+		and gs.active_enemy.is_empty()
+	gs.delete_save(save_path)
+	var deleted_ok: bool = not gs.has_save(save_path)
+	gs.reset()
+	if saved_ok and has_after_save and no_active_enemy and loaded_ok and restored_ok and deleted_ok:
+		_ok("Save/load round-trip (user://smoke_save_test.json, no active_enemy, clean delete)")
+	else:
+		_fail("Save/load round-trip", "saved=%s has=%s no_ae=%s loaded=%s restored=%s deleted=%s" % [str(saved_ok), str(has_after_save), str(no_active_enemy), str(loaded_ok), str(restored_ok), str(deleted_ok)])
+
+	# 4. Reputation tier tests + Janitor/"" ignored + BossBattle guards
+	gs.reset()
+	var t_zero: String = gs.get_reputation_tier()
+	gs.record_boss_talks("Janitor", 5, 0)
+	gs.record_boss_talks("", 0, 5)
+	var ignored_ok: bool = gs.total_safe_talks == 0 and gs.total_spicy_talks == 0 and gs.boss_talk_style.is_empty()
+	gs.record_boss_talks("security_guard", 2, 2)
+	var t_even: String = gs.get_reputation_tier()
+	gs.record_boss_talks("accountant", 3, 1)
+	var t_safe: String = gs.get_reputation_tier()
+	gs.record_boss_talks("manager", 0, 4)
+	var t_spicy: String = gs.get_reputation_tier()
+	var bb_src: String = FileAccess.get_file_as_string("res://scripts/BossBattle.gd")
+	var cleanup_idx: int = bb_src.find("func _finish_win_cleanup()")
+	var cleanup_snip: String = bb_src.substr(cleanup_idx, 500) if cleanup_idx != -1 else ""
+	var bb_guarded: bool = ("undodgeable" in cleanup_snip) and ("forfeit_immediately" in cleanup_snip) and ("record_boss_talks" in cleanup_snip)
+	gs.reset()
+	if t_zero == "HR-Neutral" and ignored_ok and t_even == "HR-Neutral" and t_safe == "Empathetic (Safe)" and t_spicy == "Menace (Spicy)" and bb_guarded:
+		_ok("Reputation tiers (0/0, 2/2, 3/1, 1/3), Janitor/'' ignored, BossBattle win guards")
+	else:
+		_fail("Reputation tiers", "zero=%s ign=%s even=%s safe=%s spicy=%s bb_guard=%s" % [t_zero, str(ignored_ok), t_even, t_safe, t_spicy, str(bb_guarded)])
+
+	# 5. All 6 MEMO_ORDER / MEMO_DATA IDs unlock 0 -> 6 + dedup + pinned room nodes
+	gs.reset()
+	var memo_seq_ok: bool = gs.MEMO_ORDER.size() == 6 and gs.get_unlocked_memo_count() == 0
+	var memo_ascii_issues: Array[String] = []
+	for mid: String in gs.MEMO_ORDER:
+		if not gs.MEMO_DATA.has(mid):
+			memo_seq_ok = false
+			continue
+		var entry: Dictionary = gs.MEMO_DATA[mid] as Dictionary
+		for field: String in ["title", "meta", "body"]:
+			var fv: String = str(entry.get(field, ""))
+			if fv == "":
+				memo_seq_ok = false
+			var bad_na: String = _has_non_ascii_code(fv, false)
+			if bad_na != "":
+				memo_ascii_issues.append("%s.%s %s" % [mid, field, bad_na])
+		var first: bool = gs.unlock_memo(mid)
+		var second: bool = gs.unlock_memo(mid)
+		if not first or second or not gs.has_memo(mid):
+			memo_seq_ok = false
+	memo_seq_ok = memo_seq_ok and gs.get_unlocked_memo_count() == 6
+	gs.reset()
+	memo_seq_ok = memo_seq_ok and gs.get_unlocked_memo_count() == 0
+	if memo_seq_ok and memo_node_issues.is_empty() and memo_ascii_issues.is_empty():
+		_ok("All 6 MEMO_ORDER/MEMO_DATA IDs (0->6, dedup, reset, ASCII, room pins, OfficeShredder2 untouched)")
+	else:
+		_fail("Memos check", "seq_ok=%s node_issues=[%s] ascii=[%s]" % [str(memo_seq_ok), "; ".join(memo_node_issues), "; ".join(memo_ascii_issues)])
+
+	# 6. DialogueBox.ask_choice() & show_image_popup() force_close()
+	gs.reset()
+	var mp2 := MockPlayer.new()
+	add_child(mp2)
+	var ch_state: Dictionary = {"picked": 99, "done": false}
+	var prompt_empty: Array[Dictionary] = []
+	var choice_opts: Array[String] = ["Opt A", "Opt B"]
+	var run_choice := func() -> void:
+		ch_state["picked"] = await db.ask_choice(prompt_empty, choice_opts, mp2)
+		ch_state["done"] = true
+	run_choice.call()
+	await get_tree().process_frame
+	var ch_opened: bool = db.is_choosing and db.is_active
+	db.force_close()
+	await get_tree().process_frame
+	var ch_closed: bool = (int(ch_state["picked"]) == -1) and bool(ch_state["done"]) and (not db.is_choosing) and (not db.is_active)
+
+	var pop_state: Dictionary = {"done": false}
+	var run_pop := func() -> void:
+		await db.show_image_popup("res://assets/intro/panel_1_garage.jpg", "Test caption", mp2)
+		pop_state["done"] = true
+	run_pop.call()
+	await get_tree().process_frame
+	var pop_opened: bool = db.is_popup_active and db.is_active
+	db.force_close()
+	await get_tree().process_frame
+	var pop_closed: bool = bool(pop_state["done"]) and (not db.is_popup_active) and (not db.is_active)
+	mp2.queue_free()
+	if ch_opened and ch_closed and pop_opened and pop_closed:
+		_ok("DialogueBox.ask_choice() & show_image_popup() force_close() reset cleanly (-1)")
+	else:
+		_fail("DialogueBox choice/popup force_close", "ch_open=%s ch_close=%s picked=%s pop_open=%s pop_close=%s" % [str(ch_opened), str(ch_closed), str(ch_state["picked"]), str(pop_opened), str(pop_closed)])
+
+	# 7. Elevator destination filtering
+	gs.reset()
+	gs.mark_floor_visited("res://scenes/Rooms/Lobby.tscn")
+	gs.mark_floor_visited("res://scenes/Rooms/Mailroom.tscn")
+	gs.mark_floor_visited("res://scenes/Rooms/Office_Cubicles.tscn")
+	gs.mark_floor_visited("res://scenes/Rooms/CEORoom.tscn")
+	var locked_keys: Array[String] = []
+	for d: Dictionary in gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn"):
+		locked_keys.append(str(d["key"]))
+	gs.has_fixed_keycard = true
+	var keycard_only_keys: Array[String] = []
+	for d: Dictionary in gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn"):
+		keycard_only_keys.append(str(d["key"]))
+	gs.defeated_enemies.append("intern")
+	var intern_keys: Array[String] = []
+	for d: Dictionary in gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn"):
+		intern_keys.append(str(d["key"]))
+	gs.mark_event("ceo_cardboard_reveal")
+	var open_keys: Array[String] = []
+	for d: Dictionary in gs.get_elevator_destinations("res://scenes/Rooms/Lobby.tscn"):
+		open_keys.append(str(d["key"]))
+	gs.reset()
+	if locked_keys == ["mailroom"] and keycard_only_keys == ["mailroom"] and intern_keys == ["mailroom", "cubicles"] and open_keys == ["mailroom", "cubicles", "ceo"]:
+		_ok("Elevator filtering (visited only, excludes current, cubicles gated on intern, ceo gated on fixed keycard + reveal)")
+	else:
+		_fail("Elevator filtering", "locked=%s kc_only=%s intern=%s open=%s" % [str(locked_keys), str(keycard_only_keys), str(intern_keys), str(open_keys)])
+
+	# 8. Extra Espresso Shot (BossBattle coffee_sips_left 2 vs 3)
+	var bb_ps: PackedScene = ResourceLoader.load("res://scenes/BossBattle.tscn") as PackedScene
+	gs.reset()
+	gs.has_coffee_thermos = true
+	gs.seen_tutorials.append("intro_espresso_test")
+	gs.active_enemy = {"id": "espresso_test", "name": "Espresso Test", "damage": 10, "max_hp": 50, "intro_slide_in": false, "player_acts_first": true, "undodgeable": false, "forfeit_immediately": false, "is_tutorial_fight": false}
+	var bb2: Node = bb_ps.instantiate()
+	add_child(bb2)
+	await get_tree().process_frame
+	var sips_base: int = int(bb2.get("coffee_sips_left"))
+	bb2.queue_free()
+	await get_tree().process_frame
+
+	gs.reset()
+	gs.has_coffee_thermos = true
+	gs.set_flag("srv_extra_espresso")
+	gs.seen_tutorials.append("intro_espresso_test")
+	gs.active_enemy = {"id": "espresso_test", "name": "Espresso Test", "damage": 10, "max_hp": 50, "intro_slide_in": false, "player_acts_first": true, "undodgeable": false, "forfeit_immediately": false, "is_tutorial_fight": false}
+	var bb3: Node = bb_ps.instantiate()
+	add_child(bb3)
+	await get_tree().process_frame
+	var sips_extra: int = int(bb3.get("coffee_sips_left"))
+	bb3.queue_free()
+	await get_tree().process_frame
+	gs.reset()
+	if sips_base == 2 and sips_extra == 3:
+		_ok("Extra Espresso Shot: BossBattle coffee_sips_left == 2 base, 3 with srv_extra_espresso")
+	else:
+		_fail("Extra Espresso Shot", "base=%d extra=%d" % [sips_base, sips_extra])
+
+	# 9. EndingChoice & Credits (3 endings, stinger, Floor 31, PixAntiqua, GameBoy glyphs, ASCII, Fl 29 spoilers)
+	var ec_ps: PackedScene = ResourceLoader.load("res://scenes/EndingChoice.tscn") as PackedScene
+	var cr_ps: PackedScene = ResourceLoader.load("res://scenes/Credits.tscn") as PackedScene
+	var ec_inst: Node = ec_ps.instantiate()
+	add_child(ec_inst)
+	await get_tree().process_frame
+	var ec_ok: bool = ec_inst.get("ROLL_CALL_ORDER").size() == 9
+	ec_inst.queue_free()
+	await get_tree().process_frame
+
+	var expected_subs: Dictionary = {
+		"rebuild": "YOU BUILT IT. IT RUNS AGAIN.",
+		"rebrand": "SYNERGY LIQUIDATED. NO REFUNDS.",
+		"cardboard": "OUT OF OFFICE. DO NOT REPLY.",
+	}
+	var cr_issues: Array[String] = []
+	for ekey: String in expected_subs:
+		gs.reset()
+		gs.selected_ending = ekey
+		gs.ending_used_usb = (ekey == "rebuild")
+		gs.unlock_memo("memo_carl_code_red")
+		var cr: Node = cr_ps.instantiate()
+		add_child(cr)
+		await get_tree().process_frame
+		var sub_lbl: Label = cr.get_node_or_null("ScrollRoot/SubTitle") as Label
+		var sum_lbl: Label = cr.get_node_or_null("ScrollRoot/RunSummaryLabel") as Label
+		var st_hdr: Label = cr.get_node_or_null("ScrollRoot/StakeholderStinger/InvitePanel/VBox/InviteHeader") as Label
+		var st_whisp: Label = cr.get_node_or_null("ScrollRoot/StakeholderStinger/WhisperLabel") as Label
+		if sub_lbl == null or sub_lbl.text != str(expected_subs[ekey]):
+			cr_issues.append("%s subtitle mismatch" % ekey)
+		elif _check_gameboy_safe(sub_lbl.text) != "":
+			cr_issues.append("%s subtitle has GameBoy-missing glyph: %s" % [ekey, _check_gameboy_safe(sub_lbl.text)])
+		if sum_lbl == null or not ("INBOX (1/6)" in sum_lbl.text):
+			cr_issues.append("%s RunSummaryLabel missing INBOX (1/6)" % ekey)
+		else:
+			var fnt: Font = sum_lbl.get_theme_font("font")
+			if fnt == null or not ("PixAntiqua" in fnt.resource_path):
+				cr_issues.append("%s RunSummaryLabel not using PixAntiqua.ttf" % ekey)
+		if st_hdr == null or st_hdr.text != "1 NEW CALENDAR INVITE" or _check_gameboy_safe(st_hdr.text) != "":
+			cr_issues.append("%s StakeholderStinger header invalid" % ekey)
+		if st_whisp == null or not ("Floor 31 button" in st_whisp.text):
+			cr_issues.append("%s WhisperLabel missing 'Floor 31 button'" % ekey)
+		cr.queue_free()
+		await get_tree().process_frame
+	gs.reset()
+
+	var ascii_files: Array[String] = [
+		"res://scripts/GameState.gd",
+		"res://scenes/Prefabs/GameState.tscn",
+		"res://scripts/dialogue_box.gd",
+		"res://scenes/DialogueBox.tscn",
+		"res://scripts/HintNPC.gd",
+		"res://scripts/CoffeeStation.gd",
+		"res://scripts/Elevator.gd",
+		"res://scripts/main_menu.gd",
+		"res://scenes/MainMenu.tscn",
+		"res://scenes/EndingChoice.tscn",
+		"res://scripts/ending_choice.gd",
+		"res://scenes/Credits.tscn",
+		"res://scripts/credits.gd",
+		"res://scripts/MailroomShredder.gd",
+		"res://scripts/ComplaintBox.gd",
+		"res://scripts/MayaNPC.gd",
+		"res://scenes/Rooms/Mailroom.tscn",
+		"res://scenes/Rooms/LegacyServerRoom.tscn",
+		"res://scenes/Rooms/AbandonedBoardroom.tscn",
+	]
+	var ascii_issues: Array[String] = []
+	for af: String in ascii_files:
+		var bad: String = _has_non_ascii_code(FileAccess.get_file_as_string(af), af.ends_with(".gd"))
+		if bad != "":
+			ascii_issues.append("%s %s" % [af.get_file(), bad])
+
+	var brd_lower: String = FileAccess.get_file_as_string("res://scenes/Rooms/AbandonedBoardroom.tscn").to_lower()
+	var spoiler_hits: Array[String] = []
+	for sw: String in ["cardboard", "zoom", "laptop", "sunscreen", "beach", "resort"]:
+		if sw in brd_lower:
+			spoiler_hits.append(sw)
+
+	if ec_ok and cr_issues.is_empty() and ascii_issues.is_empty() and spoiler_hits.is_empty():
+		_ok("EndingChoice (9-char roll call), Credits (3 subtitles + stinger + Floor 31 + PixAntiqua), ASCII, Fl 29 zero-spoiler")
+	else:
+		_fail("Ending/Credits/ASCII/Spoiler", "ec_ok=%s cr=[%s] ascii=[%s] spoilers=%s" % [str(ec_ok), "; ".join(cr_issues), "; ".join(ascii_issues), str(spoiler_hits)])
+
+	# 10. Fixed-anchor verification (intro_cutscene + attacks modules)
+	var intro_txt: String = FileAccess.get_file_as_string("res://scripts/intro_cutscene.gd")
+	var anchors_ok: bool = ("1 WEEK LATER" in intro_txt) and ("Tuesday" in intro_txt)
+	for atk_file: String in [
+		"res://scripts/BossAttacks.gd",
+		"res://scripts/attacks/attack_helpers.gd",
+		"res://scripts/attacks/guard_attacks.gd",
+		"res://scripts/attacks/intern_attacks.gd",
+		"res://scripts/attacks/finance_attacks.gd",
+		"res://scripts/attacks/manager_attacks.gd",
+		"res://scripts/attacks/ceo_attacks.gd",
+	]:
+		if not FileAccess.file_exists(atk_file):
+			anchors_ok = false
+	if anchors_ok:
+		_ok("Hard fixed anchors present (intro_cutscene.gd Tuesday/1 WEEK LATER + BossAttacks + 6 attack modules)")
+	else:
+		_fail("Hard fixed anchors check failed")
 
 func _check_res_paths() -> void:
 	print("\n--- (d) res:// Asset Path Validity ---")

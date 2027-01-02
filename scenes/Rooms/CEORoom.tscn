@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" uid="uid://i3et8iseg2xe" path="res://assets/sprites/flag_india.png" id="26_dkgq0"]
 [ext_resource type="Texture2D" uid="uid://xplyh3v18xeq" path="res://assets/sprites/flag_uk.png" id="27_1s8a3"]
 [ext_resource type="Texture2D" uid="uid://bf4tc7utwg3f" path="res://assets/door3.png" id="28_door3"]
+[ext_resource type="Script" path="res://scripts/Elevator.gd" id="29_elevator"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3dj3j"]
 size = Vector2(1120, 10)
@@ -509,11 +510,9 @@ texture = ExtResource("9_04p40")
 shape = SubResource("RectangleShape2D_sofa")
 
 [node name="CEOLift" type="StaticBody2D" parent="Props" unique_id=306159656]
-visible = false
 position = Vector2(806, 618)
-script = ExtResource("1_kyq6j")
-npc_name = ""
-dialogue_lines = Array[String](["The CEO's private lift. It won't open for you."])
+script = ExtResource("29_elevator")
+locked_message = "The elevator is locked down by the Janitor. Better take the stairs."
 
 [node name="Placeholder" type="ColorRect" parent="Props/CEOLift" unique_id=1459718610]
 offset_left = -92.0
@@ -530,13 +529,12 @@ offset_right = 112.0
 offset_bottom = 15.0
 theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
 theme_override_font_sizes/font_size = 9
-text = "CEO PRIVATE LIFT (locked)"
+text = "CEO PRIVATE LIFT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CEOLift" unique_id=1975269242]
 shape = SubResource("RectangleShape2D_73mpm")
-disabled = true
 
 [node name="CardboardCEO" type="StaticBody2D" parent="Props" unique_id=1328234143]
 position = Vector2(784.6, 232)
@@ -607,7 +605,7 @@ defeat_dialogue = Array[String](["...the call has ended. Wait - MY MOUSE - *CLIC
 defeat_dialogue_spicy = Array[String](["NO - NOT MY TRACKPAD!! *CRACK* ...host has left the meeting."])
 coffee_reaction = "Are you seriously drinking breakroom coffee on an executive Zoom call?!"
 player_loss_dialogue = Array[String](["Let's take this offline."])
-victory_scene = "res://scenes/Credits.tscn"
+victory_scene = "res://scenes/EndingChoice.tscn"
 
 [node name="LaptopPlaceholder" type="ColorRect" parent="CEO_ZoomLaptop" unique_id=1021777796]
 visible = false
@@ -656,13 +654,18 @@ shape = SubResource("RectangleShape2D_wxf4u")
 [node name="from_stairs" type="Marker2D" parent="." unique_id=1620046121 groups=["spawn_points"]]
 position = Vector2(110, 358)
 
+[node name="from_elevator" type="Marker2D" parent="." groups=["spawn_points"]]
+position = Vector2(806, 566)
+
 [node name="StairsDown" parent="." unique_id=1001734089 instance=ExtResource("5_ijyoy")]
 z_index = -1
 position = Vector2(36, 358)
-target_scene = "res://scenes/Rooms/Office_Cubicles.tscn"
-target_spawn_id = "marker_ceo"
-display_name = "Floor 15 Stairs"
-stair_text = "Back down to Floor 15"
+target_scene = "res://scenes/Rooms/AbandonedBoardroom.tscn"
+target_spawn_id = "from_ceo"
+display_name = "Floor 29 Stairs"
+stair_text = "FLOOR 29"
+start_floor = 30
+end_floor = 29
 
 [node name="DoorVisual" type="ColorRect" parent="StairsDown" unique_id=45822794]
 visible = false
@@ -689,7 +692,7 @@ theme_override_colors/font_color = Color(0.98, 0.86, 0.36, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 11
-text = "FLOOR 15"
+text = "FLOOR 29"
 
 [node name="Player" parent="." unique_id=870569959 instance=ExtResource("7_qa7lu")]
 position = Vector2(110, 358)

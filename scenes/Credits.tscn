@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/credits.gd" id="1_cred"]
 [ext_resource type="FontFile" path="res://assets/fonts/Early GameBoy.ttf" id="2_gb"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixAntiqua.ttf" id="3_pix"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 bg_color = Color(0.06, 0.07, 0.1, 0.96)
@@ -27,6 +28,22 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stinger"]
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(0.065, 0.045, 0.07, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.3, 0.28, 0.92)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="Credits" type="Control" unique_id=1495001001]
 layout_mode = 3
 anchors_preset = 15
@@ -51,12 +68,12 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -360.0
+offset_left = -380.0
 offset_top = 680.0
-offset_right = 360.0
-offset_bottom = 1540.0
+offset_right = 380.0
+offset_bottom = 1820.0
 grow_horizontal = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 22
 alignment = 1
 
 [node name="GameTitle" type="Label" parent="ScrollRoot" unique_id=1495001004]
@@ -76,8 +93,17 @@ theme_override_font_sizes/font_size = 18
 text = "COMPANY RECLAIMED - THANKS FOR CLOCKING IN"
 horizontal_alignment = 1
 
+[node name="RunSummaryLabel" type="Label" parent="ScrollRoot"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.84, 0.98, 0.94)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 15
+text = "DIRECT RUN  |  Reputation: HR-Neutral  |  INBOX (0/6)"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="SpacerTop" type="Control" parent="ScrollRoot" unique_id=1495001006]
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 
 [node name="StudioHeader" type="Label" parent="ScrollRoot" unique_id=1495001007]
@@ -181,7 +207,7 @@ text = "Rasha Pradipta Saleh"
 horizontal_alignment = 1
 
 [node name="SpacerBottom" type="Control" parent="ScrollRoot" unique_id=1495001023]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 
 [node name="ThankYouLabel" type="Label" parent="ScrollRoot" unique_id=1495001024]
@@ -192,6 +218,63 @@ theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("2_gb")
 theme_override_font_sizes/font_size = 20
 text = "THANK YOU FOR PLAYING!"
+horizontal_alignment = 1
+
+[node name="StakeholderStinger" type="VBoxContainer" parent="ScrollRoot"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="InvitePanel" type="PanelContainer" parent="ScrollRoot/StakeholderStinger"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_stinger")
+
+[node name="VBox" type="VBoxContainer" parent="ScrollRoot/StakeholderStinger/InvitePanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="InviteHeader" type="Label" parent="ScrollRoot/StakeholderStinger/InvitePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.44, 0.36, 1)
+theme_override_fonts/font = ExtResource("2_gb")
+theme_override_font_sizes/font_size = 13
+text = "1 NEW CALENDAR INVITE"
+horizontal_alignment = 1
+
+[node name="InviteTitle" type="Label" parent="ScrollRoot/StakeholderStinger/InvitePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.97, 0.99, 1)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 18
+text = "\"Q5 Board Review (Mandatory - Camera ON)\""
+horizontal_alignment = 1
+
+[node name="InviteOrganizer" type="Label" parent="ScrollRoot/StakeholderStinger/InvitePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.3, 0.95)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 15
+text = "Organizer: THE STAKEHOLDER"
+horizontal_alignment = 1
+
+[node name="InviteDecline" type="Label" parent="ScrollRoot/StakeholderStinger/InvitePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.48, 0.48, 0.95)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 14
+text = "Decline button: REMOVED"
+horizontal_alignment = 1
+
+[node name="WhisperLabel" type="Label" parent="ScrollRoot/StakeholderStinger"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.88, 0.88)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 15
+text = "Wait... there's a Floor 31 button."
 horizontal_alignment = 1
 
 [node name="MenuButton" type="Button" parent="ScrollRoot" unique_id=1495001025]

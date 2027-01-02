@@ -28,6 +28,77 @@ var just_defeated: String = "" # enemy_id of the fight you just won; its drops p
 var return_position: Vector2 = Vector2.ZERO # Where the player stood when a fight started
 var has_return_position: bool = false # True = put the player back at return_position when the room reloads
 
+# --- Story Expansion State (Canon v4) ---
+var total_safe_talks: int = 0
+var total_spicy_talks: int = 0
+var boss_talk_style: Dictionary = {}
+var visited_floors: Array[String] = []
+var selected_ending: String = ""
+var ending_used_usb: bool = false
+
+const SAVE_PATH := "user://save.json"
+const PIX_FONT: FontFile = preload("res://assets/fonts/PixAntiqua.ttf")
+
+const MEMO_ORDER: Array[String] = [
+	"memo_carl_code_red",
+	"memo_tuesday_auto",
+	"memo_sara_equity",
+	"memo_fund_customers",
+	"memo_mgmt_sync",
+	"memo_garage_readme",
+]
+
+const MEMO_DATA: Dictionary = {
+	"memo_carl_code_red": {
+		"title": "Code Red - Unapproved Common Sense",
+		"meta": "Day 0, 7:45 AM | From: HR Automation | To: Front Desk (General)",
+		"body": "From: HR Automation | Sent: Day -7 (Delivered 7 days late - Mailroom jam) | To: Front Desk (General). Revoke Co-Founder badge #001 on sight. Facilities note: Lobby Sector A remains under active SAPU JAGAT wet-floor alert. [Margin note in pen: \"Didn't even put my name on it.\" -C]",
+	},
+	"memo_tuesday_auto": {
+		"title": "RE: Tuesday Restructuring Vote",
+		"meta": "Day -7, 9:01 AM | From: Devon (Auto-Reply)",
+		"body": "From: Devon (Auto-Reply) | Status: Out of Office (Day 182). Thanks for reaching out! I am pursuing deep asynchronous alignment off-site. All restructuring and offboarding tickets are AUTO-APPROVED. Please do not read this twice.",
+	},
+	"memo_sara_equity": {
+		"title": "Re: Re: Intern Pay Typo",
+		"meta": "Day -7 | From: HR Ops",
+		"body": "From: HR Ops | Template v2 accidentally checked 'PAID' on Intern Sam ($0.01/hr + bus pass + iced coffee). Intern Sara remains on 'Founder Proximity.' Fixing the checkbox requires 3 VP approvals, so please pretend Sam is just 'not paid enough for this.'",
+	},
+	"memo_fund_customers": {
+		"title": "Monday Audit - Real Revenue Check",
+		"meta": "Day -8, 11:30 PM | From: The Stakeholder",
+		"body": "From: The Stakeholder | Paying external customers: 0. Internal self-purchases do not count. Unexplained line item: 'Asset #004 - Lobby Display Case (1x BitCoin, Corporate Art), $400,000.00.' Resolve before next vote.",
+	},
+	"memo_mgmt_sync": {
+		"title": "Recurring Hold - DO NOT DECLINE",
+		"meta": "Day -14 | From: Manager | To: All-Staff (BCC: Self)",
+		"body": "From: Manager | To: All-Staff (BCC: Self). Extend 4pm alignment syncs through 2028. Nobody has opened Floor 30 in six months, and idle staff ask awkward questions.",
+	},
+	"memo_garage_readme": {
+		"title": "README.txt (v0.9 - DO NOT RENAME)",
+		"meta": "Year 0 - 2:14 AM | Garage Archive",
+		"body": "B.A.S.I.C. ('Big And Serious Important Company') - 140 lines by You, Devon, and Maya. Runs local, loads fast, breaks rarely. TODO: change the joke name before anyone in a fleece vest reads this.",
+	},
+}
+
+const FLOOR_ORDER: Array[String] = [
+	"lobby",
+	"mailroom",
+	"cubicles",
+	"legacy",
+	"boardroom",
+	"ceo",
+]
+
+const FLOOR_DATA: Dictionary = {
+	"lobby": {"label": "Fl 1 - Lobby (Still Wet)", "scene": "res://scenes/Rooms/Lobby.tscn"},
+	"mailroom": {"label": "Fl 8 - Mailroom", "scene": "res://scenes/Rooms/Mailroom.tscn"},
+	"cubicles": {"label": "Fl 15 - Office Cubicles", "scene": "res://scenes/Rooms/Office_Cubicles.tscn"},
+	"legacy": {"label": "Fl 22 - Legacy Systems", "scene": "res://scenes/Rooms/LegacyServerRoom.tscn"},
+	"boardroom": {"label": "Fl 29 - Glass Boardroom", "scene": "res://scenes/Rooms/AbandonedBoardroom.tscn"},
+	"ceo": {"label": "Fl 30 - Executive Suite", "scene": "res://scenes/Rooms/CEORoom.tscn"},
+}
+
 func has_flag(flag: String) -> bool:
 	return flag in story_flags or flag in collected_items
 
@@ -41,6 +112,222 @@ func has_event(event_id: String) -> bool:
 func mark_event(event_id: String) -> void:
 	if event_id != "" and not (event_id in triggered_events):
 		triggered_events.append(event_id)
+
+func unlock_memo(memo_id: String) -> bool:
+	if memo_id == "" or not MEMO_DATA.has(memo_id):
+		return false
+	if has_memo(memo_id):
+		return false
+	set_flag(memo_id)
+	play_sfx(pickup_sfx)
+	return true
+
+func has_memo(memo_id: String) -> bool:
+	return memo_id != "" and has_flag(memo_id)
+
+func get_unlocked_memo_count() -> int:
+	var count: int = 0
+	for memo_id: String in MEMO_ORDER:
+		if has_memo(memo_id):
+			count += 1
+	return count
+
+func record_boss_talks(enemy_id: String, safe_count: int, spicy_count: int) -> void:
+	if enemy_id == "" or enemy_id == "Janitor":
+		return
+	var prev_entry: Dictionary = boss_talk_style.get(enemy_id, {}) as Dictionary
+	var prev_safe: int = int(prev_entry.get("safe", 0))
+	var prev_spicy: int = int(prev_entry.get("spicy", 0))
+	var safe_val: int = maxi(safe_count, 0)
+	var spicy_val: int = maxi(spicy_count, 0)
+	boss_talk_style[enemy_id] = {"safe": safe_val, "spicy": spicy_val}
+	total_safe_talks = maxi(0, total_safe_talks - prev_safe + safe_val)
+	total_spicy_talks = maxi(0, total_spicy_talks - prev_spicy + spicy_val)
+
+func get_reputation_tier() -> String:
+	if total_safe_talks > total_spicy_talks:
+		return "Empathetic (Safe)"
+	if total_spicy_talks > total_safe_talks:
+		return "Menace (Spicy)"
+	return "HR-Neutral"
+
+func floor_key_for_scene(scene_path: String) -> String:
+	var file_name: String = scene_path.get_file()
+	if "Lobby" in file_name:
+		return "lobby"
+	if "Mailroom" in file_name:
+		return "mailroom"
+	if "Office_Cubicles" in file_name:
+		return "cubicles"
+	if "LegacyServerRoom" in file_name:
+		return "legacy"
+	if "AbandonedBoardroom" in file_name:
+		return "boardroom"
+	if "CEORoom" in file_name:
+		return "ceo"
+	return ""
+
+func mark_floor_visited(scene_path: String) -> void:
+	var key: String = floor_key_for_scene(scene_path)
+	if key != "" and not (key in visited_floors):
+		visited_floors.append(key)
+
+func get_elevator_destinations(current_scene_path: String) -> Array[Dictionary]:
+	var current_key: String = floor_key_for_scene(current_scene_path)
+	var out: Array[Dictionary] = []
+	for key: String in FLOOR_ORDER:
+		if key == current_key:
+			continue
+		if not (key in visited_floors):
+			continue
+		if key == "cubicles" and not ("intern" in defeated_enemies):
+			continue
+		if key == "ceo" and not (has_fixed_keycard and has_event("ceo_cardboard_reveal")):
+			continue
+		var info: Dictionary = FLOOR_DATA[key] as Dictionary
+		out.append({
+			"key": key,
+			"label": str(info.get("label", key)),
+			"scene": str(info.get("scene", "")),
+			"spawn": "from_elevator",
+		})
+	return out
+
+func _read_save_dict(path: String) -> Dictionary:
+	if path == "" or not FileAccess.file_exists(path):
+		return {}
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {}
+	var text: String = file.get_as_text()
+	file.close()
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		return {}
+	if not (json.data is Dictionary):
+		return {}
+	var data: Dictionary = json.data as Dictionary
+	var scene_path: String = str(data.get("scene_path", ""))
+	if scene_path == "" or not ResourceLoader.exists(scene_path):
+		return {}
+	return data
+
+func _to_string_array(raw: Variant) -> Array[String]:
+	var result: Array[String] = []
+	if raw is Array:
+		var arr: Array = raw as Array
+		for item: Variant in arr:
+			result.append(str(item))
+	return result
+
+func has_save(path: String = SAVE_PATH) -> bool:
+	return not _read_save_dict(path).is_empty()
+
+func save_game(scene_path: String = "", player_pos: Vector2 = Vector2.ZERO, path: String = SAVE_PATH) -> bool:
+	var target_scene: String = scene_path
+	if target_scene == "":
+		var cur: Node = get_tree().current_scene if get_tree() else null
+		if cur != null:
+			target_scene = cur.scene_file_path
+	if target_scene == "" or not ResourceLoader.exists(target_scene):
+		return false
+	var target_pos: Vector2 = player_pos
+	if target_pos == Vector2.ZERO and get_tree():
+		var players: Array[Node] = get_tree().get_nodes_in_group("player")
+		if not players.is_empty() and players[0] is Node2D:
+			target_pos = (players[0] as Node2D).global_position
+	var clean_styles: Dictionary = {}
+	for k: Variant in boss_talk_style:
+		var entry_var: Variant = boss_talk_style[k]
+		if entry_var is Dictionary:
+			var entry: Dictionary = entry_var as Dictionary
+			clean_styles[str(k)] = {
+				"safe": int(entry.get("safe", 0)),
+				"spicy": int(entry.get("spicy", 0)),
+			}
+	var payload: Dictionary = {
+		"version": 1,
+		"scene_path": target_scene,
+		"player_x": float(target_pos.x),
+		"player_y": float(target_pos.y),
+		"player_max_hp": player_max_hp,
+		"player_hp": player_hp,
+		"cracked_keycards": cracked_keycards,
+		"has_tape_gun": has_tape_gun,
+		"has_baton": has_baton,
+		"has_fixed_keycard": has_fixed_keycard,
+		"has_physical_bitcoin": has_physical_bitcoin,
+		"has_manager_coffee": has_manager_coffee,
+		"has_coffee_thermos": has_coffee_thermos,
+		"collected_items": collected_items.duplicate(),
+		"story_flags": story_flags.duplicate(),
+		"started_quests": started_quests.duplicate(),
+		"defeated_enemies": defeated_enemies.duplicate(),
+		"triggered_events": triggered_events.duplicate(),
+		"bypassed_ambushes": bypassed_ambushes.duplicate(),
+		"seen_tutorials": seen_tutorials.duplicate(),
+		"total_safe_talks": total_safe_talks,
+		"total_spicy_talks": total_spicy_talks,
+		"boss_talk_style": clean_styles,
+		"visited_floors": visited_floors.duplicate(),
+		"selected_ending": selected_ending,
+		"ending_used_usb": ending_used_usb,
+	}
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify(payload, "\t"))
+	file.close()
+	return true
+
+func load_game(path: String = SAVE_PATH, transition: bool = true) -> bool:
+	var data: Dictionary = _read_save_dict(path)
+	if data.is_empty():
+		return false
+	var scene_path: String = str(data.get("scene_path", ""))
+	reset()
+	player_max_hp = maxi(1, int(data.get("player_max_hp", 100)))
+	player_hp = clampi(int(data.get("player_hp", player_max_hp)), 1, player_max_hp)
+	cracked_keycards = maxi(0, int(data.get("cracked_keycards", 0)))
+	has_tape_gun = bool(data.get("has_tape_gun", false))
+	has_baton = bool(data.get("has_baton", false))
+	has_fixed_keycard = bool(data.get("has_fixed_keycard", false))
+	has_physical_bitcoin = bool(data.get("has_physical_bitcoin", false))
+	has_manager_coffee = bool(data.get("has_manager_coffee", false))
+	has_coffee_thermos = bool(data.get("has_coffee_thermos", false))
+	collected_items = _to_string_array(data.get("collected_items", []))
+	story_flags = _to_string_array(data.get("story_flags", []))
+	started_quests = _to_string_array(data.get("started_quests", []))
+	defeated_enemies = _to_string_array(data.get("defeated_enemies", []))
+	triggered_events = _to_string_array(data.get("triggered_events", []))
+	bypassed_ambushes = _to_string_array(data.get("bypassed_ambushes", []))
+	seen_tutorials = _to_string_array(data.get("seen_tutorials", []))
+	total_safe_talks = maxi(0, int(data.get("total_safe_talks", 0)))
+	total_spicy_talks = maxi(0, int(data.get("total_spicy_talks", 0)))
+	var raw_styles: Variant = data.get("boss_talk_style", {})
+	if raw_styles is Dictionary:
+		var styles_dict: Dictionary = raw_styles as Dictionary
+		for k: Variant in styles_dict:
+			var entry_var: Variant = styles_dict[k]
+			if entry_var is Dictionary:
+				var entry: Dictionary = entry_var as Dictionary
+				boss_talk_style[str(k)] = {
+					"safe": maxi(0, int(entry.get("safe", 0))),
+					"spicy": maxi(0, int(entry.get("spicy", 0))),
+				}
+	visited_floors = _to_string_array(data.get("visited_floors", []))
+	selected_ending = str(data.get("selected_ending", ""))
+	ending_used_usb = bool(data.get("ending_used_usb", false))
+	return_scene_path = scene_path
+	return_position = Vector2(float(data.get("player_x", 0.0)), float(data.get("player_y", 0.0)))
+	has_return_position = true
+	if transition:
+		change_room(scene_path, "default")
+	return true
+
+func delete_save(path: String = SAVE_PATH) -> void:
+	if path != "" and FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 # --- Item info: one place for every item's name and icon ---
 # Drop a PNG at the icon path and every pickup/drop of that type uses it automatically.
@@ -77,7 +364,14 @@ func get_item_icon(item_type: String) -> Texture2D:
 @onready var quest_hud: Control = get_node_or_null("OverworldLayer/QuestHUD")
 @onready var quest_label: Label = get_node_or_null("OverworldLayer/QuestHUD/VBox/QuestLabel")
 @onready var pause_menu: ColorRect = $OverworldLayer/PauseMenu
+@onready var pause_center: Control = get_node_or_null("OverworldLayer/PauseMenu/Center")
 @onready var pause_resume: Button = $OverworldLayer/PauseMenu/Center/Panel/VBox/ResumeButton
+@onready var inbox_button: Button = get_node_or_null("OverworldLayer/PauseMenu/Center/Panel/VBox/InboxButton")
+@onready var inbox_panel: ColorRect = get_node_or_null("OverworldLayer/PauseMenu/InboxPanel")
+@onready var inbox_title: Label = get_node_or_null("OverworldLayer/PauseMenu/InboxPanel/Center/Panel/VBox/Header/InboxTitle")
+@onready var inbox_back_btn: Button = get_node_or_null("OverworldLayer/PauseMenu/InboxPanel/Center/Panel/VBox/Header/InboxBackButton")
+@onready var inbox_scroll: ScrollContainer = get_node_or_null("OverworldLayer/PauseMenu/InboxPanel/Center/Panel/VBox/InboxScroll")
+@onready var inbox_list: VBoxContainer = get_node_or_null("OverworldLayer/PauseMenu/InboxPanel/Center/Panel/VBox/InboxScroll/InboxList")
 @onready var pause_volume: HSlider = $OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow/VolumeSlider
 @onready var pause_volume_pct: Label = get_node_or_null("OverworldLayer/PauseMenu/Center/Panel/VBox/VolumeRow/VolumePct")
 @onready var pause_sfx_volume: HSlider = $OverworldLayer/PauseMenu/Center/Panel/VBox/SFXRow/SFXSlider
@@ -136,6 +430,13 @@ func _ready() -> void:
 	if pickup_sfx == null and ResourceLoader.exists("res://assets/audio/sfx/SFX_RetroSinglev3.wav"):
 		pickup_sfx = load("res://assets/audio/sfx/SFX_RetroSinglev3.wav") as AudioStream
 	pause_resume.pressed.connect(func(): _set_paused(false))
+	if inbox_button:
+		inbox_button.pressed.connect(_open_inbox)
+		wire_ui_sfx(inbox_button)
+	if inbox_back_btn:
+		inbox_back_btn.pressed.connect(_close_inbox)
+		wire_ui_sfx(inbox_back_btn)
+	_update_inbox_button()
 	pause_volume.value_changed.connect(set_music_volume)
 	pause_sfx_volume.value_changed.connect(func(v: float): set_sfx_volume(v, true))
 	pause_fullscreen.toggled.connect(set_fullscreen)
@@ -175,13 +476,13 @@ func stop_bgm() -> void:
 		bgm_player.stop()
 
 func _bgm_path_for_scene(scene_path: String) -> String:
-	if "MainMenu.tscn" in scene_path or "IntroCutscene.tscn" in scene_path or "Credits.tscn" in scene_path:
+	if "MainMenu.tscn" in scene_path or "IntroCutscene.tscn" in scene_path or "Credits.tscn" in scene_path or "EndingChoice.tscn" in scene_path:
 		return BGM_MENU
-	if "Outside.tscn" in scene_path or "Lobby.tscn" in scene_path:
+	if "Outside.tscn" in scene_path or "Lobby.tscn" in scene_path or "LegacyServerRoom.tscn" in scene_path:
 		return BGM_LOBBY
-	if "Office_Cubicles.tscn" in scene_path or "FUND_office.tscn" in scene_path or "ManagerRoom.tscn" in scene_path or "TestRoom.tscn" in scene_path:
+	if "Mailroom.tscn" in scene_path or "Office_Cubicles.tscn" in scene_path or "FUND_office.tscn" in scene_path or "ManagerRoom.tscn" in scene_path or "TestRoom.tscn" in scene_path:
 		return BGM_CUBICLES
-	if "CEORoom.tscn" in scene_path:
+	if "AbandonedBoardroom.tscn" in scene_path or "CEORoom.tscn" in scene_path:
 		return BGM_CEO
 	return ""
 
@@ -193,6 +494,7 @@ func _sync_scene_bgm() -> void:
 	if scene_path == "" or scene_path == _last_bgm_scene:
 		return
 	_last_bgm_scene = scene_path
+	mark_floor_visited(scene_path)
 	var target_path: String = _bgm_path_for_scene(scene_path)
 	if target_path == "":
 		stop_bgm()
@@ -287,7 +589,19 @@ func _compute_current_objective() -> String:
 			if has_event("ceo_cardboard_reveal"):
 				return "Confront the real C.E.O.!"
 			return "Find out who's really running B.A.S.I.C."
-		return "Head to the C.E.O. stairs (east side of Floor 15)."
+		if "AbandonedBoardroom.tscn" in scene_path:
+			return "Head up to Floor 30 - Executive Suite."
+		if "LegacyServerRoom.tscn" in scene_path:
+			return "Talk to Maya or take the stairs up to Floor 29."
+		return "Take the C.E.O. stairs (east side of Floor 15) to Fl 22."
+	if "Mailroom.tscn" in scene_path:
+		if not ("intern" in defeated_enemies):
+			return "Talk to Toby or head up to Floor 15."
+		return "Head up to Floor 15 or back down to the Lobby."
+	if "LegacyServerRoom.tscn" in scene_path:
+		return "Talk to Maya or take the stairs up to Floor 29."
+	if "AbandonedBoardroom.tscn" in scene_path:
+		return "Look around the Boardroom, then head up to Floor 30."
 	if "Lobby.tscn" in scene_path:
 		if "quest_bitcoin" in started_quests and not has_physical_bitcoin:
 			if has_flag("lobby_bitcoin_rock"):
@@ -381,8 +695,24 @@ func _can_pause_current_scene() -> bool:
 	return scene != null and "BossBattle.tscn" in scene.scene_file_path
 
 func _unhandled_input(event: InputEvent) -> void:
+	if inbox_panel and inbox_panel.visible:
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_close_inbox()
+			return
+		if inbox_scroll and event.is_action_pressed("ui_down"):
+			inbox_scroll.scroll_vertical += 72
+			get_viewport().set_input_as_handled()
+			return
+		if inbox_scroll and event.is_action_pressed("ui_up"):
+			inbox_scroll.scroll_vertical = maxi(0, inbox_scroll.scroll_vertical - 72)
+			get_viewport().set_input_as_handled()
+			return
+		return
 	if event.is_action_pressed("ui_cancel") and _can_pause_current_scene() and not is_transitioning and not in_cutscene:
 		if fade_rect and fade_rect.color.a > 0.01:
+			return
+		if not pause_menu.visible and (DialogueBox.is_choosing or DialogueBox.is_popup_active):
 			return
 		var scene := get_tree().current_scene
 		if not pause_menu.visible and scene != null and "BossBattle.tscn" in scene.scene_file_path:
@@ -393,6 +723,98 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 		get_viewport().set_input_as_handled()
 		_set_paused(not pause_menu.visible)
+
+func _update_inbox_button() -> void:
+	if inbox_button:
+		inbox_button.text = "INBOX (%d/%d)" % [get_unlocked_memo_count(), MEMO_ORDER.size()]
+
+func _make_inbox_card_style(unlocked: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.content_margin_left = 12.0
+	sb.content_margin_top = 8.0
+	sb.content_margin_right = 12.0
+	sb.content_margin_bottom = 8.0
+	sb.border_width_left = 1
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	if unlocked:
+		sb.bg_color = Color(0.08, 0.095, 0.135, 0.96)
+		sb.border_color = Color(0.55, 0.48, 0.28, 0.9)
+	else:
+		sb.bg_color = Color(0.06, 0.07, 0.095, 0.88)
+		sb.border_color = Color(0.24, 0.28, 0.36, 0.72)
+	return sb
+
+func _open_inbox() -> void:
+	if inbox_panel == null or inbox_list == null:
+		return
+	var unlocked_count: int = get_unlocked_memo_count()
+	if inbox_title:
+		inbox_title.text = "INBOX (%d/%d)" % [unlocked_count, MEMO_ORDER.size()]
+	for child: Node in inbox_list.get_children():
+		inbox_list.remove_child(child)
+		child.queue_free()
+	for i: int in range(MEMO_ORDER.size()):
+		var memo_id: String = MEMO_ORDER[i]
+		var unlocked: bool = has_memo(memo_id)
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("panel", _make_inbox_card_style(unlocked))
+		var vbox := VBoxContainer.new()
+		vbox.add_theme_constant_override("separation", 4)
+		card.add_child(vbox)
+		if unlocked:
+			var memo: Dictionary = MEMO_DATA.get(memo_id, {}) as Dictionary
+			var title_lbl := Label.new()
+			title_lbl.text = "%d. %s" % [i + 1, str(memo.get("title", memo_id))]
+			title_lbl.add_theme_font_override("font", PIX_FONT)
+			title_lbl.add_theme_font_size_override("font_size", 15)
+			title_lbl.add_theme_color_override("font_color", Color(0.96, 0.84, 0.38, 1))
+			title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			vbox.add_child(title_lbl)
+
+			var meta_lbl := Label.new()
+			meta_lbl.text = str(memo.get("meta", ""))
+			meta_lbl.add_theme_font_override("font", PIX_FONT)
+			meta_lbl.add_theme_font_size_override("font_size", 12)
+			meta_lbl.add_theme_color_override("font_color", Color(0.68, 0.78, 0.92, 0.95))
+			meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			vbox.add_child(meta_lbl)
+
+			var body_lbl := Label.new()
+			body_lbl.text = str(memo.get("body", ""))
+			body_lbl.add_theme_font_override("font", PIX_FONT)
+			body_lbl.add_theme_font_size_override("font_size", 13)
+			body_lbl.add_theme_color_override("font_color", Color(0.93, 0.95, 0.98, 1))
+			body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			vbox.add_child(body_lbl)
+		else:
+			var locked_lbl := Label.new()
+			locked_lbl.text = "%d. [LOCKED] ???" % (i + 1)
+			locked_lbl.add_theme_font_override("font", PIX_FONT)
+			locked_lbl.add_theme_font_size_override("font_size", 14)
+			locked_lbl.add_theme_color_override("font_color", Color(0.55, 0.6, 0.68, 0.9))
+			vbox.add_child(locked_lbl)
+		inbox_list.add_child(card)
+	if pause_center:
+		pause_center.visible = false
+	inbox_panel.visible = true
+	if inbox_scroll:
+		inbox_scroll.scroll_vertical = 0
+	if inbox_back_btn:
+		suppress_ui_sfx_for(90)
+		inbox_back_btn.grab_focus()
+
+func _close_inbox() -> void:
+	if inbox_panel:
+		inbox_panel.visible = false
+	if pause_center:
+		pause_center.visible = true
+	_update_inbox_button()
+	if pause_menu.visible and inbox_button:
+		suppress_ui_sfx_for(90)
+		inbox_button.grab_focus()
 
 func sync_fullscreen_from_display() -> void:
 	var mode := DisplayServer.window_get_mode()
@@ -411,6 +833,10 @@ func _set_paused(paused: bool) -> void:
 	var prev_paused: bool = pause_menu.visible
 	if paused and not prev_paused:
 		_saved_focus = get_viewport().gui_get_focus_owner()
+	if inbox_panel:
+		inbox_panel.visible = false
+	if pause_center:
+		pause_center.visible = true
 	pause_menu.visible = paused
 	get_tree().paused = paused
 	if bgm_player:
@@ -431,6 +857,7 @@ func _set_paused(paused: bool) -> void:
 		_battle_music_ducked = false
 	if paused:
 		sync_fullscreen_from_display()
+		_update_inbox_button()
 		pause_volume.set_value_no_signal(music_volume)
 		pause_sfx_volume.set_value_no_signal(sfx_volume)
 		pause_fullscreen.set_pressed_no_signal(is_fullscreen)
@@ -557,6 +984,12 @@ func reset() -> void:
 	triggered_events.clear()
 	bypassed_ambushes.clear()
 	seen_tutorials.clear()
+	total_safe_talks = 0
+	total_spicy_talks = 0
+	boss_talk_style.clear()
+	visited_floors.clear()
+	selected_ending = ""
+	ending_used_usb = false
 	active_enemy = {}
 	just_defeated = ""
 	return_position = Vector2.ZERO
@@ -566,6 +999,11 @@ func reset() -> void:
 	_quitting = false
 	if pause_menu_btn:
 		pause_menu_btn.text = "Quit to Menu"
+	if inbox_panel:
+		inbox_panel.visible = false
+	if pause_center:
+		pause_center.visible = true
+	_update_inbox_button()
 	if pause_menu:
 		pause_menu.visible = false
 	get_tree().paused = false
@@ -642,7 +1080,8 @@ func change_room(scene_path: String, spawn_id: String, show_text: String = "", s
 	var tween := _track_transition_tween(create_tween())
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_property(fade_rect, "color:a", 1.0, 0.35)
-	if show_text != "" and end_floor <= start_floor:
+	var has_floor_counter: bool = (end_floor > start_floor and start_floor > 0) or (end_floor < start_floor and end_floor > 0)
+	if show_text != "" and not has_floor_counter:
 		stair_label.text = show_text
 		tween.parallel().tween_property(stair_label, "modulate:a", 1.0, 0.35)
 	await tween.finished
@@ -650,7 +1089,7 @@ func change_room(scene_path: String, spawn_id: String, show_text: String = "", s
 	if my_id != _transition_id:
 		return
 
-	# Tick floor counter (e.g., 2..15 or 16..30) while screen is black
+	# Tick floor counter (ascending e.g. 2..15, or descending e.g. 15..8) while screen is black
 	if end_floor > start_floor and start_floor > 0:
 		stair_label.modulate.a = 1.0
 		var total_steps: int = max(end_floor - start_floor, 1)
@@ -659,6 +1098,20 @@ func change_room(scene_path: String, spawn_id: String, show_text: String = "", s
 			if (f - start_floor) % 2 == 0:
 				var frac: float = float(f - start_floor) / float(total_steps)
 				play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev1.wav", -14.0, lerpf(0.92, 1.28, frac))
+			await get_tree().create_timer(0.08, true).timeout
+			if my_id != _transition_id:
+				return
+		await get_tree().create_timer(0.35, true).timeout
+		if my_id != _transition_id:
+			return
+	elif end_floor < start_floor and end_floor > 0:
+		stair_label.modulate.a = 1.0
+		var total_steps_desc: int = max(start_floor - end_floor, 1)
+		for f in range(start_floor, end_floor - 1, -1):
+			stair_label.text = "FLOOR %d" % f
+			if (start_floor - f) % 2 == 0:
+				var frac_desc: float = float(start_floor - f) / float(total_steps_desc)
+				play_sfx_path("res://assets/audio/sfx/SFX_RetroSinglev1.wav", -14.0, lerpf(1.22, 0.88, frac_desc))
 			await get_tree().create_timer(0.08, true).timeout
 			if my_id != _transition_id:
 				return
@@ -679,6 +1132,7 @@ func change_room(scene_path: String, spawn_id: String, show_text: String = "", s
 		get_tree().paused = false
 		is_transitioning = false
 		return
+	mark_floor_visited(scene_path)
 	await get_tree().process_frame
 	if my_id != _transition_id:
 		return

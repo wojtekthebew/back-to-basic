@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bintexypd17ww" path="res://scripts/GameState.gd" id="1_73xnn"]
 [ext_resource type="FontFile" path="res://assets/fonts/Early GameBoy.ttf" id="2_gb"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixAntiqua.ttf" id="3_pix"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
 content_margin_left = 12.0
@@ -49,6 +50,30 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.32, 0.38, 0.5, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inbox_panel"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.055, 0.063, 0.086, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.92, 0.94, 0.98, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inbox_card"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.095, 0.135, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.44, 0.58, 0.85)
 
 [node name="GameState" type="Node" unique_id=1678392764]
 script = ExtResource("1_73xnn")
@@ -169,6 +194,11 @@ horizontal_alignment = 1
 layout_mode = 2
 text = "Resume"
 
+[node name="InboxButton" type="Button" parent="OverworldLayer/PauseMenu/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_pix")
+text = "INBOX (0/6)"
+
 [node name="VolumeRow" type="HBoxContainer" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001012]
 layout_mode = 2
 
@@ -226,6 +256,60 @@ ESC: Pause / Resume / Back"
 [node name="MenuButton" type="Button" parent="OverworldLayer/PauseMenu/Center/Panel/VBox" unique_id=1427001016]
 layout_mode = 2
 text = "Quit to Menu"
+
+[node name="InboxPanel" type="ColorRect" parent="OverworldLayer/PauseMenu"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="Center" type="CenterContainer" parent="OverworldLayer/PauseMenu/InboxPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="OverworldLayer/PauseMenu/InboxPanel/Center"]
+custom_minimum_size = Vector2(780, 520)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inbox_panel")
+
+[node name="VBox" type="VBoxContainer" parent="OverworldLayer/PauseMenu/InboxPanel/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="OverworldLayer/PauseMenu/InboxPanel/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="InboxTitle" type="Label" parent="OverworldLayer/PauseMenu/InboxPanel/Center/Panel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.84, 0.38, 1)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 20
+text = "INBOX (0/6)"
+
+[node name="InboxBackButton" type="Button" parent="OverworldLayer/PauseMenu/InboxPanel/Center/Panel/VBox/Header"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_pix")
+text = "Back (ESC)"
+
+[node name="InboxScroll" type="ScrollContainer" parent="OverworldLayer/PauseMenu/InboxPanel/Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="InboxList" type="VBoxContainer" parent="OverworldLayer/PauseMenu/InboxPanel/Center/Panel/VBox/InboxScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="TransitionLayer" type="CanvasLayer" parent="." unique_id=2056041709]
 layer = 100

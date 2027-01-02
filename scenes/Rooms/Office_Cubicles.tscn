@@ -33,6 +33,8 @@
 [ext_resource type="Texture2D" uid="uid://c8b5oxnpwgwvc" path="res://assets/sprites/character_girl_2.png" id="25_30eko"]
 [ext_resource type="Texture2D" uid="uid://dcnb61yyh6wm0" path="res://assets/sprites/CharacterSprite/intern 2.png" id="30_7enss"]
 [ext_resource type="Script" uid="uid://doj3v1bswel5e" path="res://scripts/SaraLanyardScene.gd" id="40_saralanyard"]
+[ext_resource type="Script" path="res://scripts/Elevator.gd" id="41_elevator"]
+[ext_resource type="Texture2D" path="res://assets/sprites/door_blue.png" id="42_door_blue"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6xxx0"]
 size = Vector2(1168, 20)
@@ -57,6 +59,9 @@ size = Vector2(34, 14)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_intern_tripwire"]
 size = Vector2(45, 556)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lift"]
+size = Vector2(48, 32)
 
 [node name="OfficeCubicles" type="Node2D" unique_id=980430730]
 y_sort_enabled = true
@@ -321,6 +326,7 @@ position = Vector2(309, 492)
 script = ExtResource("10_hint")
 npc_name = ""
 dialogue_lines = Array[String](["A working printer. Suspicious. Don't make eye contact or it'll jam."])
+unlocks_memo_id = "memo_sara_equity"
 
 [node name="Sprite2D" type="Sprite2D" parent="OfficeDecor/OfficePrinter3" unique_id=1285698016]
 scale = Vector2(2, 2)
@@ -1151,9 +1157,12 @@ texture = ExtResource("17_cm67x")
 position = Vector2(23, 74)
 rotation = 3.1415927
 scale = Vector2(1, 3.04)
-target_scene = "uid://clocrvd6rc7ht"
+target_scene = "res://scenes/Rooms/Mailroom.tscn"
 target_spawn_id = "from_cubicles"
-display_name = "Lobby Stairs"
+display_name = "Floor 8 Stairs"
+stair_text = "FLOOR 8"
+start_floor = 14
+end_floor = 8
 
 [node name="ColorRect" type="ColorRect" parent="Stairs" unique_id=1739572112]
 visible = false
@@ -1163,6 +1172,19 @@ offset_right = 38.0
 offset_bottom = 22.894737
 scale = Vector2(0.52, 0.85526234)
 color = Color(0.59717613, 0.59717613, 0.5971761, 1)
+
+[node name="Lift" type="StaticBody2D" parent="."]
+position = Vector2(150, 20)
+script = ExtResource("41_elevator")
+locked_message = "The elevator is locked down by the Janitor. Better take the stairs."
+
+[node name="Sprite2D" type="Sprite2D" parent="Lift"]
+position = Vector2(0, -4)
+scale = Vector2(2.6, 1.5)
+texture = ExtResource("42_door_blue")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lift"]
+shape = SubResource("RectangleShape2D_lift")
 
 [node name="Door3" type="Sprite2D" parent="." unique_id=461489146]
 z_index = -1
@@ -1285,13 +1307,13 @@ texture = ExtResource("30_7enss")
 z_index = -1
 position = Vector2(1118, 246)
 scale = Vector2(1, 5.16)
-target_scene = "res://scenes/Rooms/CEORoom.tscn"
-target_spawn_id = "from_stairs"
+target_scene = "res://scenes/Rooms/LegacyServerRoom.tscn"
+target_spawn_id = "from_cubicles"
 display_name = "C.E.O. Stairs"
 required_item = "fixed_keycard"
 locked_message = "The keycard reader blinks red: EXECUTIVE ACCESS ONLY. Your old badge is in three pieces... maybe if you taped them back together."
 start_floor = 16
-end_floor = 30
+end_floor = 22
 
 [node name="ColorRect" type="ColorRect" parent="CEO Stairs" unique_id=1834947508]
 visible = false
@@ -1369,6 +1391,9 @@ position = Vector2(1069, 53)
 
 [node name="marker_stairs" type="Marker2D" parent="SpawnMarkers" unique_id=171495750 groups=["spawn_points"]]
 position = Vector2(56, 76)
+
+[node name="from_elevator" type="Marker2D" parent="SpawnMarkers" groups=["spawn_points"]]
+position = Vector2(150, 64)
 
 [node name="SaraLanyardScene" type="Node2D" parent="." unique_id=1455001001]
 script = ExtResource("40_saralanyard")

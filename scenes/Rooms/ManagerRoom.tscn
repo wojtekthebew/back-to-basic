@@ -203,6 +203,7 @@ position = Vector2(273, 77)
 script = ExtResource("16_hint")
 npc_name = ""
 dialogue_lines = Array[String](["Loaded with 500 sheets of performance review templates."])
+unlocks_memo_id = "memo_mgmt_sync"
 
 [node name="Sprite2D" type="Sprite2D" parent="RoomDecor/OfficePrinter" unique_id=1444001016]
 position = Vector2(0, -9)

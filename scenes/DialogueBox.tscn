@@ -2,9 +2,42 @@
 
 [ext_resource type="Script" uid="uid://bsxc40b2damv4" path="res://scripts/dialogue_box.gd" id="1_r2og1"]
 [ext_resource type="FontFile" path="res://assets/fonts/Early GameBoy.ttf" id="2_gb"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixAntiqua.ttf" id="3_pix"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.055, 0.063, 0.086, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.92, 0.94, 0.98, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_choice"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.055, 0.063, 0.086, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.96, 0.84, 0.38, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_popup"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.055, 0.063, 0.086, 0.98)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -86,3 +119,79 @@ theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 11
 text = "[SPACE/ENTER] v"
 horizontal_alignment = 2
+
+[node name="ChoicePanel" type="PanelContainer" parent="UIRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -170.0
+offset_right = 260.0
+offset_bottom = -124.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_choice")
+
+[node name="ChoiceButtons" type="VBoxContainer" parent="UIRoot/ChoicePanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ImagePopupOverlay" type="ColorRect" parent="UIRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.78)
+
+[node name="Center" type="CenterContainer" parent="UIRoot/ImagePopupOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PopupPanel" type="PanelContainer" parent="UIRoot/ImagePopupOverlay/Center"]
+custom_minimum_size = Vector2(680, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_popup")
+
+[node name="VBox" type="VBoxContainer" parent="UIRoot/ImagePopupOverlay/Center/PopupPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PopupImage" type="TextureRect" parent="UIRoot/ImagePopupOverlay/Center/PopupPanel/VBox"]
+texture_filter = 2
+custom_minimum_size = Vector2(620, 360)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PopupCaption" type="Label" parent="UIRoot/ImagePopupOverlay/Center/PopupPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.96, 0.98, 1)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PopupHint" type="Label" parent="UIRoot/ImagePopupOverlay/Center/PopupPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.76, 0.85, 0.9)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 12
+text = "[SPACE/ENTER/ESC/CLICK] Close"
+horizontal_alignment = 1

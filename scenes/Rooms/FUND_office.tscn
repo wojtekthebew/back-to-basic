@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://c1qovjd1odrpm" path="res://assets/sprites/CharacterSprite/Finance.png" id="16_3y15o"]
 [ext_resource type="Texture2D" uid="uid://b46ahp6bxkm3p" path="res://assets/carpet vert 32.png" id="16_carpet_v"]
 [ext_resource type="Texture2D" uid="uid://cesb7koam3v6b" path="res://assets/manager office table.png" id="17_desk_table"]
+[ext_resource type="Script" path="res://scripts/HintNPC.gd" id="18_hint"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_top_left"]
 b = Vector2(458, 0)
@@ -413,6 +414,10 @@ texture = ExtResource("14_chair")
 
 [node name="PaperShredder" type="StaticBody2D" parent="Props" unique_id=89948467]
 position = Vector2(1056, 514)
+script = ExtResource("18_hint")
+npc_name = ""
+dialogue_lines = Array[String](["An overworked paper shredder. One crumpled page is still sticking out of the teeth."])
+unlocks_memo_id = "memo_fund_customers"
 
 [node name="Sprite2D" type="Sprite2D" parent="Props/PaperShredder" unique_id=993468928]
 scale = Vector2(2.35, 2.35)

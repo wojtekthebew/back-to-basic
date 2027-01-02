@@ -1,0 +1,429 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ending_choice.gd" id="1_end"]
+[ext_resource type="FontFile" path="res://assets/fonts/Early GameBoy.ttf" id="2_gb"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixAntiqua.ttf" id="3_pix"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.07, 0.1, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.56, 0.12, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.17, 0.12, 0.04, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.88, 0.28, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.055, 0.063, 0.09, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.56, 0.12, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_art_frame"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.03, 0.035, 0.055, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.56, 0.12, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_beat_box"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 14.0
+bg_color = Color(0.05, 0.058, 0.085, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.93, 0.98, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rollcall_panel"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 14.0
+bg_color = Color(0.055, 0.063, 0.09, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.56, 0.12, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="EndingChoice" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_end")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.043, 0.051, 0.078, 1)
+
+[node name="Horizon" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.025, 0.03, 0.045, 1)
+
+[node name="ChoicePhase" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ChoiceCard" type="PanelContainer" parent="ChoicePhase"]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="ChoicePhase/ChoiceCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Eyebrow" type="Label" parent="ChoicePhase/ChoiceCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.78, 0.25, 0.92)
+theme_override_fonts/font = ExtResource("2_gb")
+theme_override_font_sizes/font_size = 13
+text = "FLOOR 30"
+horizontal_alignment = 1
+
+[node name="HeaderLabel" type="Label" parent="ChoicePhase/ChoiceCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 24
+text = "The call is over. The chair is empty. What now?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Rule" type="ColorRect" parent="ChoicePhase/ChoiceCard/VBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.85, 0.56, 0.12, 0.45)
+
+[node name="SpacerTop" type="Control" parent="ChoicePhase/ChoiceCard/VBox"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="BtnRebuild" type="Button" parent="ChoicePhase/ChoiceCard/VBox"]
+custom_minimum_size = Vector2(520, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "[1] BACK TO B.A.S.I.C."
+
+[node name="BtnRebrand" type="Button" parent="ChoicePhase/ChoiceCard/VBox"]
+custom_minimum_size = Vector2(520, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "[2] HOSTILE REBRAND"
+
+[node name="BtnCardboard" type="Button" parent="ChoicePhase/ChoiceCard/VBox"]
+custom_minimum_size = Vector2(520, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "[3] THE NEW CARDBOARD"
+
+[node name="SpacerBottom" type="Control" parent="ChoicePhase/ChoiceCard/VBox"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="ChoiceHint" type="Label" parent="ChoicePhase/ChoiceCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.88, 0.82)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 13
+text = "UP/DOWN or 1/2/3: Choose   |   ENTER/SPACE/CLICK: Confirm"
+horizontal_alignment = 1
+
+[node name="BeatsPhase" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EndingTitleLabel" type="Label" parent="BeatsPhase"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -460.0
+offset_top = 18.0
+offset_right = 460.0
+offset_bottom = 48.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_gb")
+theme_override_font_sizes/font_size = 20
+text = "BACK TO B.A.S.I.C."
+horizontal_alignment = 1
+
+[node name="EndingMetaLabel" type="Label" parent="BeatsPhase"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -500.0
+offset_top = 50.0
+offset_right = 500.0
+offset_bottom = 72.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.65, 0.82, 0.98, 0.92)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
+[node name="ArtFrame" type="PanelContainer" parent="BeatsPhase"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -356.0
+offset_top = 80.0
+offset_right = 356.0
+offset_bottom = 428.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_art_frame")
+
+[node name="ArtImage" type="TextureRect" parent="BeatsPhase/ArtFrame"]
+texture_filter = 2
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BeatBox" type="PanelContainer" parent="BeatsPhase"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -490.0
+offset_top = -202.0
+offset_right = 490.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_beat_box")
+
+[node name="VBox" type="VBoxContainer" parent="BeatsPhase/BeatBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="BeatTagLabel" type="Label" parent="BeatsPhase/BeatBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.78, 0.25, 0.95)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 14
+text = "BEAT 1 OF 5"
+
+[node name="BeatTextLabel" type="Label" parent="BeatsPhase/BeatBox/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.96, 0.97, 0.99, 1)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 19
+text = ""
+autowrap_mode = 3
+
+[node name="BeatDotsLabel" type="Label" parent="BeatsPhase"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 86.0
+offset_top = -38.0
+offset_right = 360.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.96, 0.82, 0.3, 0.88)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 14
+text = "O  o  o  o  o"
+
+[node name="BeatHintLabel" type="Label" parent="BeatsPhase"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -560.0
+offset_top = -38.0
+offset_right = -86.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.74, 0.8, 0.9, 0.82)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 14
+text = "SPACE / ENTER / CLICK: Next   |   ESC: Skip to Roll Call"
+horizontal_alignment = 2
+
+[node name="RollCallPhase" type="CenterContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RollCallPanel" type="PanelContainer" parent="RollCallPhase"]
+custom_minimum_size = Vector2(1056, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rollcall_panel")
+
+[node name="VBox" type="VBoxContainer" parent="RollCallPhase/RollCallPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RollTitle" type="Label" parent="RollCallPhase/RollCallPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_gb")
+theme_override_font_sizes/font_size = 20
+text = "WHERE ARE THEY NOW?"
+horizontal_alignment = 1
+
+[node name="RollMeta" type="Label" parent="RollCallPhase/RollCallPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.82, 0.98, 0.92)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="RollCallPhase/RollCallPanel/VBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.85, 0.56, 0.12, 0.55)
+
+[node name="Rows" type="VBoxContainer" parent="RollCallPhase/RollCallPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="FooterSpacer" type="Control" parent="RollCallPhase/RollCallPanel/VBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+
+[node name="CreditsButton" type="Button" parent="RollCallPhase/RollCallPanel/VBox"]
+custom_minimum_size = Vector2(300, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.98, 0.72, 0.22, 1)
+theme_override_colors/font_focus_color = Color(1, 0.95, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.45, 1)
+theme_override_fonts/font = ExtResource("3_pix")
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "CONTINUE TO CREDITS"
