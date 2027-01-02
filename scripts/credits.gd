@@ -82,8 +82,10 @@ func _process(delta: float) -> void:
 					menu_button.grab_focus()
 		return
 	var vp_h: float = get_viewport_rect().size.y
-	var content_h: float = maxf(scroll_root.size.y, scroll_root.get_combined_minimum_size().y)
-	var stop_y: float = minf((vp_h - content_h) * 0.5, vp_h * 0.84 - content_h)
+	var bottom_edge: float = menu_button.position.y + menu_button.size.y
+	if bottom_edge <= 0.0:
+		bottom_edge = scroll_root.get_combined_minimum_size().y
+	var stop_y: float = vp_h * 0.82 - bottom_edge
 	var spd: float = FAST_SPEED if (Input.is_action_pressed("interact") or Input.is_action_pressed("ui_accept")) else SCROLL_SPEED
 	scroll_root.position.y = maxf(scroll_root.position.y - spd * delta, stop_y)
 	if scroll_root.position.y <= stop_y + 0.5:
